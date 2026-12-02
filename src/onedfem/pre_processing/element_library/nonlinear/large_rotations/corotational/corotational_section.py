@@ -76,6 +76,11 @@ from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotation
 from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.local_map import (
     battini_p_batch,
 )
+# re-exported: tests and docs/api/elements.md import them from here
+from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.rotation import (  # noqa: F401
+    rotation_exp,
+    rotation_log,
+)
 
 _GAUSS_X, _GAUSS_W = np.polynomial.legendre.leggauss(4)
 #: central-difference step for d2p/dU2 (rotations; translations scale with l0)

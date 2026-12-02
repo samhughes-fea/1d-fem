@@ -46,6 +46,7 @@ from onedfem.processing.static.results.save_nonlinear_static_validation_summary 
 )
 from onedfem.processing.common.nonlinear_equilibrium import (
     NonlinearEquilibriumIterationRecord,
+    newton_condensed_residual_converged,  # noqa: F401  (re-exported; tests import it from here)
     solve_newton_equilibrium,
 )
 
