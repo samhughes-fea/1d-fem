@@ -7,6 +7,7 @@ properties, then adds job-specific load/BC/simulation files.
 Run from repo root: python src/onedfem/pre_processing/mesh_library/create_distributed_mesh_variants.py
 """
 import sys
+from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 if str(REPO_ROOT) not in sys.path:

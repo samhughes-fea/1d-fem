@@ -5,7 +5,6 @@ Timoshenko theory includes both bending and shear contributions:
 delta = PL^3/(3EI) + PL/(kappa*G*A)
 """
 
-import numpy as np
 
 def analytical_timoshenko_tip_deflection(P, E, I_z, L, G, A, kappa):
     """

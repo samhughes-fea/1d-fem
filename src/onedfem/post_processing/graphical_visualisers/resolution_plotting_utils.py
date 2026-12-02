@@ -430,15 +430,6 @@ def interpolate_field_nodal_to_continuous(
     node_coords = get_element_node_coords(element_id, element_dictionary, grid_dictionary)
     n_nodes = len(node_coords)
     
-    # Get natural coordinates of nodes
-    if n_nodes == 2:
-        xi_nodes = np.array([-1.0, 1.0])
-    elif n_nodes == 3:
-        xi_nodes = np.array([-1.0, 0.0, 1.0])
-    else:
-        # General case: equally spaced in [-1, 1]
-        xi_nodes = np.linspace(-1.0, 1.0, n_nodes)
-    
     # Create fine grid of natural coordinates for interpolation
     xi_interp = np.linspace(-1.0, 1.0, n_points)
     

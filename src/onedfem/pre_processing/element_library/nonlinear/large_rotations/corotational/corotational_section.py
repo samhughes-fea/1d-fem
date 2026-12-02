@@ -76,10 +76,6 @@ from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotation
 from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.local_map import (
     battini_p_batch,
 )
-from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.rotation import (
-    rotation_exp,
-    rotation_log,
-)
 
 _GAUSS_X, _GAUSS_W = np.polynomial.legendre.leggauss(4)
 #: central-difference step for d2p/dU2 (rotations; translations scale with l0)
@@ -363,8 +359,6 @@ class CorotationalGBTBeamElement3D(CorotationalMixin, LinearGBTBeamElement3D):
         if self._brazier is None:
             return f, H
         T, Q, rows = self._brazier
-        m = T.shape[0]
-        nE = T.shape[2]
         detJ = 0.5 * self._l0
         for Z, wg in zip(rows, _GAUSS_W):
             g, Hz = brazier_energy_derivatives(T, Q, Z @ p)

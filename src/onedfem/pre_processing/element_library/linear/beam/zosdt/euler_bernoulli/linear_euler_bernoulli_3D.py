@@ -67,7 +67,6 @@ from onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_wi
 import logging
 logger = logging.getLogger(__name__)
 # --- element-level logger ----------------------------------
-from onedfem.pre_processing.element_library.base_logger_operator import BaseLoggerOperator
 
 class LinearEulerBernoulliBeamElement3D(GeometricStiffnessMixin, Element1DBase):
     """
@@ -489,7 +488,7 @@ class LinearEulerBernoulliBeamElement3D(GeometricStiffnessMixin, Element1DBase):
         - Distributed loads: ``F_dist += sum_g w_g * N.T @ q * detJ``
         - Point loads: F_point = N(x_p)^T P
         """
-        from onedfem.pre_processing.element_library.gauss_point_data import ForceObject, ForceGaussPointData
+        from onedfem.pre_processing.element_library.gauss_point_data import ForceObject
         
         self._assert_logging_ready()
 

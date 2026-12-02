@@ -120,7 +120,7 @@ def _run_report() -> None:
             "f1_hz", N_FINE, N_MED, N_COARSE,
             f"{f1_fine:.12e}", f"{f1_med:.12e}", f"{f1_coarse:.12e}",
             f"{p_obs:.6f}", f"{r_p:.6f}", f"{phi_ext:.12e}", f"{f1_ref:.12e}",
-            f"{error_fine_vs_ref_pct:.6f}" if math.isfinite(error_fine_vs_ref) else "nan",
+            f"{error_fine_vs_ref:.6f}" if math.isfinite(error_fine_vs_ref) else "nan",
             f"{error_ext_vs_ref:.6f}" if math.isfinite(error_ext_vs_ref) else "nan",
             f"{gci_12:.6f}" if math.isfinite(gci_12) else "nan",
             f"{gci_23:.6f}" if math.isfinite(gci_23) else "nan",
@@ -131,7 +131,7 @@ def _run_report() -> None:
     def _fmt(v: float, d: int = 4) -> str:
         return f"{v:.{d}f}" if math.isfinite(v) else "N/A"
 
-    print(f"\n--- GCI / Richardson: eigen mode-1 frequency ---")
+    print("\n--- GCI / Richardson: eigen mode-1 frequency ---")
     print(f"  Grids: n={N_COARSE}, {N_MED}, {N_FINE}   R={R}   F_s={F_S}")
     print(f"  phi_coarse (n={N_COARSE}) = {f1_coarse:.6f} Hz")
     print(f"  phi_med    (n={N_MED})  = {f1_med:.6f} Hz")

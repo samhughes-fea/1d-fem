@@ -21,7 +21,6 @@ from typing import Final
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
 
 SCRIPT_DIR: Final[Path] = Path(__file__).resolve().parent
 PROJECT_ROOT: Final[Path] = SCRIPT_DIR.parents[1]

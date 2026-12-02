@@ -100,7 +100,7 @@ def _select_largest_mesh_per_base(
         m = re.match(r"job_(\d+)_n(\d+)$", job_name)
         if not m:
             continue
-        base_id, n = int(m.group(1)), int(m.group(2))
+        base_id, _n = int(m.group(1)), int(m.group(2))
         if base_id not in by_base:
             by_base[base_id] = []
         by_base[base_id].append((job_name, fem_csv, abaqus_csv))

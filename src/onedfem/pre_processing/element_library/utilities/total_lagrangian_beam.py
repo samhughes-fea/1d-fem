@@ -20,9 +20,6 @@ from typing import Tuple
 
 import numpy as np
 
-from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.total_lagrangian.utilities.geometric_stiffness import (
-    GeometricStiffnessOperator,
-)
 
 
 @dataclass(frozen=True)

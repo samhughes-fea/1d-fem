@@ -21,4 +21,4 @@ Shared input for the blade examples ([blade_beam](../blade_beam/README.md),
   of the 70 % span section, or a prismatic one (`geometry(prismatic=True)`).
 
 The geometry functions need implicit-geometry-kernel
-(`pip install -r requirements-geometry.txt`, Python 3.11 or later).
+(`pip install -r requirements/geometry.txt`, Python 3.11 or later).

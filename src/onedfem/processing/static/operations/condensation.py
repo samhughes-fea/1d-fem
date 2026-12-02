@@ -1,11 +1,10 @@
 # processing\static\operations\condensation.py
 
-import os
 import logging
 import numpy as np
 import pandas as pd
 from scipy.sparse import csr_matrix, coo_matrix, issparse   # add coo_matrix
-from typing import Sequence, Union, Tuple, Optional, Dict   # Dict gets used below
+from typing import Sequence, Union, Optional   # Dict gets used below
 from pathlib import Path
 from onedfem.processing.static.results.containers.map_results import MapEntry
 
@@ -260,7 +259,6 @@ class CondenseModifiedSystem:
     def _export_K_cond(self):
         if self.job_results_dir is None or self.K_cond is None:
             return
-        path = self.job_results_dir / "05_K_cond.csv"
         #df   = self._coo_to_dataframe(self.K_cond, value_label="K Value")
         #df.to_csv(path, index=False, float_format="%.17e")
         #self.logger.info(f"💾 Condensed stiffness matrix saved → {path}")
@@ -268,7 +266,6 @@ class CondenseModifiedSystem:
     def _export_F_cond(self):
         if self.job_results_dir is None or self.F_cond is None:
             return
-        path = self.job_results_dir / "06_F_cond.csv"
         #df   = pd.DataFrame({
                   #"DOF":   np.arange(self.F_cond.size, dtype=int),
                   #"F Value": self.F_cond
@@ -293,7 +290,6 @@ class CondenseModifiedSystem:
 
         maps_dir = self.job_results_dir.parent / "maps"
         maps_dir.mkdir(parents=True, exist_ok=True)
-        path = maps_dir / "03_condensation_map.csv"
 
         # ------------------------------------------------------------------ helpers
         def flags_for(dof_list):

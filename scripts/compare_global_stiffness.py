@@ -67,12 +67,12 @@ def compare_global_stiffness():
         print(f"\n{job_name} ({element_type}):")
         results_dir = find_latest_results(job_name)
         if results_dir is None:
-            print(f"  [ERROR] No results found")
+            print("  [ERROR] No results found")
             continue
         
         K = read_global_stiffness(results_dir)
         if K is None:
-            print(f"  [ERROR] Could not read global stiffness matrix")
+            print("  [ERROR] Could not read global stiffness matrix")
             continue
         
         stiffness_matrices[element_type] = K
@@ -92,7 +92,7 @@ def compare_global_stiffness():
     
     # Compare between element types
     if len(stiffness_matrices) == 3:
-        print(f"\n" + "-" * 70)
+        print("\n" + "-" * 70)
         print("COMPARISON")
         print("-" * 70)
         
@@ -105,7 +105,7 @@ def compare_global_stiffness():
         k_tim_tip = K_tim[tip_global_dof_u_y, tip_global_dof_u_y]
         k_lev_tip = K_lev[tip_global_dof_u_y, tip_global_dof_u_y]
         
-        print(f"\nTip u_y - u_y stiffness:")
+        print("\nTip u_y - u_y stiffness:")
         print(f"  Euler-Bernoulli: {k_eb_tip:.6e}")
         print(f"  Timoshenko:      {k_tim_tip:.6e}")
         print(f"  Levinson:       {k_lev_tip:.6e}")
@@ -119,27 +119,27 @@ def compare_global_stiffness():
         print(f"  Ratio (Levinson/EB):   {ratio_lev:.6f}")
         
         if ratio_tim > 0.9 and ratio_tim < 1.1:
-            print(f"  [OK] Timoshenko stiffness is reasonable")
+            print("  [OK] Timoshenko stiffness is reasonable")
         else:
-            print(f"  [WARNING] Timoshenko stiffness ratio is unexpected")
+            print("  [WARNING] Timoshenko stiffness ratio is unexpected")
         
         if ratio_lev > 0.9 and ratio_lev < 1.1:
-            print(f"  [OK] Levinson stiffness is reasonable")
+            print("  [OK] Levinson stiffness is reasonable")
         else:
-            print(f"  [WARNING] Levinson stiffness ratio is unexpected")
+            print("  [WARNING] Levinson stiffness ratio is unexpected")
         
         # Check if there's a 300x scaling issue
         if abs(ratio_tim - 300) < 10 or abs(ratio_tim - 1/300) < 0.01:
-            print(f"  [ERROR] Timoshenko stiffness appears to have 300x scaling issue!")
+            print("  [ERROR] Timoshenko stiffness appears to have 300x scaling issue!")
         if abs(ratio_lev - 500) < 10 or abs(ratio_lev - 1/500) < 0.01:
-            print(f"  [ERROR] Levinson stiffness appears to have 500x scaling issue!")
+            print("  [ERROR] Levinson stiffness appears to have 500x scaling issue!")
         
         # Compare norms
         norm_eb = np.linalg.norm(K_eb.data)
         norm_tim = np.linalg.norm(K_tim.data)
         norm_lev = np.linalg.norm(K_lev.data)
         
-        print(f"\nMatrix norms:")
+        print("\nMatrix norms:")
         print(f"  Euler-Bernoulli: {norm_eb:.6e}")
         print(f"  Timoshenko:      {norm_tim:.6e}")
         print(f"  Levinson:       {norm_lev:.6e}")

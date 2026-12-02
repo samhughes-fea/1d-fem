@@ -5,7 +5,7 @@ import pandas as pd
 import logging
 from pathlib import Path
 import time
-from scipy.sparse import csr_matrix, coo_matrix, lil_matrix, diags
+from scipy.sparse import csr_matrix, coo_matrix
 from typing import Sequence, Tuple, Optional, Union
 from onedfem.processing.static.results.containers.map_results import MapEntry
 
@@ -180,7 +180,6 @@ class ModifyGlobalSystem:
 
         maps_dir = self.job_results_dir.parent / "maps"
         maps_dir.mkdir(parents=True, exist_ok=True)
-        path = maps_dir / "02_modification_map.csv"
 
         rows = []
         for eid, global_dofs in enumerate(self.local_global_dof_map):
@@ -300,7 +299,6 @@ class ModifyGlobalSystem:
         if self.job_results_dir is None or self.K_mod is None:
             return
 
-        path = self.job_results_dir / "03_K_mod.csv"
         #df   = self._coo_to_dataframe(self.K_mod, value_label="K Value")
         #df.to_csv(path, index=False, float_format=FLOAT_FORMAT)
         #self.logger.info(f"💾 Modified stiffness matrix saved to: {path}")
@@ -309,7 +307,6 @@ class ModifyGlobalSystem:
         """Write F_mod to <primary_results>/F_mod.csv."""
         if self.job_results_dir is None or self.F_mod is None:
             return
-        path = self.job_results_dir / "04_F_mod.csv"
         #df   = pd.DataFrame({
             #"DOF":   list(range(self.F_mod.size)),   # python int
             #"F Value": self.F_mod                    # float64

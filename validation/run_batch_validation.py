@@ -95,8 +95,8 @@ def _check_outputs(job_names: list[str]) -> tuple[bool, list[str]]:
     has_csv = gci_tables.is_dir() and list(gci_tables.glob("*.csv"))
     if not has_png and not has_csv and job_names:
         missing.append(
-            f"comparison outputs (no .png in deformation_plots/ or section_forces_plots/, "
-            f"no .csv in grid_convergence_study/gci_tables/)"
+            "comparison outputs (no .png in deformation_plots/ or section_forces_plots/, "
+            "no .csv in grid_convergence_study/gci_tables/)"
         )
 
     return (len(missing) == 0, missing)

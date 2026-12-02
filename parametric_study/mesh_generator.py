@@ -1,7 +1,6 @@
 from pathlib import Path
 from typing import List, Tuple, Dict, Union
 import numpy as np
-import os
 import logging
 
 # Configure logging

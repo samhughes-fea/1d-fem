@@ -37,15 +37,15 @@ print()
 print("=== IMPROVEMENT ===")
 improvement = abs(data_new[61] / data_old[61])
 print(f"  Improvement factor: {improvement:.2f}x")
-print(f"  Expected:           ~9.4x")
+print("  Expected:           ~9.4x")
 print()
 print("=== VERIFICATION ===")
 error_percent = abs((abs(data_new[61]) - theoretical) / theoretical) * 100
 if error_percent < 5:
-    print(f"  SUCCESS: Tip deflection matches theoretical within 5%!")
+    print("  SUCCESS: Tip deflection matches theoretical within 5%!")
     print(f"    Error: {error_percent:.2f}%")
 elif error_percent < 10:
-    print(f"  GOOD: Tip deflection matches theoretical within 10%")
+    print("  GOOD: Tip deflection matches theoretical within 10%")
     print(f"    Error: {error_percent:.2f}%")
 else:
     print(f"  WARNING: Tip deflection error is {error_percent:.2f}%")

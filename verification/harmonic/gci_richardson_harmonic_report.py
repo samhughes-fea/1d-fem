@@ -138,7 +138,7 @@ def _run_report() -> None:
     def _fmt(v: float, d: int = 4) -> str:
         return f"{v:.{d}f}" if math.isfinite(v) else "N/A"
 
-    print(f"\n--- GCI / Richardson: harmonic peak amplitude ---")
+    print("\n--- GCI / Richardson: harmonic peak amplitude ---")
     print(f"  Grids: n={N_COARSE}, {N_MED}, {N_FINE}   R={R}   F_s={F_S}")
     print(f"  phi_coarse (n={N_COARSE}) = {amp_coarse:.6e} m/N")
     print(f"  phi_med    (n={N_MED})  = {amp_med:.6e} m/N")

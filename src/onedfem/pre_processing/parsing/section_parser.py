@@ -1,10 +1,8 @@
 # pre_processing\parsing\section_parser.py
 
-import os
 from typing import Dict, List
 import numpy as np
 import numpy.typing as npt
-import pandas as pd
 
 
 class SectionParser:
@@ -131,7 +129,7 @@ class SectionParser:
             self._assert_exact_subheader(subheader_line, self.expected_subheader_6)
         else:
             raise ValueError(
-                f"Sub-header must be 6, 8, 10, or 11 columns (case-insensitive)."
+                "Sub-header must be 6, 8, 10, or 11 columns (case-insensitive)."
             )
 
         n_cols = (11 if has_gamma else 10) if has_shear_centre else (8 if has_kappa_alpha else 6)

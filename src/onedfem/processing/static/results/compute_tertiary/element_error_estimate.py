@@ -31,7 +31,7 @@ ElementErrorEstimate, element_error_indicators.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import List, Optional, Sequence
+from typing import Optional, Sequence
 
 import numpy as np
 import numpy.typing as npt

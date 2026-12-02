@@ -1,7 +1,7 @@
 # processing\static\results\containers\map_results.py
 
 from dataclasses import dataclass
-from typing import List, Optional
+from typing import Optional
 import numpy as np
 
 # ─────────────────────────────────────────────────────────────

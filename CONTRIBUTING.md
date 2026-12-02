@@ -8,12 +8,13 @@ the PR number.
 
 ## Checks
 
-CI runs the same checks (`pytest.yml`). System package: `libgeos-dev`, for the
+CI runs the same checks (`pytest.yml`, jobs `lint` and `test`). System package: `libgeos-dev`, for the
 optional geometry kernel.
 
 ```bash
-pip install -r requirements-ci.txt && pip install -e .
-pip install -r requirements-sections.txt -r requirements-geometry.txt
+pip install -r requirements/lint.txt && ruff check .
+pip install -r requirements/ci.txt && pip install -e .
+pip install -r requirements/sections.txt -r requirements/geometry.txt
 FEM_FORMULATION_CACHE_STRICT_SHAPE=1 python -m pytest tests -q -n auto
 ```
 

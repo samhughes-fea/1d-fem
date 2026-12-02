@@ -47,7 +47,6 @@ from onedfem.post_processing.graphical_visualisers.resolution_plotting_utils imp
     INTERPOLANT_LINEWIDTH,
     NODAL_MARKER_SIZE,
     LEGEND_MARKER_SIZE,
-    LEGEND_MARKER_SIZE_SECONDARY,
 )
 
 
@@ -174,7 +173,7 @@ class VisualiseDeformation:
                 for elem_id in element_ids:
                     try:
                         # Get element node coordinates
-                        elem_node_coords = get_element_node_coords(
+                        get_element_node_coords(
                             elem_id, element_dictionary, grid_dictionary
                         )
                         

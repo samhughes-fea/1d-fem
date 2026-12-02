@@ -185,7 +185,7 @@ class VisualiseStress:
                 for elem_id in element_ids:
                     try:
                         # Get element node coordinates
-                        elem_node_coords = get_element_node_coords(
+                        get_element_node_coords(
                             elem_id, element_dictionary, grid_dictionary
                         )
                         

@@ -10,9 +10,6 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.shape_functions import ShapeFunctionOperator as EBShapeOp
-from onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.B_matrix import StrainDisplacementOperator as EBBOp
-from onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.D_matrix import MaterialStiffnessOperator as EBDOp
 
 from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.shape_functions import ShapeFunctionOperator as TimShapeOp
 from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.B_matrix import StrainDisplacementOperator as TimBOp
@@ -75,7 +72,7 @@ def verify_timoshenko():
     # gamma_xy = du_y/dx - theta_z
     # B[3, 1] should be du_y/dx term (dN_dxi[1,1] * dxi_dx)
     # B[3, 5] should be -theta_z term (-N[5,5])
-    print(f"\nShear strain gamma_xy terms:")
+    print("\nShear strain gamma_xy terms:")
     print(f"  B[3, 1] (du_y/dx) = {B[3, 1]:.6e}")
     print(f"  B[3, 5] (-theta_z) = {B[3, 5]:.6e}")
     
@@ -91,7 +88,7 @@ def verify_timoshenko():
     
     # Check bending uses rotation-based curvature
     # kappa_z = dtheta_z/dx (not d2u_y/dx2)
-    print(f"\nBending curvature kappa_z:")
+    print("\nBending curvature kappa_z:")
     print(f"  B[2, 5] (dtheta_z/dx) = {B[2, 5]:.6e}")
     
     if abs(B[2, 5]) > 1e-10:

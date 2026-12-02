@@ -6,7 +6,6 @@ consistent with the monomial convention and matches EB ShapeFunctionOperator for
 """
 
 import numpy as np
-import pytest
 
 from onedfem.pre_processing.element_library.utilities.shape_function_coefficient_evaluator import (
     evaluate_shape_functions_from_coefficients,

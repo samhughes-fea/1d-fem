@@ -12,6 +12,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the pinned linter
+        run: pip install -r requirements/lint.txt
+      - name: Lint (syntax errors and pyflakes)
+        run: ruff check .
+
   test:
     runs-on: ubuntu-latest
     strategy:
@@ -24,13 +36,13 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-          cache-dependency-path: requirements-*.txt
+          cache-dependency-path: requirements/*.txt
       - name: Install dependencies
-        run: pip install -r requirements-ci.txt && pip install -e .
+        run: pip install -r requirements/ci.txt && pip install -e .
       - name: Install GEOS, which the geometry kernel loads
         run: sudo apt-get update && sudo apt-get install -y libgeos-dev
       - name: Install the optional geometry kernel (the section provider comes with onedfem)
-        run: pip install -r requirements-sections.txt -r requirements-geometry.txt
+        run: pip install -r requirements/sections.txt -r requirements/geometry.txt
       - name: Run tests
         env:
           FEM_FORMULATION_CACHE_STRICT_SHAPE: "1"

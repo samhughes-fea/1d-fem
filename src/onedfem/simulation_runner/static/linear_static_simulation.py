@@ -265,7 +265,7 @@ class LinearStaticSimulationRunner:
 
         try:
             Ke_formatted, Fe_formatted = preparer.validate_and_format()
-        except Exception as exc:
+        except Exception:
             logger.error("❌ Local system preparation failed – see prepare_local_system.log for details")
             raise
 
@@ -297,7 +297,7 @@ class LinearStaticSimulationRunner:
 
         try:
             K_global, F_global, local_global_dof_map, assembly_map = assembler.assemble()
-        except Exception as exc:
+        except Exception:
             logger.error("❌ Assembly failed – see assembly.log for details")
             raise
 
@@ -448,7 +448,7 @@ class LinearStaticSimulationRunner:
             condensed_dofs, inactive_dofs, K_cond, F_cond, condensation_map = (
                 condenser.apply_condensation()
             )
-        except Exception as exc:                       # helper already logs detail
+        except Exception:                       # helper already logs detail
             logger.error("❌ Condensation failed – see condensation.log for details")
             raise                                       # propagate to caller
 

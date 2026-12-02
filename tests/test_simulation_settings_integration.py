@@ -10,7 +10,6 @@ type conversion, and case insensitivity.
 import os
 import tempfile
 import pytest
-from pathlib import Path
 
 from onedfem.pre_processing.parsing.simulation_settings_parser import parse_simulation_settings
 

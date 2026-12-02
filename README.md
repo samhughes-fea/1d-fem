@@ -33,7 +33,7 @@ pip install "onedfem[geometry] @ git+https://github.com/samhughes-fea/1d-fem"  #
 or, to run the examples, validation and tests, from a clone:
 
 ```bash
-pip install -r requirements-sections.txt -r requirements-geometry.txt
+pip install -r requirements/sections.txt -r requirements/geometry.txt
 pip install -e ".[test]"
 ```
 

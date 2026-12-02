@@ -3,7 +3,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 
-import os
 import glob
 
 def find_stiffness_files(job_dir):
@@ -62,11 +61,7 @@ def parse_stiffness_data(file_path):
 
     return np.array(matrix_entries)
 
-import os
-import numpy as np
 
-import os
-import numpy as np
 
 def write_stiffness_matrices(stiffness_matrices, output_dir):
     """

@@ -79,7 +79,6 @@ def newmark_integrate(
 
     for i in range(n_steps):
         dt_i = t_grid[i + 1] - t_grid[i]
-        t_half = t_grid[i] + 0.5 * dt_i
         F_next = F_func(t_grid[i + 1])
 
         a1 = 1.0 / (beta * dt_i * dt_i)

@@ -5,7 +5,6 @@ from scipy.sparse import coo_matrix, issparse
 from typing import List, Tuple, Union, Optional
 import logging
 from pathlib import Path
-import os
 
 
 class PrepareLocalSystem:

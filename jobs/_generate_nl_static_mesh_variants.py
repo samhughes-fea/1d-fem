@@ -86,7 +86,6 @@ def _element_txt(n: int) -> str:
 def _scale_section(base_section: str, n: int) -> str:
     """Re-generate section.txt with n rows by repeating the per-element property line."""
     lines = base_section.splitlines()
-    header_lines = [l for l in lines if l.startswith("[") or l.startswith("#")]
     # Extract the property columns from first data row (skip header lines)
     data_lines = [l for l in lines if l and not l.startswith("[") and not l.startswith("#")]
     if not data_lines:

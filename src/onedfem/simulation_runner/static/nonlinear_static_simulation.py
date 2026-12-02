@@ -46,7 +46,6 @@ from onedfem.processing.static.results.save_nonlinear_static_validation_summary 
 )
 from onedfem.processing.common.nonlinear_equilibrium import (
     NonlinearEquilibriumIterationRecord,
-    newton_condensed_residual_converged,
     solve_newton_equilibrium,
 )
 
@@ -308,7 +307,7 @@ class NonlinearStaticSimulationRunner:
 
         try:
             Ke_formatted, Fe_formatted = preparer.validate_and_format()
-        except Exception as exc:
+        except Exception:
             logger.error("❌ Local system preparation failed – see prepare_local_system.log for details")
             raise
 
@@ -363,7 +362,7 @@ class NonlinearStaticSimulationRunner:
 
         try:
             K_global, F_global, local_global_dof_map, assembly_map = assembler.assemble()
-        except Exception as exc:
+        except Exception:
             logger.error("❌ Assembly failed – see assembly.log for details")
             raise
 
@@ -498,7 +497,7 @@ class NonlinearStaticSimulationRunner:
 
         try:
             condensed_dofs, inactive_dofs, K_cond, F_cond, cond_map = condenser.apply_condensation()
-        except Exception as exc:
+        except Exception:
             logger.error("❌ Condensation failed – see condensation.log for details")
             raise
 

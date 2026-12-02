@@ -69,7 +69,6 @@ def trace_timoshenko_stiffness():
     print()
     
     # Initialize stiffness matrix
-    K_e = np.zeros((12, 12))
     
     # Trace for one Gauss point
     xi_g = 0.0

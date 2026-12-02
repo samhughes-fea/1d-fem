@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 
 import numpy as np
 import pytest
@@ -15,7 +14,7 @@ from anisotropic_section_model.thin_walled import ThinWalledSection, Wall, WallL
 from anisotropic_section_model.thin_walled.laminate import Ply, PlyMaterial
 from anisotropic_section_model.thin_walled.section_analysis import ThinWalledSectionAnalysis
 from tests.test_benscoter_beam_element import BS, fe_cantilever
-from tests.test_solid_section_analysis import CFRP, ORTHO, _i_section
+from tests.test_solid_section_analysis import ORTHO, _i_section
 
 E_AL, NU_AL = 70e9, 0.3
 G_AL = E_AL / (2 * (1 + NU_AL))

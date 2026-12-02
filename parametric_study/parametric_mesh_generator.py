@@ -2,7 +2,6 @@ from pathlib import Path
 from typing import Dict, List, Union
 import numpy as np
 import logging
-from mesh_generator import MeshGenerator
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 

@@ -5,7 +5,6 @@ Moved from pre_processing/element_library/euler_bernoulli/tests/ into fem_model/
 """
 
 import numpy as np
-import pytest
 
 
 def _compute_stiffness_einsum(weights, B_T_tensor, D, B_tensor, detJ):

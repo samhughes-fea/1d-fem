@@ -11,7 +11,7 @@ dedicated step after disassembly.
 """
 
 import numpy as np
-from typing import List, Optional
+from typing import List
 import logging
 
 logger = logging.getLogger(__name__)

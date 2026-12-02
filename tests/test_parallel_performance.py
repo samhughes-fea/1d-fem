@@ -8,10 +8,7 @@ and benchmarks for element operations.
 """
 
 import os
-import time
 import pytest
-import numpy as np
-from typing import List, Any
 
 # Note: These tests require actual element objects for full implementation.
 # Placeholder structure is provided for when element objects are available.
@@ -66,7 +63,6 @@ class TestParallelPerformance:
         This test verifies the threshold logic without requiring actual elements.
         """
         from onedfem.pre_processing.element_library.parallel_compute import (
-            compute_element_stiffness_parallel,
             DEFAULT_PARALLEL_THRESHOLD
         )
         
@@ -85,7 +81,6 @@ class TestParallelPerformance:
         This test verifies the threshold logic without requiring actual elements.
         """
         from onedfem.pre_processing.element_library.parallel_compute import (
-            compute_element_force_parallel,
             DEFAULT_PARALLEL_THRESHOLD
         )
         
@@ -98,8 +93,6 @@ class TestParallelPerformance:
     
     def test_auto_num_processes(self):
         """Test that 'auto' correctly resolves to os.cpu_count()."""
-        import os
-        from onedfem.pre_processing.element_library.parallel_compute import compute_element_stiffness_parallel
         
         # Create a list above threshold
         large_list = [None] * 100
@@ -140,10 +133,6 @@ class TestParallelPerformance:
         This test verifies that results maintain the same order as input,
         even when computed in parallel.
         """
-        from onedfem.pre_processing.element_library.parallel_compute import (
-            compute_element_stiffness_parallel,
-            compute_element_force_parallel
-        )
         
         # Create mock elements with indices
         # Note: Full test requires actual elements, but we can verify the structure

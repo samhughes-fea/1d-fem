@@ -30,7 +30,7 @@ def verify_timoshenko_stiffness_integration():
     A = 0.00131  # m^2
     kappa = 5.0 / 6.0
     
-    print(f"\nElement Properties:")
+    print("\nElement Properties:")
     print(f"  L = {L:.3f} m")
     print(f"  E = {E:.2e} Pa")
     print(f"  G = {G:.2e} Pa")
@@ -53,7 +53,7 @@ def verify_timoshenko_stiffness_integration():
     
     # Get D-matrix
     D = material_op.assembly_form()
-    print(f"\nD-Matrix:")
+    print("\nD-Matrix:")
     print(f"  D[2,2] (EI_z, bending): {D[2,2]:.6e} N*m^2")
     print(f"  D[3,3] (kappa*G*A, shear): {D[3,3]:.6e} N")
     print(f"  D[4,4] (kappa*G*A, shear): {D[4,4]:.6e} N")
@@ -61,20 +61,20 @@ def verify_timoshenko_stiffness_integration():
     # Expected values
     expected_EI_z = E * I_z
     expected_kappa_GA = kappa * G * A
-    print(f"\nExpected D-Matrix values:")
+    print("\nExpected D-Matrix values:")
     print(f"  D[2,2] should be: {expected_EI_z:.6e} N*m^2")
     print(f"  D[3,3] should be: {expected_kappa_GA:.6e} N")
     
     # Check D-matrix
     d_ok = True
     if abs(D[2,2] - expected_EI_z) > 1e-6 * expected_EI_z:
-        print(f"  [ERROR] D[2,2] mismatch!")
+        print("  [ERROR] D[2,2] mismatch!")
         d_ok = False
     if abs(D[3,3] - expected_kappa_GA) > 1e-6 * expected_kappa_GA:
-        print(f"  [ERROR] D[3,3] mismatch!")
+        print("  [ERROR] D[3,3] mismatch!")
         d_ok = False
     if D[3,3] < 1e-6:
-        print(f"  [ERROR] D[3,3] is essentially zero - shear stiffness missing!")
+        print("  [ERROR] D[3,3] is essentially zero - shear stiffness missing!")
         d_ok = False
     
     # Compute stiffness matrix using 3-point Gauss quadrature
@@ -89,7 +89,7 @@ def verify_timoshenko_stiffness_integration():
     
     Ke = np.zeros((12, 12))
     
-    print(f"\nIntegrating K^e = integral(B^T D B |J| dxi):")
+    print("\nIntegrating K^e = integral(B^T D B |J| dxi):")
     for g, (xi_g, w_g) in enumerate(zip(xi_gauss, weights)):
         # Get shape functions and B-matrix
         N, dN_dxi, d2N_dxi2 = shape_op.natural_coordinate_form(np.array([xi_g]))
@@ -108,7 +108,7 @@ def verify_timoshenko_stiffness_integration():
         print(f"    Ke_contrib[7, 7] (u_y2-u_y2): {Ke_contrib[7, 7]:.6e}")
         print(f"    Ke_contrib[11, 11] (theta_z2-theta_z2): {Ke_contrib[11, 11]:.6e}")
     
-    print(f"\nFinal Stiffness Matrix (selected terms):")
+    print("\nFinal Stiffness Matrix (selected terms):")
     print(f"  Ke[1, 1] (u_y1-u_y1): {Ke[1, 1]:.6e}")
     print(f"  Ke[1, 5] (u_y1-theta_z1): {Ke[1, 5]:.6e}")
     print(f"  Ke[5, 5] (theta_z1-theta_z1): {Ke[5, 5]:.6e}")
@@ -119,7 +119,7 @@ def verify_timoshenko_stiffness_integration():
     # For a cantilever, the tip deflection should be δ = PL^3/(3EI) + PL/(κGA)
     # The stiffness should relate to this
     
-    print(f"\n" + "=" * 70)
+    print("\n" + "=" * 70)
     if d_ok:
         print("[PASS] D-matrix values are correct")
     else:

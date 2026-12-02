@@ -188,7 +188,7 @@ class BaseLoggerOperator:
                 errors.append(str(e))
                 
         if errors:
-            raise LogWriteError(f"Failed flushes:\n- " + "\n- ".join(errors))
+            raise LogWriteError("Failed flushes:\n- " + "\n- ".join(errors))
         
     def emergency_flush(self):
         """Force write all buffers regardless of state"""
