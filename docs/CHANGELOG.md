@@ -6,8 +6,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
-- **Lint in CI with a pinned ruff.** A `lint` job runs `ruff check .` (syntax errors and pyflakes; `requirements/lint.txt` pins ruff 0.17.4, config in `pyproject.toml`). Unused imports, variables and placeholder-free f-strings are removed across `src`, `tests`, `examples`, `scripts` and `verification`. It found two bugs, both fixed: `create_distributed_mesh_variants.py` used `Path` without importing it, and `gci_richardson_eigen_report.py` printed an undefined `error_fine_vs_ref_pct`. Section types the provider supplies at run time are exempt from undefined-name checks in the files that annotate with them. `sandbox/` is not linted.
-- **Requirements files move to `requirements/`.** `requirements-ci.txt`, `requirements-sections.txt` and `requirements-geometry.txt` are now `requirements/ci.txt`, `requirements/sections.txt` and `requirements/geometry.txt`, next to the new `requirements/lint.txt`, where Dependabot already looks. Update local install commands.
+- **Lint in CI with a pinned ruff.** A `lint` job runs `ruff check .` (syntax errors and pyflakes; `requirements/lint.txt` pins ruff 0.17.4, config in `pyproject.toml`). Unused imports, variables and placeholder-free f-strings are removed across `src`, `tests`, `examples`, `scripts` and `verification`. It found two bugs, both fixed: `create_distributed_mesh_variants.py` used `Path` without importing it, and `gci_richardson_eigen_report.py` printed an undefined `error_fine_vs_ref_pct`. Section types the provider supplies at run time are exempt from undefined-name checks in the files that annotate with them. `sandbox/` is not linted (#93).
+- **Requirements files move to `requirements/`.** `requirements-ci.txt`, `requirements-sections.txt` and `requirements-geometry.txt` are now `requirements/ci.txt`, `requirements/sections.txt` and `requirements/geometry.txt`, next to the new `requirements/lint.txt`, where Dependabot already looks. Update local install commands (#93).
 
 ## [0.5.0] - 2026-11-25
 
