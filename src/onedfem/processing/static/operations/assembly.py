@@ -3,7 +3,6 @@ import pandas as pd
 from scipy.sparse import coo_matrix, csr_matrix
 from typing import List, Tuple, Optional
 import logging
-import os
 import time
 from functools import partial
 from pathlib import Path
@@ -327,8 +326,6 @@ class AssembleGlobalSystem:
         if not self.job_results_dir or self.K_global is None:
             return
 
-        K_path = self.job_results_dir / "01_K_global.csv"
-        K_coo  = self.K_global.tocoo()
 
         
         #df_K = self._coo_to_dataframe(K_coo, value_label="K Value")
@@ -340,7 +337,6 @@ class AssembleGlobalSystem:
         if not self.job_results_dir or self.F_global is None:
             return
 
-        F_path = self.job_results_dir / "02_F_global.csv"
 
         # Again, Python ints for DOF indices
         #df_F = pd.DataFrame({

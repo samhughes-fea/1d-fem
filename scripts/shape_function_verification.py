@@ -79,7 +79,7 @@ def verify_shape_functions():
     dN_dxi_test = dN_dxi_test[0]
     d2N_dxi2_test = d2N_dxi2_test[0]
     
-    print(f"At xi = 0.0:")
+    print("At xi = 0.0:")
     print(f"  N[1,1] (u_y1) = {N_test[1,1]:.6f}")
     print(f"  N[7,1] (u_y2) = {N_test[7,1]:.6f}")
     print(f"  N[5,5] (theta_z1) = {N_test[5,5]:.6f}")

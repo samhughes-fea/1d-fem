@@ -9,7 +9,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import pytest
 import scipy.sparse as sp
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent

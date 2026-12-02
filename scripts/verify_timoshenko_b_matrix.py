@@ -64,10 +64,10 @@ def verify_timoshenko_b_matrix():
         
         # Verify that B[3, 5] and B[3, 11] are negative (they represent -θ_z)
         if B[3, 5] >= 0:
-            print(f"  [WARNING] B[3, 5] should be negative (represents -theta_z1)")
+            print("  [WARNING] B[3, 5] should be negative (represents -theta_z1)")
             all_ok = False
         if B[3, 11] >= 0:
-            print(f"  [WARNING] B[3, 11] should be negative (represents -theta_z2)")
+            print("  [WARNING] B[3, 11] should be negative (represents -theta_z2)")
             all_ok = False
         
         # Check that shear terms are non-zero
@@ -75,7 +75,7 @@ def verify_timoshenko_b_matrix():
         print(f"  Shear row (B[3, :]) norm: {shear_row_norm:.6e}")
         
         if shear_row_norm < 1e-10:
-            print(f"  [ERROR] Shear terms are essentially zero!")
+            print("  [ERROR] Shear terms are essentially zero!")
             all_ok = False
         
         # Check coordinate transformation

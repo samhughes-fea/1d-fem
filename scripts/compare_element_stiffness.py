@@ -98,7 +98,7 @@ if __name__ == "__main__":
         print("Could not read stiffness matrix from log")
         sys.exit(1)
     
-    print(f"\nComputed Stiffness Matrix (from log):")
+    print("\nComputed Stiffness Matrix (from log):")
     print(f"  Ke[1, 1] (u_y1-u_y1): {Ke[1, 1]:.6e}")
     print(f"  Ke[1, 5] (u_y1-theta_z1): {Ke[1, 5]:.6e}")
     print(f"  Ke[5, 5] (theta_z1-theta_z1): {Ke[5, 5]:.6e}")
@@ -115,12 +115,12 @@ if __name__ == "__main__":
     
     K_bending, K_shear = analytical_timoshenko_stiffness_terms(E, I_z, L, G, A, kappa)
     
-    print(f"\nAnalytical Estimates:")
+    print("\nAnalytical Estimates:")
     print(f"  K_bending ~ 12*EI/L^3: {K_bending:.6e}")
     print(f"  K_shear ~ kappa*GA/L: {K_shear:.6e}")
     
     # Compare
-    print(f"\nComparison:")
+    print("\nComparison:")
     print(f"  Ke[1,1] / K_bending: {Ke[1, 1] / K_bending:.2f}x")
     print(f"  Ke[1,1] / K_shear: {Ke[1, 1] / K_shear:.2f}x")
     
@@ -129,5 +129,5 @@ if __name__ == "__main__":
     # The effective stiffness at tip is K_eff = P/δ
     # If K is too high, δ will be too small
     
-    print(f"\n" + "=" * 70)
+    print("\n" + "=" * 70)
 

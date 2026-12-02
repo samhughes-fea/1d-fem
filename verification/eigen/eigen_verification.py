@@ -93,9 +93,9 @@ def run_eigen_verification() -> None:
             fontsize=11,
         )
 
-        bars_fem = ax_freq.bar(x - width, fem_vals, width, label="FEM", color="#4F81BD")
-        bars_eb = ax_freq.bar(x, eb_vals, width, label="EB analytical", color="#C0504D")
-        bars_t = ax_freq.bar(x + width, t_vals, width, label="Timoshenko", color="#9BBB59")
+        ax_freq.bar(x - width, fem_vals, width, label="FEM", color="#4F81BD")
+        ax_freq.bar(x, eb_vals, width, label="EB analytical", color="#C0504D")
+        ax_freq.bar(x + width, t_vals, width, label="Timoshenko", color="#9BBB59")
         ax_freq.set_xlabel("Mode")
         ax_freq.set_ylabel("Frequency [Hz]")
         ax_freq.set_title("Frequency comparison")

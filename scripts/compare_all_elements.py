@@ -10,7 +10,6 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from scripts.analytical_benchmark import analytical_euler_bernoulli_stiffness
 from scripts.analytical_timoshenko_benchmark import analytical_timoshenko_tip_deflection
 from scripts.analytical_levinson_benchmark import analytical_levinson_tip_deflection
 
@@ -78,7 +77,7 @@ def compare_job(job_name, results_dir, element_type):
     computed_theta_z = U_df[U_df['Global DOF'] == tip_theta_z_dof]['Value'].values[0]
     
     # Analytical solutions based on element type
-    print(f"\nInput Parameters:")
+    print("\nInput Parameters:")
     print(f"  P = {P:.1f} N")
     print(f"  L = {L:.3f} m")
     print(f"  E = {E:.2e} Pa")
@@ -89,7 +88,7 @@ def compare_job(job_name, results_dir, element_type):
     if element_type == "EulerBernoulliBeamElement3D":
         analytical_u_y = analytical_cantilever_tip_deflection_eb(P, E, I_z, L)
         analytical_theta_z = analytical_cantilever_rotation(P, E, I_z, L)
-        print(f"\nAnalytical Solution (Euler-Bernoulli):")
+        print("\nAnalytical Solution (Euler-Bernoulli):")
         print(f"  delta = PL^3/(3EI) = {analytical_u_y*1000:.6f} mm")
         
     elif element_type == "TimoshenkoBeamElement3D":
@@ -98,7 +97,7 @@ def compare_job(job_name, results_dir, element_type):
             P, E, I_z, L, G, A, kappa
         )
         analytical_theta_z = analytical_cantilever_rotation(P, E, I_z, L)
-        print(f"\nAnalytical Solution (Timoshenko):")
+        print("\nAnalytical Solution (Timoshenko):")
         print(f"  Bending: PL^3/(3EI) = {delta_bending*1000:.6f} mm")
         print(f"  Shear:   PL/(kappa*G*A) = {delta_shear*1000:.6f} mm (kappa = {kappa:.4f})")
         print(f"  Total:   delta = {analytical_u_y*1000:.6f} mm")
@@ -108,25 +107,25 @@ def compare_job(job_name, results_dir, element_type):
             P, E, I_z, L, G, A
         )
         analytical_theta_z = analytical_cantilever_rotation(P, E, I_z, L)
-        print(f"\nAnalytical Solution (Levinson):")
+        print("\nAnalytical Solution (Levinson):")
         print(f"  Bending: PL^3/(3EI) = {delta_bending*1000:.6f} mm")
         print(f"  Shear:   PL/(G*A) = {delta_shear*1000:.6f} mm (no kappa)")
         print(f"  Total:   delta = {analytical_u_y*1000:.6f} mm")
     elif element_type in ("BarElement3D", "TrussElement3D"):
         # Sanity check only: no analytical comparison
-        print(f"\nBar/Truss job: sanity check only (no analytical comparison).")
-        print(f"\nFEM Results:")
+        print("\nBar/Truss job: sanity check only (no analytical comparison).")
+        print("\nFEM Results:")
         print(f"  Computed u_y:   {computed_u_y*1000:.6f} mm")
         print(f"  Computed theta_z: {computed_theta_z*180/np.pi:.6f} deg")
-        print(f"\n[PASS] OK (sanity): primary results loaded.")
+        print("\n[PASS] OK (sanity): primary results loaded.")
         print("=" * 70)
         return True, computed_u_y, None
 
-    print(f"\nFEM Results:")
+    print("\nFEM Results:")
     print(f"  Computed u_y:   {computed_u_y*1000:.6f} mm")
     print(f"  Computed theta_z:   {computed_theta_z*180/np.pi:.6f} deg")
     
-    print(f"\nComparison:")
+    print("\nComparison:")
     print(f"  u_y error:      {abs(computed_u_y - analytical_u_y)*1000:.6f} mm")
     print(f"  u_y relative:   {abs((computed_u_y - analytical_u_y) / analytical_u_y) * 100:.4f}%")
     print(f"  theta_z error:      {abs(computed_theta_z - analytical_theta_z)*180/np.pi:.6f} deg")
@@ -192,30 +191,30 @@ if __name__ == "__main__":
         tim = results['job_0001']
         lev = results['job_0002']
         
-        print(f"\nTip Deflection Results:")
-        print(f"  Euler-Bernoulli:")
+        print("\nTip Deflection Results:")
+        print("  Euler-Bernoulli:")
         print(f"    FEM:       {eb['computed']*1000:.6f} mm")
         print(f"    Analytical: {eb['analytical']*1000:.6f} mm")
         print(f"    Status:     {'[PASS]' if eb['success'] else '[FAIL]'}")
         
-        print(f"\n  Timoshenko:")
+        print("\n  Timoshenko:")
         print(f"    FEM:       {tim['computed']*1000:.6f} mm")
         print(f"    Analytical: {tim['analytical']*1000:.6f} mm")
         print(f"    Status:     {'[PASS]' if tim['success'] else '[FAIL]'}")
         
-        print(f"\n  Levinson:")
+        print("\n  Levinson:")
         print(f"    FEM:       {lev['computed']*1000:.6f} mm")
         print(f"    Analytical: {lev['analytical']*1000:.6f} mm")
         print(f"    Status:     {'[PASS]' if lev['success'] else '[FAIL]'}")
         
-        print(f"\nExpected Relationship (magnitude):")
-        print(f"  |Timoshenko| > |Levinson| > |Euler-Bernoulli|")
+        print("\nExpected Relationship (magnitude):")
+        print("  |Timoshenko| > |Levinson| > |Euler-Bernoulli|")
         print(f"  |{tim['analytical']*1000:.6f}| > |{lev['analytical']*1000:.6f}| > |{eb['analytical']*1000:.6f}|")
         
         if tim['computed'] < lev['computed'] < eb['computed']:
-            print(f"  FEM relationship: CORRECT")
+            print("  FEM relationship: CORRECT")
         else:
-            print(f"  FEM relationship: INCORRECT")
+            print("  FEM relationship: INCORRECT")
             print(f"    |{abs(tim['computed'])*1000:.6f}| vs |{abs(lev['computed'])*1000:.6f}| vs |{abs(eb['computed'])*1000:.6f}|")
     
     print("\n" + "=" * 70)

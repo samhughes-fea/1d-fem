@@ -33,7 +33,6 @@ from pathlib import Path
 from typing import Dict, Callable, Optional, Any
 
 import numpy as np
-import pandas as pd
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 from  scipy.sparse.linalg import LinearOperator
@@ -446,7 +445,6 @@ class SolveCondensedSystem:
     def _export_U_cond(self):
         if self.U_cond is None:
             return
-        path = self.job_results_dir / "07_U_cond.csv"
         #pd.DataFrame({"Condensed DOF": np.arange(self.U_cond.size, dtype=int),
                       #"U Value": self.U_cond}).to_csv(
             #path, index=False, float_format="%.17e")

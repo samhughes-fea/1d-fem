@@ -1,7 +1,7 @@
 # processing\static\results\containers\elemental_results.py
 
 from dataclasses import dataclass
-from typing import List, Optional
+from typing import Optional
 import numpy as np
 import scipy.sparse as sp
 

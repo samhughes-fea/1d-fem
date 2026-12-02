@@ -50,7 +50,6 @@ def configure_loggers() -> Tuple[logging.Logger, logging.Logger]:
     int_logger.addHandler(int_file_handler)
 
     console_handler = logging.StreamHandler()
-    console_formatter = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
     console_handler.setLevel(logging.INFO)
     int_logger.addHandler(console_handler)
 

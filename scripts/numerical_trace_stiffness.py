@@ -71,7 +71,7 @@ def trace_stiffness_computation():
     print(f"detJ = L/2 = {detJ:.6f} m")
     print(f"dxi_dx = 2/L = {dxi_dx:.6f}")
     print(f"d2xi_dx2 = 4/L^2 = {d2xi_dx2:.6e} (1/m^2)")
-    print(f"Note: d2xi_dx2 is actually (dxi/dx)^2, not d^2xi/dx^2")
+    print("Note: d2xi_dx2 is actually (dxi/dx)^2, not d^2xi/dx^2")
     print()
     
     # Initialize stiffness matrix
@@ -98,7 +98,7 @@ def trace_stiffness_computation():
         # Step 2: B-matrix
         B = strain_op.physical_coordinate_form(dN_dxi[np.newaxis, :, :], d2N_dxi2[np.newaxis, :, :])[0]
         
-        print(f"\nStep 2: B-Matrix (physical coordinates)")
+        print("\nStep 2: B-Matrix (physical coordinates)")
         print(f"  B[2,1] (kappa_z from u_y1) = d2N_dxi2[1,1] * d2xi_dx2 = {d2N_dxi2[1,1]:.6f} * {d2xi_dx2:.6e} = {B[2,1]:.6e}")
         print(f"  B[2,7] (kappa_z from u_y2) = d2N_dxi2[7,1] * d2xi_dx2 = {d2N_dxi2[7,1]:.6f} * {d2xi_dx2:.6e} = {B[2,7]:.6e}")
         print(f"  B[2,5] (kappa_z from theta_z1) = d2N_dxi2[5,5] * d2xi_dx2 = {d2N_dxi2[5,5]:.6f} * {d2xi_dx2:.6e} = {B[2,5]:.6e}")
@@ -108,7 +108,7 @@ def trace_stiffness_computation():
         BT_D = B.T @ D  # [12, 6]
         BT_D_B = BT_D @ B  # [12, 12]
         
-        print(f"\nStep 3: B^T @ D @ B (before integration factors)")
+        print("\nStep 3: B^T @ D @ B (before integration factors)")
         print(f"  (B^T @ D @ B)[1,1] = {BT_D_B[1,1]:.6e}")
         print(f"  (B^T @ D @ B)[1,5] = {BT_D_B[1,5]:.6e}")
         print(f"  (B^T @ D @ B)[5,5] = {BT_D_B[5,5]:.6e}")
@@ -116,7 +116,7 @@ def trace_stiffness_computation():
         # Step 4: Multiply by weight and detJ
         K_contrib = BT_D_B * w_g * detJ
         
-        print(f"\nStep 4: Contribution to K_e (multiply by weight and detJ)")
+        print("\nStep 4: Contribution to K_e (multiply by weight and detJ)")
         print(f"  weight = {w_g:.6f}")
         print(f"  detJ = {detJ:.6f} m")
         print(f"  K_contrib[1,1] = {K_contrib[1,1]:.6e}")

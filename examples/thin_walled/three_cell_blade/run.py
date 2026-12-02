@@ -26,7 +26,6 @@ from common import (  # noqa: E402
     Material,
     SectionSpec,
     bredt_multicell,
-    by_ply,
     build_analysis,
     contour,
     plot_deflection,

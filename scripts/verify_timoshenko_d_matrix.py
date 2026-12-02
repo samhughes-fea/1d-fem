@@ -5,7 +5,6 @@ CRITICAL ISSUE FOUND: Timoshenko D-matrix is currently identical to Euler-Bernou
 which means it does NOT include shear stiffness (κGA). This is incorrect for Timoshenko theory.
 """
 
-import numpy as np
 import sys
 from pathlib import Path
 

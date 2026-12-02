@@ -4,7 +4,6 @@ No imports from onedfem.processing.static; tests use small hand-built K, M.
 """
 
 import numpy as np
-import pytest
 from scipy.sparse import csr_matrix
 
 from onedfem.processing.eigen.assembly import assemble_global_matrices

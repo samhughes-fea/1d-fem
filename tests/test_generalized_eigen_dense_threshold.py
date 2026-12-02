@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
-from scipy.sparse import csr_matrix, eye
+from scipy.sparse import csr_matrix
 
 from onedfem.processing.spectral.operations.solve_generalized_eigenproblem import SolveGeneralizedEigenproblem
 

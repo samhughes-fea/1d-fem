@@ -15,7 +15,6 @@ from __future__ import annotations
 import csv
 import glob
 import math
-import re
 import sys
 from pathlib import Path
 from typing import Final

@@ -189,7 +189,6 @@ def run_deformation_comparison(scale: float = 1.0) -> None:
         ])
 
         x = x_fem
-        L = float(np.max(x))
 
         # Plot: FEM n128 vs Abaqus n500 (reference)
         fem_label, abaqus_label = _get_element_labels(job_input_name)

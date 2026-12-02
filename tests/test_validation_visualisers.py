@@ -21,7 +21,6 @@ def test_job_to_abaqus_script_generates_file_with_expected_content():
         _generate_script_content,
     )
     from validation.abaqus.config import (
-        ABAQUS_GENERATED_DIR,
         ABAQUS_RESULTS_DIR,
     )
 

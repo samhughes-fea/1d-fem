@@ -13,8 +13,8 @@ This repository's specifics:
 - The changelog is [docs/CHANGELOG.md](../CHANGELOG.md). The release PR renames
   its `## [Unreleased]` section `## [X.Y.Z] - YYYY-MM-DD`.
 - 1d-fem pins anisotropic-section-model (the default section provider) and, for
-  the geometry extra, the kernel by tag in `requirements-sections.txt` and
-  `requirements-geometry.txt` (and `pyproject.toml`): release those first and bump the pins.
+  the geometry extra, the kernel by tag in `requirements/sections.txt` and
+  `requirements/geometry.txt` (and `pyproject.toml`): release those first and bump the pins.
 - Releases v0.1.0 to v0.4.0 were tagged retrospectively by the old workflow's
   backfill mode; their code reports `__version__` 0.1.0. The shared workflow has
   no backfill mode, and none is needed now that every release is tagged.

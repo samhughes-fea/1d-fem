@@ -61,8 +61,7 @@ def expand_stiffness_matrix(reduced_Ke, full_size=12, dof_map_binary=None):
     active_mask = np.ix_(dof_map, dof_map)
     zero_mask_active = expanded_Ke[active_mask] == 0
     if np.any(zero_mask_active):
-        zero_positions = np.array(np.where(zero_mask_active)).T
-        logging.warning(f"⚠️ Zero stiffness found in active DOF submatrix")
+        logging.warning("⚠️ Zero stiffness found in active DOF submatrix")
         #logging.warning(f"Zero stiffness found in active DOF submatrix at positions: {zero_positions}")
     
     # New check: verify that inactive DOF rows and columns are entirely zero.
@@ -111,8 +110,7 @@ def expand_force_vector(reduced_Fe, full_size=12, dof_map_binary=None):
     # Check for unexpected zero values in the active DOFs.
     zero_mask_active = (expanded_Fe[dof_map] == 0)
     if np.any(zero_mask_active):
-        zero_positions = np.array(dof_map)[zero_mask_active]
-        logging.warning(f"⚠️ Unexpected zero force values found in active DOFs")
+        logging.warning("⚠️ Unexpected zero force values found in active DOFs")
         #logging.warning(f"⚠️ Unexpected zero force values found in active DOFs at indices: {zero_positions}")
     
     # New check: verify that entries for inactive DOFs are zero.
@@ -121,4 +119,4 @@ def expand_force_vector(reduced_Fe, full_size=12, dof_map_binary=None):
         if not np.isclose(expanded_Fe[idx], 0):
             logging.error(f"Value at index {idx} of expanded force vector is not zero for inactive DOF.")
     
-    return expanded_Fe
+    return expanded_Fe

@@ -6,11 +6,9 @@ Uses a tiny 1-element, 2-node job in a temp directory to keep runtime small.
 
 from __future__ import annotations
 
-import os
 import sys
 from pathlib import Path
 
-import pytest
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:

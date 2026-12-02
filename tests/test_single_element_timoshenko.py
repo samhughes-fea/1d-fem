@@ -34,7 +34,7 @@ def test_single_element_timoshenko():
     # Load
     P = -500.0  # N (point load at tip)
     
-    print(f"\nElement Properties:")
+    print("\nElement Properties:")
     print(f"  L = {L:.3f} m")
     print(f"  E = {E:.2e} Pa")
     print(f"  G = {G:.2e} Pa")
@@ -111,14 +111,14 @@ def test_single_element_timoshenko():
         force_obj = element.element_force_vector()
         Fe = force_obj.F_e
         
-        print(f"\nElement Stiffness Matrix (selected terms):")
+        print("\nElement Stiffness Matrix (selected terms):")
         print(f"  Ke[1, 1] (u_y1-u_y1): {Ke[1, 1]:.6e}")
         print(f"  Ke[1, 5] (u_y1-theta_z1): {Ke[1, 5]:.6e}")
         print(f"  Ke[5, 5] (theta_z1-theta_z1): {Ke[5, 5]:.6e}")
         print(f"  Ke[7, 7] (u_y2-u_y2): {Ke[7, 7]:.6e}")
         print(f"  Ke[11, 11] (theta_z2-theta_z2): {Ke[11, 11]:.6e}")
         
-        print(f"\nElement Force Vector:")
+        print("\nElement Force Vector:")
         print(f"  Fe[1] (node 1, u_y): {Fe[1]:.6f} N")
         print(f"  Fe[7] (node 2, u_y): {Fe[7]:.6f} N")
         
@@ -134,7 +134,7 @@ def test_single_element_timoshenko():
         # Solve: u_f = Ke_ff^(-1) * Fe_f
         u_f = np.linalg.solve(Ke_ff, Fe_f)
         
-        print(f"\nFree DOF Displacements:")
+        print("\nFree DOF Displacements:")
         print(f"  u[6] (node 1, u_x): {u_f[0]:.6e} m")
         print(f"  u[7] (node 1, u_y): {u_f[1]:.6e} m = {u_f[1]*1000:.6f} mm")
         print(f"  u[8] (node 1, u_z): {u_f[2]:.6e} m")
@@ -148,7 +148,7 @@ def test_single_element_timoshenko():
         )
         analytical_theta_z = (P * L**2) / (2 * E * I_z)  # Same as EB for rotation
         
-        print(f"\nAnalytical Solution:")
+        print("\nAnalytical Solution:")
         print(f"  u_y (total): {analytical_u_y*1000:.6f} mm")
         print(f"    Bending: {delta_bending*1000:.6f} mm")
         print(f"    Shear: {delta_shear*1000:.6f} mm")
@@ -158,7 +158,7 @@ def test_single_element_timoshenko():
         u_y_error = abs(u_f[1] - analytical_u_y) * 1000  # mm
         theta_z_error = abs(u_f[5] - analytical_theta_z) * 180 / np.pi  # deg
         
-        print(f"\nComparison:")
+        print("\nComparison:")
         print(f"  u_y error: {u_y_error:.6f} mm")
         print(f"  theta_z error: {theta_z_error:.6f} deg")
         
@@ -166,7 +166,7 @@ def test_single_element_timoshenko():
         u_y_match = u_y_error < tol
         theta_z_match = theta_z_error < 0.01  # 0.01 deg tolerance
         
-        print(f"\n" + "=" * 70)
+        print("\n" + "=" * 70)
         if u_y_match and theta_z_match:
             print("[PASS] Single element test passed")
             print("  Issue is likely in global assembly or solver")

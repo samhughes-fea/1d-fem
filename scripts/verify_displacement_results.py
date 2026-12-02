@@ -105,7 +105,7 @@ def verify_job_results(job_name, results_dir):
     load_line = lines[4].split()
     P = float(load_line[4])  # F_y is 5th column (index 4)
     
-    print(f"\nInput Parameters:")
+    print("\nInput Parameters:")
     print(f"  E = {E:.2e} Pa")
     print(f"  I_z = {I_z:.2e} m^4")
     print(f"  EI_z = {E * I_z:.2e} N*m^2")
@@ -158,7 +158,7 @@ def verify_job_results(job_name, results_dir):
     fixed_u_y = U_df[U_df['Global DOF'] == fixed_u_y_dof]['Value'].values[0]
     fixed_theta_z = U_df[U_df['Global DOF'] == fixed_theta_z_dof]['Value'].values[0]
     
-    print(f"\nBoundary Conditions (Node 0):")
+    print("\nBoundary Conditions (Node 0):")
     print(f"  DOF {fixed_u_y_dof} (u_y): {fixed_u_y:.2e} m (should be 0.0)")
     print(f"  DOF {fixed_theta_z_dof} (theta_z): {fixed_theta_z:.2e} rad (should be 0.0)")
     
@@ -172,8 +172,8 @@ def verify_job_results(job_name, results_dir):
     if u_y_ok and theta_z_ok and bc_ok:
         print("[PASS] All verifications passed!")
         print(f"  Tip deflection matches analytical within {tol*1000:.3f} mm")
-        print(f"  Tip rotation matches analytical")
-        print(f"  Boundary conditions correctly applied")
+        print("  Tip rotation matches analytical")
+        print("  Boundary conditions correctly applied")
         return True
     else:
         print("[FAIL] Some verifications failed:")
@@ -182,7 +182,7 @@ def verify_job_results(job_name, results_dir):
         if not theta_z_ok:
             print(f"  Tip rotation error: {abs(computed_theta_z - analytical_theta_z)*180/np.pi:.6f} deg")
         if not bc_ok:
-            print(f"  Boundary conditions not properly fixed")
+            print("  Boundary conditions not properly fixed")
         return False
 
 if __name__ == "__main__":

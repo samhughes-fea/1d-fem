@@ -3,7 +3,6 @@ Comprehensive validation tests for beam element formulations.
 Compares FEM results with analytical solutions for cantilever beams.
 """
 
-import numpy as np
 import sys
 from pathlib import Path
 
@@ -75,7 +74,7 @@ def test_timoshenko_tip_deflection():
         P, E, I_z, L, G, A, kappa
     )
     
-    print(f"\nAnalytical tip deflection:")
+    print("\nAnalytical tip deflection:")
     print(f"  Total: {delta_total*1000:.6f} mm")
     print(f"  Bending component: {delta_bending*1000:.6f} mm")
     print(f"  Shear component: {delta_shear*1000:.6f} mm")
@@ -88,7 +87,7 @@ def test_timoshenko_tip_deflection():
     expected_shear = (P * L) / (kappa * G * A)
     expected_total = expected_bending + expected_shear
     
-    print(f"\nExpected values:")
+    print("\nExpected values:")
     print(f"  Bending: {expected_bending*1000:.6f} mm")
     print(f"  Shear: {expected_shear*1000:.6f} mm")
     print(f"  Total: {expected_total*1000:.6f} mm")
@@ -122,7 +121,7 @@ def test_levinson_tip_deflection():
         P, E, I_z, L, G, A
     )
     
-    print(f"\nAnalytical tip deflection:")
+    print("\nAnalytical tip deflection:")
     print(f"  Total: {delta_total*1000:.6f} mm")
     print(f"  Bending component: {delta_bending*1000:.6f} mm")
     print(f"  Shear component: {delta_shear*1000:.6f} mm")
@@ -135,7 +134,7 @@ def test_levinson_tip_deflection():
     expected_shear = (P * L) / (G * A)  # No kappa for Levinson
     expected_total = expected_bending + expected_shear
     
-    print(f"\nExpected values:")
+    print("\nExpected values:")
     print(f"  Bending: {expected_bending*1000:.6f} mm")
     print(f"  Shear: {expected_shear*1000:.6f} mm")
     print(f"  Total: {expected_total*1000:.6f} mm")
@@ -183,7 +182,7 @@ def test_element_comparison():
     print(f"  Timoshenko:      {delta_tim*1000:.6f} mm (bending + shear with kappa)")
     print(f"  Levinson:        {delta_lev*1000:.6f} mm (bending + shear without kappa)")
     
-    print(f"\nShear contribution:")
+    print("\nShear contribution:")
     print(f"  Timoshenko: {(delta_tim_shear/delta_tim*100):.2f}%")
     print(f"  Levinson:   {(delta_lev_shear/delta_lev*100):.2f}%")
     

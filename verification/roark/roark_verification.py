@@ -168,7 +168,6 @@ def run_roark_verification(scale: float = 1.0) -> None:
             print(f"ERROR: x/U length mismatch job_{job_id:04d}")
             continue
         L = float(np.max(x))
-        a = a_frac * L
         load_type = "end" if a_frac >= 1.0 else ("mid" if a_frac >= 0.5 else "quarter")
 
         uy_fem = U[:, 1] * 1000 * scale  # mm

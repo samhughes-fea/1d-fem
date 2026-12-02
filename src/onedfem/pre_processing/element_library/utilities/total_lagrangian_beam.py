@@ -19,10 +19,10 @@ from dataclasses import dataclass
 from typing import Tuple
 
 import numpy as np
-
-from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.total_lagrangian.utilities.geometric_stiffness import (
+from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.total_lagrangian.utilities.geometric_stiffness import (  # noqa: F401  (re-exported by utilities/__init__.py)
     GeometricStiffnessOperator,
 )
+
 
 
 @dataclass(frozen=True)

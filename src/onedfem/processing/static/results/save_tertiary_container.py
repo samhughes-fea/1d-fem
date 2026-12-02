@@ -102,7 +102,7 @@ class SaveTertiaryResults:
         logger.info("\n" + "=" * 70)
         logger.info(f"✅ TERTIARY RESULTS SAVED ({saved_count} categories)")
         logger.info(f"   Location: {self.tertiary_dir}")
-        logger.info(f"   Note: Von Mises and shear stress in summary CSV")
+        logger.info("   Note: Von Mises and shear stress in summary CSV")
         logger.info("=" * 70)
 
     # Marker so readers can detect column order; legacy CSVs (no marker) were in formulation order

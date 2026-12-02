@@ -14,7 +14,6 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from scripts.analytical_benchmark import analytical_euler_bernoulli_stiffness
 from scripts.analytical_timoshenko_benchmark import analytical_timoshenko_tip_deflection
 from scripts.analytical_levinson_benchmark import analytical_levinson_tip_deflection
 
@@ -68,7 +67,7 @@ def verify_job_results(job_name, results_dir, element_type):
     load_line = lines[4].split()
     P = float(load_line[4])
     
-    print(f"\nInput Parameters:")
+    print("\nInput Parameters:")
     print(f"  E = {E:.2e} Pa")
     print(f"  G = {G:.2e} Pa")
     print(f"  I_z = {I_z:.2e} m^4")
@@ -153,7 +152,7 @@ def verify_job_results(job_name, results_dir, element_type):
     fixed_u_y = U_df[U_df['Global DOF'] == fixed_u_y_dof]['Value'].values[0]
     fixed_theta_z = U_df[U_df['Global DOF'] == fixed_theta_z_dof]['Value'].values[0]
     
-    print(f"\nBoundary Conditions (Node 0):")
+    print("\nBoundary Conditions (Node 0):")
     print(f"  DOF {fixed_u_y_dof} (u_y): {fixed_u_y:.2e} m (should be 0.0)")
     print(f"  DOF {fixed_theta_z_dof} (theta_z): {fixed_theta_z:.2e} rad (should be 0.0)")
     
@@ -167,8 +166,8 @@ def verify_job_results(job_name, results_dir, element_type):
     if u_y_ok and theta_z_ok and bc_ok:
         print("[PASS] All verifications passed!")
         print(f"  Tip deflection matches analytical within {tol*1000:.3f} mm")
-        print(f"  Tip rotation matches analytical")
-        print(f"  Boundary conditions correctly applied")
+        print("  Tip rotation matches analytical")
+        print("  Boundary conditions correctly applied")
         return True, computed_u_y, analytical_u_y
     else:
         print("[FAIL] Some verifications failed:")
@@ -177,7 +176,7 @@ def verify_job_results(job_name, results_dir, element_type):
         if not theta_z_ok:
             print(f"  Tip rotation error: {abs(computed_theta_z - analytical_theta_z)*180/np.pi:.6f} deg")
         if not bc_ok:
-            print(f"  Boundary conditions not properly fixed")
+            print("  Boundary conditions not properly fixed")
         return False, computed_u_y, analytical_u_y
 
 if __name__ == "__main__":
@@ -223,13 +222,13 @@ if __name__ == "__main__":
         tim = results['job_0001']['computed']
         lev = results['job_0002']['computed']
         
-        print(f"\nTip Deflection Comparison (all negative, showing magnitudes):")
+        print("\nTip Deflection Comparison (all negative, showing magnitudes):")
         print(f"  Euler-Bernoulli: {abs(eb)*1000:.6f} mm (bending only)")
         print(f"  Timoshenko:      {abs(tim)*1000:.6f} mm (bending + shear with kappa)")
         print(f"  Levinson:        {abs(lev)*1000:.6f} mm (bending + shear without kappa)")
         print()
-        print(f"Expected relationship: |Timoshenko| > |Levinson| > |Euler-Bernoulli|")
-        print(f"  (More negative = larger deflection)")
+        print("Expected relationship: |Timoshenko| > |Levinson| > |Euler-Bernoulli|")
+        print("  (More negative = larger deflection)")
         print()
         
         # Check relationship
@@ -243,7 +242,7 @@ if __name__ == "__main__":
             print(f"  EB:         {eb*1000:.6f} mm")
         
         print()
-        print(f"Shear contribution:")
+        print("Shear contribution:")
         print(f"  Timoshenko vs EB: {(tim - eb)*1000:.6f} mm ({(tim/eb - 1)*100:.2f}% increase)")
         print(f"  Levinson vs EB:   {(lev - eb)*1000:.6f} mm ({(lev/eb - 1)*100:.2f}% increase)")
         print(f"  Levinson vs Tim:  {(lev - tim)*1000:.6f} mm ({(lev/tim - 1)*100:.2f}% difference)")

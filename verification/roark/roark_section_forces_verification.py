@@ -215,7 +215,6 @@ def _gather_section_forces_from_gaussian(
         return None
     x_all = coords[:, 0]
     connectivity = element_dictionary.get("connectivity")
-    ids = element_dictionary.get("ids", np.arange(len(connectivity)))
     forces_nodal = np.zeros((n_nodes, 6))
     weight = np.zeros(n_nodes)
     for i, csv_path in enumerate(files):

@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import csv
 import os
-from typing import Iterable, List, Optional, Sequence
+from typing import List, Optional, Sequence
 
 import numpy as np
 

@@ -44,6 +44,34 @@ onedfem-run-jobs = "onedfem.workflow_orchestrator.run_job:main"
 [project.urls]
 Repository = "https://github.com/samhughes-fea/1d-fem"
 
+[tool.ruff]
+line-length = 120
+# sandbox/ holds unmaintained scratch scripts
+extend-exclude = ["sandbox"]
+
+[tool.ruff.lint]
+# syntax errors and pyflakes; the public API is re-exported from __init__.py
+select = ["E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/__init__.py" = ["F401"]
+"tests/**" = ["F841"]
+"examples/**" = ["F841", "E402"]
+# Section types (WallLaminate, ThinWalledSection, ...) come from the section
+# provider at run time; tests/test_repo_boundaries.py forbids a static import,
+# so string annotations and lazy __all__ re-exports name them undefined.
+"src/onedfem/interfaces/blade/solid_sections.py" = ["F822"]
+"src/onedfem/interfaces/blade/thin_walled_sections.py" = ["F822"]
+"src/onedfem/post_processing/failure/ply_failure.py" = ["F821"]
+"src/onedfem/post_processing/sensitivity/layup_sensitivity.py" = ["F821"]
+"src/onedfem/post_processing/thin_walled/element_recovery.py" = ["F821"]
+"src/onedfem/pre_processing/parsing/laminate_parser.py" = ["F821"]
+"src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py" = ["F821"]
+"src/onedfem/pre_processing/parsing/ply_strength_parser.py" = ["F821"]
+"src/onedfem/pre_processing/parsing/section_geometry_parser.py" = ["F821"]
+"src/onedfem/pre_processing/parsing/section_taper_parser.py" = ["F821"]
+"src/onedfem/pre_processing/section_job.py" = ["F821"]
+
 [tool.setuptools.dynamic]
 version = { attr = "onedfem.__version__" }
 

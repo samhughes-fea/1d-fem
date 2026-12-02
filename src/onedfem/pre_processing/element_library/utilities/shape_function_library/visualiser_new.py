@@ -53,12 +53,12 @@ def shape_functions(xi: np.ndarray, L: float = 1.0) -> tuple[np.ndarray, np.ndar
     dN4_dxi, dN10_dxi = dN2_dxi, dN8_dxi
     dN5_dxi, dN11_dxi = dN3_dxi, dN9_dxi
     d2N4_dxi2, d2N10_dxi2 = d2N2_dxi2, d2N8_dxi2
-    d2N5_dxi2, d2N11_dxi2 = d2N3_dxi2, d2N9_dxi2
+    _d2N5_dxi2, _d2N11_dxi2 = d2N3_dxi2, d2N9_dxi2
 
     # **4. Torsion Shape Functions (Linear Interpolation)**
     N6, N12 = N1, N7
     dN6_dxi, dN12_dxi = dN1_dxi, dN7_dxi
-    d2N6_dxi2, d2N12_dxi2 = d2N1_dxi2, d2N7_dxi2
+    _d2N6_dxi2, _d2N12_dxi2 = d2N1_dxi2, d2N7_dxi2
 
     # **5. Assemble Shape Function Matrices**
     N_matrix = np.zeros((g, 12, 6))

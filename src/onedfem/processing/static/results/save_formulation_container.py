@@ -3,7 +3,6 @@
 import numpy as np
 import pandas as pd
 from pathlib import Path
-from typing import List, Optional
 import logging
 from scipy.sparse import issparse
 
@@ -66,7 +65,7 @@ class SaveFormulationData:
 
         # Save element type mapping
         if self.element_objects:
-            logger.info(f"\n[1/5] Saving element type mapping...")
+            logger.info("\n[1/5] Saving element type mapping...")
             self._save_element_types()
 
         # Save element stiffness matrices
@@ -81,10 +80,10 @@ class SaveFormulationData:
 
         # Save Gauss point data (optional, can be large)
         if self.save_gauss_data and self.element_objects:
-            logger.info(f"\n[4/5] Saving Gauss point formulation data...")
+            logger.info("\n[4/5] Saving Gauss point formulation data...")
             self._save_gauss_point_data()
         else:
-            logger.info(f"\n[4/5] Skipping Gauss point data (save_gauss_data=False)")
+            logger.info("\n[4/5] Skipping Gauss point data (save_gauss_data=False)")
 
         # Save B2 shape function coefficients when present (one set per element)
         if self.element_objects:
@@ -92,7 +91,7 @@ class SaveFormulationData:
             if n_saved:
                 logger.info(f"\n[5/5] Saved B2 shape function coefficients for {n_saved} elements")
             else:
-                logger.info(f"\n[5/5] No B2 shape function coefficients to save")
+                logger.info("\n[5/5] No B2 shape function coefficients to save")
 
         logger.info("\n" + "=" * 70)
         logger.info("✅ FORMULATION DATA SAVED SUCCESSFULLY")

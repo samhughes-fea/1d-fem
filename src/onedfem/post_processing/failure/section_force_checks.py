@@ -29,9 +29,8 @@ from __future__ import annotations
 
 import csv
 import os
-from typing import Dict, List, Mapping, Optional, Sequence
+from typing import Dict, Mapping, Optional, Sequence
 
-import numpy as np
 
 from onedfem.sections import section_import
 

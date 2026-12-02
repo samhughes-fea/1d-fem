@@ -1,7 +1,7 @@
 # processing\static\results\compute_tertiary\section_force.py
 
 import numpy as np
-from typing import List, Optional
+from typing import List
 import logging
 
 logger = logging.getLogger(__name__)

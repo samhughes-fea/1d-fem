@@ -143,7 +143,7 @@ def _discover_fem_tip(case: str) -> tuple[float | None, int | None]:
         if n < best_n:
             continue
         # find csv inside this dir
-        csv_candidates = list(Path(d).glob(f"*_tip_load_history.csv"))
+        csv_candidates = list(Path(d).glob("*_tip_load_history.csv"))
         if not csv_candidates:
             continue
         try:

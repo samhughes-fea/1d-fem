@@ -23,7 +23,6 @@ from scipy.integrate import solve_bvp
 
 from tests.test_second_order import (
     E,
-    G,
     Beam,
     channel,
     end_moments,

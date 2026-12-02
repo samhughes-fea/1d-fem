@@ -16,7 +16,7 @@ python examples/blade_beam/run.py
 `python examples/blade_beam/run.py --replot` redraws the figures from the committed
 `summary.json` without solving.
 
-It needs implicit-geometry-kernel (`pip install -r requirements-geometry.txt`, Python 3.11 or later). It takes about 40
+It needs implicit-geometry-kernel (`pip install -r requirements/geometry.txt`, Python 3.11 or later). It takes about 40
 minutes, mostly writing wall stresses, and writes the figures and `summary.json` here.
 The shell results are committed in `data/shell_reference.json`. They come from
 `make_shell_reference.py`, which needs shell-fem and CalculiX:

@@ -53,7 +53,7 @@ Duplicate/canonical definitions for some load types also live under `jobs/bin`. 
 
 Minimal end-to-end inputs for canonical **`[Type] eigen`**, **`buckling`**, and **`harmonic`** live under **`jobs/job_smoke_eigen`**, **`jobs/job_smoke_buckling`**, and **`jobs/job_smoke_harmonic`** (linear Euler–Bernoulli beam, short mesh). **`tests/test_job_smoke_eigen_buckling_e2e.py`** covers eigen/buckling; **`tests/test_harmonic_frequency_response.py`** includes **`job_smoke_harmonic`** (`test_job_smoke_harmonic_process_job` asserts **`logs/primary_artifacts.json`**); **`tests/test_nonlinear_buckling_dispatch_mvp.py`** covers **`[Buckling] nonlinear_buckling`** dispatch to the MVP stub.
 
-To run the same checks locally from the repository root (after installing dependencies from **`requirements-ci.txt`** or your usual environment):
+To run the same checks locally from the repository root (after installing dependencies from **`requirements/ci.txt`** or your usual environment):
 
 ```bash
 python -m pytest tests/test_job_smoke_eigen_buckling_e2e.py tests/test_harmonic_frequency_response.py tests/test_nonlinear_buckling_dispatch_mvp.py -q

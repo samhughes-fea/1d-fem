@@ -32,7 +32,6 @@ from onedfem.pre_processing.element_library.dof_layout import mesh_dof_per_node
 from onedfem.pre_processing.parsing.point_load_parser import parse_point_load
 
 from validation.abaqus.config import (
-    JOBS_DIR,
     ABAQUS_GENERATED_DIR,
     ABAQUS_RESULTS_DIR,
     ELEMENT_TYPE_MAP,

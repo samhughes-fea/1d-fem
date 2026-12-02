@@ -81,7 +81,7 @@ def verify_load_application():
     tip_element = 9
     tip_local_dof = 7  # node 2 (second node), u_y
     
-    print(f"\nExpected Load:")
+    print("\nExpected Load:")
     print(f"  Point load: {expected_load} N at tip (node {tip_node}, x=2.0m)")
     print(f"  Global DOF: {tip_global_dof} (node {tip_node}, u_y)")
     print(f"  Element: {tip_element} (contains tip node)")
@@ -96,7 +96,7 @@ def verify_load_application():
     all_ok = True
     
     for job_name, element_type in jobs:
-        print(f"\n" + "-" * 70)
+        print("\n" + "-" * 70)
         print(f"{job_name} ({element_type})")
         print("-" * 70)
         
@@ -117,7 +117,7 @@ def verify_load_application():
             print(f"  Element {tip_element} force vector:")
             print(f"    Fe[{tip_local_dof}] (node 2, u_y): {Fe[tip_local_dof]:.6f} N")
             if abs(Fe[tip_local_dof] - expected_load) < 1e-6:
-                print(f"    [PASS] Element force vector correct")
+                print("    [PASS] Element force vector correct")
             else:
                 print(f"    [FAIL] Expected {expected_load} N, got {Fe[tip_local_dof]:.6f} N")
                 print(f"    Error: {abs(Fe[tip_local_dof] - expected_load):.6f} N")
@@ -126,20 +126,20 @@ def verify_load_application():
         # Check global force vector
         F_global = read_global_force_vector(results_dir)
         if F_global is None:
-            print(f"  [ERROR] Could not read global force vector")
+            print("  [ERROR] Could not read global force vector")
             all_ok = False
         else:
-            print(f"  Global force vector:")
+            print("  Global force vector:")
             print(f"    F_global[{tip_global_dof}] (node {tip_node}, u_y): {F_global[tip_global_dof]:.6f} N")
             if abs(F_global[tip_global_dof] - expected_load) < 1e-6:
-                print(f"    [PASS] Global force vector correct")
+                print("    [PASS] Global force vector correct")
             else:
                 print(f"    [FAIL] Expected {expected_load} N, got {F_global[tip_global_dof]:.6f} N")
                 print(f"    Error: {abs(F_global[tip_global_dof] - expected_load):.6f} N")
                 all_ok = False
     
     # Compare between element types
-    print(f"\n" + "-" * 70)
+    print("\n" + "-" * 70)
     print("COMPARISON BETWEEN ELEMENT TYPES")
     print("-" * 70)
     
@@ -166,9 +166,9 @@ def verify_load_application():
         print(f"    Levinson:       {lev_fe:.6f} N")
         
         if abs(eb_fe - tim_fe) < 1e-6 and abs(eb_fe - lev_fe) < 1e-6:
-            print(f"    [PASS] All element types have identical force vectors")
+            print("    [PASS] All element types have identical force vectors")
         else:
-            print(f"    [FAIL] Force vectors differ between element types")
+            print("    [FAIL] Force vectors differ between element types")
             all_ok = False
         
         eb_fg = results['EulerBernoulliBeamElement3D']['F_global']
@@ -181,9 +181,9 @@ def verify_load_application():
         print(f"    Levinson:       {lev_fg:.6f} N")
         
         if abs(eb_fg - tim_fg) < 1e-6 and abs(eb_fg - lev_fg) < 1e-6:
-            print(f"    [PASS] All element types have identical global force vectors")
+            print("    [PASS] All element types have identical global force vectors")
         else:
-            print(f"    [FAIL] Global force vectors differ between element types")
+            print("    [FAIL] Global force vectors differ between element types")
             all_ok = False
     
     print("\n" + "=" * 70)

@@ -1,14 +1,10 @@
 # processing/static/operations/reconstruction.py
 
-import os
 import logging
 import numpy as np
-import pandas as pd
 from pathlib import Path
-from typing import Optional, Tuple, Sequence
-import matplotlib.pyplot as plt
+from typing import Optional, Sequence
 import time
-from datetime import datetime
 from onedfem.processing.static.results.containers.map_results import MapEntry
 
 class ReconstructGlobalSystem:
@@ -198,7 +194,6 @@ class ReconstructGlobalSystem:
 
         maps_dir = self.job_results_dir.parent / "maps"
         maps_dir.mkdir(parents=True, exist_ok=True)
-        path = maps_dir / "04_reconstruction_map.csv"
 
         # ---------- fast, vectorised flag arrays over *all* global DOFs ----------
         all_dofs      = np.arange(self.total_dofs, dtype=np.int32)
@@ -261,7 +256,6 @@ class ReconstructGlobalSystem:
 
     def _save_results(self) -> None:
         """Write 08_U_global.csv in the same style as 07_U_cond.csv."""
-        path = self.job_results_dir / "08_U_global.csv"
         #pd.DataFrame({
             #"Global DOF":    np.arange(self.U_global.size, dtype=int),
             #"U Value": self.U_global

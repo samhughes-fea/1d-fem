@@ -135,7 +135,7 @@ def _run_report() -> None:
     def _fmt(v: float, d: int = 4) -> str:
         return f"{v:.{d}f}" if math.isfinite(v) else "N/A"
 
-    print(f"\n--- GCI / Richardson: buckling mode-1 load factor ---")
+    print("\n--- GCI / Richardson: buckling mode-1 load factor ---")
     print(f"  Grids: n={N_COARSE}, {N_MED}, {N_FINE}   R={R}   F_s={F_S}")
     print(f"  phi_coarse (n={N_COARSE}) = {lf_coarse:.6f}")
     print(f"  phi_med    (n={N_MED})  = {lf_med:.6f}")

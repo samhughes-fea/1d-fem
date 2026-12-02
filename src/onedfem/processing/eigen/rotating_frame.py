@@ -24,7 +24,7 @@ RotatingFrameResult, assemble_rotating_frame, rotating_frame_vibration, campbell
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import List, Optional, Sequence
+from typing import List, Sequence
 
 import numpy as np
 import numpy.typing as npt

@@ -1,6 +1,5 @@
 # processing\static\results\compute_tertiary\tertiary_results_orchestrator.py
 
-import numpy as np
 from pathlib import Path
 from typing import Optional
 import logging

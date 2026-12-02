@@ -11,7 +11,7 @@ import logging
 import multiprocessing
 import os
 import pickle
-from typing import List, Any, Callable, Optional
+from typing import List, Any, Optional
 import numpy as np
 
 # Configure module-level logger

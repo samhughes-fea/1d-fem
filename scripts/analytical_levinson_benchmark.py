@@ -7,7 +7,6 @@ delta = PL^3/(3EI) + PL/(G*A)
 Note: Levinson eliminates the need for shear correction factor kappa.
 """
 
-import numpy as np
 
 def analytical_levinson_tip_deflection(P, E, I_z, L, G, A):
     """

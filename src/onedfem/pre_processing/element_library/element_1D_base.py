@@ -8,7 +8,7 @@ import os
 from onedfem.pre_processing.element_library.base_logger_operator import BaseLoggerOperator
 from onedfem.pre_processing.element_library.section_curvature import with_curvature
 from onedfem.pre_processing.parsing.precurvature_parser import element_reference_strain_voigt
-from onedfem.sections import element_pretwist, section_import, to_element_section
+from onedfem.sections import element_pretwist, to_element_section
 
 # Configure module-level logger
 logger = logging.getLogger(__name__)

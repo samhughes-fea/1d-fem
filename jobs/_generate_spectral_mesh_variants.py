@@ -5,7 +5,6 @@ mirroring the static linear job_0000_n<N> convention.
 """
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 JOBS_DIR = Path(__file__).resolve().parent
