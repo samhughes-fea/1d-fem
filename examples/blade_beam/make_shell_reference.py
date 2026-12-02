@@ -7,9 +7,11 @@ regenerate it (about 15 minutes)::
 
     python examples/blade_beam/make_shell_reference.py
 
-The blade is meshed from the same IGK loft as the beams (``examples/iea15mw/segment.py``)
-with curved Quad8 FSDT shells on the walls' mid-surfaces, 40 elements along the span, and
-clamped at the root. Three analyses:
+The blade is the same IGK loft as the beams (``examples/iea15mw/segment.py``), meshed by
+the kernel itself: its curved shell mesh (``quadratic_shell_mesh``: 8-node quads with their
+mid-side nodes on the surface, spar caps stacked on the skin) read by shell-fem as FSDT
+shells (``BladeBuilder.from_shell_mesh``), 40 elements along the span, the tip left open
+(no tip closure, as the beams have none), and clamped at the root. Three analyses:
 
 - **static** (shell-fem's own solver): 10 kN flap and edge tip forces and a
   10 kN m torque through a rigid tip (RBE2 on the translations), for the tapered,
@@ -44,6 +46,7 @@ P_NONLINEAR = 1.8e6
 
 
 def build(prismatic: bool = False):
+    from implicit_geometry_kernel.mesh import quadratic_shell_mesh, shell_mesh
     from shell_fem import BladeBuilder, FSDTModel, Laminate, Ply
     from laminate_constitutive_model.laminate_materials import MaterialCard
     from laminate_constitutive_model.laminate_materials_3d import ElasticProperties3D, StrengthProperties3D
@@ -53,13 +56,15 @@ def build(prismatic: bool = False):
                              StrengthProperties3D(big, big, big, big, big), density=p["rho"])
              for n, p in S.DATA["materials"].items()}
     lams = {k: Laminate([Ply(cards[n], t, 0.0) for n, t in v]) for k, v in G.MODEL.laminae.items()}
-    return BladeBuilder.from_geometry(G.geometry(prismatic), n_span=N_SPAN,
-                                      element_size=0.03 * G.TIP["chord"]).build(lams, FSDTModel())
+    geo = G.geometry(prismatic)
+    zs = np.linspace(0.0, G.LENGTH, N_SPAN + 1)
+    mesh = quadratic_shell_mesh(shell_mesh(geo, h=0.03 * G.TIP["chord"], zs=list(zs)), geo)
+    # an open tip, as the beams have: the static cases close it with a rigid link
+    return BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build(lams, FSDTModel())
 
 
 def static(prismatic: bool = False) -> dict:
-    from shell_fem.laminate_connectors import add_reference_node, rigid_link
-    from shell_fem.laminate_solver_pipeline import BoundaryConditions, LoadCase, StructuralGlobalSolver
+    from shell_fem import BoundaryConditions, LoadCase, StructuralGlobalSolver, add_reference_node, rigid_link
 
     blade = build(prismatic)
     mesh = blade.mesh.copy()
@@ -73,9 +78,9 @@ def static(prismatic: bool = False) -> dict:
 
 
 def _ccx(mode: str, work: Path) -> dict:
-    from shell_fem.kernels.base import AnalysisModel
-    from shell_fem.kernels.calculix import CalculiXDeckWriter
-    from shell_fem.laminate_solver_pipeline import BoundaryConditions, LoadCase
+    from shell_fem import BoundaryConditions, LoadCase
+    from shell_fem.simulation_runner.backends.base import AnalysisModel
+    from shell_fem.simulation_runner.backends.calculix import CalculiXDeckWriter
 
     blade = build()
     bcs = BoundaryConditions().clamp(blade.nodes("root"))
@@ -98,6 +103,11 @@ def _ccx(mode: str, work: Path) -> dict:
     else:
         step = ("*STEP, NLGEOM, INC=400\n*STATIC\n0.05, 1.0, 1e-6, 0.05\n" + cloads +
                 "*NODE PRINT, NSET=TIPN, FREQUENCY=1\nU\n*END STEP\n")
+    if mode == "nonlinear":
+        # CalculiX's NLGEOM does not converge on offset composite shells (the stacked spar
+        # caps): it stalls in the first increment. The nonlinear run puts every stack on the
+        # skin mid-surface instead, which leaves out the caps' eccentricity.
+        head = re.sub(r", *OFFSET=[-+0-9.eE]+", "", head, flags=re.I)
     deck.path.write_text(head + step)
     r = subprocess.run(["ccx", "seg"], cwd=work, capture_output=True, text=True,
                        env=dict(os.environ, OMP_NUM_THREADS=str(os.cpu_count() or 1)))
@@ -133,6 +143,9 @@ def _ccx(mode: str, work: Path) -> dict:
         out["frequencies_hz"] = freqs
     else:
         out["P"] = P_NONLINEAR
+        out["note"] = "shell offsets removed (CalculiX NLGEOM does not converge with them)"
+        if r.returncode:
+            out["note"] += f"; CalculiX stopped converging at {100 * series[-1][0]:.0f} % of the load; the increments reached are kept" if series else "; CalculiX did not converge"
     return out
 
 

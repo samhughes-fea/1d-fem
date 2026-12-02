@@ -6,8 +6,10 @@ depend on, so the output, ``reference/shell_<index>.json``, is committed. To reg
     python validation/iea15mw_sections/make_shell_reference.py [index ...]
 
 Each station is lofted prismatic over 8 chords from the same IGK geometry the 1d-fem
-models cut (``examples/iea15mw/stations.py``) and meshed with curved Quad8 FSDT shells
-on the walls' mid-surfaces, 32 elements along the span. ``beam_section_properties``
+models cut (``examples/iea15mw/stations.py``) and meshed by the kernel itself: its curved
+shell mesh (``quadratic_shell_mesh``: 8-node quads with their mid-side nodes on the surface,
+spar caps stacked on the skin) read by shell-fem as FSDT shells
+(``BladeBuilder.from_shell_mesh``), 32 elements along the span, the tip left open. ``beam_section_properties``
 loads it as a cantilever through a rigid tip and measures the middle fifth. Its axes
 are x chordwise and y flapwise about the pitch axis, the same as the 1d-fem section's
 (y, z).
@@ -19,6 +21,8 @@ import json
 import os
 import sys
 import time
+
+import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -47,13 +51,16 @@ def shell_laminates(model):
 
 
 def run(index: int) -> dict:
-    from shell_fem import BladeBuilder, FSDTModel
-    from shell_fem.laminate_blade import beam_section_properties
+    from implicit_geometry_kernel.mesh import quadratic_shell_mesh, shell_mesh
+    from shell_fem import BladeBuilder, FSDTModel, beam_section_properties
 
     m = S.station_model(index)
     geo = S.geometry(index, length=LENGTH_CHORDS * m.chord)
     t0 = time.time()
-    blade = BladeBuilder.from_geometry(geo, n_span=N_SPAN, element_size=0.0315 * m.chord).build(shell_laminates(m), FSDTModel())
+    zs = np.linspace(0.0, LENGTH_CHORDS * m.chord, N_SPAN + 1)
+    mesh = quadratic_shell_mesh(shell_mesh(geo, h=0.0315 * m.chord, zs=list(zs)), geo)
+    # an open segment, as beam_section_properties assumes: it adds its own rigid tip
+    blade = BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build(shell_laminates(m), FSDTModel())
     p = beam_section_properties(blade)
     return {"index": index, "K4": p.stiffness.tolist(), "K6": p.stiffness_6x6.tolist(),
             "shear_centre": list(p.shear_centre), "tension_centre": list(p.tension_centre),

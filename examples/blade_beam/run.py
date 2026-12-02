@@ -214,6 +214,21 @@ def run_nonlinear(work, n, P: float) -> dict:
 N_COMPARED = 4   # beam modes compared; the shell's higher modes include panel modes
 
 
+def shell_linear_compliance(ref) -> float:
+    """The shell's linear flap tip compliance for the nonlinear comparison.
+
+    The static runs have the spar caps on their offsets; CalculiX's ``NLGEOM`` does not
+    converge with them, so the nonlinear shell has every stack on the skin mid-surface
+    (stiffer in flap) and is measured against its own first increment (5 % of the load),
+    the secant there being linear to well under 0.1 %.
+    """
+    nl = ref["nonlinear"]
+    if "offsets removed" in nl.get("note", "") and nl["tip_series"]:
+        first = nl["tip_series"][0]
+        return first[2] / (first[0] * nl["P"])
+    return ref["static"]["tip"]["flap"][1] / 1e4
+
+
 def compare(static, modal, nonlinear, ref) -> dict:
     s_ref = ref["static"]["tip"]
     out = {"static": {}, "static_prismatic": {}, "modal": {}, "nonlinear": {}}
@@ -241,7 +256,7 @@ def compare(static, modal, nonlinear, ref) -> dict:
     out["modal"]["shell_kinds"] = shell_kinds
     shell = {round(r[0], 4): r for r in ref["nonlinear"]["tip_series"]}
     lin = static[TW]["flap"][1] / 1e4      # beam flap compliance
-    lin_s = s_ref["flap"][1] / 1e4
+    lin_s = shell_linear_compliance(ref)
     for r in nonlinear["rows"]:
         frac = r[0]
         sh = shell.get(round(frac, 4))
@@ -250,7 +265,8 @@ def compare(static, modal, nonlinear, ref) -> dict:
                "beam_nonlinear_ratio": r[2] / (lin * P)}
         if sh is not None:
             row.update({"shell_flap": sh[2], "shell_shortening": sh[3], "shell_linear": lin_s * P,
-                        "shell_nonlinear_ratio": sh[2] / (lin_s * P), "flap_difference": r[2] / sh[2] - 1.0})
+                        "shell_nonlinear_ratio": sh[2] / (lin_s * P), "flap_difference": r[2] / sh[2] - 1.0,
+                        "nonlinear_ratio_difference": (r[2] / (lin * P)) / (sh[2] / (lin_s * P)) - 1.0})
         out["nonlinear"][f"{frac:.2f}"] = row
     return out
 
@@ -372,7 +388,7 @@ def figures(result, ref, out_dir):
     axd.set_xticks(range(1, 5), names_)
     axd.grid(axis="x", visible=False)
     axd.set(ylabel="beam against shell (%)")
-    fs.panel_title(axd, "First four modes, difference from the shell", "plane-section beams put torsion 7-11 % high")
+    fs.panel_title(axd, "First four modes, difference from the shell", "plane-section beams put torsion 7-12 % high")
     axd.legend(loc="upper left", fontsize=6.5)
     fig.tight_layout()
     fs.save(fig, os.path.join(out_dir, "modes.png"))
@@ -382,16 +398,15 @@ def figures(result, ref, out_dir):
     sh = np.array([r[:4] for r in ref["nonlinear"]["tip_series"]], dtype=float)
     P = ref["nonlinear"]["P"]
     lin = result["static"][TW]["flap"][1] / 1e4
-    lin_s = ref["static"]["tip"]["flap"][1] / 1e4
+    lin_s = shell_linear_compliance(ref)
     nl = np.array(result["nonlinear"]["rows"], dtype=float)
     ax = axes[0]
-    fs.reference(ax, sh[:, 0] * P / 1e6, sh[:, 2], label="CLM shell, CalculiX NLGEOM increments", ms=4)
-    fs.solves(ax, nl[:, 0] * P / 1e6, nl[:, 2], color=COLOURS[TW], label="corotational Timoshenko load steps")
-    f = np.linspace(0, 0.5, 2)
-    ax.plot(f * P / 1e6, lin * f * P, "--", color=COLOURS[TW], lw=0.8, label="linear Timoshenko (exactly linear in load)")
-    ax.plot(f * P / 1e6, lin_s * f * P, "--", color=COLOURS["shell"], lw=0.8, label="linear shell (exactly linear in load)")
-    ax.set(xlabel="flapwise tip force (MN)", ylabel="flap tip deflection (m)")
-    fs.panel_title(ax, "Tip deflection", "within 0.6 % of the shell along the path")
+    fs.reference(ax, sh[:, 0] * P / 1e6, sh[:, 2] / (lin_s * sh[:, 0] * P), label="shell, CalculiX NLGEOM increments", ms=4)
+    fs.solves(ax, nl[:, 0] * P / 1e6, nl[:, 2] / (lin * nl[:, 0] * P), color=COLOURS[TW],
+              label="corotational Timoshenko load steps")
+    ax.axhline(1.0, ls="--", color="0.5", lw=0.8, label="linear")
+    ax.set(xlabel="flapwise tip force (MN)", ylabel="flap tip deflection / linear")
+    fs.panel_title(ax, "Tip deflection over each model's linear value")
     ax.legend(loc="upper left")
     ax = axes[1]
     fs.reference(ax, sh[:, 2], -sh[:, 3], label="shell increments", ms=4)
