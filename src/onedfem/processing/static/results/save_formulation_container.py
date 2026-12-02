@@ -36,7 +36,7 @@ class SaveFormulationData:
     def __init__(
         self,
         formulation_cache = None,
-        save_dir: str | Path = None,
+        save_dir: str | Path | None = None,
         save_gauss_data: bool = False
     ):
         self.element_objects = formulation_cache.element_objects if formulation_cache else []

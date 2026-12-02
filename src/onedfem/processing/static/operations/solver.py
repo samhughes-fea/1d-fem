@@ -104,7 +104,7 @@ def _relative_residual_is_high(relative_residual: float) -> bool:
 
 
 def _build_ilu(A: sp.spmatrix, lg: logging.Logger, 
-               drop_tol: float = None, fill_factor: float = None) -> LinearOperator:
+               drop_tol: Optional[float] = None, fill_factor: Optional[float] = None) -> LinearOperator:
     """Zero-fill ILU with drop/fill from parameters or environment."""
     if drop_tol is None:
         drop_tol = _DEF_ILU_DROP

@@ -27,7 +27,7 @@ max-order Gauss points only.
 import numpy as np
 from onedfem.pre_processing.element_library.beam_load_interpolation import beam_field_interpolation
 from onedfem.pre_processing.element_library.linear.beam.second_order import GeometricStiffnessMixin, _linear_rows
-from typing import Tuple
+from typing import Tuple, Optional
 
 # Import Element1DBase class
 from onedfem.pre_processing.element_library.element_1D_base import Element1DBase
@@ -368,7 +368,7 @@ class LinearTimoshenkoBeamElement3D(GeometricStiffnessMixin, Element1DBase):
         """Shape functions and natural derivatives for Kᵉ assembly."""
         return self.shape_function_operator.natural_coordinate_form(xi)
 
-    def B_matrix(self, dN_dξ: np.ndarray, d2N_dξ2: np.ndarray, N: np.ndarray = None) -> np.ndarray:
+    def B_matrix(self, dN_dξ: np.ndarray, d2N_dξ2: np.ndarray, N: Optional[np.ndarray] = None) -> np.ndarray:
         """``B_tilde`` in natural ``xi``; element sums ``K_e += B.T @ D @ B * w_g * detJ`` (physical ``B``)."""
         return self.strain_displacement_operator.natural_coordinate_form(dN_dξ, d2N_dξ2, N)
 

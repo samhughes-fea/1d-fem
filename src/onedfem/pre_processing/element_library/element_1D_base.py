@@ -309,7 +309,7 @@ class Element1DBase(ABC):
 
     # Logging wrappers for BaseLoggingOperator interface ------------------------------
     
-    def log_matrix(self, category: str, matrix: np.ndarray, metadata: Dict = None):
+    def log_matrix(self, category: str, matrix: np.ndarray, metadata: Optional[Dict] = None):
         """Log numerical matrix with structural metadata.
 
         Parameters
@@ -412,7 +412,7 @@ class Element1DBase(ABC):
         dpn = int(self.dof_per_node)
         stride = int(getattr(self, "mesh_dof_per_node", dpn))
         n_std = min(dpn, 6)
-        dof_indices = []
+        dof_indices: list = []
         for nid in (n1, n2):
             start = int(nid) * stride
             dof_indices.extend(range(start, start + n_std))

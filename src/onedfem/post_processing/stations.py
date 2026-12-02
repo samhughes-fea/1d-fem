@@ -50,7 +50,7 @@ def _blocks(job_dir: str) -> Optional[dict]:
     path = os.path.join(job_dir, FILENAME)
     if not os.path.isfile(path):
         return None
-    out = {b: [] for b in BLOCKS}
+    out: dict = {b: [] for b in BLOCKS}
     out["seen"] = set()
     block = "[stress_station]"
     with open(path, encoding="utf-8") as f:

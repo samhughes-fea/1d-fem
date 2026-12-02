@@ -66,7 +66,7 @@ def _worker_mass(args):
 def _sequential_stiffness_compute(elements: List[Any]) -> np.ndarray:
     """Sequential fallback for stiffness computation."""
     logger.debug("Using sequential stiffness computation")
-    results = []
+    results: list = []
     for i, elem in enumerate(elements):
         try:
             if elem is None:
@@ -82,7 +82,7 @@ def _sequential_stiffness_compute(elements: List[Any]) -> np.ndarray:
 def _sequential_force_compute(elements: List[Any]) -> np.ndarray:
     """Sequential fallback for force computation."""
     logger.debug("Using sequential force computation")
-    results = []
+    results: list = []
     for i, elem in enumerate(elements):
         try:
             if elem is None:
@@ -98,7 +98,7 @@ def _sequential_force_compute(elements: List[Any]) -> np.ndarray:
 def _sequential_mass_compute(elements: List[Any]) -> np.ndarray:
     """Sequential fallback for mass computation."""
     logger.debug("Using sequential mass computation")
-    results = []
+    results: list = []
     for i, elem in enumerate(elements):
         try:
             if elem is None:

@@ -72,6 +72,117 @@ select = ["E9", "F"]
 "src/onedfem/pre_processing/parsing/section_taper_parser.py" = ["F821"]
 "src/onedfem/pre_processing/section_job.py" = ["F821"]
 
+[tool.mypy]
+# docs/conventions/TYPING.md: level 1 (annotated functions) with a baseline of
+# modules that do not pass yet; a module leaves the baseline once it passes.
+python_version = "3.12"
+files = ["src/onedfem"]
+ignore_missing_imports = true
+show_error_codes = true
+warn_unused_ignores = true
+
+# Read as Any, so the result does not depend on which versions are installed.
+[[tool.mypy.overrides]]
+module = [
+    "implicit_geometry_kernel", "implicit_geometry_kernel.*",
+    "anisotropic_section_model", "anisotropic_section_model.*",
+    "laminate_constitutive_model", "laminate_constitutive_model.*",
+]
+follow_imports = "skip"
+
+# Section types (WallLaminate, ThinWalledSection, ...) come from the section provider
+# at run time and tests/test_repo_boundaries.py forbids a static import, so their
+# string annotations name nothing mypy can see (the same files as ruff's F821/F822).
+[[tool.mypy.overrides]]
+module = [
+    "onedfem.interfaces.blade.blade_beam_job",
+    "onedfem.post_processing.failure.ply_failure",
+    "onedfem.post_processing.sensitivity.layup_sensitivity",
+    "onedfem.post_processing.thin_walled.element_recovery",
+    "onedfem.pre_processing.parsing.laminate_parser",
+    "onedfem.pre_processing.parsing.layup_sensitivity_parser",
+    "onedfem.pre_processing.parsing.ply_strength_parser",
+    "onedfem.pre_processing.parsing.section_geometry_parser",
+    "onedfem.pre_processing.parsing.section_taper_parser",
+    "onedfem.pre_processing.section_job",
+]
+disable_error_code = ["name-defined", "valid-type"]
+
+# Baseline: modules with errors when typechecking started (docs/conventions/TYPING.md).
+[[tool.mypy.overrides]]
+module = [
+    "onedfem.interfaces.blade.blade_beam_job",
+    "onedfem.post_processing.failure.ply_failure",
+    "onedfem.post_processing.failure.section_force_checks",
+    "onedfem.post_processing.graphical_visualisers.figure_style",
+    "onedfem.post_processing.graphical_visualisers.beam_field_sampling",
+    "onedfem.post_processing.graphical_visualisers.primary_visualisers.deformation.deformation_visualisation",
+    "onedfem.post_processing.graphical_visualisers.primary_visualisers.load.load_visualisation",
+    "onedfem.post_processing.graphical_visualisers.resolution_plotting_utils",
+    "onedfem.post_processing.graphical_visualisers.secondary_visualisers.energy_density.energy_density_visualisation",
+    "onedfem.post_processing.graphical_visualisers.secondary_visualisers.strain.strain_visualisation",
+    "onedfem.post_processing.graphical_visualisers.secondary_visualisers.stress.stress_tensor_visualisation",
+    "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.integrated_section_forces.integrated_section_forces_visualisation",
+    "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.mohrs_circle_3d.mohrs_circle_3d_visualisation",
+    "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.principal_stress.principal_stress_visualisation",
+    "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.section_forces.section_forces_visualisation",
+    "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.total_strain_energy.total_strain_energy_visualisation",
+    "onedfem.post_processing.sensitivity.layup_sensitivity",
+    "onedfem.post_processing.thin_walled.element_recovery",
+    "onedfem.pre_processing.element_library.base_logger_operator",
+    "onedfem.pre_processing.element_library.element_1D_base",
+    "onedfem.pre_processing.element_library.element_frame",
+    "onedfem.pre_processing.element_library.framed_element",
+    "onedfem.pre_processing.element_library.linear.bar.utilities.B_matrix",
+    "onedfem.pre_processing.element_library.linear.bar.utilities.shape_functions",
+    "onedfem.pre_processing.element_library.linear.beam.fosdt.benscoter.utilities.B_matrix",
+    "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.B_matrix",
+    "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.B_matrix",
+    "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.shape_functions",
+    "onedfem.pre_processing.element_library.linear.beam.second_order",
+    "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.linear_euler_bernoulli_3D",
+    "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.B_matrix",
+    "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.shape_functions",
+    "onedfem.pre_processing.element_library.linear.truss.utilities.B_matrix",
+    "onedfem.pre_processing.element_library.linear.truss.utilities.shape_functions",
+    "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities.current_chord",
+    "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_3D",
+    "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section",
+    "onedfem.pre_processing.element_library.utilities",
+    "onedfem.pre_processing.mesh_library.benchmark_generation",
+    "onedfem.pre_processing.mesh_library.job_generation",
+    "onedfem.pre_processing.mesh_library.reduced_blade_beam",
+    "onedfem.pre_processing.parsing.element_parser",
+    "onedfem.pre_processing.parsing.section_matrix_parser",
+    "onedfem.pre_processing.parsing.section_taper_parser",
+    "onedfem.pre_processing.parsing.wall_load_parser",
+    "onedfem.pre_processing.section_job",
+    "onedfem.processing.common.nonlinear_equilibrium",
+    "onedfem.processing.dynamic.assembly",
+    "onedfem.processing.eigen.rotating_frame",
+    "onedfem.processing.eigen.smallest_generalized_eigenpairs",
+    "onedfem.processing.harmonic.frequency_response",
+    "onedfem.processing.harmonic.operations.assemble_harmonic_load_vector",
+    "onedfem.processing.static.diagnostics.linear_static_diagnostic",
+    "onedfem.processing.static.diagnostics.runtime_monitor_telemetry",
+    "onedfem.processing.static.operations.assembly",
+    "onedfem.processing.static.operations.condensation",
+    "onedfem.processing.static.operations.modification",
+    "onedfem.processing.static.operations.reconstruction",
+    "onedfem.processing.static.operations.solver",
+    "onedfem.processing.static.results.compute_secondary.nodal_result_projector",
+    "onedfem.processing.static.results.compute_secondary.secondary_results_orchestrator",
+    "onedfem.processing.static.results.containers.formulation_results",
+    "onedfem.processing.static.results.save_formulation_container",
+    "onedfem.simulation_runner.buckling.nonlinear_buckling_simulation",
+    "onedfem.simulation_runner.harmonic.harmonic_simulation",
+    "onedfem.simulation_runner.spectral.vibration_buckling_backend",
+    "onedfem.simulation_runner.static.linear_static_simulation",
+    "onedfem.simulation_runner.static.nonlinear_static_simulation",
+    "onedfem.simulation_runner.transient.dynamic_simulation",
+]
+ignore_errors = true
+
 [tool.setuptools.dynamic]
 version = { attr = "onedfem.__version__" }
 
