@@ -125,7 +125,10 @@ def write_ply_failure(job_dir: str, job_results_dir: str, elements: Sequence, el
             if tw is None and so is None:
                 continue
             U_e = U[el.assemble_global_dof_indices()]
-            locs, ids, stresses, _where = [], [], [], []
+            locs: list = []
+            ids: list = []
+            stresses: list = []
+            _where: list = []
             try:
                 for g, xi in enumerate(_gauss_xi(element_objects[i])):
                     x = float(axis_point(el, xi)[0])

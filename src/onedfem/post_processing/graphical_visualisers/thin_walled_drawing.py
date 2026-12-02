@@ -172,7 +172,10 @@ def unrolled_field(ax, analysis, value_at: ValueAt, wall_order: Sequence[int], c
     starts = [0.0]
     for wid in wall_order:
         starts.append(starts[-1] + sec.length(sec.wall(wid)))
-    xs, vs, xg, vg = [], [], [], []
+    xs: list = []
+    vs: list = []
+    xg: list = []
+    vg: list = []
     for i, wid in enumerate(wall_order):
         for s_el in wall_samples(analysis, wid, per_element):
             xs.extend(starts[i] + s_el)

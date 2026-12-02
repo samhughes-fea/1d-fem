@@ -3,7 +3,7 @@
 # GAUSSIAN RESOLUTION
 
 import numpy as np
-from typing import List
+from typing import List, Optional
 
 class ComputeStrainEnergyDensity:
     """
@@ -20,7 +20,7 @@ class ComputeStrainEnergyDensity:
         - σ is the stress vector (can be precomputed or derived via D @ ε)
     """
 
-    def __init__(self, element, strains: List[np.ndarray], stresses: List[np.ndarray] = None):
+    def __init__(self, element, strains: List[np.ndarray], stresses: Optional[List[np.ndarray]] = None):
         self.element = element
         self.strains = strains
         self.stresses = stresses  # Optional — if not given, compute via D @ ε

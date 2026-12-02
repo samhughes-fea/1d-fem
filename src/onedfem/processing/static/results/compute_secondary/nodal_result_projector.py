@@ -159,7 +159,6 @@ class NodalResultProjector:
                 continue
             
             gauss_idx = self.elem_id_to_gauss_idx[elem_id]
-            self.elements[elem_id]
             
             # Get element node IDs
             node_ids = self._get_element_node_ids(elem_id)

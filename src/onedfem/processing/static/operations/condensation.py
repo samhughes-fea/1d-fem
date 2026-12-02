@@ -30,7 +30,7 @@ class CondenseModifiedSystem:
         self.inactive_dofs = None
         self.K_cond = None
         self.F_cond = None
-        self.mapping = {}
+        self.mapping: dict = {}
         self.adaptive_tol = base_tol
         self.logger = self._init_logging()
         self._validate_system()

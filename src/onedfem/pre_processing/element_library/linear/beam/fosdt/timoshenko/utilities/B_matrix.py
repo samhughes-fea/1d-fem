@@ -10,7 +10,7 @@ Voigt vector \\(\\boldsymbol{\\varepsilon} = [\\varepsilon_x,\\kappa_y,\\kappa_z
 """
 
 import numpy as np
-from typing import Tuple
+from typing import Tuple, Optional
 from dataclasses import dataclass
 
 @dataclass(frozen=True)
@@ -156,7 +156,7 @@ class StrainDisplacementOperator:
     def natural_coordinate_form(self,
                                 dN_dξ: np.ndarray,
                                 d2N_dξ2: np.ndarray,
-                                N: np.ndarray = None) -> np.ndarray:
+                                N: Optional[np.ndarray] = None) -> np.ndarray:
         """
         Construct strain-displacement matrix `B̃` in natural coordinates (ξ-space).
 
@@ -204,7 +204,7 @@ class StrainDisplacementOperator:
     def physical_coordinate_form(self,
                                  dN_dξ: np.ndarray,
                                  d2N_dξ2: np.ndarray,
-                                 N: np.ndarray = None) -> np.ndarray:
+                                 N: Optional[np.ndarray] = None) -> np.ndarray:
         """
         Construct strain-displacement matrix `B` in physical coordinates (x-space).
 

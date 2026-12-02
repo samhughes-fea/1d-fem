@@ -3,6 +3,7 @@
 import importlib
 import logging
 import multiprocessing
+import pickle
 import os
 from typing import Any, Dict, List, Optional, TYPE_CHECKING
 
@@ -560,7 +561,7 @@ class ElementFactory:
             self.logger.info("Parallel element instantiation completed successfully")
             return elements
             
-        except (multiprocessing.PicklingError, AttributeError, TypeError) as e:
+        except (pickle.PicklingError, AttributeError, TypeError) as e:
             raise RuntimeError(f"Parallel instantiation failed: {e}") from e
     
     # .................................................................. #

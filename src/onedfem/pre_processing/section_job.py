@@ -391,7 +391,7 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
         if not_thin:
             raise ValueError(f"wall_load.txt loads elements without a thin-walled section: {not_thin}")
         modes_cache = {}
-        per_load = []
+        per_load: list = []
         for e in ids:
             if e not in loads:
                 per_load.append(None)

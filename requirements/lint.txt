@@ -1,2 +1,3 @@
 # The linter CI runs (ruff check .); pinned so local and CI results match.
 ruff==0.17.4
+mypy==2.4.1
