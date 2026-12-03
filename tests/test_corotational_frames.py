@@ -215,9 +215,7 @@ def test_45_degree_bend_follows_the_reference_path(monkeypatch):
     """Bathe and Bolourchi's 45 degree bend (R = 100, unit square section, nu = 0) under an
     out-of-plane tip force with P R^2 / EI = 7.2: tip at (47.23, 15.79, 53.37) (Simo and
     Vu-Quoc 1986). Sixteen precurved elements, within 0.3 % of R."""
-    import tests.test_element_frames as frames
-
-    monkeypatch.setattr(frames, "G", E / 2.0)
+    monkeypatch.setattr("tests.test_element_frames.G", E / 2.0)
     Rc, n = 100.0, 16
     th = np.linspace(0.0, np.pi / 4, n + 1)
     pts = np.column_stack([Rc * np.sin(th), Rc * (1 - np.cos(th)), np.zeros(n + 1)])
