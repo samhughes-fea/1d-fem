@@ -104,8 +104,8 @@ def parse_section_mesh_2d_block(filepath: str) -> Dict[int, Tuple[int, int]]:
 
 def parse_section_geometry_file(
     filepath: str, laminate_ids: Optional[Iterable[int]] = None
-) -> Dict[int, ThinWalledSection]:
-    """Read ``section_geometry.txt`` and return ``{section_id: ThinWalledSection}``.
+) -> Dict[int, MidlineGeometry]:
+    """Read ``section_geometry.txt`` and return ``{section_id: MidlineGeometry}``.
 
     Parameters
     ----------
@@ -113,7 +113,7 @@ def parse_section_geometry_file(
     laminate_ids : iterable of int, optional
         Known laminate ids (from ``laminate.txt``); walls naming others are rejected.
     """
-    ThinWalledSection, Wall = section_import("thin_walled.thin_walled_geometry", "ThinWalledSection", "Wall")
+    MidlineGeometry, MidlineWall = section_import("thin_walled.thin_walled_geometry", "MidlineGeometry", "MidlineWall")
     blocks = split_blocks(preprocess_lines(filepath), HEADERS)
     for h in (POINT_HEADER, WALL_HEADER):
         if h not in blocks:
@@ -143,7 +143,7 @@ def parse_section_geometry_file(
         if len(parts) != 5:
             raise ValueError(f"Malformed [Section_Wall] row (expected 5 columns): {ln!r}")
         sid, wid, a, b, lid = (to_int(t, "integer field", ln) for t in parts)
-        walls.setdefault(sid, []).append(Wall(wall_id=wid, start=a, end=b, laminate_id=lid))
+        walls.setdefault(sid, []).append(MidlineWall(wall_id=wid, start=a, end=b, laminate_id=lid))
 
     missing_walls = sorted(set(points) - set(walls))
     if missing_walls:
@@ -154,14 +154,14 @@ def parse_section_geometry_file(
 
     lam = None if laminate_ids is None else list(laminate_ids)
     return {
-        sid: ThinWalledSection(points[sid], walls[sid], laminate_ids=lam, section_id=sid)
+        sid: MidlineGeometry(points[sid], walls[sid], laminate_ids=lam, section_id=sid)
         for sid in sorted(points)
     }
 
 
-def format_section_geometry(sections: Dict[int, ThinWalledSection], n_sub: Optional[Dict[int, int]] = None,
+def format_section_geometry(sections: Dict[int, MidlineGeometry], n_sub: Optional[Dict[int, int]] = None,
                             mesh_2d: Optional[Dict[int, Tuple[int, int]]] = None) -> str:
-    """Text of a ``section_geometry.txt`` for ``{section_id: ThinWalledSection}``.
+    """Text of a ``section_geometry.txt`` for ``{section_id: MidlineGeometry}``.
 
     ``n_sub`` (``{section_id: n_sub}``) adds a ``[Section_Mesh]`` block and ``mesh_2d``
     (``{section_id: (elements_along, rows_per_ply)}``) a ``[Section_Mesh_2D]`` block.

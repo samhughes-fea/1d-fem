@@ -14,9 +14,9 @@ from onedfem.sections import to_element_section
 from onedfem.pre_processing.element_library.dof_layout import mesh_dof_per_node
 from anisotropic_section_model.section_analysis import SectionAnalysis
 from anisotropic_section_model.thin_walled import (
-    ThinWalledSection,
+    MidlineGeometry,
     ThinWalledSectionAnalysis,
-    Wall,
+    MidlineWall,
     WallLaminate,
 )
 from anisotropic_section_model.thin_walled.cross_section_modes import CrossSectionModes
@@ -33,15 +33,15 @@ def iso(t, rho=0.0):
 
 def box(b=0.3, h=0.3, t=2e-3, rho=0.0, n_sub=1):
     pts = {1: (-b / 2, -h / 2), 2: (b / 2, -h / 2), 3: (b / 2, h / 2), 4: (-b / 2, h / 2)}
-    walls = [Wall(1, 1, 2, 1), Wall(2, 2, 3, 1), Wall(3, 3, 4, 1), Wall(4, 4, 1, 1)]
-    return ThinWalledSectionAnalysis(ThinWalledSection(pts, walls), {1: iso(t, rho)}, n_sub=n_sub)
+    walls = [MidlineWall(1, 1, 2, 1), MidlineWall(2, 2, 3, 1), MidlineWall(3, 3, 4, 1), MidlineWall(4, 4, 1, 1)]
+    return ThinWalledSectionAnalysis(MidlineGeometry(pts, walls), {1: iso(t, rho)}, n_sub=n_sub)
 
 
 def i_beam(b=0.2, h=0.3, t=2e-3, rho=0.0, n_sub=1):
     pts = {1: (-b / 2, h / 2), 2: (0, h / 2), 3: (b / 2, h / 2),
            4: (-b / 2, -h / 2), 5: (0, -h / 2), 6: (b / 2, -h / 2)}
-    walls = [Wall(1, 1, 2, 1), Wall(2, 2, 3, 1), Wall(3, 4, 5, 1), Wall(4, 5, 6, 1), Wall(5, 5, 2, 1)]
-    return ThinWalledSectionAnalysis(ThinWalledSection(pts, walls), {1: iso(t, rho)}, n_sub=n_sub)
+    walls = [MidlineWall(1, 1, 2, 1), MidlineWall(2, 2, 3, 1), MidlineWall(3, 4, 5, 1), MidlineWall(4, 5, 6, 1), MidlineWall(5, 5, 2, 1)]
+    return ThinWalledSectionAnalysis(MidlineGeometry(pts, walls), {1: iso(t, rho)}, n_sub=n_sub)
 
 
 # --------------------------------------------------------------------------- #

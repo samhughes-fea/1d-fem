@@ -5,7 +5,7 @@ import pytest
 
 from onedfem.pre_processing.parsing.laminate_parser import parse_laminate_file
 from onedfem.pre_processing.parsing.section_geometry_parser import parse_section_geometry_file
-from anisotropic_section_model.thin_walled import ThinWalledSection, Wall, WallLaminate
+from anisotropic_section_model.thin_walled import MidlineGeometry, MidlineWall, WallLaminate
 
 
 def box(n_webs_inside=0):
@@ -17,17 +17,17 @@ def box(n_webs_inside=0):
         pts[2 * i + 2] = (x, 0.2)
     wid = 1
     for i in range(len(xs) - 1):
-        walls.append(Wall(wid, 2 * i + 1, 2 * i + 3, 1)); wid += 1
-        walls.append(Wall(wid, 2 * i + 4, 2 * i + 2, 1)); wid += 1
+        walls.append(MidlineWall(wid, 2 * i + 1, 2 * i + 3, 1)); wid += 1
+        walls.append(MidlineWall(wid, 2 * i + 4, 2 * i + 2, 1)); wid += 1
     for i in range(len(xs)):
-        walls.append(Wall(wid, 2 * i + 1, 2 * i + 2, 1)); wid += 1
-    return ThinWalledSection(pts, walls)
+        walls.append(MidlineWall(wid, 2 * i + 1, 2 * i + 2, 1)); wid += 1
+    return MidlineGeometry(pts, walls)
 
 
 def test_cell_counts():
-    channel = ThinWalledSection(
+    channel = MidlineGeometry(
         {1: (0.1, 0.0), 2: (0.0, 0.0), 3: (0.0, 0.2), 4: (0.1, 0.2)},
-        [Wall(1, 1, 2, 1), Wall(2, 2, 3, 1), Wall(3, 3, 4, 1)],
+        [MidlineWall(1, 1, 2, 1), MidlineWall(2, 2, 3, 1), MidlineWall(3, 3, 4, 1)],
     )
     assert channel.n_cells == 0 and not channel.is_closed
     assert box().n_cells == 1
@@ -36,7 +36,7 @@ def test_cell_counts():
 
 
 def test_tangent_and_normal():
-    sec = ThinWalledSection({1: (0.0, 0.0), 2: (3.0, 4.0)}, [Wall(7, 1, 2, 1)])
+    sec = MidlineGeometry({1: (0.0, 0.0), 2: (3.0, 4.0)}, [MidlineWall(7, 1, 2, 1)])
     w = sec.wall(7)
     assert sec.length(w) == pytest.approx(5.0)
     np.testing.assert_allclose(sec.tangent(w), [0.6, 0.8])
@@ -46,23 +46,23 @@ def test_tangent_and_normal():
 @pytest.mark.parametrize(
     "points, walls, msg",
     [
-        ({1: (0, 0), 2: (1, 0)}, [Wall(1, 1, 3, 1)], "unknown point"),
-        ({1: (0, 0), 2: (0, 0)}, [Wall(1, 1, 2, 1)], "zero length"),
-        ({1: (0, 0), 2: (1, 0)}, [Wall(1, 1, 1, 1)], "starts and ends"),
-        ({1: (0, 0), 2: (1, 0)}, [Wall(1, 1, 2, 1), Wall(1, 2, 1, 1)], "duplicate wall_id"),
-        ({1: (0, 0), 2: (1, 0)}, [Wall(1, 1, 2, 1), Wall(2, 2, 1, 1)], "more than one wall"),
-        ({1: (0, 0), 2: (1, 0), 3: (2, 0)}, [Wall(1, 1, 2, 1)], "not on any wall"),
+        ({1: (0, 0), 2: (1, 0)}, [MidlineWall(1, 1, 3, 1)], "unknown point"),
+        ({1: (0, 0), 2: (0, 0)}, [MidlineWall(1, 1, 2, 1)], "zero length"),
+        ({1: (0, 0), 2: (1, 0)}, [MidlineWall(1, 1, 1, 1)], "starts and ends"),
+        ({1: (0, 0), 2: (1, 0)}, [MidlineWall(1, 1, 2, 1), MidlineWall(1, 2, 1, 1)], "duplicate wall_id"),
+        ({1: (0, 0), 2: (1, 0)}, [MidlineWall(1, 1, 2, 1), MidlineWall(2, 2, 1, 1)], "more than one wall"),
+        ({1: (0, 0), 2: (1, 0), 3: (2, 0)}, [MidlineWall(1, 1, 2, 1)], "not on any wall"),
         ({1: (0, 0), 2: (1, 0)}, [], "at least one wall"),
     ],
 )
 def test_geometry_errors(points, walls, msg):
     with pytest.raises(ValueError, match=msg):
-        ThinWalledSection(points, walls)
+        MidlineGeometry(points, walls)
 
 
 def test_unknown_laminate_rejected():
     with pytest.raises(ValueError, match="unknown laminate"):
-        ThinWalledSection({1: (0, 0), 2: (1, 0)}, [Wall(1, 1, 2, 5)], laminate_ids=[1, 2])
+        MidlineGeometry({1: (0, 0), 2: (1, 0)}, [MidlineWall(1, 1, 2, 5)], laminate_ids=[1, 2])
 
 
 LAMINATE_TXT = """# test laminates

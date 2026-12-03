@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
+- **Section contract 2.2 (anisotropic-section-model 0.9.0).** ASM's thin-walled mid-line geometry is `thin_walled.MidlineGeometry` with walls `MidlineWall`; their old names `ThinWalledSection` and `Wall` clashed with ASM's top-level section class and are deprecated there. 1d-fem imports the new names (`onedfem.sections.PROVIDER_MODULES`, the `section_geometry.txt` parser, blade jobs, tests and the thin-walled examples) and needs contract 2.2. No result changes. `SectionAnalysis.from_isotropic(I_x=)` is gone in ASM 0.9.0; 1d-fem already passed `section.txt`'s `I_x` column as `I_p=`.
+
 - **Shared development standard 0.2.1.** The standard lives only in the development guidelines: the copy in `docs/conventions/standard/`, `.github/repo.yml` and `.github/labels.base.yml` are gone, and `pr-title`, `label-sync`, `codeql` and `release` call the shared workflows. Typing level and next steps move from `docs/conventions/TYPING.md` to `[tool.mypy]` in `pyproject.toml`. (#98)
 - **implicit-geometry-kernel v0.9.7.** Pin the kernel at `v0.9.7` and pass `pitch_axis=` to `BladeGeometry` instead of `pivot_fraction=`, which 0.9.7 deprecates and 0.9.8 removes.
 

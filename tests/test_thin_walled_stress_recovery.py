@@ -14,9 +14,9 @@ import pytest
 from onedfem.pre_processing.element_library.dof_layout import mesh_dof_per_node
 from anisotropic_section_model.section_analysis import SectionAnalysis
 from anisotropic_section_model.thin_walled import (
-    ThinWalledSection,
+    MidlineGeometry,
     ThinWalledSectionAnalysis,
-    Wall,
+    MidlineWall,
     WallLaminate,
 )
 from onedfem.post_processing.thin_walled.element_recovery import element_wall_stress
@@ -38,8 +38,8 @@ def laminate(angles, t_ply=0.25e-3):
 
 def composite_box(b=0.4, h=0.2, angles=(0, 45, -45, 90), n_sub=1, hoop="restrained"):
     pts = {1: (-b / 2, -h / 2), 2: (b / 2, -h / 2), 3: (b / 2, h / 2), 4: (-b / 2, h / 2)}
-    walls = [Wall(1, 1, 2, 1), Wall(2, 2, 3, 1), Wall(3, 3, 4, 1), Wall(4, 4, 1, 1)]
-    return ThinWalledSectionAnalysis(ThinWalledSection(pts, walls), {1: laminate(angles)}, hoop=hoop, n_sub=n_sub)
+    walls = [MidlineWall(1, 1, 2, 1), MidlineWall(2, 2, 3, 1), MidlineWall(3, 3, 4, 1), MidlineWall(4, 4, 1, 1)]
+    return ThinWalledSectionAnalysis(MidlineGeometry(pts, walls), {1: laminate(angles)}, hoop=hoop, n_sub=n_sub)
 
 
 # --------------------------------------------------------------------------- #

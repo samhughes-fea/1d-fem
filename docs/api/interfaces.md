@@ -49,7 +49,7 @@ Conforming 2D section meshes of an implicit-geometry-kernel blade section.
 
 Thin-walled sections cut from an implicit-geometry-kernel blade.
 
-- **class `GeometrySection(section: ThinWalledSection, laminates: Dict[int, WallLaminate], wall_names: Dict[int, str], wall_layers: Dict[int, Tuple[str, ...]], stack_names: Dict[int, str], origin: Tuple[float, float], z: float) -> None`**
+- **class `GeometrySection(section: MidlineGeometry, laminates: Dict[int, WallLaminate], wall_names: Dict[int, str], wall_layers: Dict[int, Tuple[str, ...]], stack_names: Dict[int, str], origin: Tuple[float, float], z: float) -> None`**
   A thin-walled section built from a ``SectionCut``.
 - **`thin_walled_from_cut(cut, laminates: LaminateMap, library: Optional[Mapping[int, WallLaminate]] = None, thickness_tol: float = 0.01, origin: str = 'pitch_axis', section_id: int = 0) -> GeometrySection`**
   ``GeometrySection`` of an implicit-geometry-kernel ``SectionCut``.

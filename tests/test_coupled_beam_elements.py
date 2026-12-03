@@ -19,9 +19,9 @@ from anisotropic_section_model.section_analysis import SectionAnalysis
 from anisotropic_section_model.thin_walled import (
     Ply,
     PlyMaterial,
-    ThinWalledSection,
+    MidlineGeometry,
     ThinWalledSectionAnalysis,
-    Wall,
+    MidlineWall,
     WallLaminate,
 )
 
@@ -36,9 +36,9 @@ def box_section(b=0.3, h=0.15, offset=(0.0, 0.0), top=None, bottom=None, webs=No
     """Box with separate top/bottom/web laminates (ids 1, 2, 3); walls run counter-clockwise."""
     y0, z0 = offset
     pts = {1: (y0 - b / 2, z0 - h / 2), 2: (y0 + b / 2, z0 - h / 2), 3: (y0 + b / 2, z0 + h / 2), 4: (y0 - b / 2, z0 + h / 2)}
-    walls = [Wall(1, 1, 2, 2), Wall(2, 2, 3, 3), Wall(3, 3, 4, 1), Wall(4, 4, 1, 3)]
+    walls = [MidlineWall(1, 1, 2, 2), MidlineWall(2, 2, 3, 3), MidlineWall(3, 3, 4, 1), MidlineWall(4, 4, 1, 3)]
     lams = {1: top, 2: bottom, 3: webs}
-    return ThinWalledSectionAnalysis(ThinWalledSection(pts, walls), lams)
+    return ThinWalledSectionAnalysis(MidlineGeometry(pts, walls), lams)
 
 
 def cas_box(**kw):
