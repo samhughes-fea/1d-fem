@@ -145,8 +145,13 @@ correction out, so a curved element is again exactly its chain of straight sub-e
   Until 0.5.1 a bending curvature on a corotational element was a reference strain on its
   straight chord, so the unloaded element bent towards the curvature. It is now geometry,
   as on the linear elements.
-- The other nonlinear elements refuse rotated or curved geometry. On those elements
-  `precurvature.txt` keeps its older meaning, a reference strain on a straight element.
+- The other elements (bar, truss, the total and updated Lagrangian beams, the older
+  `CorotationalBeamElement3D` and `GeometricallyExactShearDeformableBeam3D`) refuse
+  rotated or curved geometry, and refuse a nonzero row of `precurvature.txt`. Until 0.5.1
+  the file meant a reference strain on a straight element for them, so the same input
+  was geometry on one element type and an initial strain on another; see
+  [decision 0001](../decisions/0001-precurvature-on-frame-types-only.md). An all-zero
+  row is accepted on every type.
 
 ## Checks (`tests/test_element_frames.py`)
 
