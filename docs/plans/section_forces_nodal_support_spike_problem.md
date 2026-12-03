@@ -1,5 +1,7 @@
 # Problem: Section forces nodal value spike at support
 
+> **Resolved (2026-12, #113).** Root cause: case 4 below. The Gauss-point shear forces of the two-node Timoshenko element were wrong, not the extrapolation. The stiffness integrates shear on the reduced rule (the centre value of the linear shear strain), but the `B` cached for recovery carried the raw linear shear strain, so `Vy` swung from -18 808 to +17 808 N across the root element of a -500 N cantilever and every interior node read +1 076 N. The cached shear rows are now projected onto the reduced rule's polynomial degree (`reduced_rows_projection`), and every Gauss point and node reads -500 N.
+
 ## Summary
 
 In the section forces plot (Gaussian resolution, with nodal markers), the **nodal** value of Vy at the **support** (root) can show a large spike (e.g. −20 000 N) while:
