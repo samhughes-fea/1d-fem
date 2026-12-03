@@ -34,6 +34,7 @@ from onedfem.pre_processing.element_library.linear.beam.fosdt.benscoter.utilitie
 )
 from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D import (
     LinearTimoshenkoBeamElement3D,
+    reduced_rows_projection,
 )
 
 _N_STD = 12
@@ -139,8 +140,10 @@ class LinearBenscoterBeamElement3D(LinearTimoshenkoBeamElement3D):
         for xi_g, w_g in zip(*np.polynomial.legendre.leggauss(self._full_order())):
             B, N, dN = self._B_at(xi_g)
             Ke += B.T @ (D - D_red) @ B * w_g * detJ
+            B_cached = reduced_rows_projection(lambda x: self._B_at(x)[0], xi_g, _REDUCED_ROWS,
+                                               orders.shear_block, self._full_order() + 1)
             gauss_cache.append(StiffnessGaussPointData(
-                xi=float(xi_g), weight=float(w_g), B_matrix=B.copy(), D_matrix=D.copy(),
+                xi=float(xi_g), weight=float(w_g), B_matrix=B_cached, D_matrix=D.copy(),
                 jacobian=float(detJ), shape_functions=N.copy(), shape_derivatives=dN.copy(),
             ))
         for xi_g, w_g in zip(*np.polynomial.legendre.leggauss(orders.shear_block)):
