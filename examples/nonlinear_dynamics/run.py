@@ -125,8 +125,11 @@ def run_job(job_dir: str, work: str) -> dict:
         os.makedirs(os.path.join(res, sub))
     process_job(job_dir, res, {}, {}, force_serial=True, max_processes_per_job=1)
     tb = os.path.join(res, "logs", "traceback.log")
-    if os.path.exists(tb) and open(tb).read().strip():
-        raise RuntimeError(open(tb).read())
+    if os.path.exists(tb):
+        with open(tb, encoding="utf-8") as f:
+            text = f.read()
+        if text.strip():
+            raise RuntimeError(text)
     out = os.path.join(res, "primary_results", "dynamic_results")
     name = os.path.basename(job_dir)
     r = {"t": np.loadtxt(os.path.join(out, f"{name}_time.txt"), ndmin=1),
