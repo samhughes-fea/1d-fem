@@ -106,6 +106,8 @@ def _get_defaults():
             "time_step": 0.001,
             "end_time": 1.0,
             "scheme": "newmark",
+            "nonlinear": False,
+            "hht_alpha": None,
             "load_scale": 1.0,
             "load_ramp": False,
             "fixed_node_id": None,
@@ -606,6 +608,10 @@ def parse_simulation_settings(file_path):
                         tr["end_time"] = _convert_value(value, float)
                     elif key == "scheme":
                         tr["scheme"] = value.lower()
+                    elif key == "nonlinear":
+                        tr["nonlinear"] = _convert_value(value, bool)
+                    elif key == "hht_alpha":
+                        tr["hht_alpha"] = _convert_value(value, float)
                     elif key == "load_scale":
                         tr["load_scale"] = _convert_value(value, float)
                     elif key == "load_ramp":

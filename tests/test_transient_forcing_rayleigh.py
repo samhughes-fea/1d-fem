@@ -130,7 +130,7 @@ def test_transient_rayleigh_adds_damping_matrix():
         assert summary.is_file()
         text = summary.read_text(encoding="utf-8")
         assert "damping_source,rayleigh" in text
-        assert "max_abs_displacement,9.517172091466624e-10" in text
+        assert "max_abs_displacement,9.51716257856676e-10" in text
     finally:
         shutil.rmtree(job_tmp, ignore_errors=True)
 

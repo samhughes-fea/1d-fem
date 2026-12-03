@@ -84,14 +84,17 @@ def newmark_integrate(
         a1 = 1.0 / (beta * dt_i * dt_i)
         a2 = 1.0 / (beta * dt_i)
         a3 = 1.0 / (2 * beta) - 1.0
-        a4 = gamma / (beta * dt_i) - 1.0
-        a5 = dt_i * (gamma / beta - 1.0)
+        # damping terms of v_{n+1} = gamma / (beta dt) (u_{n+1} - u_n) - (gamma / beta - 1) v_n
+        #                            - dt (gamma / (2 beta) - 1) a_n
+        a4 = gamma / (beta * dt_i)
+        a5 = gamma / beta - 1.0
+        a6 = dt_i * (gamma / (2 * beta) - 1.0)
 
         K_eff = K + a1 * M + a4 * C_mat
         R_eff = (
             F_next
             + M @ (a1 * U[i] + a2 * V[i] + a3 * A[i])
-            + C_mat @ (a4 * U[i] + a5 * V[i] + dt_i * (gamma / (2 * beta) - 1.0) * A[i])
+            + C_mat @ (a4 * U[i] + a5 * V[i] + a6 * A[i])
         )
         U[i + 1] = spsolve(K_eff, R_eff)
         A[i + 1] = a1 * (U[i + 1] - U[i]) - a2 * V[i] - a3 * A[i]

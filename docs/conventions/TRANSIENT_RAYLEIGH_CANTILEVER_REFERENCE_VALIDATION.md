@@ -19,7 +19,7 @@ For the current benchmark configuration, use the maximum absolute displacement f
 
 Pinned repository target:
 
-- `max_abs_displacement = 9.517172091466624e-10`
+- `max_abs_displacement = 9.51716257856676e-10` (was `9.517172091466624e-10` before the Newmark damping terms were corrected; the old terms were not the Newmark ones)
 
 ## Acceptance criteria
 

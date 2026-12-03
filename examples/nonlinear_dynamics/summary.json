@@ -1,0 +1,28 @@
+{
+ "swing": {
+  "steps": 480,
+  "max_angle_error_rad": 0.002208474804827887,
+  "max_angle_rad": 3.141598945662793,
+  "max_angle_ref_rad": 3.141572197416172,
+  "max_kinetic_energy_J": 5.295547926,
+  "max_energy_balance_J": 0.0003933749828,
+  "newton_iterations_mean": 4.59375,
+  "newton_iterations_max": 6,
+  "linear_tip_drop_at_end_over_L": 42.37495
+ },
+ "step": {
+  "nonlinear_final_tip_over_L": {
+   "u_x": -0.05631324,
+   "u_z": -0.3013912
+  },
+  "elastica_tip_over_L": {
+   "u_x": -0.05643,
+   "u_z": -0.30172
+  },
+  "linear_final_tip_over_L": {
+   "u_x": 0.0,
+   "u_z": -0.3333136
+  },
+  "linear_static_over_L": -0.3333333333333333
+ }
+}
