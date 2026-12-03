@@ -21,7 +21,7 @@ import pytest
 from anisotropic_section_model.solid.material import SolidMaterial
 from anisotropic_section_model.solid.mesh import SectionMesh
 from anisotropic_section_model.solid.section_analysis import SolidSectionAnalysis
-from anisotropic_section_model.thin_walled import ThinWalledSection, Wall, WallLaminate
+from anisotropic_section_model.thin_walled import MidlineGeometry, MidlineWall, WallLaminate
 from anisotropic_section_model.thin_walled.laminate import Ply, PlyMaterial
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "examples", "thin_walled"))
@@ -34,7 +34,7 @@ ANGLES = (0, 90, 0, 90)
 
 
 def _strip(rows_per_ply):
-    sec = ThinWalledSection({1: (-B / 2, 0.0), 2: (B / 2, 0.0)}, [Wall(1, 1, 2, 1)])
+    sec = MidlineGeometry({1: (-B / 2, 0.0), 2: (B / 2, 0.0)}, [MidlineWall(1, 1, 2, 1)])
     lam = {1: WallLaminate([Ply(PLY, a, T) for a in ANGLES])}
     return SectionMesh.from_thin_walled(sec, lam, elements_along=4, rows_per_ply=rows_per_ply, materials={PLY: MAT})
 

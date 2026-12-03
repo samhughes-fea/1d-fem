@@ -16,9 +16,9 @@ from onedfem.pre_processing.element_library.dof_layout import mesh_dof_per_node,
 from onedfem.pre_processing.element_library.element_factory import ElementFactory
 from anisotropic_section_model.section_analysis import SectionAnalysis
 from anisotropic_section_model.thin_walled import (
-    ThinWalledSection,
+    MidlineGeometry,
     ThinWalledSectionAnalysis,
-    Wall,
+    MidlineWall,
     WallLaminate,
 )
 from anisotropic_section_model.thin_walled.laminate import Ply, PlyMaterial
@@ -107,18 +107,18 @@ def i_beam(h=0.2, tw=0.01, bf=0.002, tf=0.0005, n_sub=4):
     m = _iso_mat()
     pts = {1: (-bf / 2, -h / 2), 2: (0.0, -h / 2), 3: (bf / 2, -h / 2), 4: (-bf / 2, h / 2), 5: (0.0, h / 2),
            6: (bf / 2, h / 2)}
-    walls = [Wall(1, 1, 2, 2), Wall(2, 2, 3, 2), Wall(3, 4, 5, 2), Wall(4, 5, 6, 2), Wall(5, 2, 5, 1)]
+    walls = [MidlineWall(1, 1, 2, 2), MidlineWall(2, 2, 3, 2), MidlineWall(3, 4, 5, 2), MidlineWall(4, 5, 6, 2), MidlineWall(5, 2, 5, 1)]
     lams = {1: WallLaminate([Ply(m, 0.0, tw)]), 2: WallLaminate([Ply(m, 0.0, tf)])}
-    return ThinWalledSectionAnalysis(ThinWalledSection(pts, walls), lams, n_sub=n_sub)
+    return ThinWalledSectionAnalysis(MidlineGeometry(pts, walls), lams, n_sub=n_sub)
 
 
 def composite_box(angles_cap=(0, 0, 30, 30), angles_web=(45, -45), b=0.4, h=0.2):
     cf = PlyMaterial(135e9, 10e9, 5e9, 0.3, 5e9, 3.8e9, 1550.0)
     pts = {1: (-b / 2, -h / 2), 2: (b / 2, -h / 2), 3: (b / 2, h / 2), 4: (-b / 2, h / 2)}
-    walls = [Wall(1, 1, 2, 1), Wall(2, 2, 3, 2), Wall(3, 3, 4, 1), Wall(4, 4, 1, 2)]
+    walls = [MidlineWall(1, 1, 2, 1), MidlineWall(2, 2, 3, 2), MidlineWall(3, 3, 4, 1), MidlineWall(4, 4, 1, 2)]
     lams = {1: WallLaminate([Ply(cf, a, 1e-3) for a in angles_cap]),
             2: WallLaminate([Ply(cf, a, 1e-3) for a in angles_web])}
-    return ThinWalledSectionAnalysis(ThinWalledSection(pts, walls), lams, n_sub=2)
+    return ThinWalledSectionAnalysis(MidlineGeometry(pts, walls), lams, n_sub=2)
 
 
 def test_rectangle_web_gives_reddy_section_term():

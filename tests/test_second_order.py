@@ -46,9 +46,9 @@ from anisotropic_section_model.section_analysis import SectionAnalysis
 from anisotropic_section_model.thin_walled import (
     Ply,
     PlyMaterial,
-    ThinWalledSection,
+    MidlineGeometry,
     ThinWalledSectionAnalysis,
-    Wall,
+    MidlineWall,
     WallLaminate,
 )
 
@@ -75,8 +75,8 @@ def channel(h=0.2, b=0.08, t=4e-3, shift=(0.0, 0.0), lam=None):
     dy, dz = shift
     pts = {1: (b, -h / 2), 2: (0.0, -h / 2), 3: (0.0, h / 2), 4: (b, h / 2)}
     pts = {k: (y - dy, z - dz) for k, (y, z) in pts.items()}
-    walls = [Wall(1, 1, 2, 1), Wall(2, 2, 3, 1), Wall(3, 3, 4, 1)]
-    return ThinWalledSectionAnalysis(ThinWalledSection(pts, walls), {1: lam or iso(t)}, hoop="free", n_sub=2)
+    walls = [MidlineWall(1, 1, 2, 1), MidlineWall(2, 2, 3, 1), MidlineWall(3, 3, 4, 1)]
+    return ThinWalledSectionAnalysis(MidlineGeometry(pts, walls), {1: lam or iso(t)}, hoop="free", n_sub=2)
 
 
 def channel_properties(h=0.2, b=0.08, t=4e-3):
@@ -95,8 +95,8 @@ def i_beam(h=0.3, b_top=0.15, b_bot=0.15, tf=6e-3, tw=4e-3, shift=0.0):
     pts = {1: (-b_top / 2, h / 2), 2: (0.0, h / 2), 3: (b_top / 2, h / 2),
            4: (-b_bot / 2, -h / 2), 5: (0.0, -h / 2), 6: (b_bot / 2, -h / 2)}
     pts = {k: (y, z - shift) for k, (y, z) in pts.items()}
-    walls = [Wall(1, 1, 2, 1), Wall(2, 2, 3, 1), Wall(3, 4, 5, 1), Wall(4, 5, 6, 1), Wall(5, 5, 2, 2)]
-    return ThinWalledSectionAnalysis(ThinWalledSection(pts, walls), {1: iso(tf), 2: iso(tw)}, hoop="free", n_sub=2)
+    walls = [MidlineWall(1, 1, 2, 1), MidlineWall(2, 2, 3, 1), MidlineWall(3, 4, 5, 1), MidlineWall(4, 5, 6, 1), MidlineWall(5, 5, 2, 2)]
+    return ThinWalledSectionAnalysis(MidlineGeometry(pts, walls), {1: iso(tf), 2: iso(tw)}, hoop="free", n_sub=2)
 
 
 def i_beam_properties(h=0.3, b_top=0.15, b_bot=0.15, tf=6e-3, tw=4e-3):

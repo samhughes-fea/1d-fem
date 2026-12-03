@@ -12,7 +12,7 @@ from onedfem.sections import ELEMENT_SIGN, element_pretwist, to_element_section
 from anisotropic_section_model.solid.material import SolidMaterial
 from anisotropic_section_model.solid.mesh import SectionMesh
 from anisotropic_section_model.solid.section_analysis import SolidSectionAnalysis
-from anisotropic_section_model.thin_walled import ThinWalledSection, Wall, WallLaminate
+from anisotropic_section_model.thin_walled import MidlineGeometry, MidlineWall, WallLaminate
 from onedfem.pre_processing.section_job import attach_section_analyses
 from anisotropic_section_model.thin_walled.laminate import Ply, PlyMaterial
 from anisotropic_section_model.thin_walled.section_analysis import (
@@ -107,17 +107,17 @@ def test_point_strains_and_warping():
 # ------------------------------------------------------------------ thin-walled and 2D
 def _i_section():
     pts = {1: (-0.075, 0.15), 2: (0.0, 0.15), 3: (0.075, 0.15), 4: (-0.075, -0.15), 5: (0.0, -0.15), 6: (0.075, -0.15)}
-    walls = [Wall(1, 1, 2, 1), Wall(2, 2, 3, 1), Wall(3, 4, 5, 1), Wall(4, 5, 6, 1), Wall(5, 5, 2, 2)]
+    walls = [MidlineWall(1, 1, 2, 1), MidlineWall(2, 2, 3, 1), MidlineWall(3, 4, 5, 1), MidlineWall(4, 5, 6, 1), MidlineWall(5, 5, 2, 2)]
     lams = {1: WallLaminate([Ply(CFRP, a, 0.5e-3) for a in (0, 45, -45, 0)]),
             2: WallLaminate([Ply(CFRP, a, 0.5e-3) for a in (45, -45, -45, 45)])}
-    return ThinWalledSection(pts, walls), lams
+    return MidlineGeometry(pts, walls), lams
 
 
 def _cas_box():
     b = 0.1
     pts = {1: (-b / 2, -b / 2), 2: (b / 2, -b / 2), 3: (b / 2, b / 2), 4: (-b / 2, b / 2)}
-    walls = [Wall(1, 1, 2, 1), Wall(2, 2, 3, 1), Wall(3, 3, 4, 1), Wall(4, 4, 1, 1)]
-    return ThinWalledSection(pts, walls), {1: WallLaminate([Ply(CFRP, 30.0, 0.25e-3)] * 4)}
+    walls = [MidlineWall(1, 1, 2, 1), MidlineWall(2, 2, 3, 1), MidlineWall(3, 3, 4, 1), MidlineWall(4, 4, 1, 1)]
+    return MidlineGeometry(pts, walls), {1: WallLaminate([Ply(CFRP, 30.0, 0.25e-3)] * 4)}
 
 
 @pytest.fixture(scope="module")

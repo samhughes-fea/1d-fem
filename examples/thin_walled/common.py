@@ -132,17 +132,17 @@ def write_supports(job_dir: str, spec: CantileverSpec) -> None:
 
 def build_analysis(sec: SectionSpec):
     from anisotropic_section_model.thin_walled import (
-        ThinWalledSection,
+        MidlineGeometry,
         ThinWalledSectionAnalysis,
-        Wall,
+        MidlineWall,
         WallLaminate,
     )
     from anisotropic_section_model.thin_walled.laminate import Ply, PlyMaterial
 
     mats = {i: PlyMaterial(m.E1, m.E2, m.G12, m.nu12, m.G13, m.G23, m.rho) for i, m in sec.materials.items()}
     lams = {lid: WallLaminate([Ply(mats[mid], a, t) for mid, a, t in plies]) for lid, plies in sec.laminates.items()}
-    walls = [Wall(wid, a, b, lid) for wid, a, b, lid in sec.walls]
-    return ThinWalledSectionAnalysis(ThinWalledSection(dict(sec.points), walls), lams, n_sub=sec.n_sub)
+    walls = [MidlineWall(wid, a, b, lid) for wid, a, b, lid in sec.walls]
+    return ThinWalledSectionAnalysis(MidlineGeometry(dict(sec.points), walls), lams, n_sub=sec.n_sub)
 
 
 def results_dir(base: str) -> str:

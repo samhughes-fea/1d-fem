@@ -22,7 +22,7 @@ from test_gbt_cross_section_modes import E, G, NU, _ed, box, iso  # noqa: E402
 from finite_strip import column_stress, critical_stress  # noqa: E402
 from onedfem.pre_processing.element_library.dof_layout import mesh_dof_per_node  # noqa: E402
 from anisotropic_section_model.section_analysis import SectionAnalysis  # noqa: E402
-from anisotropic_section_model.thin_walled import ThinWalledSection, ThinWalledSectionAnalysis, Wall  # noqa: E402
+from anisotropic_section_model.thin_walled import MidlineGeometry, ThinWalledSectionAnalysis, MidlineWall  # noqa: E402
 
 GBT = "LinearGBTBeamElement3D"
 _WORK = tempfile.mkdtemp()
@@ -152,7 +152,7 @@ def _lipped_channel(n_sub):
     P = {1: (bf, h / 2 - c), 2: (bf, h / 2), 3: (0.0, h / 2), 4: (0.0, -h / 2), 5: (bf, -h / 2), 6: (bf, -h / 2 + c)}
     P = {k: (y - y_c, z) for k, (y, z) in P.items()}
     W = [(1, 2), (2, 3), (3, 4), (4, 5), (5, 6)]
-    tw = ThinWalledSectionAnalysis(ThinWalledSection(P, [Wall(i + 1, a, b, 1) for i, (a, b) in enumerate(W)]),
+    tw = ThinWalledSectionAnalysis(MidlineGeometry(P, [MidlineWall(i + 1, a, b, 1) for i, (a, b) in enumerate(W)]),
                                    {1: iso(t)}, n_sub=n_sub)
     return tw, [(P[a], P[b]) for a, b in W], t * (h + 2 * bf + 2 * c)
 

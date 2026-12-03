@@ -66,7 +66,7 @@ import numpy as np
 DEFAULT_SECTION_PROVIDER = "anisotropic_section_model"
 
 #: the section-provider contract this 1d-fem needs: (major, minor)
-SECTION_API = (2, 1)
+SECTION_API = (2, 2)
 
 #: 1d-fem's element sign on the right-handed strains (``kappa_y = -theta_y'``)
 ELEMENT_SIGN = np.diag([1.0, -1.0, 1.0, 1.0, 1.0, 1.0])
@@ -81,7 +81,7 @@ PROVIDER_MODULES: Dict[str, Tuple[str, ...]] = {
     "section_strength": ("SectionStrength",),
     "gbt_alignment": ("align_gbt_pair", "gbt_signature", "mass_transform"),
     "thin_walled.laminate": ("DEFAULT_SHEAR_CORRECTION", "Ply", "PlyMaterial", "WallLaminate"),
-    "thin_walled.thin_walled_geometry": ("ThinWalledSection", "Wall"),
+    "thin_walled.thin_walled_geometry": ("MidlineGeometry", "MidlineWall"),
     "thin_walled.section_analysis": ("ThinWalledSectionAnalysis", "T_RATE"),
     "thin_walled.cross_section_modes": ("CrossSectionModes",),
     "thin_walled.stress_recovery": ("KeptField", "SaintVenantRecovery", "WallPointStress", "wall_point_stress"),

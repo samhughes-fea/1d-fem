@@ -16,6 +16,10 @@ All notable changes to this project are documented in this file. The format foll
 
 - **Linear Newmark with damping.** `newmark_integrate` used `gamma / (beta dt) - 1` and `dt (gamma / beta - 1)` for the damping terms of the effective stiffness and load, in place of the Newmark `gamma / (beta dt)` and `gamma / beta - 1`. Undamped runs were right; damped runs (element `C` or Rayleigh) carried an error that did not fall with the time step: 0.25 on a unit-amplitude oscillator with 10 % damping at `dt = 0.01` and at `0.005`, against 3e-3 and 8e-4 now (second order). `tests/test_newmark_damping.py` checks it against the exact damped oscillator. Golden change: the Rayleigh cantilever's `max_abs_displacement` moves from 9.517172e-10 to 9.517163e-10 (the case is short and lightly damped) in `tests/test_transient_forcing_rayleigh.py` and `TRANSIENT_RAYLEIGH_CANTILEVER_REFERENCE_VALIDATION.md` (#104).
 
+### Changed
+
+- **Section contract 2.2 (anisotropic-section-model 0.9.0).** ASM's thin-walled mid-line geometry is `thin_walled.MidlineGeometry` with walls `MidlineWall`; their old names `ThinWalledSection` and `Wall` clashed with ASM's top-level section class and are deprecated there. 1d-fem imports the new names (`onedfem.sections.PROVIDER_MODULES`, the `section_geometry.txt` parser, blade jobs, tests and the thin-walled examples) and needs contract 2.2. No result changes. `SectionAnalysis.from_isotropic(I_x=)` is gone in ASM 0.9.0; 1d-fem already passed `section.txt`'s `I_x` column as `I_p=`.
+
 ## [0.5.1] - 2026-12-03
 
 ### Changed

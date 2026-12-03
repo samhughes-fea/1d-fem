@@ -2,7 +2,7 @@
 """Thin-walled sections cut from an implicit-geometry-kernel blade.
 
 ``thin_walled_from_cut`` turns a ``SectionCut`` (``BladeGeometry.section_at(z)``) into a
-``ThinWalledSection`` and its laminates. ``section_taper_from_geometry`` is the taper
+``MidlineGeometry`` (ASM's thin-walled mid-line geometry) and its laminates. ``section_taper_from_geometry`` is the taper
 (Resal) coupling at a span station. Both are implemented by the section provider
 (``thin_walled.from_geometry`` and ``thin_walled.taper``). This module is the 1d-fem
 import path and re-exports them, so the core does not keep a second copy.

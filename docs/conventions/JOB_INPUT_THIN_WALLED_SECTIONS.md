@@ -51,7 +51,7 @@ Parser: `onedfem.pre_processing.parsing.laminate_parser.parse_laminate_file` ret
 - Rejected: unknown point or laminate ids, zero-length walls, two walls on the same pair of points, points on no wall, duplicate ids.
 - Closed cells are counted from the wall graph (`walls - points + components`).
 
-Parser: `onedfem.pre_processing.parsing.section_geometry_parser.parse_section_geometry_file` returns `{section_id: ThinWalledSection}`.
+Parser: `onedfem.pre_processing.parsing.section_geometry_parser.parse_section_geometry_file` returns `{section_id: MidlineGeometry}` (ASM's `thin_walled.MidlineGeometry`).
 
 ## `element_section.txt`
 
@@ -193,7 +193,7 @@ block alone.
 provider's `thin_walled.from_geometry`, re-exported) turns a blade section
 cut by [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel)
 (`BladeGeometry.section_at(z)`, an optional dependency that needs Python 3.11 or later)
-into a `ThinWalledSection` and its laminates:
+into a `MidlineGeometry` and its laminates:
 
 ```python
 from implicit_geometry_kernel import Airfoil, BladeGeometry, Station

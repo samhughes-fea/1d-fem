@@ -14,9 +14,9 @@ from onedfem.post_processing.graphical_visualisers.thin_walled_drawing import ( 
     wall_samples,
 )
 from anisotropic_section_model.thin_walled import (  # noqa: E402
-    ThinWalledSection,
+    MidlineGeometry,
     ThinWalledSectionAnalysis,
-    Wall,
+    MidlineWall,
     WallLaminate,
 )
 from anisotropic_section_model.thin_walled.laminate import Ply, PlyMaterial  # noqa: E402
@@ -28,8 +28,8 @@ def _box():
     cap = WallLaminate([Ply(cfrp, a, 0.5e-3) for a in (45, -45, 0, 0, -45, 45)])
     web = WallLaminate([Ply(cfrp, a, 0.5e-3) for a in (45, -45)])
     pts = {1: (-0.3, -0.15), 2: (0.3, -0.15), 3: (0.3, 0.15), 4: (-0.3, 0.15)}
-    walls = [Wall(1, 1, 2, 1), Wall(2, 2, 3, 2), Wall(3, 3, 4, 1), Wall(4, 4, 1, 2)]
-    return ThinWalledSectionAnalysis(ThinWalledSection(pts, walls), {1: cap, 2: web}, n_sub=3), cfrp
+    walls = [MidlineWall(1, 1, 2, 1), MidlineWall(2, 2, 3, 2), MidlineWall(3, 3, 4, 1), MidlineWall(4, 4, 1, 2)]
+    return ThinWalledSectionAnalysis(MidlineGeometry(pts, walls), {1: cap, 2: web}, n_sub=3), cfrp
 
 
 def test_samples_and_gauss_points_lie_in_each_wall_element():

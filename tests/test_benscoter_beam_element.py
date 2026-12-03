@@ -23,9 +23,9 @@ from anisotropic_section_model.section_analysis import SectionAnalysis
 from anisotropic_section_model.thin_walled import (
     Ply,
     PlyMaterial,
-    ThinWalledSection,
+    MidlineGeometry,
     ThinWalledSectionAnalysis,
-    Wall,
+    MidlineWall,
     WallLaminate,
 )
 
@@ -43,14 +43,14 @@ def iso(t, rho=0.0):
 def i_beam(b=0.2, h=0.3, tf=2e-3, tw=2e-3, rho=0.0):
     pts = {1: (-b / 2, h / 2), 2: (0, h / 2), 3: (b / 2, h / 2),
            4: (-b / 2, -h / 2), 5: (0, -h / 2), 6: (b / 2, -h / 2)}
-    walls = [Wall(1, 1, 2, 1), Wall(2, 2, 3, 1), Wall(3, 4, 5, 1), Wall(4, 5, 6, 1), Wall(5, 5, 2, 2)]
-    return ThinWalledSectionAnalysis(ThinWalledSection(pts, walls), {1: iso(tf, rho), 2: iso(tw, rho)}, hoop="free")
+    walls = [MidlineWall(1, 1, 2, 1), MidlineWall(2, 2, 3, 1), MidlineWall(3, 4, 5, 1), MidlineWall(4, 5, 6, 1), MidlineWall(5, 5, 2, 2)]
+    return ThinWalledSectionAnalysis(MidlineGeometry(pts, walls), {1: iso(tf, rho), 2: iso(tw, rho)}, hoop="free")
 
 
 def box(b=0.3, h=0.15, t=2e-3):
     pts = {1: (-b / 2, -h / 2), 2: (b / 2, -h / 2), 3: (b / 2, h / 2), 4: (-b / 2, h / 2)}
-    walls = [Wall(1, 1, 2, 1), Wall(2, 2, 3, 1), Wall(3, 3, 4, 1), Wall(4, 4, 1, 1)]
-    return ThinWalledSectionAnalysis(ThinWalledSection(pts, walls), {1: iso(t)}, hoop="free")
+    walls = [MidlineWall(1, 1, 2, 1), MidlineWall(2, 2, 3, 1), MidlineWall(3, 3, 4, 1), MidlineWall(4, 4, 1, 1)]
+    return ThinWalledSectionAnalysis(MidlineGeometry(pts, walls), {1: iso(t)}, hoop="free")
 
 
 def cas_box():
@@ -59,8 +59,8 @@ def cas_box():
     webs = WallLaminate([Ply(CFRP, a, 0.5e-3) for a in (45, -45, -45, 45)])
     b, h = 0.3, 0.15
     pts = {1: (-b / 2, -h / 2), 2: (b / 2, -h / 2), 3: (b / 2, h / 2), 4: (-b / 2, h / 2)}
-    walls = [Wall(1, 1, 2, 2), Wall(2, 2, 3, 3), Wall(3, 3, 4, 1), Wall(4, 4, 1, 3)]
-    return ThinWalledSectionAnalysis(ThinWalledSection(pts, walls), {1: top, 2: bottom, 3: webs})
+    walls = [MidlineWall(1, 1, 2, 2), MidlineWall(2, 2, 3, 3), MidlineWall(3, 3, 4, 1), MidlineWall(4, 4, 1, 3)]
+    return ThinWalledSectionAnalysis(MidlineGeometry(pts, walls), {1: top, 2: bottom, 3: webs})
 
 
 def _element_class(etype):

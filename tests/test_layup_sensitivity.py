@@ -24,7 +24,7 @@ from onedfem.pre_processing.parsing.layup_sensitivity_parser import (  # noqa: E
     parse_layup_sensitivity_file,
 )
 from anisotropic_section_model.section_analysis import SectionAnalysis  # noqa: E402
-from anisotropic_section_model.thin_walled import ThinWalledSection, Wall  # noqa: E402
+from anisotropic_section_model.thin_walled import MidlineGeometry, MidlineWall  # noqa: E402
 from anisotropic_section_model.thin_walled.laminate import Ply, PlyMaterial, WallLaminate  # noqa: E402
 from anisotropic_section_model.thin_walled.layup_sensitivity import (  # noqa: E402
     LayupParameter,
@@ -35,8 +35,8 @@ from anisotropic_section_model.thin_walled.section_analysis import ThinWalledSec
 CF = PlyMaterial(135e9, 10e9, 5e9, 0.3, 5e9, 3.8e9, 1550.0)
 GF = PlyMaterial(40e9, 10e9, 4e9, 0.28, 4e9, 3.5e9, 1900.0)
 B, H = 0.6, 0.3
-BOX = ThinWalledSection({1: (-B / 2, -H / 2), 2: (B / 2, -H / 2), 3: (B / 2, H / 2), 4: (-B / 2, H / 2)},
-                        [Wall(1, 1, 2, 1), Wall(2, 2, 3, 2), Wall(3, 3, 4, 1), Wall(4, 4, 1, 2)])
+BOX = MidlineGeometry({1: (-B / 2, -H / 2), 2: (B / 2, -H / 2), 3: (B / 2, H / 2), 4: (-B / 2, H / 2)},
+                        [MidlineWall(1, 1, 2, 1), MidlineWall(2, 2, 3, 2), MidlineWall(3, 3, 4, 1), MidlineWall(4, 4, 1, 2)])
 LAYUP = {1: [(CF, 45, 5e-4), (CF, -45, 5e-4), (CF, 0, 5e-4), (CF, 20, 5e-4), (GF, 0, 8e-4), (CF, -45, 5e-4),
              (CF, 45, 5e-4)],
          2: [(GF, 45, 5e-4), (GF, -30, 5e-4), (GF, -45, 7e-4), (GF, 45, 5e-4)]}
@@ -143,7 +143,7 @@ def _taper_file(sec) -> str:
     d = 0.01
 
     def cut(s):
-        return ThinWalledSection(_cut_points(sec, s), [Wall(*w) for w in sec.walls])
+        return MidlineGeometry(_cut_points(sec, s), [MidlineWall(*w) for w in sec.walls])
 
     t = section_taper(cut(-d), cut(d), an.laminates, 2 * d)
     return format_section_taper_file({e: t for e in range(N_EL)})

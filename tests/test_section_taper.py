@@ -11,18 +11,18 @@ from onedfem.sections import ELEMENT_SIGN, to_element_section
 from anisotropic_section_model.thin_walled.laminate import WallLaminate
 from anisotropic_section_model.thin_walled.section_analysis import ThinWalledSectionAnalysis
 from anisotropic_section_model.thin_walled.taper import SectionTaper, section_taper
-from anisotropic_section_model.thin_walled.thin_walled_geometry import ThinWalledSection, Wall
+from anisotropic_section_model.thin_walled.thin_walled_geometry import MidlineGeometry, MidlineWall
 
 E, NU, T = 70e9, 0.3, 0.004
 LAM = {1: WallLaminate.isotropic(E, NU, T)}
 
 
-def box(b: float, h: float, turn: float = 0.0) -> ThinWalledSection:
+def box(b: float, h: float, turn: float = 0.0) -> MidlineGeometry:
     pts = np.array([[-b / 2, -h / 2], [b / 2, -h / 2], [b / 2, h / 2], [-b / 2, h / 2]])
     c, s = np.cos(turn), np.sin(turn)
     pts = pts @ np.array([[c, s], [-s, c]])
-    walls = [Wall(i + 1, i + 1, (i + 1) % 4 + 1, 1) for i in range(4)]
-    return ThinWalledSection({i + 1: tuple(p) for i, p in enumerate(pts)}, walls, [1])
+    walls = [MidlineWall(i + 1, i + 1, (i + 1) % 4 + 1, 1) for i in range(4)]
+    return MidlineGeometry({i + 1: tuple(p) for i, p in enumerate(pts)}, walls, [1])
 
 
 def membrane_inertia(b, h):

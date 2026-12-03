@@ -298,11 +298,11 @@ def blade_beam_job(
         from onedfem.pre_processing.parsing.laminate_parser import format_laminate_file
         from onedfem.pre_processing.parsing.section_geometry_parser import format_section_geometry
         thin_walled_from_cut = section_import("thin_walled.from_geometry", "thin_walled_from_cut")
-        ThinWalledSection, Wall = section_import("thin_walled.thin_walled_geometry", "ThinWalledSection", "Wall")
+        MidlineGeometry, MidlineWall = section_import("thin_walled.thin_walled_geometry", "MidlineGeometry", "MidlineWall")
 
         lam_ids: Dict[object, int] = {}
         lam_by_id: Dict[int, object] = {}
-        renumbered: Dict[int, ThinWalledSection] = {}
+        renumbered: Dict[int, MidlineGeometry] = {}
         for e, cut in enumerate(cuts):
             sid = e + 1
             g = thin_walled_from_cut(cut, laminates, library, thickness_tol=thickness_tol, section_id=sid)
@@ -314,8 +314,8 @@ def blade_beam_job(
                     lam_by_id[lam_ids[key]] = lam
                 local[lid] = lam_ids[key]
             sec = g.section
-            walls = [Wall(w.wall_id, w.start, w.end, local[w.laminate_id]) for w in sec.walls]
-            renumbered[sid] = ThinWalledSection(dict(sec.points), walls, sorted(set(local.values())), section_id=sid)
+            walls = [MidlineWall(w.wall_id, w.start, w.end, local[w.laminate_id]) for w in sec.walls]
+            renumbered[sid] = MidlineGeometry(dict(sec.points), walls, sorted(set(local.values())), section_id=sid)
             sections[sid] = g
         write("laminate.txt", format_laminate_file(lam_by_id))
         write("section_geometry.txt", format_section_geometry(renumbered, {sid: n_sub for sid in renumbered}))

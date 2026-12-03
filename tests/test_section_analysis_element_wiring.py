@@ -16,9 +16,9 @@ from onedfem.sections import ELEMENT_SIGN, to_element_section, to_engine_section
 from anisotropic_section_model.thin_walled import (
     Ply,
     PlyMaterial,
-    ThinWalledSection,
+    MidlineGeometry,
     ThinWalledSectionAnalysis,
-    Wall,
+    MidlineWall,
     WallLaminate,
 )
 from onedfem.pre_processing.section_job import attach_section_analyses
@@ -29,7 +29,7 @@ CFRP = PlyMaterial(E1=140e9, E2=10e9, G12=5e9, nu12=0.3, G13=5e9, G23=3.5e9, rho
 
 
 def _tw(points, walls, lams, **kw):
-    return ThinWalledSectionAnalysis(ThinWalledSection(points, walls), lams, **kw)
+    return ThinWalledSectionAnalysis(MidlineGeometry(points, walls), lams, **kw)
 
 
 # --------------------------------------------------------------------------- #
@@ -84,7 +84,7 @@ def test_offset_strip_axial_bending_coupling_sign():
     """A box centred at z = z0: eps_xx = eps - z kappa_y_element, so K_e[0, 1] = -EA z0."""
     z0, b, h, t = 0.05, 0.3, 0.1, 2e-3
     pts = {1: (-b / 2, z0 - h / 2), 2: (b / 2, z0 - h / 2), 3: (b / 2, z0 + h / 2), 4: (-b / 2, z0 + h / 2)}
-    sa = _tw(pts, [Wall(i, i, i % 4 + 1, 1) for i in range(1, 5)], {1: WallLaminate.isotropic(E, NU, t)}, hoop="free")
+    sa = _tw(pts, [MidlineWall(i, i, i % 4 + 1, 1) for i in range(1, 5)], {1: WallLaminate.isotropic(E, NU, t)}, hoop="free")
     rh = SectionAnalysis.from_thin_walled(sa, section_id=7)
     assert rh.frame == "engine" and rh.stiffness[0, 1] == pytest.approx(E * 2 * (b + h) * t * z0, rel=1e-10)
     se = to_element_section(rh)
@@ -100,7 +100,7 @@ def test_offset_strip_axial_bending_coupling_sign():
 def test_sign_map_preserves_energy():
     lam = WallLaminate([Ply(CFRP, 30.0, 1e-3), Ply(CFRP, -10.0, 2e-3)])
     pts = {1: (-0.2, -0.1), 2: (0.2, -0.1), 3: (0.2, 0.1), 4: (-0.2, 0.1)}
-    walls = [Wall(i, i, i % 4 + 1, 1) for i in range(1, 5)]
+    walls = [MidlineWall(i, i, i % 4 + 1, 1) for i in range(1, 5)]
     sa = _tw(pts, walls, {1: lam})
     Ke = to_element_section(SectionAnalysis.from_thin_walled(sa)).stiffness
     rng = np.random.default_rng(1)
@@ -133,7 +133,7 @@ def test_isotropic_section_analysis_matches_timoshenko_D():
 def test_thin_walled_isotropic_rectangle_tube_matches_line_formulas():
     b, h, t = 0.4, 0.2, 2e-3
     pts = {1: (-b / 2, -h / 2), 2: (b / 2, -h / 2), 3: (b / 2, h / 2), 4: (-b / 2, h / 2)}
-    walls = [Wall(i, i, i % 4 + 1, 1) for i in range(1, 5)]
+    walls = [MidlineWall(i, i, i % 4 + 1, 1) for i in range(1, 5)]
     se = SectionAnalysis.from_thin_walled(_tw(pts, walls, {1: WallLaminate.isotropic(E, NU, t)}, hoop="free"))
     I_y = 2 * b * t * (h / 2) ** 2 + 2 * t * h**3 / 12 + 2 * b * t**3 / 12
     assert se.stiffness[1, 1] == pytest.approx(E * I_y, rel=1e-10)
@@ -253,7 +253,7 @@ def test_element_re_signing_is_its_own_inverse_and_keeps_sharing():
     one provider section share one re-signed copy."""
     lam = WallLaminate([Ply(CFRP, 30.0, 1e-3), Ply(CFRP, -10.0, 2e-3)])
     pts = {1: (-0.2, -0.05), 2: (0.2, -0.05), 3: (0.2, 0.15), 4: (-0.2, 0.15)}
-    tw = _tw(pts, [Wall(i, i, i % 4 + 1, 1) for i in range(1, 5)], {1: lam}, hoop="restrained")
+    tw = _tw(pts, [MidlineWall(i, i, i % 4 + 1, 1) for i in range(1, 5)], {1: lam}, hoop="restrained")
     rh = SectionAnalysis.from_thin_walled(tw, gbt_modes=2)
     el = to_element_section(rh)
     assert to_element_section(rh) is el

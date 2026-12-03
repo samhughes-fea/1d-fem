@@ -10,7 +10,7 @@ from anisotropic_section_model.section_analysis import SectionAnalysis
 from anisotropic_section_model.solid.material import SolidMaterial, bond_matrix, material_axes
 from anisotropic_section_model.solid.mesh import SectionMesh
 from anisotropic_section_model.solid.section_analysis import SolidSectionAnalysis
-from anisotropic_section_model.thin_walled import ThinWalledSection, Wall, WallLaminate
+from anisotropic_section_model.thin_walled import MidlineGeometry, MidlineWall, WallLaminate
 from anisotropic_section_model.thin_walled.laminate import Ply, PlyMaterial
 from anisotropic_section_model.thin_walled.section_analysis import ThinWalledSectionAnalysis
 from tests.test_benscoter_beam_element import BS, fe_cantilever
@@ -66,7 +66,7 @@ def test_interlaminar_shear_of_a_cross_ply_strip():
     ply = PlyMaterial(E1=135e9, E2=10e9, G12=5e9, nu12=0.0, G13=5e9, G23=3.8e9)
     t, b = 0.5e-3, 0.02
     angles = (0, 90, 0, 90)
-    sec = ThinWalledSection({1: (-b / 2, 0.0), 2: (b / 2, 0.0)}, [Wall(1, 1, 2, 1)])
+    sec = MidlineGeometry({1: (-b / 2, 0.0), 2: (b / 2, 0.0)}, [MidlineWall(1, 1, 2, 1)])
     lam = {1: WallLaminate([Ply(ply, a, t) for a in angles])}
     mesh = SectionMesh.from_thin_walled(sec, lam, elements_along=4, rows_per_ply=6, materials={ply: mat})
     a = SolidSectionAnalysis(mesh)
