@@ -1,7 +1,7 @@
 # Releasing
 
 The rules are the shared standard's
-[releasing](standard/releasing.md) and [versioning](standard/versioning.md): a
+[releasing](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/releasing.md) and [versioning](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/versioning.md): a
 release is a pull request titled `chore(release): prepare X.Y.Z`, and the synced
 `release.yml` tags and releases its squash commit when it merges. Never push or
 move a tag by hand.
@@ -18,6 +18,7 @@ This repository's specifics:
 - Releases v0.1.0 to v0.4.0 were tagged retrospectively by the old workflow's
   backfill mode; their code reports `__version__` 0.1.0. The shared workflow has
   no backfill mode, and none is needed now that every release is tagged.
-- PyPI: `pypi: false` in `.github/repo.yml`. To publish, add a PyPI trusted
-  publisher for `onedfem` (workflow `release.yml`, environment `pypi`), create the
-  `pypi` environment in the repository settings, and set `pypi: true`.
+- PyPI: not published. To publish, add a `publish` job to `release.yml` as the
+  [releasing standard](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/releasing.md) describes, a PyPI trusted publisher
+  for `onedfem` (workflow `release.yml`, environment `pypi`), and the `pypi`
+  environment in the repository settings.
