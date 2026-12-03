@@ -14,7 +14,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Removed
 
-- **`onedfem.processing.dynamic` and `DynamicSimulationRunner`.** The transient code now lives in `onedfem.processing.transient` (it was the other way round: `transient` re-exported `dynamic`, which called itself the deprecated shim). The `processing.dynamic` package, the operation classes `AssembleDynamicGlobalSystem` / `ModifyDynamicGlobalSystem` (now `AssembleTransientGlobalSystem` / `ModifyTransientGlobalSystem`, with log files and telemetry stages of those names) and the `DynamicSimulationRunner` alias are gone; all were deprecated since 0.1.0. Import from `onedfem.processing.transient` and `onedfem.simulation_runner.transient`. Job input (`[Dynamic]` sections) is unchanged (#PR).
+- **`onedfem.processing.dynamic` and `DynamicSimulationRunner`.** The transient code now lives in `onedfem.processing.transient` (it was the other way round: `transient` re-exported `dynamic`, which called itself the deprecated shim). The `processing.dynamic` package, the operation classes `AssembleDynamicGlobalSystem` / `ModifyDynamicGlobalSystem` (now `AssembleTransientGlobalSystem` / `ModifyTransientGlobalSystem`, with log files and telemetry stages of those names) and the `DynamicSimulationRunner` alias are gone; all were deprecated since 0.1.0. Import from `onedfem.processing.transient` and `onedfem.simulation_runner.transient`. Job input (`[Dynamic]` sections) is unchanged (#109).
 
 ### Fixed
 
