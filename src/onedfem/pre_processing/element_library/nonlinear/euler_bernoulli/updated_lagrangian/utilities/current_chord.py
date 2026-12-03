@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
@@ -33,6 +34,15 @@ class CurrentChordFrameOperator:
 
 class UpdatedLagrangianChordMixin:
     """Local ``K_mat``/``K_σ`` on the current chord, rotated to global increment DOFs."""
+
+    if TYPE_CHECKING:  # provided by the element class the mixin is combined with
+        current_chord_frame_operator: CurrentChordFrameOperator
+        node_coords: np.ndarray
+        _ul_T: np.ndarray
+
+        def _increment(self, U_e: np.ndarray) -> np.ndarray: ...
+        def _get_K_0_current(self) -> np.ndarray: ...
+        def linear_geometric_stiffness_matrix(self, U_e: Any) -> Any: ...
 
     def _rebuild_ul_T(self) -> None:
         n = int(getattr(self, "_U_ref", np.zeros(12)).size)

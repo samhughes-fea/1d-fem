@@ -6,7 +6,7 @@ Bar shape functions: ``natural_coordinate_form(xi_vec)`` returns ``N``, ``dN_dxi
 
 import numpy as np
 from typing import Tuple
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -38,6 +38,8 @@ class ShapeFunctionOperator:
     """
 
     element_length: float
+    _dξ_dx: float = field(init=False, repr=False, compare=False)
+    _d2ξ_dx2: float = field(init=False, repr=False, compare=False)
 
     def __post_init__(self):
         if self.element_length <= 0:

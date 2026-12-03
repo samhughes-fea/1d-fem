@@ -11,7 +11,7 @@ Voigt vector \\(\\boldsymbol{\\varepsilon} = [\\varepsilon_x,\\kappa_y,\\kappa_z
 
 import numpy as np
 from typing import Tuple, Optional
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 @dataclass(frozen=True)
 class StrainDisplacementOperator:
@@ -130,6 +130,9 @@ class StrainDisplacementOperator:
     """
 
     element_length: float
+    _jacobian: float = field(init=False, repr=False, compare=False)
+    _dξ_dx: float = field(init=False, repr=False, compare=False)
+    _d2ξ_dx2: float = field(init=False, repr=False, compare=False)
 
     def __post_init__(self):
         if self.element_length <= 0:
