@@ -2,4 +2,4 @@
 # anisotropic-section-model and the laminate-constitutive-model it builds on. Neither is
 # on PyPI yet, so both are pinned on GitHub (the same pins as pyproject.toml).
 laminate-constitutive-model @ git+https://github.com/samhughes-fea/laminate-constitutive-model@v0.4.0
-anisotropic-section-model @ git+https://github.com/samhughes-fea/anisotropic-section-model@861a1a427ba03bc52e009a33e56a2ba27ca48e3b
+anisotropic-section-model @ git+https://github.com/samhughes-fea/anisotropic-section-model@72b51999036a06702935340f8f00e6a6b3a98c29

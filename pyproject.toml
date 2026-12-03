@@ -22,7 +22,7 @@ dependencies = [
     # come from it. Neither is on PyPI yet, so both come from GitHub.
     "laminate-constitutive-model @ git+https://github.com/samhughes-fea/laminate-constitutive-model@v0.4.0",
     # section contract 2.2 (ASM 0.9.0: MidlineGeometry names; includes 0.8.x and the 0.6.1 shear-centre coupling)
-    "anisotropic-section-model @ git+https://github.com/samhughes-fea/anisotropic-section-model@861a1a427ba03bc52e009a33e56a2ba27ca48e3b",
+    "anisotropic-section-model @ git+https://github.com/samhughes-fea/anisotropic-section-model@72b51999036a06702935340f8f00e6a6b3a98c29",
 ]
 classifiers = [
     "Programming Language :: Python :: 3",
