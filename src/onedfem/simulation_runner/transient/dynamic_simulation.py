@@ -1,5 +1,11 @@
 # simulation_runner/transient/dynamic_simulation.py
-"""Transient dynamics (§3): time integration M u'' + C u' + K u = F(t)."""
+"""Transient dynamics (§3): time integration of ``M u'' + C u' + F_int(u) = F(t)``.
+
+Linear jobs integrate ``M u'' + C u' + K u = F(t)`` with Newmark. ``[Transient] nonlinear = true``
+(or ``scheme = hht``) integrates the geometrically nonlinear equations with HHT-alpha and Newton
+per step, using each element's internal force and tangent (see
+:mod:`onedfem.processing.transient.nonlinear_time_integration`).
+"""
 
 from __future__ import annotations
 
@@ -101,6 +107,10 @@ class TransientSimulationRunner:
         self.t_grid: np.ndarray | None = None
         self._transient_damping_source = "none"
         self._transient_bc_count = 0
+        self._bc_dofs: np.ndarray | None = None
+        self.follower_load_rows = None
+        self.nonlinear_result = None
+        self._internal_state = None
 
     def _ensure_sparse_format(self, matrices):
         if matrices is None:
@@ -189,6 +199,13 @@ class TransientSimulationRunner:
             strict=strict_shape_functions_validation_from_env(),
         )
         U = np.asarray(U_global, dtype=np.float64).ravel()
+        if self.nonlinear_result is not None:
+            from onedfem.processing.static.results.build_converged_formulation_cache import (
+                build_converged_formulation_cache,
+            )
+
+            # nonlinear elements post-process from their tangent at this state, as in nonlinear static
+            cache = build_converged_formulation_cache(elements=list(self.elements), reference_cache=cache, U_global=U)
         sec_dir = self.secondary_results_dir
         ter_dir = self.tertiary_results_dir
         if results_subdir:
@@ -342,6 +359,7 @@ class TransientSimulationRunner:
         self.M_mod = M_mod
         self.C_mod = C_mod
         self._transient_bc_count = int(np.asarray(bc_dyn).size)
+        self._bc_dofs = np.asarray(bc_dyn, dtype=np.int64).ravel()
         log_transient_modified_system(
             K_mod,
             M_mod,
@@ -373,6 +391,119 @@ class TransientSimulationRunner:
         self.A_time_history = A
         self.t_grid = t_grid
         return U, V, A
+
+
+    # ------------------------------------------------------------------ #
+    # Geometrically nonlinear transient
+    # ------------------------------------------------------------------ #
+    @staticmethod
+    def nonlinear_requested(dyn_config: dict) -> bool:
+        """``[Transient] nonlinear = true`` or ``scheme = hht`` selects the nonlinear integrator."""
+        scheme = str(dyn_config.get("scheme") or "newmark").strip().lower()
+        if scheme not in ("newmark", "hht"):
+            raise ValueError(f"[Transient] scheme must be newmark or hht, got {scheme!r}")
+        return bool(dyn_config.get("nonlinear", False)) or scheme == "hht"
+
+    def _hht_alpha(self, dyn_config: dict) -> float:
+        scheme = str(dyn_config.get("scheme") or "newmark").strip().lower()
+        a = dyn_config.get("hht_alpha")
+        if a is None:
+            return -0.05 if scheme == "hht" else 0.0
+        if scheme != "hht" and float(a) != 0.0:
+            raise ValueError("[Transient] hht_alpha needs scheme = hht")
+        return float(a)
+
+    def _follower_state(self, dyn_config: dict, end_time: float):
+        """``(t, U) -> (s(t) g(U), s(t) K_L(U))`` for ``follower_load.txt``, or ``None``."""
+        rows = self.follower_load_rows
+        if rows is None or not np.size(rows):
+            return None
+        from onedfem.processing.static.follower_loads import FollowerLoads
+
+        # the follower loads take the same time scale s(t) as the dead loads
+        try:
+            envelope = build_transient_force_func(
+                np.ones(1), {**dyn_config, "end_time": end_time}, total_dof=1,
+                job_dir=self.settings.get("job_dir"), end_time=end_time,
+            )
+        except ValueError as exc:
+            raise ValueError("follower_load.txt in a transient job needs a (t, scale) force time series, "
+                             "not a full force vector per time") from exc
+        coords = self.grid_dictionary.get("coordinates") if self.grid_dictionary is not None else None
+        if coords is None:
+            coords = self.mesh_dictionary.get("coordinates")
+        fl = FollowerLoads(rows, coords, self._dof_per_node(), self._total_dof())
+
+        def state(t: float, U: np.ndarray):
+            s = float(envelope(t)[0])
+            return s * fl.forces(U), s * fl.stiffness(U)
+
+        return state
+
+    def integrate_nonlinear_transient_system(
+        self,
+        K_global: csr_matrix,
+        M_global: csr_matrix,
+        C_global: Any,
+        t_grid: np.ndarray,
+        F_func: Callable[[float], np.ndarray],
+        dyn_config: dict,
+        end_time: float,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """HHT-alpha with Newton per step on the element internal forces; caches the histories."""
+        from onedfem.processing.transient.nonlinear_assembly import InternalStateAssembler
+        from onedfem.processing.transient.nonlinear_time_integration import integrate_nonlinear_transient
+
+        total_dof = int(K_global.shape[0])
+        state = InternalStateAssembler(list(self.elements), list(self.element_stiffness_matrices), total_dof)
+        self._internal_state = state
+        newton = self.simulation_settings.get("newton") or {}
+        rel = newton.get("relative_tolerance")
+        alpha = self._hht_alpha(dyn_config)
+        logger.info("Nonlinear transient: HHT alpha=%s, %s steps, %s nonlinear element(s)",
+                    alpha, t_grid.size - 1, int(sum(state.nonlinear)))
+        result = integrate_nonlinear_transient(
+            M=M_global,
+            C=C_global,
+            internal_state=state,
+            external_force=F_func,
+            t_grid=t_grid,
+            fixed_dofs=self._bc_dofs if self._bc_dofs is not None else np.zeros(0, dtype=np.int64),
+            follower_state=self._follower_state(dyn_config, end_time),
+            alpha=alpha,
+            tolerance=float(newton.get("tolerance", 1e-8)),
+            relative_tolerance=1e-6 if rel is None else float(rel),
+            tolerance_delta_u=float(newton.get("tolerance_delta_u", 1e-10)),
+            max_iterations=int(newton.get("max_iterations", 30)),
+            after_step=lambda _k, u: state.update_reference_configurations(u),
+        )
+        self.nonlinear_result = result
+        if not result.converged:
+            logger.warning("Nonlinear transient stopped early: %s", "; ".join(result.messages))
+        self.U_time_history, self.V_time_history, self.A_time_history = result.U, result.V, result.A
+        self.t_grid = result.t_grid
+        return result.U, result.V, result.A
+
+    def save_nonlinear_transient_results(self) -> None:
+        """``dynamic_results/<job>_newton.csv`` (per step) and ``<job>_energy.csv`` (per time)."""
+        r = self.nonlinear_result
+        if r is None:
+            return
+        results_dir = os.path.join(self.primary_results_dir, "dynamic_results")
+        os.makedirs(results_dir, exist_ok=True)
+        steps = np.arange(1, r.newton_iterations.size + 1)
+        np.savetxt(
+            os.path.join(results_dir, f"{self.job_name}_newton.csv"),
+            np.column_stack([steps, r.t_grid[1:], r.newton_iterations, r.residual_norms]),
+            delimiter=",", header="step,time,newton_iterations,residual_norm", comments="",
+            fmt=["%d", "%.9e", "%d", "%.6e"],
+        )
+        np.savetxt(
+            os.path.join(results_dir, f"{self.job_name}_energy.csv"),
+            np.column_stack([r.t_grid, r.energy]),
+            delimiter=",", header="time," + ",".join(r.energy_columns), comments="", fmt="%.9e",
+        )
+
 
     def save_transient_primary_results(self, t_grid: np.ndarray, U: np.ndarray, V: np.ndarray, A: np.ndarray) -> None:
         """Write ``dynamic_results/*.txt`` time histories."""
@@ -452,10 +583,26 @@ class TransientSimulationRunner:
                 end_time=end_time,
             )
 
+            nonlinear = self.nonlinear_requested(dyn_config)
+            if not nonlinear:
+                if self.follower_load_rows is not None and np.size(self.follower_load_rows):
+                    raise ValueError("follower_load.txt needs [Transient] nonlinear = true "
+                                     "(a follower load turns with the structure)")
+                from onedfem.processing.transient.nonlinear_assembly import is_geometrically_nonlinear
+
+                if any(is_geometrically_nonlinear(e) for e in self.elements):
+                    logger.warning("Transient job with nonlinear elements runs linear about the reference "
+                                   "configuration; set [Transient] nonlinear = true for large motion")
             with monitor.stage("IntegrateTransientSystem"):
-                U, V, A = self.integrate_transient_system(K_mod, M_mod, C_mod, t_grid, F_func)
+                if nonlinear:
+                    U, V, A = self.integrate_nonlinear_transient_system(
+                        K_global, M_global, C_global, t_grid, F_func, dyn_config, end_time)
+                    t_grid = self.t_grid
+                else:
+                    U, V, A = self.integrate_transient_system(K_mod, M_mod, C_mod, t_grid, F_func)
 
             self.save_transient_primary_results(t_grid, U, V, A)
+            self.save_nonlinear_transient_results()
             self.run_dynamic_post_processing_if_enabled(U)
             self.write_transient_primary_artifact_manifest()
 
