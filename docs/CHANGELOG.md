@@ -14,7 +14,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
-- **Typing: `pre_processing.element_library` leaves the mypy baseline.** The 20 element modules pass mypy level 1: private attributes of the frozen shape-function and `B` operators are declared as `field(init=False)`, the mixins (`GeometricStiffnessMixin`, `UpdatedLagrangianChordMixin`, `CorotationalMixin`) declare what their host element provides, and `Element1DBase.element_stiffness_matrix` / `element_force_vector` are annotated as returning `ElementObject` / `ForceObject`. No behaviour change (#PR).
+- **Typing: `pre_processing.element_library` leaves the mypy baseline.** The 20 element modules pass mypy level 1: private attributes of the frozen shape-function and `B` operators are declared as `field(init=False)`, the mixins (`GeometricStiffnessMixin`, `UpdatedLagrangianChordMixin`, `CorotationalMixin`) declare what their host element provides, and `Element1DBase.element_stiffness_matrix` / `element_force_vector` are annotated as returning `ElementObject` / `ForceObject`. No behaviour change (#111).
 
 ### Fixed
 
