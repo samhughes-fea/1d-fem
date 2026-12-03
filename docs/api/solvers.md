@@ -269,6 +269,30 @@ Transient analysis: canonical Section 3 package name.
 - **`log_transient_modified_system(K_mod: csr_matrix, M_mod: csr_matrix, C_mod: Optional[csr_matrix], *, n_bc_dofs: int, job_results_dir: Optional[Union[str, Path]] = None) -> None`**
   Log Frobenius norms and BC counts after dynamic BC application.
 
+### `onedfem.processing.transient.nonlinear_assembly`
+
+[src/onedfem/processing/transient/nonlinear_assembly.py](../../src/onedfem/processing/transient/nonlinear_assembly.py)
+
+Global internal force and tangent stiffness of a mixed mesh at a displacement state.
+
+- **class `InternalStateAssembler(elements: Sequence[Any], element_stiffness_matrices: Sequence[Any], total_dof: int)`**
+  ``u -> (F_int(u), K_T(u))`` on the full DOF vector of a mesh.
+- **`is_geometrically_nonlinear(element: Any) -> bool`**
+  ``True`` when the element gives its own internal force and tangent.
+
+### `onedfem.processing.transient.nonlinear_time_integration`
+
+[src/onedfem/processing/transient/nonlinear_time_integration.py](../../src/onedfem/processing/transient/nonlinear_time_integration.py)
+
+Implicit time integration of the geometrically nonlinear equations of motion.
+
+- **class `NonlinearTransientResult(U: np.ndarray, V: np.ndarray, A: np.ndarray, t_grid: np.ndarray, newton_iterations: np.ndarray, residual_norms: np.ndarray, energy: np.ndarray, converged: bool, steps_completed: int, energy_columns: Tuple[str, ...] = ('kinetic', 'internal_work', 'damping_work', 'external_work', 'balance'), messages: List[str] = <factory>) -> None`**
+  Time histories on the full DOF vector, and the Newton and energy record of each step.
+- **`hht_parameters(alpha: float) -> Tuple[float, float, float]`**
+  ``(alpha, beta, gamma)`` of HHT-alpha for ``-1/3 <= alpha <= 0``.
+- **`integrate_nonlinear_transient(*, M: spmatrix, C: Optional[spmatrix], internal_state: InternalState, external_force: Callable[[float], np.ndarray], t_grid: np.ndarray, fixed_dofs: np.ndarray, u0: Optional[np.ndarray] = None, v0: Optional[np.ndarray] = None, follower_state: Optional[FollowerState] = None, alpha: float = 0.0, beta: Optional[float] = None, gamma: Optional[float] = None, tolerance: float = 1e-08, relative_tolerance: float = 1e-06, tolerance_delta_u: float = 1e-10, max_iterations: int = 30, after_step: Optional[Callable[[int, np.ndarray], None]] = None) -> NonlinearTransientResult`**
+  Integrate ``M a + C v + F_int(u) = F(t) + g(t, u)`` with HHT-alpha and Newton.
+
 ### `onedfem.processing.transient.operations`
 
 [src/onedfem/processing/transient/operations/__init__.py](../../src/onedfem/processing/transient/operations/__init__.py)

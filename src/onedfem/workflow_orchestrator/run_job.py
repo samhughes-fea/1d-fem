@@ -721,6 +721,12 @@ def process_job(job_dir, job_results_dir, job_times, job_start_end_times, force_
                 "job_dir": job_dir,
             }
             runner = TransientSimulationRunner(settings=dynamic_settings, job_name=case_name)
+            from onedfem.processing.static.follower_loads import FOLLOWER_LOAD_FILE, parse_follower_load
+
+            follower_path = os.path.join(job_dir, FOLLOWER_LOAD_FILE)
+            if os.path.exists(follower_path):
+                # the runner refuses them unless [Transient] nonlinear = true
+                runner.follower_load_rows = parse_follower_load(follower_path)
 
         else:
             logger.error(f"❌ Unknown simulation type: '{solver_type}'")
