@@ -495,15 +495,19 @@ def local_state(element, U_e, xi: float):
     """``(element, U_local, xi_local)`` for recovering the section state at ``xi`` of ``element``.
 
     For a curved element, the straight sub-element at ``xi`` with its own displacements. For a
-    corotational element, its local deformation (the state of its linear core).
+    corotational element, its local deformation (the state of its linear core); on a curved
+    corotational element, that deformation laid on the arc's sub-element at ``xi``.
     """
     U_e = np.asarray(U_e, dtype=np.float64)
     if hasattr(element, "local_deformation"):
         # corotational: the core element's small local displacements, rigid motion taken out
-        return element, element.local_deformation(U_e), xi
-    if not getattr(element, "_frame_mesh", False):
+        p = element.local_deformation(U_e)
+        if getattr(element, "_cr_chord_R", None) is None:
+            return element, p, xi
+        U_e = element._cr_Ti @ p          # chord-frame deformation as displacements of the arc at rest
+    elif not getattr(element, "_frame_mesh", False):
         return element, U_e, xi
-    if element._frame_arc is None:
+    elif element._frame_arc is None:
         return element, _T(element, U_e.size) @ U_e, xi
     c = chain(element)
     t = 0.5 * (float(xi) + 1.0) * c.m

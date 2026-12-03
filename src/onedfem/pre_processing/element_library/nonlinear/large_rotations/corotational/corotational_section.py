@@ -30,6 +30,11 @@ It carries the shear-centre and tension-centre offsets, the Wagner term and the 
 ``eps_2 = 1/2 [(v' - z phi')^2 + (w' + y phi')^2]`` over the section's axial points
 completes the axial strain of large twist (Wagner torsional stiffening).
 
+A prebend or presweep in ``precurvature.txt`` makes the element an arc, stress-free at
+rest: ``E_0`` is then the arc's chord frame and ``K`` and ``K_sigma`` are those of the
+linear curved element (condensed straight sub-elements with the Winkler section) in that
+frame, so ``p = 0`` is the arc (``_cr_setup_curved``).
+
 Global force ``F = B^T f(p)`` with ``B = dp/dU``. The tangent is
 ``B^T H(p) B + sum_i f_i d2p_i/dU2``. ``B`` comes from the complex step on the closed-form
 map ``p(U)``, exact to round-off, so the residual is exact. ``d2p/dU2`` comes from central
@@ -132,47 +137,76 @@ class CorotationalMixin:
             self.third_order_material_stiffness_operator = ThirdOrderD(D=self._D8)
 
     def _apply_cr_reference_curvature(self) -> None:
-        """Pretwist ``k_x0`` couples ``D``; ``k_y0``, ``k_z0`` are constitutive ``E_0`` on the chord.
+        """Take ``precurvature.txt`` as geometry: the element is stress-free on its arc.
 
-        CR stays geometrically straight (kinks carry discrete curvature). A fictitious
-        arc from ``precurvature.txt`` is collapsed: pretwist-only keeps the mid-length
-        section frame; bending precurvature uses the nodal chord frame.
+        A prebend ``k_y0`` or presweep ``k_z0`` keeps the element's arc
+        (``element_frame.arc_geometry``). The corotational frame follows the arc's chord,
+        and the local stiffness is the linear stiffness of the arc between its end nodes,
+        condensed from straight sub-elements with the Winkler section
+        (``framed_element._Chain``), written in the chord frame. The local DOFs are zero on
+        the arc, so the unloaded element carries no force (``_cr_setup``).
+
+        A pretwist rate ``k_x0`` alone keeps a straight core with the section frame at
+        mid-length and the pretwist coupling in its section.
         """
         E = np.array(self._E_0_voigt, dtype=np.float64, copy=True)
         if E.size < 6:
             E = np.zeros(6, dtype=np.float64)
         E[5] = 0.0
+        self._cr_chord_R = None
         arc = getattr(self, "_frame_arc", None)
         if arc is not None:
             k = np.asarray(arc.curvature, dtype=np.float64).reshape(3)
             kx, ky, kz = (float(v) for v in k)
-            self._frame_arc = None
-            self._frame_ctor = None
             if abs(ky) > 0.0 or abs(kz) > 0.0:
                 from onedfem.pre_processing.element_library.element_frame import _align, _chord_integral
 
+                # curved: the arc stays; the corotational frame starts on its chord
                 c = _chord_integral(k, arc.length)
                 S = _align(c / np.linalg.norm(c), np.array([1.0, 0.0, 0.0]))
-                R_chord = np.asarray(arc.R_mid, dtype=np.float64) @ S.T
-                self._frame_R0 = self._frame_R1 = R_chord
+                self._cr_chord_R = np.asarray(arc.R_mid, dtype=np.float64) @ S.T
             else:
+                self._frame_arc = None
+                self._frame_ctor = None
                 self._frame_R0 = self._frame_R1 = arc.R_mid
-            if abs(kx) > 0.0:
                 self._pretwist_rate = kx
                 self.__dict__.pop("_pretwisted_section_analysis", None)
                 self._sync_pretwisted_section_operators()
-            E[1], E[2] = ky, kz
         self._E_0_voigt = E
+
+    def _cr_chord_transform(self) -> np.ndarray:
+        """``T`` with ``u_chord = T u_global`` on the curved element's own DOFs (slopes included)."""
+        from onedfem.pre_processing.element_library.framed_element import _T
+
+        R = self._cr_chord_R
+        return _T(self, self._n_dof, R, R)
+
+    def _cr_setup_curved(self) -> None:
+        """Local ``K``, ``C`` of the arc in the chord frame; no reference-strain load."""
+        n = self._n_dof
+        T = self._cr_chord_transform()
+        Ti = np.linalg.inv(T)               # T is orthogonal unless the element has slope DOFs
+        self._cr_Ti = Ti
+        # the framed kernels condense the arc's sub-elements (Winkler section) in global axes
+        K_arc = np.asarray(self.element_stiffness_matrix().K_e, dtype=np.float64)
+        self._K_core = Ti.T @ K_arc @ Ti
+        eye = np.eye(n)
+        self._C = np.array([Ti.T @ np.asarray(self.linear_geometric_stiffness_matrix(Ti @ eye[j]),
+                                              dtype=np.float64) @ Ti for j in range(n)])
+        self._K_sigma0 = np.zeros((n, n))
+        self._f_E0 = np.zeros(n)
 
     # ------------------------------------------------------------------ #
     def _cr_setup(self) -> None:
         if getattr(self, "_cr_ready", False):
             return
         X = np.asarray(self.node_coords, dtype=np.float64)
+        curved = getattr(self, "_cr_chord_R", None) is not None
         if getattr(self, "_frame_mesh", False):
             # framed mesh: the kernels work in the element's axes; the frame gives the geometry
             l0 = float(X[1, 0])
-            self._E0 = np.asarray(self._frame_R0, dtype=np.float64).copy()
+            R = self._cr_chord_R if curved else self._frame_R0
+            self._E0 = np.asarray(R, dtype=np.float64).copy()
             self._X1 = np.asarray(self._frame_p0, dtype=np.float64).copy()
             self._X2 = self._X1 + l0 * self._E0[:, 0]
         else:
@@ -184,24 +218,34 @@ class CorotationalMixin:
         depth = self.__dict__.get("_frame_depth", 0)
         self._frame_depth = 1        # the core's own (local) matrices, not turned to global
         try:
-            self._K_core = np.asarray(self.element_stiffness_matrix().K_e, dtype=np.float64)
-            E_saved = np.array(self._E_0_voigt, dtype=np.float64, copy=True)
-            self._E_0_voigt = np.zeros(6, dtype=np.float64)
-            try:
-                eye = np.eye(n)
-                self._C = np.array([self.linear_geometric_stiffness_matrix(eye[j]) for j in range(n)])
-            finally:
-                self._E_0_voigt = E_saved
-            z = np.zeros(n, dtype=np.float64)
-            self._K_sigma0 = np.asarray(self.linear_geometric_stiffness_matrix(z), dtype=np.float64)
-            self._f_E0 = np.asarray(self._precurvature_equivalent_load(), dtype=np.float64)
+            if curved:
+                self._frame_depth = depth     # the arc's matrices come from its framed kernels
+                self._cr_setup_curved()
+            else:
+                self._cr_setup_straight()
         finally:
             self.logger_operator = logger
             self._frame_depth = depth
         pts = self.section_analysis.axial_points
         self._axial_pts = None if pts is None else np.asarray(pts, dtype=np.float64)
+        # the quartic (Wagner) term is integrated on the straight chord, also for an arc
         self._G_gauss = [self._geometric_state(float(x), np.zeros(n))[0] for x in _GAUSS_X]
         self._cr_ready = True
+
+    def _cr_setup_straight(self) -> None:
+        """Local ``K``, ``C``, ``K_sigma(E_0)`` and ``B^T D E_0`` of the straight core."""
+        n = self._n_dof
+        self._K_core = np.asarray(self.element_stiffness_matrix().K_e, dtype=np.float64)
+        E_saved = np.array(self._E_0_voigt, dtype=np.float64, copy=True)
+        self._E_0_voigt = np.zeros(6, dtype=np.float64)
+        try:
+            eye = np.eye(n)
+            self._C = np.array([self.linear_geometric_stiffness_matrix(eye[j]) for j in range(n)])
+        finally:
+            self._E_0_voigt = E_saved
+        z = np.zeros(n, dtype=np.float64)
+        self._K_sigma0 = np.asarray(self.linear_geometric_stiffness_matrix(z), dtype=np.float64)
+        self._f_E0 = np.asarray(self._precurvature_equivalent_load(), dtype=np.float64)
 
     # ------------------------------------------------------------------ #
     # Kinematics

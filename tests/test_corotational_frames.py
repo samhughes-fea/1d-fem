@@ -11,7 +11,10 @@ References:
 - A prebent cantilever's large-deflection path tends to the straight one as the prebend
   goes to zero, with a difference of the order of the prebend.
 - At small load a corotational element is its linear core, here on rotated, kinked and
-  pretwisted meshes.
+  pretwisted meshes, and on elements curved by ``precurvature.txt``.
+- A precurved element (prebend ``k_y0``, presweep ``k_z0``) is stress-free on its arc. A
+  quarter circle of 16 of them closes into the semicircle under ``M = EI / R``, and the
+  45 degree bend of Bathe and Bolourchi (1979) follows the tip of Simo and Vu-Quoc (1986).
 """
 
 from __future__ import annotations
@@ -173,38 +176,75 @@ def test_pretwisted_corotational_element_near_rest(etype):
     np.testing.assert_allclose(U_cr, U_lin, rtol=0, atol=5e-3 * np.abs(U_lin).max())
 
 
-@pytest.mark.parametrize("etype", [CR_EB, CR_TS, CR_BS])
-def test_precurved_corotational_element_matches_linear_core_on_straight_mesh(etype):
-    """Intrinsic k_y on a straight chord: local K and Bᵀ D E_0 match the linear core."""
-    L, n, ky = 1.0, 4, 0.25
-    pts = _line([0, 0, 0], [1, 0, 0], L, n)
-    cr = _mesh(etype, pts, curvature=[0.0, ky, 0.0])
-    lin = _mesh(LIN[etype], pts)
-    E0 = np.array([0.0, ky, 0.0, 0.0, 0.0, 0.0])
-    for el in lin.elements:
-        el._E_0_voigt = E0.copy()
-    for el_c, el_l in zip(cr.elements, lin.elements):
-        el_c._cr_setup()
-        np.testing.assert_allclose(el_c._E_0_voigt, E0)
-        np.testing.assert_allclose(
-            el_c._K_core, el_l.element_stiffness_matrix().K_e, rtol=1e-9, atol=1e-8
-        )
-        np.testing.assert_allclose(
-            el_c._f_E0, el_l._precurvature_equivalent_load(), rtol=1e-9, atol=1e-8
-        )
-        assert float(np.linalg.norm(el_c._f_E0)) > 0.0
-    Fi, _ = _assemble(cr, np.zeros(cr.n))
-    assert float(np.linalg.norm(Fi)) > 0.0
+CR_RD = "CorotationalReddyBeamElement3D"
+LIN[CR_RD] = "LinearReddyBeamElement3D"
 
 
-def test_precurvature_on_kinked_mesh_does_not_build_an_arc():
-    """k_y plus kinked nodes: CR stays chord-wise (no framed condensation)."""
-    s = np.linspace(0.0, 1.0, 5)
-    pts = np.column_stack([s, 0.08 * s**2, np.zeros_like(s)])
-    mesh = _mesh(CR_TS, pts, curvature=[0.0, 0.15, 0.0])
+@pytest.mark.parametrize("etype", [CR_EB, CR_TS, CR_BS, CR_RD])
+def test_prebent_swept_element_is_stress_free_and_linear_at_rest(etype):
+    """Prebend, presweep and pretwist through precurvature.txt on a kinked, twisted line:
+    no force at rest, and the tangent there is the linear curved (Winkler) stiffness."""
+    s = np.linspace(0.0, 1.0, 4)
+    pts = np.column_stack([s, 0.2 * s**2, -0.1 * s**2])
+    curvature = [0.3, 0.4, -0.5]          # k_x0, k_y0 (prebend), k_z0 (presweep)
+    cr = _mesh(etype, pts, twist=[0.0, 20.0, 40.0], curvature=curvature)
+    lin = _mesh(LIN[etype], pts, twist=[0.0, 20.0, 40.0], curvature=curvature)
+    for el in cr.elements:
+        assert el._frame_arc is not None
+        np.testing.assert_allclose(el._E_0_voigt, 0.0)
+    Fi, Kt = _assemble(cr, np.zeros(cr.n))
+    assert np.abs(Fi).max() < 1e-12 * np.abs(lin.K).max()
+    np.testing.assert_allclose(Kt, lin.K, atol=1e-12 * np.abs(lin.K).max())
+
+
+@pytest.mark.parametrize("etype", [CR_EB, CR_TS])
+def test_precurved_elements_close_into_a_semicircle(etype):
+    """Quarter circle of 16 precurved elements (k_z0 = 1/R) under the tip moment EI / R."""
+    Rc, n = 1.0, 16
+    th = np.linspace(0.0, np.pi / 2, n + 1)
+    pts = np.column_stack([Rc * np.sin(th), Rc * (1 - np.cos(th)), np.zeros(n + 1)])
+    mesh = _mesh(etype, pts, curvature=[0.0, 0.0, 1.0 / Rc])
+    EI = E * RECT["I_z"]
+    U = _newton(mesh, _tip(mesh, n, [0, 0, 0, 0, 0, EI / Rc]), list(range(6)), 8)
+    tip = pts[-1] + U.reshape(-1, 6)[-1, :3]
+    np.testing.assert_allclose(tip, [0.0, Rc, 0.0], atol=2e-3 * Rc)
+    assert U.reshape(-1, 6)[-1, 5] == pytest.approx(np.pi / 2, rel=2e-3)
+
+
+def test_45_degree_bend_follows_the_reference_path(monkeypatch):
+    """Bathe and Bolourchi's 45 degree bend (R = 100, unit square section, nu = 0) under an
+    out-of-plane tip force with P R^2 / EI = 7.2: tip at (47.23, 15.79, 53.37) (Simo and
+    Vu-Quoc 1986). Sixteen precurved elements, within 0.3 % of R."""
+    monkeypatch.setattr("tests.test_element_frames.G", E / 2.0)
+    Rc, n = 100.0, 16
+    th = np.linspace(0.0, np.pi / 4, n + 1)
+    pts = np.column_stack([Rc * np.sin(th), Rc * (1 - np.cos(th)), np.zeros(n + 1)])
+    square = dict(A=1.0, I_x=1 / 6, I_y=1 / 12, I_z=1 / 12, J_t=0.141, kappa=5 / 6)
+    mesh = Mesh(CR_TS, pts, curvature=[0.0, 0.0, 1.0 / Rc], props=square)
     for el in mesh.elements:
-        assert el._frame_arc is None
-        np.testing.assert_allclose(el._E_0_voigt[1], 0.15)
-        np.testing.assert_allclose(el._E_0_voigt[5], 0.0)
-        K = el.tangent_stiffness_matrix(np.zeros(el._n_dof))
-        assert np.all(np.isfinite(K))
+        el.job_results_dir = _JOB
+    P = 7.2 * E / 12 / Rc**2
+    U = _newton(mesh, _tip(mesh, n, [0, 0, P, 0, 0, 0]), list(range(6)), 12)
+    tip = pts[-1] + U.reshape(-1, 6)[-1, :3]
+    np.testing.assert_allclose(tip, [47.23, 15.79, 53.37], atol=3e-3 * Rc)
+
+
+def test_stresses_of_a_precurved_element_come_from_its_arc():
+    """At small load the section state at any xi is the linear curved element's: the
+    local deformation is laid on the arc's sub-element there."""
+    from onedfem.post_processing.thin_walled.element_recovery import _beam_strains
+    from onedfem.pre_processing.element_library.framed_element import local_state
+
+    pts = _line([0, 0, 0], [1, 0, 0], 1.0, 1)
+    curvature = [0.2, 0.5, 0.3]
+    cr = _mesh(CR_TS, pts, curvature=curvature)
+    lin = _mesh(LIN[CR_TS], pts, curvature=curvature)
+    # small enough for the chord's second-order stretch to stay below 1e-3 of the strains
+    U = lin.solve(_tip(lin, 1, [3e-3, -2e-3, 5e-3, 4e-4, 2e-4, -3e-4]), list(range(6)))
+    for xi in (-0.9, 0.1, 0.7):
+        sub_c, u_c, x_c = local_state(cr.elements[0], U, xi)
+        sub_l, u_l, x_l = local_state(lin.elements[0], U, xi)
+        assert x_c == pytest.approx(x_l)
+        # the sub-element's displacements differ by a rigid motion; its strains do not
+        e_c, e_l = _beam_strains(sub_c, u_c, x_c), _beam_strains(sub_l, u_l, x_l)
+        np.testing.assert_allclose(e_c, e_l, atol=1e-3 * np.abs(e_l).max())
