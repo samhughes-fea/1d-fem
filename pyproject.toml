@@ -79,13 +79,16 @@ select = ["E9", "F"]
 # Next 1: Empty the baseline, starting with the element operators in
 #   `pre_processing.element_library` (20 modules, one pattern).
 # Next 2: Then `pre_processing` and `processing` to level 2.
+# 3.12, not 3.11: NumPy 2.5's stubs reject ndarray.min() with no arguments under 3.11.
 python_version = "3.12"
 files = ["src/onedfem"]
 ignore_missing_imports = true
 show_error_codes = true
 warn_unused_ignores = true
 
-# Read as Any, so the result does not depend on which versions are installed.
+# Sibling packages are read as Any, so the result does not depend on which
+# versions are installed; the CI lint job installs only NumPy. Libraries that
+# ship stubs (Matplotlib) are still read when installed.
 [[tool.mypy.overrides]]
 module = [
     "implicit_geometry_kernel", "implicit_geometry_kernel.*",
@@ -112,7 +115,10 @@ module = [
 ]
 disable_error_code = ["name-defined", "valid-type"]
 
-# Baseline: modules with errors when typechecking started; empty it module by module.
+# Baseline: modules with errors when typechecking started. A module leaves the
+# list in the PR that makes it pass. Common fixes: a Protocol for a mixin's self,
+# set private attributes in __init__, annotate array-taking parameters
+# npt.ArrayLike (give the array its own name), and check Optional values.
 [[tool.mypy.overrides]]
 module = [
     "onedfem.interfaces.blade.blade_beam_job",
