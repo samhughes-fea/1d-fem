@@ -10,7 +10,8 @@ References:
   leaves the nodal shear strains' forces unchanged.
 - A cantilever under a tip moment rolls up as the corotational Timoshenko beam does
   (pure bending has no shear, so the third-order terms are idle).
-- A GBT box under a small load is the linear GBT box; at large deflection its stiffening
+- A GBT box under a small load is the linear GBT box, also curved by ``precurvature.txt``
+  (prebend, presweep and pretwist); at large deflection its stiffening
   is that of the corotational Timoshenko and Benscoter boxes.
 """
 
@@ -112,7 +113,7 @@ _NL = ("[Simulation]\n[Type]\nstatic_nonlinear\n\n[Newton]\ntolerance = 1e-6\nre
        "type = direct\ntolerance = 1e-12\n\n[Nonlinear]\nnum_increments = {n}\nline_search = false\n")
 
 
-def _box_job(tmp_path, etype, load, nonlinear, increments=8):
+def _box_job(tmp_path, etype, load, nonlinear, increments=8, curvature=None):
     import csv
     import logging
 
@@ -130,10 +131,14 @@ def _box_job(tmp_path, etype, load, nonlinear, increments=8):
     sec = common.SectionSpec(pts, walls, mat, {1: [(1, 0.0, t)]}, n_sub=2)
     gbt = "GBT" in etype
     spec = common.CantileverSpec(1.5, 12, etype, sec, tip_load=load, modes=2 if gbt else 0, warping=1 if gbt else 0)
-    name = f"{etype}_{load[2]:g}_{int(nonlinear)}"
+    name = f"{etype}_{load[2]:g}_{int(nonlinear)}_{int(curvature is not None)}"
     jd = str(tmp_path / "jobs" / name)
     common.write_job(jd, spec)
     common.write_supports(jd, spec)
+    if curvature is not None:
+        with open(os.path.join(jd, "precurvature.txt"), "w", encoding="utf-8") as f:
+            f.write("[Precurvature]\n[element_id] [k_x0] [k_y0] [k_z0]\n"
+                    + "".join(f"{e} {curvature[0]} {curvature[1]} {curvature[2]}\n" for e in range(spec.n_el)))
     if nonlinear:
         with open(os.path.join(jd, "simulation_settings.txt"), "w", encoding="utf-8") as f:
             f.write(_NL.format(n=increments))
@@ -158,6 +163,17 @@ def test_corotational_gbt_job_small_load_is_the_linear_gbt(tmp_path):
     beam = slice(0, cr.shape[1] - 4)
     assert np.abs(cr[:, beam] - lin[:, beam]).max() < 1e-3 * np.abs(lin).max()
     assert np.abs(cr[:, -4:]).max() < 1e-2 * np.abs(lin).max()
+
+
+def test_prebent_swept_corotational_gbt_job_small_load_is_the_linear_gbt(tmp_path):
+    """Prebend, presweep and pretwist from precurvature.txt: the curved corotational GBT box
+    at small load is the curved linear GBT box."""
+    load = [3.0, -2.0, 12.0, 0.0, 0.0, 0.0]
+    k = (0.1, 0.3, -0.2)
+    lin = _box_job(tmp_path, "LinearGBTBeamElement3D", load, False, curvature=k)
+    cr = _box_job(tmp_path, "CorotationalGBTBeamElement3D", load, True, increments=1, curvature=k)
+    beam = slice(0, cr.shape[1] - 4)
+    assert np.abs(cr[:, beam] - lin[:, beam]).max() < 1e-3 * np.abs(lin).max()
 
 
 def test_corotational_gbt_job_large_deflection_follows_the_timoshenko_beam(tmp_path):
