@@ -44,7 +44,7 @@ def cut():
     af = Airfoil.naca4("0024")
     st = [Station(0.0, 1.0, af, pitch_axis=0.3), Station(6.0, 1.0, af, pitch_axis=0.3)]
     return BladeGeometry(st, "2D-F-LC-0R", 0.003, 0.008, 0.002, web_positions=(0.18, 0.48),
-                         pivot_fraction=0.3).section_at(3.0)
+                         pitch_axis=0.3).section_at(3.0)
 
 
 def _numbers(a):
@@ -91,7 +91,7 @@ def test_walls_stacks_and_labels(cut):
 def test_coordinates_from_the_pitch_axis():
     af = Airfoil.naca4("0018")
     st = [Station(0.0, 1.0, af, pitch_axis=0.3, offset=(0.2, -0.5)), Station(2.0, 1.0, af, pitch_axis=0.3, offset=(0.2, -0.5))]
-    c = BladeGeometry(st, "2D-F-LC-0R", 0.003, 0.008, 0.002, pivot_fraction=0.3).section_at(1.0)
+    c = BladeGeometry(st, "2D-F-LC-0R", 0.003, 0.008, 0.002, pitch_axis=0.3).section_at(1.0)
     a = thin_walled_from_cut(c, LAMS)
     b = thin_walled_from_cut(c, LAMS, origin="blade")
     shift = np.array([0.2, -0.5])
