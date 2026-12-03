@@ -35,7 +35,7 @@ AF = Airfoil.naca4("0024")
 
 
 def geometry(stations):
-    return BladeGeometry(stations, "2D-F-LC-0R", 0.003, 0.008, 0.002, web_positions=(0.18, 0.48), pivot_fraction=0.3)
+    return BladeGeometry(stations, "2D-F-LC-0R", 0.003, 0.008, 0.002, web_positions=(0.18, 0.48), pitch_axis=0.3)
 
 
 def run(job, tmp_path):

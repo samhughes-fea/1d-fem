@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Changed
+
+- **implicit-geometry-kernel v0.9.7.** Pin the kernel at `v0.9.7` and pass `pitch_axis=` to `BladeGeometry` instead of `pivot_fraction=`, which 0.9.7 deprecates and 0.9.8 removes.
+
 ### Fixed
 
 - **Parallel element creation reports its real error.** `ElementFactory`'s parallel path caught `multiprocessing.PicklingError`, which does not exist, so any failure there raised `AttributeError` from the `except` line and hid the cause. It catches `pickle.PicklingError` now. Found by mypy (#94).

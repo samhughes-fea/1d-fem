@@ -28,4 +28,4 @@ def geometry(prismatic: bool = False):
                Station(LENGTH, TIP["chord"], af, twist=TIP["twist_deg"], pitch_axis=MODEL.pitch_axis)]
     t = MODEL.thickness
     return BladeGeometry(sts, MODEL.layout, t["skin"], t["cap"], t["web"], web_positions=MODEL.web_positions,
-                         pivot_fraction=MODEL.pitch_axis)
+                         pitch_axis=MODEL.pitch_axis)
