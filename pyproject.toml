@@ -73,8 +73,12 @@ select = ["E9", "F"]
 "src/onedfem/pre_processing/section_job.py" = ["F821"]
 
 [tool.mypy]
-# docs/conventions/TYPING.md: level 1 (annotated functions) with a baseline of
-# modules that do not pass yet; a module leaves the baseline once it passes.
+# Typing levels: https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/typing.md
+# This repository: level 1 (annotated functions) with a baseline of modules that
+# do not pass yet; a module leaves the baseline once it passes.
+# Next 1: Empty the baseline, starting with the element operators in
+#   `pre_processing.element_library` (20 modules, one pattern).
+# Next 2: Then `pre_processing` and `processing` to level 2.
 python_version = "3.12"
 files = ["src/onedfem"]
 ignore_missing_imports = true
@@ -108,7 +112,7 @@ module = [
 ]
 disable_error_code = ["name-defined", "valid-type"]
 
-# Baseline: modules with errors when typechecking started (docs/conventions/TYPING.md).
+# Baseline: modules with errors when typechecking started; empty it module by module.
 [[tool.mypy.overrides]]
 module = [
     "onedfem.interfaces.blade.blade_beam_job",

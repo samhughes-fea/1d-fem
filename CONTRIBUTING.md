@@ -1,14 +1,14 @@
 # Contributing
 
 The rules are in [AGENTS.md](AGENTS.md) and the shared standard in
-[docs/conventions/standard/](docs/conventions/standard/README.md): work through a
+[development guidelines](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards): work through a
 pull request with a Conventional Commit title, one concern per pull request, and a
 line in [docs/CHANGELOG.md](docs/CHANGELOG.md) under `## [Unreleased]` ending with
 the PR number.
 
 ## Checks
 
-CI runs the same checks (`pytest.yml`, jobs `lint` and `test`; typing levels in [docs/conventions/TYPING.md](docs/conventions/TYPING.md)). System package: `libgeos-dev`, for the
+CI runs the same checks (`pytest.yml`, jobs `lint` and `test`; typing level and next steps under `[tool.mypy]` in `pyproject.toml`). System package: `libgeos-dev`, for the
 optional geometry kernel.
 
 ```bash
