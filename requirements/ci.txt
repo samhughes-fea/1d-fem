@@ -1,10 +1,13 @@
 # Minimal deps for CI / local pytest (see README Testing).
-numpy>=1.24
-scipy>=1.10
-pytest>=7.0
-tabulate>=0.9
-psutil>=5.9
-pandas>=2.0
-pathvalidate>=3.2
-matplotlib>=3.7
-pytest-xdist>=3.5
+# numpy 2.5 and scipy 1.18 need Python 3.12, so 3.11 keeps the last series that supports it.
+numpy>=2.5.5; python_version >= "3.12"
+numpy>=2.4.6,<2.5; python_version < "3.12"
+scipy>=1.18.1; python_version >= "3.12"
+scipy>=1.17,<1.18; python_version < "3.12"
+pytest>=9.2.0
+tabulate>=0.10.0
+psutil>=7.2.2
+pandas>=3.1.1
+pathvalidate>=3.3.1
+matplotlib>=3.11.2
+pytest-xdist>=3.8.0
