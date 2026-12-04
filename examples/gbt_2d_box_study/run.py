@@ -161,6 +161,7 @@ def main(work: str = "") -> dict:
     with open(os.path.join(HERE, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1)
     plot(out)
+    plot_corners()
     if work.startswith(tempfile.gettempdir()):
         shutil.rmtree(work, ignore_errors=True)
     return out
@@ -196,6 +197,46 @@ def plot(out: dict) -> None:
     ax.set_xlabel("torsion-distortion frequency against CalculiX C3D20R on the same mesh (%)")
     ax.legend(loc="lower right", fontsize=8)
     fig.savefig(os.path.join(HERE, "gbt_2d_box_study.png"), dpi=150)
+    plt.close(fig)
+
+
+def plot_corners() -> None:
+    """One corner of the box, mitred and tied: the mesh as built, with the tied nodes and
+    what each follows (its weighted master position)."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    corner = np.array([0.15, -0.06])
+    half = 3.2e-3
+    fig, axes = plt.subplots(1, 2, figsize=(8, 4.2), constrained_layout=True)
+    for ax, junctions, title in zip(axes, ("auto", "tie"), ("mitred (junctions=\"auto\")", "tied (junctions=\"tie\")")):
+        mesh = box_mesh(0.3, 1, 12, junctions)
+        X = np.asarray(mesh.nodes, dtype=np.float64)
+        for conn in mesh.elements:
+            c = np.asarray(conn)
+            ring = X[[c[0], c[4], c[1], c[5], c[2], c[6], c[3], c[7], c[0]]]   # Q8 edges through mid-side nodes
+            ax.plot(1e3 * (ring[:, 0] - corner[0]), 1e3 * (ring[:, 1] - corner[1]), color="#2a6fb0", lw=0.9)
+        near = np.all(np.abs(X - corner) < half, axis=1)
+        ax.plot(1e3 * (X[near, 0] - corner[0]), 1e3 * (X[near, 1] - corner[1]), "o", ms=3, color="#2a6fb0")
+        for node, masters in mesh.ties.items():
+            target = sum(w * X[m] for m, w in masters)
+            if not np.all(np.abs(X[node] - corner) < half):
+                continue
+            ax.plot(1e3 * (X[node, 0] - corner[0]), 1e3 * (X[node, 1] - corner[1]), "s", ms=6,
+                    mfc="none", mec="#c0392b", mew=1.4)
+            ax.annotate("", xy=1e3 * (target - corner), xytext=1e3 * (X[node] - corner),
+                        arrowprops=dict(arrowstyle="->", color="#c0392b", lw=1.0))
+        ax.set_title(title, fontsize=10)
+        ax.set_aspect("equal")
+        ax.set_xlim(-half * 1e3, half * 1e3)
+        ax.set_ylim(-half * 1e3, half * 1e3)
+        ax.set_xlabel("y from the corner (mm)")
+    axes[0].set_ylabel("z from the corner (mm)")
+    axes[1].plot([], [], "s", ms=6, mfc="none", mec="#c0392b", mew=1.4, label="tied node: moves with the point the arrow\nshows (pinned when that is the strip's end node)")
+    axes[1].legend(loc="upper left", fontsize=7)
+    fig.savefig(os.path.join(HERE, "gbt_2d_box_corners.png"), dpi=150)
     plt.close(fig)
 
 

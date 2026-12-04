@@ -63,10 +63,44 @@ every run).
   modes' membrane warping, which `solid/cross_section_modes.py` itself notes can make a
   membrane-dominated mode's `C` up to `1 / (1 - nu^2)` (10 %) stiffer than the thin-walled
   value. The rest (0.6 %) is GBT's own truncation.
-- **Corners: mitre them.** Strips tied at their mid-line ends make both models far too stiff
-  (the 3D model 18 % and 2D GBT 61 % above the mitred results). The ties lock the corners of
-  the in-plane modes. The default `junctions="auto"` mitres this box, so the tie case only
-  shows how much the corner treatment matters; it is not part of the 3.6 %.
+- **Corners: mitre them.** Tied corners make both models far too stiff (the 3D model 18 %
+  and 2D GBT 55 % above the mitred results); see the next section. The default
+  `junctions="auto"` mitres this box, so the tie case only shows how much the corner
+  treatment matters; it is not part of the 3.6 %.
+
+## Mitred and tied corners
+
+![One corner of the box, mitred and tied](gbt_2d_box_corners.png)
+
+The figure is one corner of the box (2 mm walls, one element row through each wall) as
+`SectionMesh.from_thin_walled` builds it; dots are mesh nodes, red squares tied nodes.
+
+- **Mitred** (`junctions="mitre"`, and what `"auto"` does here): both wall strips end on the
+  line that bisects the corner. The two strips share the three nodes on that line, so the
+  mesh is one conforming continuum round the corner, like a real welded or moulded corner.
+  A rigid turn of the corner costs no strain, and the walls bend through the corner as a
+  frame.
+- **Tied** (`junctions="tie"`): each strip ends square on the wall's mid-line point. The
+  horizontal wall stops at the corner point, and the vertical wall's square end edge (three
+  nodes across its 2 mm thickness) is tied into the horizontal strip: each of its nodes
+  moves with the point of the horizontal strip where it lies. The inner node lies inside
+  that strip and the tie is exact. The outer node lies 1 mm outside it, past the strip's
+  end, so it is pinned to the strip's end node 1 mm away (the arrow). A rigid rotation
+  `theta` of the corner moves the outer node by `theta` times its own distance from the
+  centre of rotation, but the tie makes it copy the end node instead. So even a rigid turn
+  of the corner strains the end element of the vertical wall: the corner is stiffened
+  against rotation, and the outer corner square is missing material. Every distortional
+  mode turns the corners (that is how the walls bend round the section), so every one is
+  too stiff: on this box no tied 2D mode is below 124 Hz. The CalculiX model extruded from
+  the tied mesh carries the same pinned nodes along the span and is too stiff too (90.8 Hz),
+  but less, because its torsion-distortion mode is partly carried by the walls' own
+  bending along the span, which the ties do not touch. GBT uses the in-plane modes as fixed
+  shapes along the whole span, so the corner stiffening goes into all of its distortion.
+
+At a T-junction away from a wall end the whole end edge lies inside the through wall's
+strip, so the tie is exact there; `"auto"` mitres where it can and ties only the junctions it
+cannot mitre (T-junctions, and corners between walls of different ply thickness), so a
+tied corner should never appear in a section `"auto"` can mitre.
 
 ## What would reduce it
 
