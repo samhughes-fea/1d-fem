@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0027",
+  "module": "src/onedfem/post_processing/solid/section_stresses.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.post_processing.solid.section_stresses",
+          "onedfem.post_processing.solid.section_stresses.element_interface_rows",
+          "onedfem.post_processing.solid.section_stresses.element_section_rows",
+          "onedfem.post_processing.solid.section_stresses.write_section_stresses"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/solid/section_stresses.py, max_tokens=8000)",
+    "bundle_hash": "sha256:f921077c8d1290897c6f9fc1966740eb061030e5553e1c7e0c9335015979486e",
+    "tokens": 1089,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0273",
+  "module": "docs/r/R18_solid_sections.md",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/r/R18_solid_sections.md)",
+      "result": {
+        "doc": "docs/r/R18_solid_sections.md",
+        "broken": [
+          {
+            "ref": "ply_interfaces()",
+            "line": 99
+          },
+          {
+            "ref": "section_stresses.csv",
+            "line": 115
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/r/R18_solid_sections.md#L99"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src, max_tokens=8000)",
+    "bundle_hash": "sha256:936e39846975a2773028cb261d4919f46106190456a6d3a76895212dacc29363",
+    "tokens": 15275
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

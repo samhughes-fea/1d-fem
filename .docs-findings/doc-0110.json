@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0110",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities/current_strain.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.nonlinear.timoshenko.updated_lagrangian.utilities.current_strain"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities/current_strain.py, max_tokens=8000)",
+    "bundle_hash": "sha256:5eb37dd75ea444513a81af0fd64abdf89114ed1d6e1754db1965fcee28230a08",
+    "tokens": 749,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

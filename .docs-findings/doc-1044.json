@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-1044",
+  "module": "src/onedfem/pre_processing",
+  "domain": "documentation",
+  "subclass": "context_bloat",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "graphify(scope=src/onedfem/pre_processing, max_tokens=8000)",
+      "result": {
+        "budget_used": 14472,
+        "budget_max": 8000
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    },
+    "measurement": {
+      "metric": "budget_used",
+      "value": 14472,
+      "unit": "tokens",
+      "threshold": 8000
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing, max_tokens=8000)",
+    "bundle_hash": "sha256:77dbb62ac28736864093564e6101a2169e18ff8d5069565d14ad7c81f9401cdf",
+    "tokens": 14472
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

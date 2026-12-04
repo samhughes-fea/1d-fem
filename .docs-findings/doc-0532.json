@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0532",
+  "module": "src/onedfem/pre_processing/mesh_library/schemes/mesh_generator.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/pre_processing/mesh_library/schemes/test_mesh_generator.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/mesh_library/schemes/mesh_generator.py, max_tokens=8000)",
+    "bundle_hash": "sha256:6249c12efcc310a75d3520a9699354c186944a5dd0afad294ae3b7a405b9990b",
+    "tokens": 1644,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

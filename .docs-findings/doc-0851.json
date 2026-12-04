@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0851",
+  "module": "src/onedfem/processing/static/results/compute_secondary",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/processing/static/results/compute_secondary)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary/energy.py",
+            "b": "src/onedfem/processing/static/results/compute_secondary/nodal_force.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary/energy.py",
+            "b": "src/onedfem/processing/static/results/compute_secondary/nodal_result_projector.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary/energy.py",
+            "b": "src/onedfem/processing/static/results/compute_secondary/secondary_results_orchestrator.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary/energy.py",
+            "b": "src/onedfem/processing/static/results/compute_secondary/strain.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary/energy.py",
+            "b": "src/onedfem/processing/static/results/compute_secondary/stress.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary/energy.py",
+            "b": "src/onedfem/processing/static/results/compute_secondary/total_strain_energy.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary/nodal_force.py",
+            "b": "src/onedfem/processing/static/results/compute_secondary/nodal_result_projector.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary/nodal_force.py",
+            "b": "src/onedfem/processing/static/results/compute_secondary/secondary_results_orchestrator.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary/nodal_force.py",
+            "b": "src/onedfem/processing/static/results/compute_secondary/strain.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary/nodal_force.py",
+            "b": "src/onedfem/processing/static/results/compute_secondary/stress.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary/nodal_force.py",
+            "b": "src/onedfem/processing/static/results/compute_secondary/total_strain_energy.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary/nodal_result_projector.py",
+            "b": "src/onedfem/processing/static/results/compute_secondary/secondary_results_orchestrator.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary/nodal_result_projector.py",
+            "b": "src/onedfem/processing/static/results/compute_secondary/strain.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary/nodal_result_projector.py",
+            "b": "src/onedfem/processing/static/results/compute_secondary/stress.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary/nodal_result_projector.py",
+            "b": "src/onedfem/processing/static/results/compute_secondary/total_strain_energy.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary/secondary_results_orchestrator.py",
+            "b": "src/onedfem/processing/static/results/compute_secondary/strain.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary/secondary_results_orchestrator.py",
+            "b": "src/onedfem/processing/static/results/compute_secondary/stress.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary/secondary_results_orchestrator.py",
+            "b": "src/onedfem/processing/static/results/compute_secondary/total_strain_energy.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary/strain.py",
+            "b": "src/onedfem/processing/static/results/compute_secondary/stress.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary/strain.py",
+            "b": "src/onedfem/processing/static/results/compute_secondary/total_strain_energy.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary/stress.py",
+            "b": "src/onedfem/processing/static/results/compute_secondary/total_strain_energy.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/results/compute_secondary, max_tokens=8000)",
+    "bundle_hash": "sha256:662e1b935e0a374c7244fea2efe0d0c12e0cc64c558bb38c7c809908438026bf",
+    "tokens": 5181
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

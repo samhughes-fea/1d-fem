@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0007",
+  "module": "src/onedfem/post_processing/graphical_visualisers/beam_field_sampling.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.post_processing.graphical_visualisers.beam_field_sampling.beam_curve",
+          "onedfem.post_processing.graphical_visualisers.beam_field_sampling.interpolation_kind"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/beam_field_sampling.py, max_tokens=8000)",
+    "bundle_hash": "sha256:c65a1f7c0d3fecd336d83078a31694450563762470ce038f6f5c0ef79d16238d",
+    "tokens": 900,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

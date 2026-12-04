@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0036",
+  "module": "src/onedfem/pre_processing/element_library/base_logger_operator.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.base_logger_operator",
+          "onedfem.pre_processing.element_library.base_logger_operator.BaseLoggerOperator",
+          "onedfem.pre_processing.element_library.base_logger_operator.BaseLoggerOperator.emergency_flush",
+          "onedfem.pre_processing.element_library.base_logger_operator.BaseLoggerOperator.flush",
+          "onedfem.pre_processing.element_library.base_logger_operator.BaseLoggerOperator.flush_all",
+          "onedfem.pre_processing.element_library.base_logger_operator.BaseLoggerOperator.log_matrix",
+          "onedfem.pre_processing.element_library.base_logger_operator.BaseLoggerOperator.log_text",
+          "onedfem.pre_processing.element_library.base_logger_operator.BaseLoggerOperator.verify_logs_exist",
+          "onedfem.pre_processing.element_library.base_logger_operator.LogWriteError",
+          "onedfem.pre_processing.element_library.base_logger_operator.LoggingConfigurationError",
+          "onedfem.pre_processing.element_library.base_logger_operator.PrecisionConfigurationError"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/base_logger_operator.py, max_tokens=8000)",
+    "bundle_hash": "sha256:f613861db0d325343afb6bc4e1f69bccc20c1420d210349b6863637b7d882146",
+    "tokens": 1712,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

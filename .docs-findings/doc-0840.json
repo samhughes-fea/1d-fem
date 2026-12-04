@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0840",
+  "module": "src/onedfem/processing/static",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/processing/static)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/processing/static/diagnostics",
+            "b": "src/onedfem/processing/static/follower_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/diagnostics",
+            "b": "src/onedfem/processing/static/operations",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/diagnostics",
+            "b": "src/onedfem/processing/static/results",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/follower_loads.py",
+            "b": "src/onedfem/processing/static/operations",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/follower_loads.py",
+            "b": "src/onedfem/processing/static/results",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/operations",
+            "b": "src/onedfem/processing/static/results",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static, max_tokens=8000)",
+    "bundle_hash": "sha256:e96f66fe6203336bdb4b0c58821bd8f997a8e6350fb166857d64d514b23e5ed7",
+    "tokens": 4649
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

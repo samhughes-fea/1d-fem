@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0097",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/local_map.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.local_map",
+          "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.local_map.battini_p_batch",
+          "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.local_map.vector_norm"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/local_map.py, max_tokens=8000)",
+    "bundle_hash": "sha256:6dddfec50e6d8bb2cd0aea28b9cf61c2ecbe669825dd9491ba284cf47888f90c",
+    "tokens": 1852,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}
