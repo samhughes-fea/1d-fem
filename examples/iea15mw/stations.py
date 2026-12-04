@@ -32,7 +32,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-from private_data import PrivateDataUnavailable, private_data_file  # noqa: E402,F401
+from private_data import private_data_file  # noqa: E402
 
 DATA_FILE = private_data_file("iea15/derived/sections/precomp/precomp_sections.json")
 DATA = json.loads(DATA_FILE.read_text(encoding="utf-8"))
