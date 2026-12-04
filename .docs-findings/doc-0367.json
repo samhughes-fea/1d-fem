@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0367",
+  "module": "src/onedfem/pre_processing/parsing/ply_strength_parser.py",
+  "domain": "documentation",
+  "subclass": "name_content_mismatch",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "import_vs_path(module)",
+      "result": {
+        "directory": "src/onedfem/pre_processing/parsing",
+        "siblings_shared": 0,
+        "depends_with": "src/onedfem",
+        "modules": [
+          "onedfem.sections"
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/parsing/ply_strength_parser.py, max_tokens=8000)",
+    "bundle_hash": "sha256:a787d9e2f02357e82059cc8fa7aa4fcf4de320fb97c8400003980cfa85684995",
+    "tokens": 650,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

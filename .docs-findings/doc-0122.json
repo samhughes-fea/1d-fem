@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0122",
+  "module": "src/onedfem/pre_processing/element_library/utilities/shape_function_library/shape_functions_6DOF.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.utilities.shape_function_library.shape_functions_6DOF"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/utilities/shape_function_library/shape_functions_6DOF.py, max_tokens=8000)",
+    "bundle_hash": "sha256:35d76bad923629ed1c2d4b28d36736c8e429c90b88a7b55086587f1b04102641",
+    "tokens": 486,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

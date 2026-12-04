@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0187",
+  "module": "src/onedfem/processing/static/diagnostics/linear_static_diagnostic.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.static.diagnostics.linear_static_diagnostic"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/diagnostics/linear_static_diagnostic.py, max_tokens=8000)",
+    "bundle_hash": "sha256:0cffcd3bde27ce4f10d58a6cffbb0abe99ef9695521f720990e5d8cd7af131cc",
+    "tokens": 1057,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

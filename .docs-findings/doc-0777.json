@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0777",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities/config_update.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities/current_strain.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities/config_update.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities/geometric_stiffness.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities/config_update.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities/stress_resultant.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities/current_strain.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities/geometric_stiffness.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities/current_strain.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities/stress_resultant.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities/geometric_stiffness.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities/stress_resultant.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities, max_tokens=8000)",
+    "bundle_hash": "sha256:34737572414bf167abd08d4021db33b4519e5c54937f5b962560e012f60b24d4",
+    "tokens": 2584
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

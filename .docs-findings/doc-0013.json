@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0013",
+  "module": "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers/energy_density/energy_density_visualisation.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.post_processing.graphical_visualisers.secondary_visualisers.energy_density.energy_density_visualisation",
+          "onedfem.post_processing.graphical_visualisers.secondary_visualisers.energy_density.energy_density_visualisation.VisualiseEnergyDensity",
+          "onedfem.post_processing.graphical_visualisers.secondary_visualisers.energy_density.energy_density_visualisation.VisualiseEnergyDensity.process_all"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/secondary_visualisers/energy_density/energy_density_visualisation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:f1bfdb253bca5d9acb8e8f9b48776141c8122ec7fc965df61c1746ae87a4a45e",
+    "tokens": 3185,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

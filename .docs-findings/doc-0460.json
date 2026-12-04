@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0460",
+  "module": "src/onedfem/pre_processing/element_library/linear/truss/utilities/D_matrix.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/pre_processing/element_library/linear/truss/utilities/test_D_matrix.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/truss/utilities/D_matrix.py, max_tokens=8000)",
+    "bundle_hash": "sha256:df113d906ede979b434c2c8c3f830b9b5123b67cfa597c2e022c6bbed9793401",
+    "tokens": 1429,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

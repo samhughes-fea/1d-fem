@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0090",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/updated_lagrangian/utilities/stress_resultant.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities.stress_resultant.StressResultantOperator",
+          "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities.stress_resultant.StressResultantOperator.from_strain"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/updated_lagrangian/utilities/stress_resultant.py, max_tokens=8000)",
+    "bundle_hash": "sha256:f8e8bd1ac138a0c3494ac86359118f77220e63e25f4fbcb86396213e8bcc5cf2",
+    "tokens": 1505,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

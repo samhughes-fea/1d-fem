@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0778",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/tosdt",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/nonlinear/tosdt)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/levinson",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/nonlinear_third_order_beam.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/levinson",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/levinson",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/updated_lagrangian_third_order.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/levinson",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/nonlinear_third_order_beam.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/nonlinear_third_order_beam.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/updated_lagrangian_third_order.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/nonlinear_third_order_beam.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/updated_lagrangian_third_order.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/updated_lagrangian_third_order.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/utilities",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/tosdt, max_tokens=8000)",
+    "bundle_hash": "sha256:64821d28c83cb2acec3d923f87dddf2c09b38d22dd53560a23960649073dcea1",
+    "tokens": 6745
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

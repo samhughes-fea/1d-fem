@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0036",
+  "module": "src/onedfem/pre_processing/element_library/beam_load_interpolation.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.beam_load_interpolation.beam_field_interpolation",
+          "onedfem.pre_processing.element_library.beam_load_interpolation.distributed_load_vector",
+          "onedfem.pre_processing.element_library.beam_load_interpolation.point_load_vector"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/beam_load_interpolation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:7664a444e387e0b1028b18823ddf0bf50b132aa2b19d3e407e41a7c89b085e4f",
+    "tokens": 2388,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

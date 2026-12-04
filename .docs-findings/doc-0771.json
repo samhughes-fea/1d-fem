@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0771",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian",
+  "domain": "documentation",
+  "subclass": "imbalanced_fanout",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "contains(directory)",
+      "result": {
+        "children": 2,
+        "min": 3,
+        "max": 15
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian, max_tokens=8000)",
+    "bundle_hash": "sha256:a916f22183411df585da4b1ffb7501ee0a43aa6b692cf8f1f7a693293bc35a1a",
+    "tokens": 4980
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

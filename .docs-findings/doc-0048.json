@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0048",
+  "module": "src/onedfem/pre_processing/element_library/linear/bar/utilities/interpolate_loads.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.linear.bar.utilities.interpolate_loads.LoadInterpolationOperator.interpolate"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/bar/utilities/interpolate_loads.py, max_tokens=8000)",
+    "bundle_hash": "sha256:3a16a5d9d274de7cfdcdf8fee4adc2ebcd2820b9974427383e8c217add8c4bc1",
+    "tokens": 1325,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

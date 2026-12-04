@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0247",
+  "module": "src/onedfem/simulation_runner/static/linear_static_simulation.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.assemble_global_system",
+          "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.compute_model_totals",
+          "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.compute_primary_results",
+          "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.compute_secondary_results",
+          "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.compute_tertiary_results",
+          "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.condense_modified_system",
+          "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.modify_global_system",
+          "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.prepare_local_system",
+          "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.reconstruct_global_system",
+          "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.setup_simulation",
+          "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.solve_condensed_system"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/simulation_runner/static/linear_static_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:5c54f37735d2854d66ed35295091c5355aa60793f3cfbdd9bf839ba195ba277e",
+    "tokens": 7638,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

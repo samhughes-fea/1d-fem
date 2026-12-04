@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0369",
+  "module": "src/onedfem/processing/eigen/rotating_frame.py",
+  "domain": "documentation",
+  "subclass": "name_content_mismatch",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "import_vs_path(module)",
+      "result": {
+        "directory": "src/onedfem/processing/eigen",
+        "siblings_shared": 0,
+        "depends_with": "src/onedfem/pre_processing/element_library",
+        "modules": [
+          "onedfem.pre_processing.element_library.rotating_frame"
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/eigen/rotating_frame.py, max_tokens=8000)",
+    "bundle_hash": "sha256:76eedad9af64d58ff965c53b043c6b4b237e54358e85228414c14d3454e0ecdd",
+    "tokens": 1595,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

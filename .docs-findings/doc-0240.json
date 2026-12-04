@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0240",
+  "module": "src/onedfem/processing/transient/transient_forcing.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.transient.transient_forcing",
+          "onedfem.processing.transient.transient_forcing.build_transient_force_func"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/transient/transient_forcing.py, max_tokens=8000)",
+    "bundle_hash": "sha256:9035ba082423325e66ff750c7377a161db686264c356179b4b0c406db894256a",
+    "tokens": 982,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

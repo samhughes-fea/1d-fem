@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0656",
+  "module": "src/onedfem/post_processing/failure",
+  "domain": "documentation",
+  "subclass": "orphan_directory",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "orphans().modules covering the directory",
+      "result": {
+        "modules": [
+          "onedfem.post_processing.failure.ply_failure",
+          "onedfem.post_processing.failure.section_force_checks"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/failure, max_tokens=8000)",
+    "bundle_hash": "sha256:7a09a1ad3a2d98594af1a8905ea9801aa04f7836eb81df78bdae27f095d88b74",
+    "tokens": 2088
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

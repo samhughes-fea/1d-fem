@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0926",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/utilities/D_matrix.py",
+  "domain": "documentation",
+  "subclass": "deep_nesting",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path depth",
+      "result": {
+        "depth": 9,
+        "max": 5
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/utilities/D_matrix.py, max_tokens=8000)",
+    "bundle_hash": "sha256:193cd7dacdc6414cd20cced2340a5b6b8e1c90a73406fe73e49b94836461fb95",
+    "tokens": 2292,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

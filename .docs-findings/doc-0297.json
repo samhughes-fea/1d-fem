@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0297",
+  "module": "src/onedfem/pre_processing/element_library/linear/bar/utilities/shape_functions.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          {
+            "id": "onedfem.pre_processing.element_library.linear.bar.utilities.shape_functions.ShapeFunctionOperator.dξ_dx",
+            "summary_source": "docstring"
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/bar/utilities/shape_functions.py, max_tokens=8000)",
+    "bundle_hash": "sha256:6b04b11740a3a7f3a00eb01cbf40b1cb338869d88106ccb842c82037cc7cff2b",
+    "tokens": 1120,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

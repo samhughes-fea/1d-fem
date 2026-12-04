@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0549",
+  "module": "src/onedfem/processing/common/harmonic_complex_post.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/processing/common/test_harmonic_complex_post.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/common/harmonic_complex_post.py, max_tokens=8000)",
+    "bundle_hash": "sha256:df7bb4417469b2396dcc328b5d678cfa3aab379574dd6ce9206ca8da5d0f8241",
+    "tokens": 615,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

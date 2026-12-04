@@ -1,0 +1,162 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0257",
+  "module": "src/onedfem/__init__.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/CHANGELOG.md)",
+      "result": {
+        "doc": "docs/CHANGELOG.md",
+        "broken": [
+          {
+            "ref": "interfaces.blade.b_to_job",
+            "line": 22
+          },
+          {
+            "ref": "section_forces_parser.to_b_forces",
+            "line": 28
+          },
+          {
+            "ref": "section_force_checks.csv",
+            "line": 29
+          },
+          {
+            "ref": "ply_failure.DEFAULT_GRADIENT_CRITERIA",
+            "line": 29
+          },
+          {
+            "ref": "pre_processing.element_library",
+            "line": 30
+          },
+          {
+            "ref": "thin_walled.MidlineGeometry",
+            "line": 33
+          },
+          {
+            "ref": "onedfem.sections.PROVIDER_MODULES",
+            "line": 33
+          },
+          {
+            "ref": "onedfem.processing.dynamic",
+            "line": 37
+          },
+          {
+            "ref": "ply_failure.csv",
+            "line": 43
+          },
+          {
+            "ref": "section_job.align_gbt_sections",
+            "line": 78
+          },
+          {
+            "ref": "layup_sensitivity.element_section_derivative",
+            "line": 78
+          },
+          {
+            "ref": "ply_failure.csv",
+            "line": 97
+          },
+          {
+            "ref": "wall_stresses.csv",
+            "line": 119
+          },
+          {
+            "ref": "wall_stresses.csv",
+            "line": 119
+          },
+          {
+            "ref": "section_stresses.csv",
+            "line": 119
+          },
+          {
+            "ref": "section_curvature.with_curvature",
+            "line": 121
+          },
+          {
+            "ref": "thin_walled.job_input",
+            "line": 126
+          },
+          {
+            "ref": "thin_walled.from_geometry",
+            "line": 127
+          },
+          {
+            "ref": "solid.from_geometry",
+            "line": 127
+          },
+          {
+            "ref": "thin_walled.taper",
+            "line": 127
+          },
+          {
+            "ref": "nonlinear.timoshenko.nonlinear_timoshenko_3D",
+            "line": 147
+          },
+          {
+            "ref": "layup_sensitivity.csv",
+            "line": 156
+          },
+          {
+            "ref": "solid.layup_sensitivity.solid_section_derivative",
+            "line": 156
+          },
+          {
+            "ref": "layup_sensitivity.csv",
+            "line": 161
+          },
+          {
+            "ref": "thin_walled.layup_sensitivity.section_derivative",
+            "line": 161
+          },
+          {
+            "ref": "ply_failure.csv",
+            "line": 163
+          },
+          {
+            "ref": "wall_stresses.csv",
+            "line": 172
+          },
+          {
+            "ref": "section_stresses.csv",
+            "line": 172
+          },
+          {
+            "ref": "section_stresses.csv",
+            "line": 179
+          },
+          {
+            "ref": "run_manifest.paths.primary_artifacts_json",
+            "line": 240
+          },
+          {
+            "ref": "onedfem.processing.dynamic.assembly.assemble_global_force_vector",
+            "line": 242
+          },
+          {
+            "ref": "onedfem.processing.dynamic.assembly.assemble_global_force_vector",
+            "line": 261
+          },
+          {
+            "ref": "onedfem.simulation_runner.spectral.spectral_diagnostics.log_spectral_diagnostics",
+            "line": 288
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/CHANGELOG.md#L22"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/__init__.py, max_tokens=8000)",
+    "bundle_hash": "sha256:d098aa81da6e7034eddc1d01ca1c08d0f0b6198d8005f1fabd6b8e4897a68586",
+    "tokens": 323,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

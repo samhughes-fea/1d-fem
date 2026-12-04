@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0742",
+  "module": "src/onedfem/pre_processing/element_library/linear/truss/utilities",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/linear/truss/utilities)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/truss/utilities/B_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/truss/utilities/D_matrix.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/truss/utilities/B_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/truss/utilities/interpolate_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/truss/utilities/B_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/truss/utilities/local_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/truss/utilities/B_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/truss/utilities/shape_functions.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/truss/utilities/D_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/truss/utilities/interpolate_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/truss/utilities/D_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/truss/utilities/local_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/truss/utilities/D_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/truss/utilities/shape_functions.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/truss/utilities/interpolate_loads.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/truss/utilities/local_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/truss/utilities/interpolate_loads.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/truss/utilities/shape_functions.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/truss/utilities/local_frame.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/truss/utilities/shape_functions.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/truss/utilities, max_tokens=8000)",
+    "bundle_hash": "sha256:ad9291fe7292571b786b561162e389a6fdade6948306dab2e4f52e1fdcbc955a",
+    "tokens": 4500
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0262",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/linear_timoshenko_3D.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/conventions/MODAL_BUCKLING_NONLINEAR_PRESTRESS_DESIGN.md)",
+      "result": {
+        "doc": "docs/conventions/MODAL_BUCKLING_NONLINEAR_PRESTRESS_DESIGN.md",
+        "broken": [
+          {
+            "ref": "modal.buckling_prestress",
+            "line": 3
+          },
+          {
+            "ref": "modal.buckling_nonlinear_prestress_twins",
+            "line": 26
+          },
+          {
+            "ref": "modal.buckling_prestress",
+            "line": 34
+          },
+          {
+            "ref": "nonlinear.num_increments",
+            "line": 35
+          },
+          {
+            "ref": "modal.buckling_nonlinear_prestress_twins",
+            "line": 36
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/conventions/MODAL_BUCKLING_NONLINEAR_PRESTRESS_DESIGN.md#L3"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/linear_timoshenko_3D.py, max_tokens=8000)",
+    "bundle_hash": "sha256:f44a12b65fc9047ccb91dec6b288eecc37349988a316934f7c586f3150e8ce36",
+    "tokens": 6266,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

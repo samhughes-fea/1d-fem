@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0657",
+  "module": "src/onedfem/post_processing/failure",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/post_processing/failure)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/post_processing/failure/ply_failure.py",
+            "b": "src/onedfem/post_processing/failure/section_force_checks.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/failure, max_tokens=8000)",
+    "bundle_hash": "sha256:7a09a1ad3a2d98594af1a8905ea9801aa04f7836eb81df78bdae27f095d88b74",
+    "tokens": 2088
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

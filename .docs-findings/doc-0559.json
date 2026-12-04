@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0559",
+  "module": "src/onedfem/processing/eigen/smallest_generalized_eigenpairs.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/processing/eigen/test_smallest_generalized_eigenpairs.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/eigen/smallest_generalized_eigenpairs.py, max_tokens=8000)",
+    "bundle_hash": "sha256:35921463eabc2459a03beeb8edf2cb3218b8e29db3a3930a34cec4e20df8f304",
+    "tokens": 907,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

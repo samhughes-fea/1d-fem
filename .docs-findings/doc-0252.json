@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0252",
+  "module": "src/onedfem/workflow_orchestrator/run_job.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.workflow_orchestrator.run_job.configure_logging",
+          "onedfem.workflow_orchestrator.run_job.setup_job_results_directory"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/workflow_orchestrator/run_job.py, max_tokens=8000)",
+    "bundle_hash": "sha256:21f78c95155772e5569d8464617f8249c113c4456eac57f331db81a247495314",
+    "tokens": 4357,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

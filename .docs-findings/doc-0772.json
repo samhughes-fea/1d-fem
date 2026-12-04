@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0772",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities",
+  "domain": "documentation",
+  "subclass": "flat_namespace",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "units and dependency components of the directory",
+      "result": {
+        "files": 4,
+        "dependency_components": 4,
+        "units": [
+          "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities/geometric_stiffness.py",
+          "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities/green_lagrange_strain.py",
+          "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities/stress_resultant.py",
+          "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities/tl_green_lagrange_voigt.py"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities, max_tokens=8000)",
+    "bundle_hash": "sha256:62651897f38fe4dba327b0d55ecd5e297a9faa5180f0b24154d0d732fff383af",
+    "tokens": 4209
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

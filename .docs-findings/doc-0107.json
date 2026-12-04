@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0107",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/updated_lagrangian_timoshenko_3D.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.nonlinear.timoshenko.updated_lagrangian.updated_lagrangian_timoshenko_3D.UpdatedLagrangianTimoshenkoBeamElement3D.update_reference_configuration"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/updated_lagrangian_timoshenko_3D.py, max_tokens=8000)",
+    "bundle_hash": "sha256:d501fcb9f8539464db247b4583c7b3a584237622067a4a8110460ca26c1f254d",
+    "tokens": 3846,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

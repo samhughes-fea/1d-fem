@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0162",
+  "module": "src/onedfem/processing/common/nonlinear_buckling_continuation.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.common.nonlinear_buckling_continuation",
+          "onedfem.processing.common.nonlinear_buckling_continuation.ArcLengthStepResult",
+          "onedfem.processing.common.nonlinear_buckling_continuation.ContinuationConfig",
+          "onedfem.processing.common.nonlinear_buckling_continuation.ImperfectionConfig",
+          "onedfem.processing.common.nonlinear_buckling_continuation.append_continuation_history_row",
+          "onedfem.processing.common.nonlinear_buckling_continuation.predictor_load_factor_for_increment",
+          "onedfem.processing.common.nonlinear_buckling_continuation.seed_initial_imperfection",
+          "onedfem.processing.common.nonlinear_buckling_continuation.write_continuation_history_header",
+          "onedfem.processing.common.nonlinear_buckling_continuation.write_continuation_summary"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/common/nonlinear_buckling_continuation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:4cb17872694e4266914e12571519ea89b60541e47a0eb540f579a4180c44ec53",
+    "tokens": 2487,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

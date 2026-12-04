@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0852",
+  "module": "src/onedfem/processing/transient/operations",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/processing/transient/operations)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/processing/transient/operations/_logging.py",
+            "b": "src/onedfem/processing/transient/operations/assemble_transient_global.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/operations/_logging.py",
+            "b": "src/onedfem/processing/transient/operations/integrate_transient_system.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/operations/_logging.py",
+            "b": "src/onedfem/processing/transient/operations/modify_transient_global.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/operations/assemble_transient_global.py",
+            "b": "src/onedfem/processing/transient/operations/integrate_transient_system.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/operations/assemble_transient_global.py",
+            "b": "src/onedfem/processing/transient/operations/modify_transient_global.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/operations/integrate_transient_system.py",
+            "b": "src/onedfem/processing/transient/operations/modify_transient_global.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/transient/operations, max_tokens=8000)",
+    "bundle_hash": "sha256:074b386f4643c335c9ca55bb653bca3b8ab3e4803da5e3a63ad876b45dc2939e",
+    "tokens": 2754
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

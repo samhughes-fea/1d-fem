@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0476",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/k_local.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/test_k_local.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/k_local.py, max_tokens=8000)",
+    "bundle_hash": "sha256:019a8bb3462c2aafc3e8512d74f4b9799d705feb83bb1a00e7ece0ef5d81c58d",
+    "tokens": 2923,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

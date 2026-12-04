@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0780",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/levinson",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/nonlinear/tosdt/levinson)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/levinson/nonlinear_levinson_3D.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/levinson/updated_lagrangian",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/levinson/nonlinear_levinson_3D.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/levinson/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/levinson/updated_lagrangian",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/levinson/utilities",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/tosdt/levinson, max_tokens=8000)",
+    "bundle_hash": "sha256:eb27527dbf3f9503dc8f04bb0b1ddeed76388feddbef1097cabfb08435d8abd4",
+    "tokens": 1906
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

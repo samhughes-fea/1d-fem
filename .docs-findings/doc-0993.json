@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0993",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/levinson/__init__.py",
+  "domain": "documentation",
+  "subclass": "deep_nesting",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path depth",
+      "result": {
+        "depth": 7,
+        "max": 5
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/tosdt/levinson/__init__.py, max_tokens=8000)",
+    "bundle_hash": "sha256:14ec47b7da0bf9bf96b22a3767ed1c1ffdca7eb61b8adeb480ed97532b12dc09",
+    "tokens": 386,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

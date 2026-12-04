@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0260",
+  "module": "docs/conventions/HARMONIC_PYABAQUS_REFERENCE_CONTRACT.md",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/conventions/HARMONIC_PYABAQUS_REFERENCE_CONTRACT.md)",
+      "result": {
+        "doc": "docs/conventions/HARMONIC_PYABAQUS_REFERENCE_CONTRACT.md",
+        "broken": [
+          {
+            "ref": "frequency_response.csv",
+            "line": 38
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/conventions/HARMONIC_PYABAQUS_REFERENCE_CONTRACT.md#L38"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src, max_tokens=8000)",
+    "bundle_hash": "sha256:88d48de214088ce83216426f2c7fd10ff116bf75378aca998a565ac54eaf94f9",
+    "tokens": 18965
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

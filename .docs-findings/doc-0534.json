@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0534",
+  "module": "src/onedfem/pre_processing/parsing/point_load_parser.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/pre_processing/parsing/test_point_load_parser.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/parsing/point_load_parser.py, max_tokens=8000)",
+    "bundle_hash": "sha256:16d7b49ce02f15dfffa1e127143c3588c07d87be9ae7f8c8a6fa1a8d14600a6e",
+    "tokens": 677,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

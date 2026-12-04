@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0524",
+  "module": "src/onedfem/pre_processing/mesh_library/schemes/ALM_collocation_points.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/pre_processing/mesh_library/schemes/test_ALM_collocation_points.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/mesh_library/schemes/ALM_collocation_points.py, max_tokens=8000)",
+    "bundle_hash": "sha256:eefbf0d2a59ad5d21f067eb92b074e1e11967bb6eeedc99f7d08607cb4b47856",
+    "tokens": 712,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

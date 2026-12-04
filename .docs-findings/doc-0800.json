@@ -1,0 +1,209 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0800",
+  "module": "src/onedfem/pre_processing/mesh_library",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/mesh_library)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/benchmark_generation.py",
+            "b": "src/onedfem/pre_processing/mesh_library/blade_beam_job.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/benchmark_generation.py",
+            "b": "src/onedfem/pre_processing/mesh_library/create_distributed_mesh_variants.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/benchmark_generation.py",
+            "b": "src/onedfem/pre_processing/mesh_library/create_point_load_mesh_variants.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/benchmark_generation.py",
+            "b": "src/onedfem/pre_processing/mesh_library/create_timoshenko_mesh_variants.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/benchmark_generation.py",
+            "b": "src/onedfem/pre_processing/mesh_library/job_generation.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/benchmark_generation.py",
+            "b": "src/onedfem/pre_processing/mesh_library/mesh_visualiser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/benchmark_generation.py",
+            "b": "src/onedfem/pre_processing/mesh_library/reduced_blade_beam.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/benchmark_generation.py",
+            "b": "src/onedfem/pre_processing/mesh_library/schemes",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/blade_beam_job.py",
+            "b": "src/onedfem/pre_processing/mesh_library/create_distributed_mesh_variants.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/blade_beam_job.py",
+            "b": "src/onedfem/pre_processing/mesh_library/create_point_load_mesh_variants.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/blade_beam_job.py",
+            "b": "src/onedfem/pre_processing/mesh_library/create_timoshenko_mesh_variants.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/blade_beam_job.py",
+            "b": "src/onedfem/pre_processing/mesh_library/job_generation.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/blade_beam_job.py",
+            "b": "src/onedfem/pre_processing/mesh_library/mesh_visualiser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/blade_beam_job.py",
+            "b": "src/onedfem/pre_processing/mesh_library/reduced_blade_beam.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/blade_beam_job.py",
+            "b": "src/onedfem/pre_processing/mesh_library/schemes",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/create_distributed_mesh_variants.py",
+            "b": "src/onedfem/pre_processing/mesh_library/create_point_load_mesh_variants.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/create_distributed_mesh_variants.py",
+            "b": "src/onedfem/pre_processing/mesh_library/create_timoshenko_mesh_variants.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/create_distributed_mesh_variants.py",
+            "b": "src/onedfem/pre_processing/mesh_library/job_generation.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/create_distributed_mesh_variants.py",
+            "b": "src/onedfem/pre_processing/mesh_library/mesh_visualiser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/create_distributed_mesh_variants.py",
+            "b": "src/onedfem/pre_processing/mesh_library/reduced_blade_beam.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/create_distributed_mesh_variants.py",
+            "b": "src/onedfem/pre_processing/mesh_library/schemes",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/create_point_load_mesh_variants.py",
+            "b": "src/onedfem/pre_processing/mesh_library/create_timoshenko_mesh_variants.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/create_point_load_mesh_variants.py",
+            "b": "src/onedfem/pre_processing/mesh_library/job_generation.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/create_point_load_mesh_variants.py",
+            "b": "src/onedfem/pre_processing/mesh_library/mesh_visualiser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/create_point_load_mesh_variants.py",
+            "b": "src/onedfem/pre_processing/mesh_library/reduced_blade_beam.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/create_point_load_mesh_variants.py",
+            "b": "src/onedfem/pre_processing/mesh_library/schemes",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/create_timoshenko_mesh_variants.py",
+            "b": "src/onedfem/pre_processing/mesh_library/job_generation.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/create_timoshenko_mesh_variants.py",
+            "b": "src/onedfem/pre_processing/mesh_library/mesh_visualiser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/create_timoshenko_mesh_variants.py",
+            "b": "src/onedfem/pre_processing/mesh_library/reduced_blade_beam.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/create_timoshenko_mesh_variants.py",
+            "b": "src/onedfem/pre_processing/mesh_library/schemes",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/job_generation.py",
+            "b": "src/onedfem/pre_processing/mesh_library/mesh_visualiser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/job_generation.py",
+            "b": "src/onedfem/pre_processing/mesh_library/reduced_blade_beam.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/job_generation.py",
+            "b": "src/onedfem/pre_processing/mesh_library/schemes",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/mesh_visualiser.py",
+            "b": "src/onedfem/pre_processing/mesh_library/reduced_blade_beam.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/mesh_visualiser.py",
+            "b": "src/onedfem/pre_processing/mesh_library/schemes",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/reduced_blade_beam.py",
+            "b": "src/onedfem/pre_processing/mesh_library/schemes",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/mesh_library, max_tokens=8000)",
+    "bundle_hash": "sha256:8f1cae4310488ae7f6dae53aa26c441820bae6ce94cdd2541ef8db8c6434d84e",
+    "tokens": 6132
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

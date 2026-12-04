@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0364",
+  "module": "src/onedfem/pre_processing/mesh_library/create_timoshenko_mesh_variants.py",
+  "domain": "documentation",
+  "subclass": "name_content_mismatch",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "import_vs_path(module)",
+      "result": {
+        "directory": "src/onedfem/pre_processing/mesh_library",
+        "siblings_shared": 0,
+        "depends_with": "src/onedfem/pre_processing/mesh_library/schemes",
+        "modules": [
+          "onedfem.pre_processing.mesh_library.schemes.mesh_generator"
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/mesh_library/create_timoshenko_mesh_variants.py, max_tokens=8000)",
+    "bundle_hash": "sha256:253aa97ebf7b1ba5c1577231fb4ec2d9606f8fe557da674333ccb82c1fe92730",
+    "tokens": 1601,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0276",
+  "module": "src/onedfem/pre_processing/element_library/linear/bar/utilities/B_matrix.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/element_library/total_lagrangian_beam_formulation.md)",
+      "result": {
+        "doc": "docs/element_library/total_lagrangian_beam_formulation.md",
+        "broken": [
+          {
+            "ref": "nonlinear.timoshenko.utilities.green_lagrange_strain",
+            "line": 55
+          },
+          {
+            "ref": "nonlinear.euler_bernoulli.utilities.green_lagrange_strain",
+            "line": 62
+          },
+          {
+            "ref": "nonlinear.timoshenko.utilities.green_lagrange_strain",
+            "line": 62
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/element_library/total_lagrangian_beam_formulation.md#L55"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/bar/utilities/B_matrix.py, max_tokens=8000)",
+    "bundle_hash": "sha256:b9e4e9f4097c68f988d21526f1e5d7516c8c14e3a2dc7ab6e5bc322dc03430e3",
+    "tokens": 1279,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

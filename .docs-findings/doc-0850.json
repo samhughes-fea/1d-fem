@@ -1,0 +1,209 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0850",
+  "module": "src/onedfem/processing/transient",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/processing/transient)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/processing/transient/assembly.py",
+            "b": "src/onedfem/processing/transient/boundary_conditions.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/assembly.py",
+            "b": "src/onedfem/processing/transient/diagnostics",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/assembly.py",
+            "b": "src/onedfem/processing/transient/nonlinear_assembly.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/assembly.py",
+            "b": "src/onedfem/processing/transient/nonlinear_time_integration.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/assembly.py",
+            "b": "src/onedfem/processing/transient/operations",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/assembly.py",
+            "b": "src/onedfem/processing/transient/primary_summary.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/assembly.py",
+            "b": "src/onedfem/processing/transient/time_integration.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/assembly.py",
+            "b": "src/onedfem/processing/transient/transient_forcing.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/boundary_conditions.py",
+            "b": "src/onedfem/processing/transient/diagnostics",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/boundary_conditions.py",
+            "b": "src/onedfem/processing/transient/nonlinear_assembly.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/boundary_conditions.py",
+            "b": "src/onedfem/processing/transient/nonlinear_time_integration.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/boundary_conditions.py",
+            "b": "src/onedfem/processing/transient/operations",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/boundary_conditions.py",
+            "b": "src/onedfem/processing/transient/primary_summary.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/boundary_conditions.py",
+            "b": "src/onedfem/processing/transient/time_integration.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/boundary_conditions.py",
+            "b": "src/onedfem/processing/transient/transient_forcing.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/diagnostics",
+            "b": "src/onedfem/processing/transient/nonlinear_assembly.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/diagnostics",
+            "b": "src/onedfem/processing/transient/nonlinear_time_integration.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/diagnostics",
+            "b": "src/onedfem/processing/transient/operations",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/diagnostics",
+            "b": "src/onedfem/processing/transient/primary_summary.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/diagnostics",
+            "b": "src/onedfem/processing/transient/time_integration.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/diagnostics",
+            "b": "src/onedfem/processing/transient/transient_forcing.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/nonlinear_assembly.py",
+            "b": "src/onedfem/processing/transient/nonlinear_time_integration.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/nonlinear_assembly.py",
+            "b": "src/onedfem/processing/transient/operations",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/nonlinear_assembly.py",
+            "b": "src/onedfem/processing/transient/primary_summary.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/nonlinear_assembly.py",
+            "b": "src/onedfem/processing/transient/time_integration.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/nonlinear_assembly.py",
+            "b": "src/onedfem/processing/transient/transient_forcing.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/nonlinear_time_integration.py",
+            "b": "src/onedfem/processing/transient/operations",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/nonlinear_time_integration.py",
+            "b": "src/onedfem/processing/transient/primary_summary.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/nonlinear_time_integration.py",
+            "b": "src/onedfem/processing/transient/time_integration.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/nonlinear_time_integration.py",
+            "b": "src/onedfem/processing/transient/transient_forcing.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/operations",
+            "b": "src/onedfem/processing/transient/primary_summary.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/operations",
+            "b": "src/onedfem/processing/transient/time_integration.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/operations",
+            "b": "src/onedfem/processing/transient/transient_forcing.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/primary_summary.py",
+            "b": "src/onedfem/processing/transient/time_integration.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/primary_summary.py",
+            "b": "src/onedfem/processing/transient/transient_forcing.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/transient/time_integration.py",
+            "b": "src/onedfem/processing/transient/transient_forcing.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/transient, max_tokens=8000)",
+    "bundle_hash": "sha256:0a8a9ef2fe9f6bd8796f300f62ec20c650a387c07c0f3fb97e538331988fa26d",
+    "tokens": 5300
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

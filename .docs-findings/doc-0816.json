@@ -1,0 +1,254 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0816",
+  "module": "src/onedfem/processing",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/processing)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/processing/boundary_supports",
+            "b": "src/onedfem/processing/buckling",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/boundary_supports",
+            "b": "src/onedfem/processing/common",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/boundary_supports",
+            "b": "src/onedfem/processing/eigen",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/boundary_supports",
+            "b": "src/onedfem/processing/harmonic",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/boundary_supports",
+            "b": "src/onedfem/processing/modal",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/boundary_supports",
+            "b": "src/onedfem/processing/solver_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/boundary_supports",
+            "b": "src/onedfem/processing/spectral",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/boundary_supports",
+            "b": "src/onedfem/processing/static",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/boundary_supports",
+            "b": "src/onedfem/processing/transient",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/buckling",
+            "b": "src/onedfem/processing/common",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/buckling",
+            "b": "src/onedfem/processing/eigen",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/buckling",
+            "b": "src/onedfem/processing/harmonic",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/buckling",
+            "b": "src/onedfem/processing/modal",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/buckling",
+            "b": "src/onedfem/processing/solver_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/buckling",
+            "b": "src/onedfem/processing/spectral",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/buckling",
+            "b": "src/onedfem/processing/static",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/buckling",
+            "b": "src/onedfem/processing/transient",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/common",
+            "b": "src/onedfem/processing/eigen",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/common",
+            "b": "src/onedfem/processing/harmonic",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/common",
+            "b": "src/onedfem/processing/modal",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/common",
+            "b": "src/onedfem/processing/solver_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/common",
+            "b": "src/onedfem/processing/spectral",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/common",
+            "b": "src/onedfem/processing/static",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/common",
+            "b": "src/onedfem/processing/transient",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen",
+            "b": "src/onedfem/processing/harmonic",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen",
+            "b": "src/onedfem/processing/modal",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen",
+            "b": "src/onedfem/processing/solver_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen",
+            "b": "src/onedfem/processing/spectral",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen",
+            "b": "src/onedfem/processing/static",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen",
+            "b": "src/onedfem/processing/transient",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic",
+            "b": "src/onedfem/processing/modal",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic",
+            "b": "src/onedfem/processing/solver_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic",
+            "b": "src/onedfem/processing/spectral",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic",
+            "b": "src/onedfem/processing/static",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic",
+            "b": "src/onedfem/processing/transient",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/modal",
+            "b": "src/onedfem/processing/solver_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/modal",
+            "b": "src/onedfem/processing/spectral",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/modal",
+            "b": "src/onedfem/processing/static",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/modal",
+            "b": "src/onedfem/processing/transient",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/solver_registry.py",
+            "b": "src/onedfem/processing/spectral",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/solver_registry.py",
+            "b": "src/onedfem/processing/static",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/solver_registry.py",
+            "b": "src/onedfem/processing/transient",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/spectral",
+            "b": "src/onedfem/processing/static",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/spectral",
+            "b": "src/onedfem/processing/transient",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static",
+            "b": "src/onedfem/processing/transient",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing, max_tokens=8000)",
+    "bundle_hash": "sha256:a67256a267618611442ef73f8af3f14aa3ee8cf7bb8ac121e7f4c0a7c35ad3ee",
+    "tokens": 7897
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

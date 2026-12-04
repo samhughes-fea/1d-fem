@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0863",
+  "module": "src/onedfem/simulation_runner/static",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "static",
+        "dependency_components": [
+          [
+            "src/onedfem/simulation_runner/static/linear_static_simulation.py"
+          ],
+          [
+            "src/onedfem/simulation_runner/static/nonlinear_static_simulation.py"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/simulation_runner/static, max_tokens=8000)",
+    "bundle_hash": "sha256:9ff472cf50cf6e0e8b949d5969743e300dfe58b1f3624af1ff85c493f55c51db",
+    "tokens": 6406
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

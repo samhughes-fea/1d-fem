@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0254",
+  "module": "src/onedfem/pre_processing/element_library/__init__.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/api/elements.md)",
+      "result": {
+        "doc": "docs/api/elements.md",
+        "broken": [
+          {
+            "ref": "nonlinear.tosdt.utilities",
+            "line": 702
+          },
+          {
+            "ref": "nonlinear.tosdt.utilities",
+            "line": 731
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/api/elements.md#L702"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/__init__.py, max_tokens=8000)",
+    "bundle_hash": "sha256:04746a5058566988ea33c71fec18fc0140fb544a0608d8deaf25d4a1e8b01263",
+    "tokens": 457,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0365",
+  "module": "src/onedfem/pre_processing/mesh_library/schemes/mesh_generator.py",
+  "domain": "documentation",
+  "subclass": "name_content_mismatch",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "import_vs_path(module)",
+      "result": {
+        "directory": "src/onedfem/pre_processing/mesh_library/schemes",
+        "siblings_shared": 0,
+        "depends_with": "src/onedfem/pre_processing/mesh_library",
+        "modules": [
+          "onedfem.pre_processing.mesh_library.create_timoshenko_mesh_variants"
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/mesh_library/schemes/mesh_generator.py, max_tokens=8000)",
+    "bundle_hash": "sha256:43d48df9777873b05717b222a103860c3c0c9b2039c762e056dd73afde4752c6",
+    "tokens": 1643,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

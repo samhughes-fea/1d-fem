@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0061",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/k0_timoshenko.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.k0_timoshenko",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.k0_timoshenko.TimoshenkoQuadratureOrders.bending_rule_order",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.k0_timoshenko.TimoshenkoQuadratureOrders.loop_order",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.k0_timoshenko.TimoshenkoQuadratureOrders.max_full_order",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.k0_timoshenko.timoshenko_quadrature_orders_from_element_array"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/k0_timoshenko.py, max_tokens=8000)",
+    "bundle_hash": "sha256:76972af842a6144100c7f275e5fb94ad150efb1a104fed7154e0dac49cd28d71",
+    "tokens": 2271,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

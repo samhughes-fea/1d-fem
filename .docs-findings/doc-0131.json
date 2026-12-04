@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0131",
+  "module": "src/onedfem/pre_processing/mesh_library/create_distributed_mesh_variants.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.mesh_library.create_distributed_mesh_variants",
+          "onedfem.pre_processing.mesh_library.create_distributed_mesh_variants.resolve_job_name"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/mesh_library/create_distributed_mesh_variants.py, max_tokens=8000)",
+    "bundle_hash": "sha256:1174023b65e220708d803afe07232fc4df0909dd5e92aa0fd497acd935c481df",
+    "tokens": 1378,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

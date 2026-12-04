@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0494",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy/updated_lagrangian/updated_lagrangian_reddy_3D.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy/updated_lagrangian/test_updated_lagrangian_reddy_3D.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy/updated_lagrangian/updated_lagrangian_reddy_3D.py, max_tokens=8000)",
+    "bundle_hash": "sha256:fcc173a8c680200bd6c84e498c4a029bd875f9e3102f487426aa6c81935c3ffe",
+    "tokens": 1160,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

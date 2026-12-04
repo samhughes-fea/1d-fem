@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0396",
+  "module": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/principal_stress/principal_stress_visualisation.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/principal_stress/test_principal_stress_visualisation.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/principal_stress/principal_stress_visualisation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:1aadca6cfbcc4a14048f35220ede17ef8d998fd806ff19f4466567048a33b406",
+    "tokens": 3000,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

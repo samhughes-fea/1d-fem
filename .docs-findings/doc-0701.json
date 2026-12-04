@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0701",
+  "module": "src/onedfem/pre_processing/containers",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/containers)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/containers/element_container.py",
+            "b": "src/onedfem/pre_processing/containers/element_force_vector_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/containers/element_container.py",
+            "b": "src/onedfem/pre_processing/containers/element_stiffness_matrix_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/containers/element_container.py",
+            "b": "src/onedfem/pre_processing/containers/mesh_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/containers/element_force_vector_container.py",
+            "b": "src/onedfem/pre_processing/containers/element_stiffness_matrix_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/containers/element_force_vector_container.py",
+            "b": "src/onedfem/pre_processing/containers/mesh_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/containers/element_stiffness_matrix_container.py",
+            "b": "src/onedfem/pre_processing/containers/mesh_container.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/containers, max_tokens=8000)",
+    "bundle_hash": "sha256:b642b1c06d90fb289681ed08252185a1ebd29734dfdfadbd699bc821189d43c9",
+    "tokens": 951
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

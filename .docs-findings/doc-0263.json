@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0263",
+  "module": "docs/conventions/NONLINEAR_STATIC_ABAQUS_VALIDATION_SUITE.md",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/conventions/NONLINEAR_STATIC_ABAQUS_VALIDATION_SUITE.md)",
+      "result": {
+        "doc": "docs/conventions/NONLINEAR_STATIC_ABAQUS_VALIDATION_SUITE.md",
+        "broken": [
+          {
+            "ref": "evaluate_benchmark_pass_fail()",
+            "line": 112
+          },
+          {
+            "ref": "run_suite()",
+            "line": 126
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/conventions/NONLINEAR_STATIC_ABAQUS_VALIDATION_SUITE.md#L112"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src, max_tokens=8000)",
+    "bundle_hash": "sha256:88d48de214088ce83216426f2c7fd10ff116bf75378aca998a565ac54eaf94f9",
+    "tokens": 18965
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

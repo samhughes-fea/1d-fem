@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-1043",
+  "module": "src/onedfem/processing/common/stage_logging.py",
+  "domain": "documentation",
+  "subclass": "context_fragmentation",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "graphify(scope=src/onedfem/processing/common/stage_logging.py) files",
+      "result": {
+        "files": [
+          "src/onedfem/processing/common/__init__.py",
+          "src/onedfem/processing/common/stage_logging.py",
+          "src/onedfem/processing/harmonic/operations/_logging.py",
+          "src/onedfem/processing/harmonic/operations/assemble_harmonic_load_vector.py",
+          "src/onedfem/processing/harmonic/operations/assemble_harmonic_structural.py",
+          "src/onedfem/processing/harmonic/operations/build_harmonic_damping.py",
+          "src/onedfem/processing/harmonic/operations/modify_harmonic_structural.py",
+          "src/onedfem/processing/harmonic/operations/solve_harmonic_frequency_sweep.py",
+          "src/onedfem/processing/spectral/operations/assemble_spectral_global.py",
+          "src/onedfem/processing/spectral/operations/buckling_stages.py",
+          "src/onedfem/processing/spectral/operations/modify_spectral_global.py",
+          "src/onedfem/processing/spectral/operations/prepare_spectral_local.py",
+          "src/onedfem/processing/spectral/operations/solve_generalized_eigenproblem.py",
+          "src/onedfem/processing/transient/operations/_logging.py",
+          "src/onedfem/processing/transient/operations/assemble_transient_global.py",
+          "src/onedfem/processing/transient/operations/integrate_transient_system.py",
+          "src/onedfem/processing/transient/operations/modify_transient_global.py",
+          "src/onedfem/stage_log.py"
+        ],
+        "limit": 12,
+        "fan_in": 16,
+        "fan_out": 1
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    },
+    "measurement": {
+      "metric": "files",
+      "value": 18,
+      "unit": "files",
+      "threshold": 12
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/common/stage_logging.py, max_tokens=8000)",
+    "bundle_hash": "sha256:240cef3fb11ea2db3171b008d5521725e265dc1d05c6be061dfc49d28d1d2710",
+    "tokens": 3049,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0448",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/D_matrix.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/test_D_matrix.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/D_matrix.py, max_tokens=8000)",
+    "bundle_hash": "sha256:397d7d255fda3b413cf1ff6ac5a70b38c449862392d37201d0e883e5394e79e2",
+    "tokens": 1094,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

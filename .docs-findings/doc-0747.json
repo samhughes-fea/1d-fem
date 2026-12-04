@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0747",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/total_lagrangian",
+  "domain": "documentation",
+  "subclass": "imbalanced_fanout",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "contains(directory)",
+      "result": {
+        "children": 2,
+        "min": 3,
+        "max": 15
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/total_lagrangian, max_tokens=8000)",
+    "bundle_hash": "sha256:3442173f758611c22957fbea3cf4531bb5ad5ea3a5e33686f7d1d47f6defe621",
+    "tokens": 3593
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

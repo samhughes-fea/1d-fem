@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0197",
+  "module": "src/onedfem/processing/static/results/build_converged_formulation_cache.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.static.results.build_converged_formulation_cache",
+          "onedfem.processing.static.results.build_converged_formulation_cache.build_converged_formulation_cache"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/results/build_converged_formulation_cache.py, max_tokens=8000)",
+    "bundle_hash": "sha256:9f887632a3f3cc2898b8776f98df35470749001668ebc406033d7ca05b012bf6",
+    "tokens": 746,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0174",
+  "module": "src/onedfem/processing/harmonic/modal_superposition.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.harmonic.modal_superposition",
+          "onedfem.processing.harmonic.modal_superposition.harmonic_displacement_modal_superposition",
+          "onedfem.processing.harmonic.modal_superposition.harmonic_truncation_metrics_vs_direct"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/harmonic/modal_superposition.py, max_tokens=8000)",
+    "bundle_hash": "sha256:d01e8513bf888afe1793ce8ed3de699dc8ac7e202c83c421400f9e6c9146a30c",
+    "tokens": 1290,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

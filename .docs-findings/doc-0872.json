@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0872",
+  "module": "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers/strain/strain_visualisation.py",
+  "domain": "documentation",
+  "subclass": "deep_nesting",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path depth",
+      "result": {
+        "depth": 6,
+        "max": 5
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/secondary_visualisers/strain/strain_visualisation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:f94fde9d733145f4a86575a845e03262aed5eae0da3f8dc38aacb5e1b7985172",
+    "tokens": 2944,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

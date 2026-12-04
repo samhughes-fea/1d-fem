@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0882",
+  "module": "src/onedfem/pre_processing/element_library/linear/bar/__init__.py",
+  "domain": "documentation",
+  "subclass": "deep_nesting",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path depth",
+      "result": {
+        "depth": 6,
+        "max": 5
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/bar/__init__.py, max_tokens=8000)",
+    "bundle_hash": "sha256:e087f0669b11d0e449d8525754280edb111317dd6ff34c0efa2b2ef7fd8f9276",
+    "tokens": 337,
+    "summary_source": "inferred"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

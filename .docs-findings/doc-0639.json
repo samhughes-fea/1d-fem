@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0639",
+  "module": "src/onedfem/simulation_runner/static/linear_static_simulation.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/simulation_runner/static/test_linear_static_simulation.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/simulation_runner/static/linear_static_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:5c54f37735d2854d66ed35295091c5355aa60793f3cfbdd9bf839ba195ba277e",
+    "tokens": 7638,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

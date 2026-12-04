@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0744",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/total_lagrangian",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/updated_lagrangian",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli, max_tokens=8000)",
+    "bundle_hash": "sha256:40596f60ac0e625a20550029d2b119439e80ad74ae60a0ef75203d51c081b5dd",
+    "tokens": 7307
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

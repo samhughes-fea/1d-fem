@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-1016",
+  "module": "src/onedfem/processing/static/results/compute_secondary/secondary_results_orchestrator.py",
+  "domain": "documentation",
+  "subclass": "deep_nesting",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path depth",
+      "result": {
+        "depth": 6,
+        "max": 5
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/results/compute_secondary/secondary_results_orchestrator.py, max_tokens=8000)",
+    "bundle_hash": "sha256:6e23b0195f2a04ae67211437d550c91d0d3490490bf28aac007ed56fe34c22ed",
+    "tokens": 1786,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

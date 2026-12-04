@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0280",
+  "module": "src/onedfem/pre_processing/element_library/linear/bar",
+  "domain": "documentation",
+  "subclass": "generic_bucket",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path_lint(banned names)",
+      "result": {
+        "name": "bar",
+        "banned": [
+          "bar"
+        ],
+        "summary_source": "derived"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/bar, max_tokens=8000)",
+    "bundle_hash": "sha256:08ff06c581d1b7f4a78a400f719e00e43aba959933a326de9c61b8bb710da17b",
+    "tokens": 3449
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

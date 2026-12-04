@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0370",
+  "module": "src/onedfem/processing/harmonic/eigen_basis_io.py",
+  "domain": "documentation",
+  "subclass": "name_content_mismatch",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "import_vs_path(module)",
+      "result": {
+        "directory": "src/onedfem/processing/harmonic",
+        "siblings_shared": 0,
+        "depends_with": "src/onedfem/processing/harmonic/operations",
+        "modules": [
+          "onedfem.processing.harmonic.operations.solve_harmonic_frequency_sweep"
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/harmonic/eigen_basis_io.py, max_tokens=8000)",
+    "bundle_hash": "sha256:5ba031e4d694c652dfd597bc0a038cf4255c74eaba48f9bb97f4ad1a9942189f",
+    "tokens": 488,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

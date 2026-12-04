@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0250",
+  "module": "src/onedfem/stage_log.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.stage_log",
+          "onedfem.stage_log.RunHeader",
+          "onedfem.stage_log.StageCollector",
+          "onedfem.stage_log.StageCollector.emit",
+          "onedfem.stage_log.StageCollector.take",
+          "onedfem.stage_log.StagePrinter",
+          "onedfem.stage_log.StagePrinter.emit",
+          "onedfem.stage_log.StageReport",
+          "onedfem.stage_log.StageSlot",
+          "onedfem.stage_log.StageSlot.set",
+          "onedfem.stage_log.StageSlot.snapshot",
+          "onedfem.stage_log.collecting",
+          "onedfem.stage_log.echoing",
+          "onedfem.stage_log.fold_reports",
+          "onedfem.stage_log.report_stage",
+          "onedfem.stage_log.run_header",
+          "onedfem.stage_log.stage"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/stage_log.py, max_tokens=8000)",
+    "bundle_hash": "sha256:7a77ee2cbfe74cc40bfb871e022b48f7d64ac0d23bd2a0e78ee09cd7aade663e",
+    "tokens": 2933,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

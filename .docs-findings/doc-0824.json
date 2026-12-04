@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0824",
+  "module": "src/onedfem/processing/harmonic",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/processing/harmonic)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/processing/harmonic/complex_displacement_recovery.py",
+            "b": "src/onedfem/processing/harmonic/damping_table.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/complex_displacement_recovery.py",
+            "b": "src/onedfem/processing/harmonic/diagnostics",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/complex_displacement_recovery.py",
+            "b": "src/onedfem/processing/harmonic/eigen_basis_io.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/complex_displacement_recovery.py",
+            "b": "src/onedfem/processing/harmonic/frequency_response.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/complex_displacement_recovery.py",
+            "b": "src/onedfem/processing/harmonic/modal_superposition.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/complex_displacement_recovery.py",
+            "b": "src/onedfem/processing/harmonic/operations",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/damping_table.py",
+            "b": "src/onedfem/processing/harmonic/diagnostics",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/damping_table.py",
+            "b": "src/onedfem/processing/harmonic/eigen_basis_io.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/damping_table.py",
+            "b": "src/onedfem/processing/harmonic/frequency_response.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/damping_table.py",
+            "b": "src/onedfem/processing/harmonic/modal_superposition.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/damping_table.py",
+            "b": "src/onedfem/processing/harmonic/operations",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/diagnostics",
+            "b": "src/onedfem/processing/harmonic/eigen_basis_io.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/diagnostics",
+            "b": "src/onedfem/processing/harmonic/frequency_response.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/diagnostics",
+            "b": "src/onedfem/processing/harmonic/modal_superposition.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/diagnostics",
+            "b": "src/onedfem/processing/harmonic/operations",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/eigen_basis_io.py",
+            "b": "src/onedfem/processing/harmonic/frequency_response.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/eigen_basis_io.py",
+            "b": "src/onedfem/processing/harmonic/modal_superposition.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/eigen_basis_io.py",
+            "b": "src/onedfem/processing/harmonic/operations",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/frequency_response.py",
+            "b": "src/onedfem/processing/harmonic/modal_superposition.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/frequency_response.py",
+            "b": "src/onedfem/processing/harmonic/operations",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/modal_superposition.py",
+            "b": "src/onedfem/processing/harmonic/operations",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/harmonic, max_tokens=8000)",
+    "bundle_hash": "sha256:ebc9dd1abaa90710aac359d7a30ada8683ebdff82bf10ff1cec36caf23040b53",
+    "tokens": 5912
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

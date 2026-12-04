@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0711",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/linear/beam)",
+      "result": {
+        "cohesion": 0.042,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/fosdt",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/second_order.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/fosdt",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/tosdt",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/fosdt",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/zosdt",
+            "jaccard": 0.25
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/second_order.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/tosdt",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/second_order.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/zosdt",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/tosdt",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/zosdt",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam, max_tokens=8000)",
+    "bundle_hash": "sha256:5343a53007261731519dce6049e90aeff6176771eb0e31967ea0f66b42839e69",
+    "tokens": 7960
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

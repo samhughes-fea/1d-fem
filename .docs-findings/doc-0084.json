@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0084",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/total_lagrangian/utilities/green_lagrange_strain.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.total_lagrangian.utilities.green_lagrange_strain.GreenLagrangeStrainOperator.linearized_strain_displacement",
+          "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.total_lagrangian.utilities.green_lagrange_strain.GreenLagrangeStrainOperator.nonlinear_strain_displacement_gradient",
+          "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.total_lagrangian.utilities.green_lagrange_strain.GreenLagrangeStrainOperator.strain_linear_part"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/total_lagrangian/utilities/green_lagrange_strain.py, max_tokens=8000)",
+    "bundle_hash": "sha256:a6108937f509010f308dfaf9d330663b346c866038c254422f26bb9ee2b087e5",
+    "tokens": 1369,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

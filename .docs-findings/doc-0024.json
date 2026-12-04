@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0024",
+  "module": "src/onedfem/post_processing/sensitivity/strength_sensitivity.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.post_processing.sensitivity.strength_sensitivity.StrengthAdjoint",
+          "onedfem.post_processing.sensitivity.strength_sensitivity.StrengthAdjoint.direct",
+          "onedfem.post_processing.sensitivity.strength_sensitivity.strength_adjoint"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/sensitivity/strength_sensitivity.py, max_tokens=8000)",
+    "bundle_hash": "sha256:307ec21abc6a64c275b9210be4fdd4389ede2579a78b552333ac3143ae30277d",
+    "tokens": 990,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

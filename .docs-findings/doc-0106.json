@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0106",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities/tl_green_lagrange_voigt.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.nonlinear.timoshenko.total_lagrangian.utilities.tl_green_lagrange_voigt",
+          "onedfem.pre_processing.element_library.nonlinear.timoshenko.total_lagrangian.utilities.tl_green_lagrange_voigt.chord_frame_green_lagrange_voigt_timoshenko_12"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities/tl_green_lagrange_voigt.py, max_tokens=8000)",
+    "bundle_hash": "sha256:30a5869aaff8c4d25dab301a860761c2d09a38b542fe8c16aa327ba157c1a2a0",
+    "tokens": 1074,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

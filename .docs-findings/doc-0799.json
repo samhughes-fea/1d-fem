@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0799",
+  "module": "src/onedfem/pre_processing/mesh_library",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "mesh_library",
+        "dependency_components": [
+          [
+            "src/onedfem/pre_processing/mesh_library/benchmark_generation.py",
+            "src/onedfem/pre_processing/mesh_library/create_distributed_mesh_variants.py",
+            "src/onedfem/pre_processing/mesh_library/create_point_load_mesh_variants.py",
+            "src/onedfem/pre_processing/mesh_library/job_generation.py"
+          ],
+          [
+            "src/onedfem/pre_processing/mesh_library/blade_beam_job.py",
+            "src/onedfem/pre_processing/mesh_library/reduced_blade_beam.py"
+          ],
+          [
+            "src/onedfem/pre_processing/mesh_library/schemes",
+            "src/onedfem/pre_processing/mesh_library/create_timoshenko_mesh_variants.py"
+          ],
+          [
+            "src/onedfem/pre_processing/mesh_library/mesh_visualiser.py"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/mesh_library, max_tokens=8000)",
+    "bundle_hash": "sha256:8f1cae4310488ae7f6dae53aa26c441820bae6ce94cdd2541ef8db8c6434d84e",
+    "tokens": 6132
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0343",
+  "module": "src/onedfem/processing/transient/operations/modify_transient_global.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          {
+            "id": "onedfem.processing.transient.operations.modify_transient_global.ModifyTransientGlobalSystem.run",
+            "summary_source": "derived"
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/transient/operations/modify_transient_global.py, max_tokens=8000)",
+    "bundle_hash": "sha256:0c0babefe28019c05cb1471e953feed3779d5a0107e9b97e48c2d2938729f2bb",
+    "tokens": 1083,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

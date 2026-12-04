@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0842",
+  "module": "src/onedfem/processing/static/results/compute_primary",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/processing/static/results/compute_primary)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/processing/static/results/compute_primary/compute_reaction_force.py",
+            "b": "src/onedfem/processing/static/results/compute_primary/compute_residual.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_primary/compute_reaction_force.py",
+            "b": "src/onedfem/processing/static/results/compute_primary/element_formulation_processor.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_primary/compute_reaction_force.py",
+            "b": "src/onedfem/processing/static/results/compute_primary/primary_results_orchestrator.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_primary/compute_residual.py",
+            "b": "src/onedfem/processing/static/results/compute_primary/element_formulation_processor.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_primary/compute_residual.py",
+            "b": "src/onedfem/processing/static/results/compute_primary/primary_results_orchestrator.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_primary/element_formulation_processor.py",
+            "b": "src/onedfem/processing/static/results/compute_primary/primary_results_orchestrator.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/results/compute_primary, max_tokens=8000)",
+    "bundle_hash": "sha256:6d7e0445da4d5710b59b5097a6154cbc85ec442d23638dfbc34b30a8da232a3e",
+    "tokens": 2534
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

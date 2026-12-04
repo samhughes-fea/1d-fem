@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0034",
+  "module": "src/onedfem/pre_processing/element_library/added_mass.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.added_mass.AddedMass.formula",
+          "onedfem.pre_processing.element_library.added_mass.AddedMass.mass_per_length",
+          "onedfem.pre_processing.element_library.added_mass.AddedMass.source",
+          "onedfem.pre_processing.element_library.added_mass.AddedMassGaussPointData",
+          "onedfem.pre_processing.element_library.added_mass.AddedMassObject",
+          "onedfem.pre_processing.element_library.added_mass.added_mass_from_settings",
+          "onedfem.pre_processing.element_library.added_mass.element_added_mass",
+          "onedfem.pre_processing.element_library.added_mass.strip_heave_added_mass_per_length"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/added_mass.py, max_tokens=8000)",
+    "bundle_hash": "sha256:7400b92c4dba702f2d91ff4aa2405df8ff45cbaffb609b64ecb8289f8668d218",
+    "tokens": 2207,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

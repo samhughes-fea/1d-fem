@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0389",
+  "module": "src/onedfem/post_processing/graphical_visualisers/primary_visualisers/load/load_visualisation.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/post_processing/graphical_visualisers/primary_visualisers/load/test_load_visualisation.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/primary_visualisers/load/load_visualisation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:80ca46df6101bf831cd39e26e2653a8735ce5e441b2da152c87037322efd9083",
+    "tokens": 1306,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

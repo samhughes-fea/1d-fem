@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0079",
+  "module": "src/onedfem/pre_processing/element_library/linear/truss/utilities/D_matrix.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.linear.truss.utilities.D_matrix.MaterialStiffnessOperator.assembly_form",
+          "onedfem.pre_processing.element_library.linear.truss.utilities.D_matrix.MaterialStiffnessOperator.compute_stress_resultants",
+          "onedfem.pre_processing.element_library.linear.truss.utilities.D_matrix.MaterialStiffnessOperator.energy_density_components",
+          "onedfem.pre_processing.element_library.linear.truss.utilities.D_matrix.MaterialStiffnessOperator.postprocessing_form"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/truss/utilities/D_matrix.py, max_tokens=8000)",
+    "bundle_hash": "sha256:df113d906ede979b434c2c8c3f830b9b5123b67cfa597c2e022c6bbed9793401",
+    "tokens": 1429,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0715",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/benscoter/utilities",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "utilities",
+        "dependency_components": [
+          [
+            "src/onedfem/pre_processing/element_library/linear/beam/fosdt/benscoter/utilities/B_matrix.py"
+          ],
+          [
+            "src/onedfem/pre_processing/element_library/linear/beam/fosdt/benscoter/utilities/D_matrix.py"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/fosdt/benscoter/utilities, max_tokens=8000)",
+    "bundle_hash": "sha256:9719393a7f354578c43b60e887cd45c858393a54a194b0ab6e3836c5388f3a4c",
+    "tokens": 2384
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

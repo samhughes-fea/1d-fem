@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0188",
+  "module": "src/onedfem/processing/static/diagnostics/runtime_monitor_telemetry.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.static.diagnostics.runtime_monitor_telemetry",
+          "onedfem.processing.static.diagnostics.runtime_monitor_telemetry.RuntimeMonitorTelemetry.sample",
+          "onedfem.processing.static.diagnostics.runtime_monitor_telemetry.RuntimeMonitorTelemetry.stage"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/diagnostics/runtime_monitor_telemetry.py, max_tokens=8000)",
+    "bundle_hash": "sha256:1bbe304751e362fc7d7a28da1416b3104d9538d342cedf107970183350ab08ba",
+    "tokens": 2245,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

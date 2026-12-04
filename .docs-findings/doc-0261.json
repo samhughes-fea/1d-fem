@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0261",
+  "module": "src/onedfem/interfaces/blade/blade_beam_job.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/conventions/JOB_INPUT_THIN_WALLED_SECTIONS.md)",
+      "result": {
+        "doc": "docs/conventions/JOB_INPUT_THIN_WALLED_SECTIONS.md",
+        "broken": [
+          {
+            "ref": "thin_walled.MidlineGeometry",
+            "line": 54
+          },
+          {
+            "ref": "onedfem.interfaces.blade.thin_walled_sections.thin_walled_from_cut",
+            "line": 193
+          },
+          {
+            "ref": "thin_walled.from_geometry",
+            "line": 194
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/conventions/JOB_INPUT_THIN_WALLED_SECTIONS.md#L54"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/interfaces/blade/blade_beam_job.py, max_tokens=8000)",
+    "bundle_hash": "sha256:c9d052fee1a541f2301e8241f281b26b9d71b265fb23a22b927baf4573475e1e",
+    "tokens": 1813,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

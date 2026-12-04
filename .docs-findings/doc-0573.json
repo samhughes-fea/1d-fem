@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0573",
+  "module": "src/onedfem/processing/spectral/operations/buckling_stages.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/processing/spectral/operations/test_buckling_stages.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/spectral/operations/buckling_stages.py, max_tokens=8000)",
+    "bundle_hash": "sha256:f4f6bcb1b524cf8c3a10c1d8fac49f369e741070fcc7171be2686c00e5decf29",
+    "tokens": 2099,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

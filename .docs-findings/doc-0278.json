@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0278",
+  "module": "src/onedfem/post_processing/graphical_visualisers/resolution_plotting_utils.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/plans/section_forces_nodal_support_spike_problem.md)",
+      "result": {
+        "doc": "docs/plans/section_forces_nodal_support_spike_problem.md",
+        "broken": [
+          {
+            "ref": "save_tertiary_container._save_section_forces",
+            "line": 80
+          },
+          {
+            "ref": "save_tertiary_container._save_section_forces",
+            "line": 164
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/plans/section_forces_nodal_support_spike_problem.md#L80"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/resolution_plotting_utils.py, max_tokens=8000)",
+    "bundle_hash": "sha256:d7139338a0d6c4f31d2e26e1500ae3b4350f1de2b22ff7ea53562b3d22c19f64",
+    "tokens": 6525,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

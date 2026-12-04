@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0722",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/linear_timoshenko_3D.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko, max_tokens=8000)",
+    "bundle_hash": "sha256:0864ac45e6e5bca495a9ac7bd8f6315c0ca32e9ca67a519ea9703f7805067856",
+    "tokens": 7610
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

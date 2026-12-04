@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0054",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/gbt/utilities/B_matrix.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.B_matrix.StrainDisplacementOperator.at",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.B_matrix.StrainDisplacementOperator.raw_at",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.B_matrix.StrainDisplacementOperator.reduced_projection"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/fosdt/gbt/utilities/B_matrix.py, max_tokens=8000)",
+    "bundle_hash": "sha256:01a3cd1f699ba97426dd5c83fd9e90d237627371be8453099f019d167d60ef2d",
+    "tokens": 1963,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

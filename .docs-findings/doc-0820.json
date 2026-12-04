@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0820",
+  "module": "src/onedfem/processing/eigen",
+  "domain": "documentation",
+  "subclass": "flat_namespace",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "units and dependency components of the directory",
+      "result": {
+        "files": 6,
+        "dependency_components": 6,
+        "units": [
+          "src/onedfem/processing/eigen/added_mass.py",
+          "src/onedfem/processing/eigen/assembly.py",
+          "src/onedfem/processing/eigen/boundary_conditions.py",
+          "src/onedfem/processing/eigen/metrics",
+          "src/onedfem/processing/eigen/rotating_frame.py",
+          "src/onedfem/processing/eigen/smallest_generalized_eigenpairs.py"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/eigen, max_tokens=8000)",
+    "bundle_hash": "sha256:813f1959ddc6b3496954accb3ed11ad64d1f936e46ac06401381e59d9dc8c10a",
+    "tokens": 6676
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0592",
+  "module": "src/onedfem/processing/static/results/compute_primary/primary_results_orchestrator.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/processing/static/results/compute_primary/test_primary_results_orchestrator.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/results/compute_primary/primary_results_orchestrator.py, max_tokens=8000)",
+    "bundle_hash": "sha256:0511eb6ce9331a0d3d981cc92f3e7f0198bc4595d66638964aba924886f9df9f",
+    "tokens": 1616,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

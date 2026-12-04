@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0026",
+  "module": "src/onedfem/post_processing/solid/gauss_projection.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.post_processing.solid.gauss_projection.element_line",
+          "onedfem.post_processing.solid.gauss_projection.element_patches",
+          "onedfem.post_processing.solid.gauss_projection.gauss_lagrange_q8",
+          "onedfem.post_processing.solid.gauss_projection.project_q8"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/solid/gauss_projection.py, max_tokens=8000)",
+    "bundle_hash": "sha256:be225622e6f5efaf42393b44fdfa2eb00d56e76c8de56d01a0a75393b622684b",
+    "tokens": 909,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

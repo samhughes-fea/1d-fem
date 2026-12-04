@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0301",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/linear_timoshenko_3D.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          {
+            "id": "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.A",
+            "summary_source": "docstring"
+          },
+          {
+            "id": "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.E",
+            "summary_source": "docstring"
+          },
+          {
+            "id": "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.G",
+            "summary_source": "docstring"
+          },
+          {
+            "id": "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.I_y",
+            "summary_source": "docstring"
+          },
+          {
+            "id": "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.I_z",
+            "summary_source": "docstring"
+          },
+          {
+            "id": "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.J_t",
+            "summary_source": "docstring"
+          },
+          {
+            "id": "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.y_sc",
+            "summary_source": "docstring"
+          },
+          {
+            "id": "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.z_sc",
+            "summary_source": "docstring"
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/linear_timoshenko_3D.py, max_tokens=8000)",
+    "bundle_hash": "sha256:f44a12b65fc9047ccb91dec6b288eecc37349988a316934f7c586f3150e8ce36",
+    "tokens": 6266,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

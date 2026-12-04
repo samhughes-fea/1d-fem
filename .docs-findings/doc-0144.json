@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0144",
+  "module": "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.parsing.layup_sensitivity_parser.Response.label",
+          "onedfem.pre_processing.parsing.layup_sensitivity_parser.format_layup_sensitivity_file",
+          "onedfem.pre_processing.parsing.layup_sensitivity_parser.parse_layup_sensitivity_file"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py, max_tokens=8000)",
+    "bundle_hash": "sha256:9fd9ae62063ab56539ab2c3535219bf44909e85d7c828f8ca96dc7fc09ecca06",
+    "tokens": 1554,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

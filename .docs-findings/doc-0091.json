@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0091",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/corotational_3D.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_3D.CorotationalBeamElement3D.A",
+          "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_3D.CorotationalBeamElement3D.E",
+          "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_3D.CorotationalBeamElement3D.G",
+          "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_3D.CorotationalBeamElement3D.I_y",
+          "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_3D.CorotationalBeamElement3D.I_z",
+          "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_3D.CorotationalBeamElement3D.J_t",
+          "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_3D.CorotationalBeamElement3D.element_force_vector",
+          "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_3D.CorotationalBeamElement3D.element_mass_matrix",
+          "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_3D.CorotationalBeamElement3D.element_stiffness_matrix",
+          "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_3D.CorotationalBeamElement3D.internal_force_vector",
+          "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_3D.CorotationalBeamElement3D.kappa",
+          "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_3D.CorotationalBeamElement3D.tangent_stiffness_matrix",
+          "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_3D.CorotationalBeamElement3D.y_sc",
+          "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_3D.CorotationalBeamElement3D.z_sc"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/corotational_3D.py, max_tokens=8000)",
+    "bundle_hash": "sha256:9990b73b5521358d9ae9d94d5d75b15e14aa32a166193609ec9615c19fb719c3",
+    "tokens": 5110,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

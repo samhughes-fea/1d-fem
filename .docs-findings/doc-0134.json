@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0134",
+  "module": "src/onedfem/pre_processing/mesh_library/job_generation.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.mesh_library.job_generation",
+          "onedfem.pre_processing.mesh_library.job_generation.DistributedLoadSpec",
+          "onedfem.pre_processing.mesh_library.job_generation.ElementSpec",
+          "onedfem.pre_processing.mesh_library.job_generation.JobSpec",
+          "onedfem.pre_processing.mesh_library.job_generation.MaterialSpec",
+          "onedfem.pre_processing.mesh_library.job_generation.MeshSpec",
+          "onedfem.pre_processing.mesh_library.job_generation.PointLoadSpec",
+          "onedfem.pre_processing.mesh_library.job_generation.PointLoadSpec.components",
+          "onedfem.pre_processing.mesh_library.job_generation.PrescribedDisplacementSpec",
+          "onedfem.pre_processing.mesh_library.job_generation.SectionSpec",
+          "onedfem.pre_processing.mesh_library.job_generation.distributed_samples",
+          "onedfem.pre_processing.mesh_library.job_generation.fixed_cantilever_support",
+          "onedfem.pre_processing.mesh_library.job_generation.generate_elements",
+          "onedfem.pre_processing.mesh_library.job_generation.generate_node_positions",
+          "onedfem.pre_processing.mesh_library.job_generation.write_job_from_spec"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/mesh_library/job_generation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:9b832fe1c5a74764919e7e3c7a30ff178b4f5ddbac8d1c5926524dc1c80770e4",
+    "tokens": 4173,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

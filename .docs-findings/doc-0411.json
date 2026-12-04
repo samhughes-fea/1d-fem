@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0411",
+  "module": "src/onedfem/pre_processing/containers/element_stiffness_matrix_container.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/pre_processing/containers/test_element_stiffness_matrix_container.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/containers/element_stiffness_matrix_container.py, max_tokens=8000)",
+    "bundle_hash": "sha256:10f0b348f06d4fe18e4293f7ee9bff354c90bb1716fca273ff665adebca3a4be",
+    "tokens": 500,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

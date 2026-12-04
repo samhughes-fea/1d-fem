@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0646",
+  "module": "src/onedfem/post_processing/solid/element_recovery.py",
+  "domain": "documentation",
+  "subclass": "boundary_leak",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "hierarchy_conformance() where leak",
+      "result": [
+        {
+          "from": "onedfem.post_processing.solid.element_recovery",
+          "to": "onedfem.post_processing.thin_walled.element_recovery",
+          "distance": 2,
+          "up": 1,
+          "down": 1,
+          "leak": true,
+          "symbol": "onedfem.post_processing.thin_walled.element_recovery._beam_strains"
+        },
+        {
+          "from": "onedfem.post_processing.solid.element_recovery",
+          "to": "onedfem.post_processing.thin_walled.element_recovery",
+          "distance": 2,
+          "up": 1,
+          "down": 1,
+          "leak": true,
+          "symbol": "onedfem.post_processing.thin_walled.element_recovery._kind"
+        },
+        {
+          "from": "onedfem.post_processing.solid.element_recovery",
+          "to": "onedfem.post_processing.thin_walled.element_recovery",
+          "distance": 2,
+          "up": 1,
+          "down": 1,
+          "leak": true,
+          "symbol": "onedfem.post_processing.thin_walled.element_recovery._sign"
+        }
+      ],
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/solid/element_recovery.py, max_tokens=8000)",
+    "bundle_hash": "sha256:08ed45e4f0f794c6f47762d52cedc03152c9c498ae8fb83b420de3a209ad49cd",
+    "tokens": 1233,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0132",
+  "module": "src/onedfem/pre_processing/mesh_library/create_point_load_mesh_variants.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.mesh_library.create_point_load_mesh_variants"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/mesh_library/create_point_load_mesh_variants.py, max_tokens=8000)",
+    "bundle_hash": "sha256:7499a42f7b67cecb0c1d49211df771c3e8cf6fe94de7b2b2629aab89ea571ec7",
+    "tokens": 980,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

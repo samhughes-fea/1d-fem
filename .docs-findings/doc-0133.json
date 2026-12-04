@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0133",
+  "module": "src/onedfem/pre_processing/mesh_library/create_timoshenko_mesh_variants.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.mesh_library.create_timoshenko_mesh_variants",
+          "onedfem.pre_processing.mesh_library.create_timoshenko_mesh_variants.write_distributed_load",
+          "onedfem.pre_processing.mesh_library.create_timoshenko_mesh_variants.write_point_load",
+          "onedfem.pre_processing.mesh_library.create_timoshenko_mesh_variants.write_prescribed_displacement",
+          "onedfem.pre_processing.mesh_library.create_timoshenko_mesh_variants.write_simulation_settings"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/mesh_library/create_timoshenko_mesh_variants.py, max_tokens=8000)",
+    "bundle_hash": "sha256:253aa97ebf7b1ba5c1577231fb4ec2d9606f8fe557da674333ccb82c1fe92730",
+    "tokens": 1601,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

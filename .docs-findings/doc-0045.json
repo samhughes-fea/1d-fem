@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0045",
+  "module": "src/onedfem/pre_processing/element_library/linear/bar/linear_bar_3D.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.linear.bar.linear_bar_3D.LinearBarElement3D.A",
+          "onedfem.pre_processing.element_library.linear.bar.linear_bar_3D.LinearBarElement3D.E",
+          "onedfem.pre_processing.element_library.linear.bar.linear_bar_3D.LinearBarElement3D.G",
+          "onedfem.pre_processing.element_library.linear.bar.linear_bar_3D.LinearBarElement3D.J_t",
+          "onedfem.pre_processing.element_library.linear.bar.linear_bar_3D.LinearBarElement3D.element_force_vector",
+          "onedfem.pre_processing.element_library.linear.bar.linear_bar_3D.LinearBarElement3D.element_mass_matrix",
+          "onedfem.pre_processing.element_library.linear.bar.linear_bar_3D.LinearBarElement3D.element_stiffness_matrix",
+          "onedfem.pre_processing.element_library.linear.bar.linear_bar_3D.LinearBarElement3D.integration_points",
+          "onedfem.pre_processing.element_library.linear.bar.linear_bar_3D.LinearBarElement3D.jacobian_determinant",
+          "onedfem.pre_processing.element_library.linear.bar.linear_bar_3D.LinearBarElement3D.rho"
+        ],
+        "coverage": 0.258,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/bar/linear_bar_3D.py, max_tokens=8000)",
+    "bundle_hash": "sha256:813882b203a0be2f8de929027e6dbea9c04f0cc1357ceb3bc07859b76c0a06d3",
+    "tokens": 2822,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

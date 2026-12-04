@@ -1,0 +1,209 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0651",
+  "module": "src/onedfem",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem)",
+      "result": {
+        "cohesion": 0.047,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/interfaces",
+            "b": "src/onedfem/paths.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/interfaces",
+            "b": "src/onedfem/post_processing",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/interfaces",
+            "b": "src/onedfem/pre_processing",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/interfaces",
+            "b": "src/onedfem/processing",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/interfaces",
+            "b": "src/onedfem/sections.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/interfaces",
+            "b": "src/onedfem/simulation_runner",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/interfaces",
+            "b": "src/onedfem/stage_log.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/interfaces",
+            "b": "src/onedfem/workflow_orchestrator",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/paths.py",
+            "b": "src/onedfem/post_processing",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/paths.py",
+            "b": "src/onedfem/pre_processing",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/paths.py",
+            "b": "src/onedfem/processing",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/paths.py",
+            "b": "src/onedfem/sections.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/paths.py",
+            "b": "src/onedfem/simulation_runner",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/paths.py",
+            "b": "src/onedfem/stage_log.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/paths.py",
+            "b": "src/onedfem/workflow_orchestrator",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing",
+            "b": "src/onedfem/pre_processing",
+            "jaccard": 0.3333333333333333
+          },
+          {
+            "a": "src/onedfem/post_processing",
+            "b": "src/onedfem/processing",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing",
+            "b": "src/onedfem/sections.py",
+            "jaccard": 0.42857142857142855
+          },
+          {
+            "a": "src/onedfem/post_processing",
+            "b": "src/onedfem/simulation_runner",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing",
+            "b": "src/onedfem/stage_log.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing",
+            "b": "src/onedfem/workflow_orchestrator",
+            "jaccard": 0.25
+          },
+          {
+            "a": "src/onedfem/pre_processing",
+            "b": "src/onedfem/processing",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing",
+            "b": "src/onedfem/sections.py",
+            "jaccard": 0.06666666666666667
+          },
+          {
+            "a": "src/onedfem/pre_processing",
+            "b": "src/onedfem/simulation_runner",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing",
+            "b": "src/onedfem/stage_log.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing",
+            "b": "src/onedfem/workflow_orchestrator",
+            "jaccard": 0.06666666666666667
+          },
+          {
+            "a": "src/onedfem/processing",
+            "b": "src/onedfem/sections.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing",
+            "b": "src/onedfem/simulation_runner",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing",
+            "b": "src/onedfem/stage_log.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing",
+            "b": "src/onedfem/workflow_orchestrator",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/sections.py",
+            "b": "src/onedfem/simulation_runner",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/sections.py",
+            "b": "src/onedfem/stage_log.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/sections.py",
+            "b": "src/onedfem/workflow_orchestrator",
+            "jaccard": 0.2
+          },
+          {
+            "a": "src/onedfem/simulation_runner",
+            "b": "src/onedfem/stage_log.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/simulation_runner",
+            "b": "src/onedfem/workflow_orchestrator",
+            "jaccard": 0.3333333333333333
+          },
+          {
+            "a": "src/onedfem/stage_log.py",
+            "b": "src/onedfem/workflow_orchestrator",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem, max_tokens=8000)",
+    "bundle_hash": "sha256:bfffc6163e338ee28723d627a4ec5435ebbc0b9b51dbb028302b944125afed9e",
+    "tokens": 19193
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

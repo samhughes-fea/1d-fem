@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0687",
+  "module": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/principal_stress",
+  "domain": "documentation",
+  "subclass": "over_partitioning",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "contains(directory)",
+      "result": {
+        "children": 1,
+        "module": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/principal_stress/principal_stress_visualisation.py"
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/principal_stress, max_tokens=8000)",
+    "bundle_hash": "sha256:6c8b87e27e068b90b64a11aedae094ec150dd116d629909645cd1085dfff0e33",
+    "tokens": 3086
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

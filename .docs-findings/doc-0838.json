@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0838",
+  "module": "src/onedfem/processing/static/operations",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/processing/static/operations)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/processing/static/operations/assembly.py",
+            "b": "src/onedfem/processing/static/operations/condensation.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/operations/assembly.py",
+            "b": "src/onedfem/processing/static/operations/disassembly.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/operations/assembly.py",
+            "b": "src/onedfem/processing/static/operations/modification.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/operations/assembly.py",
+            "b": "src/onedfem/processing/static/operations/preparation.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/operations/assembly.py",
+            "b": "src/onedfem/processing/static/operations/reconstruction.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/operations/assembly.py",
+            "b": "src/onedfem/processing/static/operations/solver.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/operations/condensation.py",
+            "b": "src/onedfem/processing/static/operations/disassembly.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/operations/condensation.py",
+            "b": "src/onedfem/processing/static/operations/modification.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/operations/condensation.py",
+            "b": "src/onedfem/processing/static/operations/preparation.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/operations/condensation.py",
+            "b": "src/onedfem/processing/static/operations/reconstruction.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/operations/condensation.py",
+            "b": "src/onedfem/processing/static/operations/solver.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/operations/disassembly.py",
+            "b": "src/onedfem/processing/static/operations/modification.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/operations/disassembly.py",
+            "b": "src/onedfem/processing/static/operations/preparation.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/operations/disassembly.py",
+            "b": "src/onedfem/processing/static/operations/reconstruction.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/operations/disassembly.py",
+            "b": "src/onedfem/processing/static/operations/solver.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/operations/modification.py",
+            "b": "src/onedfem/processing/static/operations/preparation.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/operations/modification.py",
+            "b": "src/onedfem/processing/static/operations/reconstruction.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/operations/modification.py",
+            "b": "src/onedfem/processing/static/operations/solver.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/operations/preparation.py",
+            "b": "src/onedfem/processing/static/operations/reconstruction.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/operations/preparation.py",
+            "b": "src/onedfem/processing/static/operations/solver.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/operations/reconstruction.py",
+            "b": "src/onedfem/processing/static/operations/solver.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/operations, max_tokens=8000)",
+    "bundle_hash": "sha256:8f4c90cb5cd1b018343c7386e64b7b4260354241529ae22013b3e85152bc9f23",
+    "tokens": 6916
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}
