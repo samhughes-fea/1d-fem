@@ -214,7 +214,10 @@ mitres the corners of a closed section like this one (see below):
 - Both GBT models find the local wall modes within 5 %. 2D GBT puts the torsion-distortion
   mode 3.6 % high (8 % before anisotropic-section-model 0.8.1 kept the wall offsets in its
   meshes); thin-walled GBT gets it within 1 %. The remaining gap is in the 2D section's
-  distortional mode stiffness, which the section provider computes.
+  distortional mode stiffness, which the section provider computes:
+  [examples/gbt_2d_box_study](../../examples/gbt_2d_box_study/README.md) splits it into the
+  mesh along the walls (about a third) and the Poisson restraint of the 2D modes (about
+  half); the mesh through the wall thickness is not a cause, and corners must be mitred.
 - Without distortional modes, edge bending (130.1 Hz) is within 1 % of CalculiX. Flap
   bending is then 11 % high (65.5 Hz), because the wide flanges' shear lag needs the modes.
 - The frequencies converge by 8 modes and stay put up to 20 (rechecked 2026-12 with
