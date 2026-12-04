@@ -123,11 +123,12 @@ nitpick_ignore_regex = [
      r"optional|default.*|shape.*|.* of .*|.* to .*|\{.*|.*\}|'.*'|\(.*|.*\)|[0-9.]+|"
      r"[a-zA-Z_]\w*\s.*"),
 ]
-nitpick_ignore = [
-    tuple(line.split("\t", 1))
-    for line in open(os.path.join(HERE, "nitpick-baseline.txt"), encoding="utf-8").read().splitlines()
-    if line and not line.startswith("#")
-]
+with open(os.path.join(HERE, "nitpick-baseline.txt"), encoding="utf-8") as _baseline:
+    nitpick_ignore = [
+        tuple(line.split("\t", 1))
+        for line in _baseline.read().splitlines()
+        if line and not line.startswith("#")
+    ]
 napoleon_preprocess_types = True
 
 linkcheck_ignore = [
