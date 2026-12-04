@@ -198,32 +198,33 @@ Poisson coupling between distortion and the beam strains are kept. Extra shear-l
 not offered for 2D sections.
 
 `tests/test_gbt_2d_sections.py`, on a 0.3 × 0.12 m aluminium box with 2 mm walls (1.5 m
-cantilever, 16 elements). The 2D mesh comes from `SectionMesh.from_thin_walled`, which
+cantilever, 16 elements). The 2D mesh comes from `SectionMesh.from_thin_walled` with 24
+elements along each wall (12 before 2026-12, which left the 2D modes 1 % stiffer), and
 mitres the corners of a closed section like this one (see below):
 
 - Statics: with 0 or 6 modes, the 2D section gives the thin-walled GBT tip response within
   3 %.
 - Free vibration against a CalculiX `C3D20R` model of the same mitred box
   ([gbt_2d_box](../../validation/gbt_2d_box/make_reference.py)).
-  CalculiX gives flap bending at 59.1 Hz, torsion with cross-section distortion at 76.9 Hz,
-  local wall modes from 83.9 Hz, and edge bending at 128.9 Hz.
+  CalculiX gives flap bending at 58.7 Hz, torsion with cross-section distortion at 76.0 Hz,
+  local wall modes from 82.9 Hz, and edge bending at 128.9 Hz.
 
 | Lowest eight modes (Hz) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
-| CalculiX `C3D20R` | 59.1 | 76.9 | 83.9 | 87.5 | 94.7 | 105.8 | 106.0 | 113.9 |
-| 2D GBT, 4 modes | 59.6 | 78.6 | 85.7 | 89.2 | 96.3 | 107.4 | 110.4 | 118.5 |
-| 2D GBT, 8 to 20 modes | 59.5 | 78.4 | 85.7 | 89.2 | 96.3 | 107.3 | 110.0 | 118.0 |
-| Thin-walled GBT, 4 modes | 58.2 | 76.4 | 82.2 | 85.6 | 92.6 | 100.8 | 103.6 | 108.5 |
+| CalculiX `C3D20R` | 58.7 | 76.0 | 82.9 | 86.4 | 93.5 | 103.0 | 104.5 | 110.8 |
+| 2D GBT, 4 modes | 58.9 | 77.0 | 83.6 | 87.0 | 94.1 | 105.0 | 105.2 | 112.9 |
+| 2D GBT, 8 to 20 modes | 58.8 | 76.7 | 83.5 | 87.0 | 94.1 | 104.6 | 105.1 | 112.4 |
+| Thin-walled GBT, 4 modes | 58.1 | 76.4 | 82.2 | 85.6 | 92.6 | 100.8 | 103.6 | 108.5 |
 
-- Both GBT models find the local wall modes within 5 %. 2D GBT puts the torsion-distortion
-  mode 1.9 % high on this 12-per-wall mesh (3.6 % before anisotropic-section-model 0.11.0
-  released the hoop force of the modes' warping, 8 % before 0.8.1 kept the wall offsets in
-  its meshes); thin-walled GBT gets it within 1 %.
-  [examples/gbt_2d_box_study](../../examples/gbt_2d_box_study/README.md) shows what is
-  left is the mesh along the walls: 0.9 % at 24 elements per wall, 0.5 % on a fine mesh.
-  The mesh through the wall thickness is not a cause, and corners must be mitred.
+- 2D GBT finds every one of the eight within 2 % (flap within 0.3 %), thin-walled GBT
+  within 2.2 %. 2D GBT puts the torsion-distortion mode 0.9 % high with eight modes, 1.3 %
+  with four. On 12 elements per wall it was 1.9 % (3.6 % before anisotropic-section-model
+  0.11.0 released the hoop force of the modes' warping, 8 % before 0.8.1 kept the wall
+  offsets in its meshes); [examples/gbt_2d_box_study](../../examples/gbt_2d_box_study/README.md)
+  shows the rest is the mesh along the walls (0.5 % on a fine mesh). The mesh through the
+  wall thickness is not a cause, and corners must be mitred.
 - Without distortional modes, edge bending (130.1 Hz) is within 1 % of CalculiX. Flap
-  bending is then 11 % high (65.5 Hz), because the wide flanges' shear lag needs the modes.
+  bending is then 12 % high (65.5 Hz), because the wide flanges' shear lag needs the modes.
 - The frequencies converge by 8 modes and stay put up to 20 (rechecked 2026-12 with
   anisotropic-section-model 0.9.0, and with 0.11.0); the ill-conditioning above about 8 modes seen with
   earlier section meshes no longer occurs on this box.
