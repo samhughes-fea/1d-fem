@@ -18,12 +18,12 @@ not full equivalence to the FD tangent at finite rotation).
 
 **Linear analysis:** ``element_stiffness_matrix`` uses the reference chord (undeformed geometry).
 
-See ``docs/element_library/large_rotation_vs_total_lagrangian.md`` for contrasts with Total Lagrangian beams.
+See ``docs/r/R9_large_rotation.md`` for contrasts with Total Lagrangian beams.
 
 See Also
 --------
 onedfem.pre_processing.element_library.nonlinear.timoshenko.total_lagrangian.nonlinear_timoshenko_3D
-docs/conventions/FORMULATION_DOCSTRING_STANDARDS.md
+docs/d/D3_formulation_docstrings.md
 """
 
 from __future__ import annotations

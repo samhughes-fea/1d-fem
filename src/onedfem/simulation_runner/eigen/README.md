@@ -2,7 +2,7 @@
 
 **Runner:** [`EigenSimulationRunner`](eigen_simulation.py) — thin façade over [`VibrationBucklingBackend`](../spectral/vibration_buckling_backend.py) for **`[Type] eigen`**.
 
-Orchestration stages and the **static-vs-spectral stage map** are documented in [src/onedfem/simulation_runner/spectral/README.md](../spectral/README.md) (*Stage mapping vs linear static*). Primary text files are still written under **`primary_results/modal_results/`** (historical folder name; unchanged for on-disk compatibility — see [SIMULATION_SETTINGS_TAXONOMY.md](../../../../docs/conventions/SIMULATION_SETTINGS_TAXONOMY.md) *Terminology*).
+Orchestration stages and the **static-vs-spectral stage map** are documented in [src/onedfem/simulation_runner/spectral/README.md](../spectral/README.md) (*Stage mapping vs linear static*). Primary text files are still written under **`primary_results/modal_results/`** (historical folder name; unchanged for on-disk compatibility — see [SIMULATION_SETTINGS_TAXONOMY.md](../../../../docs/u/U4_analysis_settings.md) *Terminology*).
 
 ## Primary layout (`job_results_dir`)
 
@@ -17,7 +17,7 @@ Orchestration stages and the **static-vs-spectral stage map** are documented in 
 
 ## `[PostProcessing]`
 
-Aliases **`run_secondary_tertiary_eigen`** / legacy **`run_secondary_tertiary_modal`** drive formulation-cache secondary/tertiary from a mode snapshot. Keys: **`modal_mode_index`**, **`modal_amplitude`**. Taxonomy: [SIMULATION_SETTINGS_TAXONOMY.md](../../../../docs/conventions/SIMULATION_SETTINGS_TAXONOMY.md); behaviour: [RESULTS_DESIGN.md](../../processing/static/results/RESULTS_DESIGN.md).
+Aliases **`run_secondary_tertiary_eigen`** / legacy **`run_secondary_tertiary_modal`** drive formulation-cache secondary/tertiary from a mode snapshot. Keys: **`modal_mode_index`**, **`modal_amplitude`**. Taxonomy: [SIMULATION_SETTINGS_TAXONOMY.md](../../../../docs/u/U4_analysis_settings.md); behaviour: [RESULTS_DESIGN.md](../../processing/static/results/RESULTS_DESIGN.md).
 
 ## Shared implementation
 

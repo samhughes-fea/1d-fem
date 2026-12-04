@@ -26,7 +26,7 @@ If the pipeline uses a different element type or quadrature order, GP positions 
 
 ## Plotting convention
 
-Markers follow the B2 convention: small solid circle at Gauss points or element midpoints. See `docs/plans/b2_shape_function_coefficients_eb_implementation_plan.md` and `resolution_plotting_utils.py`.
+Markers follow the B2 convention: small solid circle at Gauss points or element midpoints. See `docs/d/internal/plans/b2_shape_function_coefficients_eb_implementation_plan.md` and `resolution_plotting_utils.py`.
 
 ## Running
 

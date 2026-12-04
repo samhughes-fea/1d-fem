@@ -25,7 +25,7 @@ kappa_z, gamma_xy, gamma_xz, phi]`` and forces ``[N, M_y, M_z, V_y, V_z, T]``, r
 a signed permutation (``B_FROM_BEAM`` on the strains and forces), so the round trip is exact.
 1d-fem converts a section once, where it reads it; the provider's station modifiers
 (``with_pretwist``, ``with_taper``) and its GBT alignment take sections in B.
-``docs/conventions.md`` gives the reordering to BeamDyn.
+``docs/u/U10_section_stiffness_order.md`` gives the reordering to BeamDyn.
 
 Element signs
 -------------

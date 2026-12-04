@@ -5,11 +5,11 @@ Shared input for the blade examples ([blade_beam](../blade_beam/README.md),
 `validation/iea15mw_sections`. Nothing here runs on its own.
 
 - The stations themselves are blade input data, so they are not in this public
-  repository. `stations.py` reads them from the private reference-blades catalogue
+  repository. `stations.py` reads them from the private blade data
   (`iea15/derived/sections/precomp/precomp_sections.json`: the IEA Wind 15 MW blade as PreComp sees it,
-  taken from the turbine's ontology file via WISDEM) through `reference_blades.py`. Clone
-  the catalogue to `reference_blades/` at the repository root (git-ignored) or set
-  `REFERENCE_BLADES_DIR`. Without it the blade examples, the section validation and their
+  taken from the turbine's ontology file via WISDEM) through `private_data.py`. Clone
+  the catalogue to `private_data/` at the repository root (git-ignored) or set
+  `PRIVATE_DATA_DIR`. Without it the blade examples, the section validation and their
   tests are skipped; their committed figures and results stay. The examples use the root
   (r = 4.0 m, chord 5.20 m), maximum chord (r = 28.2 m, 5.77 m) and 70 % span
   (r = 84.7 m, 3.27 m) stations.

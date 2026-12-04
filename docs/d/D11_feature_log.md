@@ -1,0 +1,25 @@
+# D11 · Feature log
+
+**Audience: internal.** The curated record of features since 0.3.0, under the shared
+[feature log rules](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/documentation.md#bug-and-feature-logs).
+Each entry names what was added, the theory and validation pages that cover it, and
+the pull request where the changelog records one.
+
+| ID | Feature | Theory | Validation | PR | Release |
+|---|---|---|---|---|---|
+| FD-001 | Winkler curvature correction of curved elements' sections | [R6](../r/R6_element_frames.md) | – | – | 0.3.0 |
+| FD-002 | Limit-state results, a static result object, Gauss locations, model totals and per-element modal strain energy | – | – | – | 0.3.0 |
+| FD-003 | Wall stresses at the wall elements' nodes and Gauss points | [R17](../r/R17_thin_walled_stress_recovery.md) | – | – | 0.3.0 |
+| FD-004 | Element error estimate from Gauss results | – | – | – | 0.3.0 |
+| FD-005 | Added mass in water as a labelled strip-heave model | – | – | – | 0.3.0 |
+| FD-006 | Sections as 6 x 6 tables (`section_matrix.txt`) | [R14](../r/R14_section_analysis.md) | – | – | 0.4.0 |
+| FD-007 | Ply checks under section forces from other tools, with a load-case envelope (`section_forces.txt`) | [R20](../r/R20_ply_failure.md) | – | – | 0.4.0 |
+| FD-008 | Section-provider contract version (`SECTION_API`) | [R14](../r/R14_section_analysis.md) | – | – | 0.4.0 |
+| FD-009 | Ply-thickness and layup sensitivities of 2D and tapered 2D sections | [R21](../r/R21_layup_sensitivity.md) | – | #90 | 0.5.0 |
+| FD-010 | Geometrically nonlinear transient dynamics (HHT-alpha with Newton) | – | `examples/nonlinear_dynamics/` | #104 | 0.6.0 |
+| FD-011 | Loads and results in the blade frame B (`interfaces.blade.b_to_job`, `job_to_b`) | – | – | #107 | 0.6.0 |
+| FD-012 | Layup sensitivities of the section-force checks | [R21](../r/R21_layup_sensitivity.md) | – | – | 0.6.0 |
+| FD-013 | Strength responses (KS aggregate of ply exposures) in `layup_sensitivity.txt`, with adjoint derivatives | [R21](../r/R21_layup_sensitivity.md) | – | – | 0.6.0 |
+| FD-014 | Documentation site: the U, R, V and D manuals and the generated API reference | – | – | #121 | Unreleased |
+
+Earlier features, in 0.1.0 and 0.2.0, are in the [changelog](../CHANGELOG.md).

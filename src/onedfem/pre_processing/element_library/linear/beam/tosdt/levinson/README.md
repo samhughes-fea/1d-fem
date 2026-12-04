@@ -7,6 +7,6 @@ Reddy is the variational weak form; Levinson keeps only the classical equilibriu
 equations (Petrov-Galerkin).
 
 Derivation, section terms, boundary conditions and checks:
-[docs/element_library/higher_order_shear.md](../../../../../../../../docs/element_library/higher_order_shear.md).
+[docs/r/R2_higher_order_shear.md](../../../../../../../../docs/r/R2_higher_order_shear.md).
 
 The previous formulation and its `utilities/` operators were removed in PR 9.

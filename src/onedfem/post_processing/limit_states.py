@@ -76,11 +76,18 @@ class ExtremeFibreProfile:
         Arc length of each station.
     position : ndarray (n_stations, 3)
         Axis coordinates of each station.
-    y, z : ndarray (n_points,)
-        Outer-profile coordinates in the section frame.
-    strain, stress : ndarray (n_stations, n_points)
-    extreme_strain, extreme_stress : ndarray (n_stations, 2)
-        Minimum and maximum over the outer profile.
+    y : ndarray (n_points,)
+        Outer-profile y coordinates in the section frame.
+    z : ndarray (n_points,)
+        Outer-profile z coordinates in the section frame.
+    strain : ndarray (n_stations, n_points)
+        Axial fibre strain at each station and profile point.
+    stress : ndarray (n_stations, n_points)
+        Navier stress at each station and profile point.
+    extreme_strain : ndarray (n_stations, 2)
+        Minimum and maximum strain over the outer profile.
+    extreme_stress : ndarray (n_stations, 2)
+        Minimum and maximum stress over the outer profile.
     """
 
     s: np.ndarray

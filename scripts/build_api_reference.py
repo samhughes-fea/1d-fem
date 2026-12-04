@@ -1,9 +1,10 @@
-"""Build the API reference in ``docs/api/`` from the modules' own docstrings.
+"""Choose the modules of the API reference and summarise them from their docstrings.
 
-Run from the repository root::
+The documentation site (``docs/conf.py``) reads ``PAGES`` and the helpers here to write
+its API pages with autodoc at build time, so there is no committed copy of the
+reference. Run from the repository root to print the summary pages instead::
 
-    python scripts/build_api_reference.py           # write docs/api/
-    python scripts/build_api_reference.py --check   # exit 1 if docs/api/ is out of date
+    python scripts/build_api_reference.py
 
 A module is documented when it declares ``__all__`` or has a ``Public API`` section in its
 docstring. Each page lists, per module, the module summary (the first paragraph of its
@@ -27,7 +28,6 @@ from typing import Dict, List, Optional, Tuple
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 SRC = os.path.join(REPO, "src")
-OUT = os.path.join(REPO, "docs", "api")
 
 #: page file -> (title, package roots, intro); a root "+pkg" lists every module under pkg
 PAGES: Dict[str, Tuple[str, Tuple[str, ...], str]] = {
@@ -169,10 +169,7 @@ def build() -> Dict[str, str]:
     logging.disable(logging.CRITICAL)
     pages: Dict[str, str] = {}
     index = ["# API reference", "",
-             "Generated from the modules' docstrings by `python scripts/build_api_reference.py`; "
-             "do not edit by hand. A module is listed when it declares `__all__` or a `Public API` "
-             "section. The theory behind each part is in [element_library](../element_library/) and the "
-             "job file formats in [conventions](../conventions/).", "",
+             "A module is listed when it declares `__all__` or a `Public API` section.", "",
              "| Page | Covers |", "|---|---|"]
     for fname, (title, roots, intro) in PAGES.items():
         body = [f"# {title}", "", intro, ""]
@@ -193,25 +190,9 @@ def build() -> Dict[str, str]:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--check", action="store_true", help="exit 1 if docs/api/ is out of date")
-    args = ap.parse_args(argv)
-    pages = build()
-    if args.check:
-        stale = []
-        for f, text in pages.items():
-            p = os.path.join(OUT, f)
-            if not os.path.exists(p) or open(p, encoding="utf-8").read() != text:
-                stale.append(f)
-        if stale:
-            print("docs/api is out of date: " + ", ".join(stale) + ". Run python scripts/build_api_reference.py")
-            return 1
-        return 0
-    os.makedirs(OUT, exist_ok=True)
-    for f, text in pages.items():
-        with open(os.path.join(OUT, f), "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(text)
-    print(f"wrote {len(pages)} pages to {os.path.relpath(OUT, REPO)}")
+    argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args(argv)
+    for name, text in build().items():
+        print(f"===== {name}\n{text}")
     return 0
 
 

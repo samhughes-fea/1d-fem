@@ -121,6 +121,6 @@ buckling_prestress = linear_static
 buckling_load_factor = 1.0
 ```
 
-**Legacy (still supported):** `[Type] modal` with **`[Modal]`** and **`analysis = vibration`** or **`buckling`**. Example snippet: [fixtures/simulation_settings_legacy_modal_vibration.txt](fixtures/simulation_settings_legacy_modal_vibration.txt). See [src/onedfem/simulation_runner/README.md](../src/onedfem/simulation_runner/README.md), [SIMULATION_SETTINGS_TAXONOMY.md](../docs/conventions/SIMULATION_SETTINGS_TAXONOMY.md), and the **key-alias / import migration** guide [SIMULATION_SETTINGS_MODAL_AND_RUNNER_MIGRATION.md](../docs/conventions/SIMULATION_SETTINGS_MODAL_AND_RUNNER_MIGRATION.md).
+**Legacy (still supported):** `[Type] modal` with **`[Modal]`** and **`analysis = vibration`** or **`buckling`**. Example snippet: [fixtures/simulation_settings_legacy_modal_vibration.txt](fixtures/simulation_settings_legacy_modal_vibration.txt). See [src/onedfem/simulation_runner/README.md](../src/onedfem/simulation_runner/README.md), [SIMULATION_SETTINGS_TAXONOMY.md](../docs/u/U4_analysis_settings.md), and the **key-alias / import migration** guide [SIMULATION_SETTINGS_MODAL_AND_RUNNER_MIGRATION.md](../docs/u/U16_legacy_input_migration.md).
 
 **Harmonic (§4):** `[Type] harmonic` with **`[Harmonic]`** runs the frequency sweep (`HarmonicSimulationRunner`); see [src/onedfem/simulation_runner/harmonic/README.md](../src/onedfem/simulation_runner/harmonic/README.md) and **`tests/test_harmonic_frequency_response.py`** (`test_job_smoke_harmonic_process_job`).

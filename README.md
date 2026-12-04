@@ -16,12 +16,12 @@ displacements down to ply stresses and failure margins at every Gauss point.
 - **Elements:** Euler-Bernoulli, Timoshenko, Levinson and Reddy (third-order shear),
   Benscoter (restrained warping) and GBT (cross-section distortion) beams, plus bars and
   trusses; total-Lagrangian, corotational and geometrically exact beams for large
-  rotations. Tapered and pretwisted elements. [Element types](docs/api/elements.md).
+  rotations. Tapered and pretwisted elements. [Element types](https://samhughes-fea.github.io/1d-fem/docs/u/api/elements.html).
 - **Sections:** anisotropic thin-walled sections from walls and ply layups (multi-cell,
   open or closed), and 2D layered finite-element sections for thick walls. Each gives the
   coupled 6 x 6 stiffness, mass, warping and GBT modes, and recovers wall, ply and
-  interlaminar stresses. [Thin-walled](docs/element_library/thin_walled_section_analysis.md),
-  [2D](docs/element_library/solid_section_analysis.md).
+  interlaminar stresses. [Thin-walled](docs/r/R15_thin_walled_sections.md),
+  [2D](docs/r/R18_solid_sections.md).
 - **Analyses:** linear and nonlinear static (Newton, arc length), eigen, linear buckling
   (global, local and distortional with GBT), P-delta, harmonic and transient. Rotating
   structures (centrifugal stiffening, spin softening, gyroscopic terms) and follower loads.
@@ -69,16 +69,16 @@ directory holds:
 | `grid.txt` | Node coordinates |
 | `element.txt` | Element connectivity and type |
 | `material.txt`, `section.txt` | Isotropic material and section properties per element |
-| `simulation_settings.txt` | Analysis type and solver options ([taxonomy](docs/conventions/SIMULATION_SETTINGS_TAXONOMY.md)) |
+| `simulation_settings.txt` | Analysis type and solver options ([taxonomy](docs/u/U4_analysis_settings.md)) |
 | `point_load.txt`, `distributed_load.txt` | Loads |
 | `prescribed_displacement.txt` | Supports |
-| `laminate.txt`, `section_geometry.txt`, `element_section.txt` | Optional: composite thin-walled or 2D sections ([format](docs/conventions/JOB_INPUT_THIN_WALLED_SECTIONS.md)) |
-| `section_matrix.txt` | Optional: sections given as 6 x 6 stiffness and mass tables (BeamDyn, windIO, VABS, BECAS) ([format](docs/conventions/JOB_INPUT_THIN_WALLED_SECTIONS.md#section_matrixtxt-optional)) |
+| `laminate.txt`, `section_geometry.txt`, `element_section.txt` | Optional: composite thin-walled or 2D sections ([format](docs/u/U6_thin_walled_section_input.md)) |
+| `section_matrix.txt` | Optional: sections given as 6 x 6 stiffness and mass tables (BeamDyn, windIO, VABS, BECAS) ([format](docs/u/U6_thin_walled_section_input.md#section_matrixtxt-optional)) |
 | `section_taper.txt`, `precurvature.txt` | Optional: taper and pretwist |
-| `follower_load.txt` | Optional: follower loads ([format](docs/conventions/JOB_INPUT_FOLLOWER_LOADS.md)) |
-| `ply_strength.txt` | Optional: ply failure margins ([ply_failure](docs/element_library/ply_failure.md)) |
-| `section_forces.txt` | Optional: ply checks and their envelope under section forces from other tools ([format](docs/element_library/ply_failure.md#under-section-forces-from-elsewhere-with-an-envelope)) |
-| `layup_sensitivity.txt` | Optional: layup sensitivities ([layup_sensitivity](docs/element_library/layup_sensitivity.md)) |
+| `follower_load.txt` | Optional: follower loads ([format](docs/u/U7_follower_load_input.md)) |
+| `ply_strength.txt` | Optional: ply failure margins ([ply_failure](docs/r/R20_ply_failure.md)) |
+| `section_forces.txt` | Optional: ply checks and their envelope under section forces from other tools ([format](docs/r/R20_ply_failure.md#under-section-forces-from-elsewhere-with-an-envelope)) |
+| `layup_sensitivity.txt` | Optional: layup sensitivities ([layup_sensitivity](docs/r/R21_layup_sensitivity.md)) |
 
 The examples write their jobs with `examples/thin_walled/common.py`, which is the quickest
 way to see each file's format.
@@ -117,21 +117,23 @@ anisotropic-section-model is the default and can be swapped with
 `set_section_provider("other_package")`. The provider hands out sections in the blade
 frame B (section contract 3.0), and 1d-fem converts each once to its beam axes (beam axis
 x, strains `[eps, kappa_y, kappa_z, gamma_xy, gamma_xz, phi]`); for the maps and BeamDyn's
-order see [docs/conventions/SECTION_STIFFNESS_ORDER.md](docs/conventions/SECTION_STIFFNESS_ORDER.md).
+order see [docs/u/U10_section_stiffness_order.md](docs/u/U10_section_stiffness_order.md).
 
 ## Documentation
 
-The documentation site (user guide, theory, examples, validation and the API reference)
-is built from these pages with Sphinx and published to GitHub Pages:
-<https://samhughes-fea.github.io/1d-fem/>. To build it locally see
-[docs/site/docs_site.md](docs/site/docs_site.md).
+The manual is published at <https://samhughes-fea.github.io/1d-fem/>, built with
+Sphinx from the Markdown under [docs/](docs/README.md) and the docstrings. It is four
+manuals, after the shared documentation standard:
 
-- [docs/api](docs/api/README.md): API reference, generated from the docstrings.
-- [docs/element_library](docs/element_library/): theory of each element, section model and
-  feature, with its checks.
-- [docs/conventions](docs/conventions/README.md): job file formats, DOF layout and coding
-  standards.
-- [docs/CHANGELOG.md](docs/CHANGELOG.md).
+- [U, use](docs/u/index.md): the examples, every job file format and analysis setting,
+  axes and DOF order, and the API reference (generated from the docstrings).
+- [R, reference](docs/r/index.md): the formulation of each element, section model and
+  design feature, with its proofs.
+- [V, validation](docs/v/index.md): 1d-fem against Abaqus, CalculiX and closed forms.
+- [D, development](docs/d/index.md): architecture, standards, releases, the roadmap, the
+  bug and feature logs. To build the site locally see [D6](docs/d/D6_docs_site.md).
+
+Changes are in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Testing
 

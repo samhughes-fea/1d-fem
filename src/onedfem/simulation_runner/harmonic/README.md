@@ -1,6 +1,6 @@
 # Harmonic analysis (§4)
 
-**Status:** Direct frequency sweep implemented in [`harmonic_simulation.py`](harmonic_simulation.py); kernels in [`src/onedfem/processing/harmonic/frequency_response.py`](../../processing/harmonic/frequency_response.py). Design reference: [HARMONIC_FREQUENCY_DOMAIN.md](../../../../docs/conventions/HARMONIC_FREQUENCY_DOMAIN.md).
+**Status:** Direct frequency sweep implemented in [`harmonic_simulation.py`](harmonic_simulation.py); kernels in [`src/onedfem/processing/harmonic/frequency_response.py`](../../processing/harmonic/frequency_response.py). Design reference: [HARMONIC_FREQUENCY_DOMAIN.md](../../../../docs/u/U12_harmonic_analysis.md).
 
 ## Job file schema
 
@@ -26,9 +26,9 @@ Parser accepts optional **`[Harmonic]`** keys alongside **`[Type] harmonic`**:
 
 If omitted, defaults are applied at runtime (see `effective_harmonic_config` in [`harmonic_simulation.py`](harmonic_simulation.py)).
 
-**`[PostProcessing]`:** `run_secondary_tertiary_harmonic`, `harmonic_frequency_index`, optional **`harmonic_secondary_tertiary_all_frequencies`** — same pattern as modal/dynamic (real part of \(\mathbf{u}\)); see [`HARMONIC_FREQUENCY_DOMAIN.md`](../../../../docs/conventions/HARMONIC_FREQUENCY_DOMAIN.md).
+**`[PostProcessing]`:** `run_secondary_tertiary_harmonic`, `harmonic_frequency_index`, optional **`harmonic_secondary_tertiary_all_frequencies`** — same pattern as modal/dynamic (real part of \(\mathbf{u}\)); see [`HARMONIC_FREQUENCY_DOMAIN.md`](../../../../docs/u/U12_harmonic_analysis.md).
 
-These populate **`simulation_settings["harmonic"]`** after [`parse_simulation_settings`](../../pre_processing/parsing/simulation_settings_parser.py). See also [SIMULATION_SETTINGS_TAXONOMY.md](../../../../docs/conventions/SIMULATION_SETTINGS_TAXONOMY.md).
+These populate **`simulation_settings["harmonic"]`** after [`parse_simulation_settings`](../../pre_processing/parsing/simulation_settings_parser.py). See also [SIMULATION_SETTINGS_TAXONOMY.md](../../../../docs/u/U4_analysis_settings.md).
 
 ### Telemetry and per-stage logs
 
@@ -44,6 +44,6 @@ When `job_results_dir` is set, [`RuntimeMonitorTelemetry`](../../processing/stat
 | `primary_results/assembly_modal/`, `assembly_force/` | Intermediate assembly dumps when stages log there. |
 | `primary_results/harmonic_results/` | **Primary sweep outputs** (see below). |
 
-Primary matrices under **`primary_results/harmonic_results/`**: **`{job_name}_frequencies_hz.txt`**, **`{job_name}_displacement_real.txt`**, **`{job_name}_displacement_imag.txt`**, **`{job_name}_displacement_abs.txt`**, **`{job_name}_displacement_phase_rad.txt`** — each displacement file is **global DOFs × frequency index** (column `k` is sample `f_k`). Schema and units: [`HARMONIC_FREQUENCY_DOMAIN.md`](../../../../docs/conventions/HARMONIC_FREQUENCY_DOMAIN.md).
+Primary matrices under **`primary_results/harmonic_results/`**: **`{job_name}_frequencies_hz.txt`**, **`{job_name}_displacement_real.txt`**, **`{job_name}_displacement_imag.txt`**, **`{job_name}_displacement_abs.txt`**, **`{job_name}_displacement_phase_rad.txt`** — each displacement file is **global DOFs × frequency index** (column `k` is sample `f_k`). Schema and units: [`HARMONIC_FREQUENCY_DOMAIN.md`](../../../../docs/u/U12_harmonic_analysis.md).
 
 Roadmap for Section 4 extensions: same doc (*Primary output schema* and tertiary backlog).

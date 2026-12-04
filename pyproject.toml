@@ -37,12 +37,22 @@ sections = []
 # blade geometry from implicit-geometry-kernel
 geometry = ["implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@v0.9.7"]
 test = ["pytest>=7.0", "pytest-xdist>=3.5"]
+# the documentation site: Sphinx, its extensions and the docstring-coverage report
+docs = [
+    "sphinx>=9.0",
+    "myst-parser>=5.0",
+    "furo>=2025.12.19",
+    "sphinxcontrib-mermaid>=1.0",
+    "sphinx-design>=0.6",
+    "interrogate>=1.7",
+]
 
 [project.scripts]
 onedfem-run-jobs = "onedfem.workflow_orchestrator.run_job:main"
 
 [project.urls]
 Repository = "https://github.com/samhughes-fea/1d-fem"
+Documentation = "https://samhughes-fea.github.io/1d-fem/"
 
 [tool.ruff]
 line-length = 120
@@ -182,3 +192,13 @@ namespaces = true
 
 [tool.setuptools.package-data]
 onedfem = ["py.typed"]
+
+[tool.interrogate]
+# Public docstring coverage, reported in the docs workflow. The floor is the coverage when
+# the check was added; raise it as docstrings are written, never lower it.
+fail-under = 71
+ignore-init-method = true
+ignore-magic = true
+ignore-private = true
+ignore-semiprivate = true
+exclude = ["tests", "examples", "validation", "verification", "sandbox", "scripts", "docs"]

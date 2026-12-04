@@ -29,7 +29,7 @@ for each rule, is in the [development guidelines](https://github.com/samhughes-f
 
 Read this before changing the repository. It applies to people and to coding
 agents alike. [SCOPE.md](SCOPE.md) says what belongs here;
-[docs/conventions/README.md](docs/conventions/README.md) lists this repository's
+the [development manual](docs/d/index.md) lists this repository's
 own conventions; [CONTRIBUTING.md](CONTRIBUTING.md) lists the checks.
 
 ## Hard rules
@@ -45,18 +45,18 @@ These are this repository's own rules, numbered on from the shared ones above.
 15. **The section contract** (`SECTION_API`) is agreed with ASM; a change to it is
     a new contract version in both repositories.
 16. **Axis and strain order.** 1d-fem keeps its own axis and strain order
-    internally ([NODAL_DOF_LAYOUT](docs/conventions/NODAL_DOF_LAYOUT.md),
-    [SECTION_STIFFNESS_ORDER](docs/conventions/SECTION_STIFFNESS_ORDER.md)) and
+    internally ([NODAL_DOF_LAYOUT](docs/u/U9_nodal_dof_layout.md),
+    [SECTION_STIFFNESS_ORDER](docs/u/U10_section_stiffness_order.md)) and
     converts at its boundaries, for example to BeamDyn order.
 17. **Weak-form assembly.** Element matrices follow
-    [API_STANDARDS](docs/conventions/API_STANDARDS.md) and their docstrings
-    [FORMULATION_DOCSTRING_STANDARDS](docs/conventions/FORMULATION_DOCSTRING_STANDARDS.md).
+    [API_STANDARDS](docs/d/D2_api_standards.md) and their docstrings
+    [FORMULATION_DOCSTRING_STANDARDS](docs/d/D3_formulation_docstrings.md).
 
 ## Working conventions
 
 - Commit scopes are listed in [pr-title.yml](.github/workflows/pr-title.yml) (set in the
   guidelines' `repos.yml`); `area:` labels are in [.github/labels.yml](.github/labels.yml).
 - Run the checks in [CONTRIBUTING.md](CONTRIBUTING.md) before pushing.
-- Tests follow [TESTING_STANDARDS](docs/conventions/TESTING_STANDARDS.md) on top
+- Tests follow [TESTING_STANDARDS](docs/d/D4_testing.md) on top
   of the shared [testing](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/testing.md) standard.
 - The changelog is [docs/CHANGELOG.md](docs/CHANGELOG.md).

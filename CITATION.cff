@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "1d-fem: beam finite elements for thin-walled and composite sections"
+type: software
+authors:
+  - family-names: Hughes
+    given-names: Sam
+version: 0.6.0
+date-released: 2026-12-04
+license: MIT
+repository-code: "https://github.com/samhughes-fea/1d-fem"
+url: "https://samhughes-fea.github.io/1d-fem/"
+abstract: >-
+  Beam finite elements in 3D for slender composite structures such as blades, wings
+  and spars: Euler-Bernoulli, Timoshenko, Reddy, Levinson, Benscoter and GBT beams;
+  corotational, total-Lagrangian and geometrically exact beams for large rotations;
+  thin-walled and 2D anisotropic sections through a section provider; linear and
+  nonlinear static, eigen, buckling, harmonic and transient analyses; ply failure and
+  exact layup sensitivities.
+keywords:
+  - composites
+  - finite element method
+  - beam elements
+  - wind turbine blade
+  - design sensitivity

@@ -45,12 +45,12 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 for p in (REPO, os.path.join(REPO, "examples", "iea15mw")):
     if p not in sys.path:
         sys.path.insert(0, p)
-from reference_blades import ReferenceBladesUnavailable  # noqa: E402
+from private_data import PrivateDataUnavailable  # noqa: E402
 
 try:
     import segment as G
     import stations as S
-except ReferenceBladesUnavailable as exc:  # the blade lives in the private catalogue
+except PrivateDataUnavailable as exc:  # the blade lives in the private catalogue
     if __name__ != "__main__":
         raise
     print(f"Skipped: {exc}")

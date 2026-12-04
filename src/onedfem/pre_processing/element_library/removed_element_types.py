@@ -18,35 +18,35 @@ REMOVED_ELEMENT_TYPES: Dict[str, str] = {
     "LinearWarpingEulerBernoulliBeamElement3D": (
         "Element type 'LinearWarpingEulerBernoulliBeamElement3D' was removed. "
         "Use 'LinearEulerBernoulliBeamElement3D' with [warping]=1 in element.txt "
-        "(or set element_dictionary['warping']). See docs/conventions/DEPRECATED_ELEMENT_TYPES.md."
+        "(or set element_dictionary['warping']). See docs/u/U8_deprecated_element_types.md."
     ),
     "LinearWarpingTimoshenkoBeamElement3D": (
         "Element type 'LinearWarpingTimoshenkoBeamElement3D' was removed. "
         "Use 'LinearTimoshenkoBeamElement3D' with [warping]=1 in element.txt "
-        "(or set element_dictionary['warping']). See docs/conventions/DEPRECATED_ELEMENT_TYPES.md."
+        "(or set element_dictionary['warping']). See docs/u/U8_deprecated_element_types.md."
     ),
     "LinearWarpingLevinsonBeamElement3D": (
         "Element type 'LinearWarpingLevinsonBeamElement3D' was removed. "
         "Use 'LinearLevinsonBeamElement3D' with [warping]=1 in element.txt "
-        "(or set element_dictionary['warping']). See docs/conventions/DEPRECATED_ELEMENT_TYPES.md."
+        "(or set element_dictionary['warping']). See docs/u/U8_deprecated_element_types.md."
     ),
     "LinearWarpingReddyBeamElement3D": (
         "Element type 'LinearWarpingReddyBeamElement3D' was removed. "
         "Use 'LinearReddyBeamElement3D' with [warping]=1 in element.txt "
-        "(or set element_dictionary['warping']). See docs/conventions/DEPRECATED_ELEMENT_TYPES.md."
+        "(or set element_dictionary['warping']). See docs/u/U8_deprecated_element_types.md."
     ),
     "NonlinearWarpingTimoshenkoBeamElement3D": (
         "Element type 'NonlinearWarpingTimoshenkoBeamElement3D' is not registered (legacy alias removed). "
         "Use 'NonlinearTimoshenkoBeamElement3D' with [warping]=1 in element.txt "
         "(or set element_dictionary['warping']) for TL Timoshenko + Vlasov warping (14 local DOFs); "
         "omit warping for 12-DOF TL Timoshenko only. "
-        "See docs/conventions/DEPRECATED_ELEMENT_TYPES.md."
+        "See docs/u/U8_deprecated_element_types.md."
     ),
     "NonlinearWarpingEulerBernoulliBeamElement3D": (
         "Element type 'NonlinearWarpingEulerBernoulliBeamElement3D' was removed. "
         "Use 'NonlinearEulerBernoulliBeamElement3D' with [warping]=1 in element.txt "
         "(or set element_dictionary['warping']). "
-        "See docs/conventions/DEPRECATED_ELEMENT_TYPES.md."
+        "See docs/u/U8_deprecated_element_types.md."
     ),
 }
 

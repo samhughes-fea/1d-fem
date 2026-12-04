@@ -7,7 +7,7 @@ along each wall (``points_per_wall`` evenly spaced, or the wall elements' nodes 
 points named by the ``[Wall_Points]`` block of that file), the recovered state is written to
 ``secondary_results/wall_stresses/wall_stresses.csv``: wall resultants and, at the
 bottom and top of every ply, the wall-axis, ply-axis and interlaminar stresses.
-See docs/element_library/thin_walled_stress_recovery.md.
+See docs/r/R17_thin_walled_stress_recovery.md.
 
 Public API
 ----------

@@ -37,7 +37,7 @@ _DEFAULT_ZETA = 0.02
 
 
 def effective_harmonic_config(simulation_settings: dict) -> Dict[str, Any]:
-    """Resolve ``[Harmonic]`` keys with defaults (see docs/conventions/HARMONIC_FREQUENCY_DOMAIN.md)."""
+    """Resolve ``[Harmonic]`` keys with defaults (see docs/u/U12_harmonic_analysis.md)."""
     hm = simulation_settings.get("harmonic") or {}
     f_min = hm.get("frequency_min_hz")
     if f_min is None:

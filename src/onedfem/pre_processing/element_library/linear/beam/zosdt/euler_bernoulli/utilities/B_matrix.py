@@ -9,7 +9,7 @@ consistent with that theory on the straight **local** \\(x\\)-axis.
 Linear material stiffness follows \\(\\mathbf{K} = \\int \\mathbf{B}^\\top \\mathbf{D}\\,\\mathbf{B}\\,\\mathrm{d}x\\)
 (Gauss: `K_e += B.T @ D @ B * w_g * detJ`, `detJ = L/2`). Same \\(\\mathbf{B}\\) / \\(\\mathbf{D}\\) pairing as `D_matrix.py`.
 
-\\(\\gamma_{xy}=\\gamma_{xz}=0\\) (EB). Voigt order: `docs/conventions/FORMULATION_DOCSTRING_STANDARDS.md`.
+\\(\\gamma_{xy}=\\gamma_{xz}=0\\) (EB). Voigt order: `docs/d/D3_formulation_docstrings.md`.
 """
 
 import numpy as np

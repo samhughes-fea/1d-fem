@@ -4,7 +4,7 @@ This package reserves the factory type `GeometricallyExactShearDeformableBeam3D`
 
 ## Milestones
 
-1. Weak form and strain measures per Simo & Vu-Quoc (and related) literature — see `docs/element_library/geometrically_exact_shear_deformable_beam_formulation.md`.
+1. Weak form and strain measures per Simo & Vu-Quoc (and related) literature — see `docs/r/R12_geometrically_exact_beam.md`.
 2. Consistent tangent and internal force at Gauss points.
 3. Quadrature policy derived from that formulation.
 

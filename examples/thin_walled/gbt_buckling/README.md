@@ -65,4 +65,4 @@ displacement) give the field along every wall, so no curve is fitted.
 | `finite_strip.py` | semi-analytical finite strip model (simply supported, one half-wave) |
 | `summary.json` | buckling stress, finite strip value, mode shares and governing class per length |
 
-Method: [docs/element_library/gbt_buckling.md](../../../docs/element_library/gbt_buckling.md).
+Method: [docs/r/R5_gbt_buckling.md](../../../docs/r/R5_gbt_buckling.md).

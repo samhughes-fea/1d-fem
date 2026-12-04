@@ -31,7 +31,7 @@ thickness, so they take ply-thickness sensitivities (``layup_sensitivity.txt``):
     1  8  1
 
 One file may hold several sections. See
-docs/conventions/JOB_INPUT_THIN_WALLED_SECTIONS.md.
+docs/u/U6_thin_walled_section_input.md.
 """
 
 from __future__ import annotations

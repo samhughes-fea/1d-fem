@@ -1,5 +1,7 @@
-# The documentation site (docs/site): Sphinx with MyST Markdown and the Furo theme.
+# The documentation site (docs/): Sphinx with MyST Markdown and the Furo theme.
 sphinx>=9.0
 myst-parser>=5.0
 furo>=2025.12.19
 sphinxcontrib-mermaid>=1.0
+sphinx-design>=0.6
+interrogate>=1.7

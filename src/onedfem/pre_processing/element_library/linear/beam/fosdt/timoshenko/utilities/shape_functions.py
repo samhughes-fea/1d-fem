@@ -4,7 +4,7 @@ Shape functions for 2-node 3D Timoshenko beam.
 
 ``natural_coordinate_form(xi)`` returns ``N`` (n_gp, 12, 6), ``dN_dxi``, ``d2N_dxi2`` — row ``a`` = global DOF index ``a``,
 column ``c`` = ``(u_x,u_y,u_z,theta_x,theta_y,theta_z)``. Used with ``F_dist += w_g * N.T @ q * detJ`` and to build ``B``.
-See ``docs/conventions/FORMULATION_DOCSTRING_STANDARDS.md``.
+See ``docs/d/D3_formulation_docstrings.md``.
 """
 
 import numpy as np

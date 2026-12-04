@@ -2,8 +2,8 @@
 """
 Frequency-domain dynamics (taxonomy §4): harmonic / steady-state response.
 
-Kernels live in ``frequency_response``; see ``docs/conventions/HARMONIC_FREQUENCY_DOMAIN.md``
-and the pointer ``docs/element_library/harmonic_frequency_domain_design.md``.
+Kernels live in ``frequency_response``; see ``docs/u/U12_harmonic_analysis.md``
+and the pointer ``docs/r/R22_harmonic_frequency_domain.md``.
 """
 
 from onedfem.processing.harmonic.frequency_response import (

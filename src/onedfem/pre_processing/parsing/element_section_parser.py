@@ -16,7 +16,7 @@ optional fourth ``[shear_modes]`` the number of shear-lag warping modes::
     1  1  2  1
 
 Elements not listed keep the classical ``section.txt`` properties. See
-docs/conventions/JOB_INPUT_THIN_WALLED_SECTIONS.md.
+docs/u/U6_thin_walled_section_input.md.
 """
 
 from __future__ import annotations

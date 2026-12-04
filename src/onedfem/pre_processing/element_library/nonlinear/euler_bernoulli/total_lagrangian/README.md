@@ -8,7 +8,7 @@
 
 The tensor mathematics (strain, stress, tangent stiffness, Newton–Raphson) is described in:
 
-**[docs/element_library/total_lagrangian_beam_formulation.md](../../../../../../docs/element_library/total_lagrangian_beam_formulation.md)**
+**[docs/r/R8_total_lagrangian.md](../../../../../../docs/r/R8_total_lagrangian.md)**
 
 The following summarises the **tensor overview** for the Euler–Bernoulli nonlinear element.
 
@@ -65,4 +65,4 @@ Full set **N**, **M_y**, **M_z**, **V_y**, **V_z**, **T**. Second Piola–Kirchh
 | Section forces from strain | `StressResultantOperator.section_forces_from_strain`, [utilities/stress_resultant.py](utilities/stress_resultant.py) |
 | Geometric stiffness **K_σ** | `GeometricStiffnessOperator.assemble_K_sigma(N_gp, M_y_gp, M_z_gp, weights, dN_dx, jacobian)`, [utilities/geometric_stiffness.py](utilities/geometric_stiffness.py) |
 
-For residual, Newton–Raphson, and logging details, see the [Total Lagrangian document](../../../../../../docs/element_library/total_lagrangian_beam_formulation.md).
+For residual, Newton–Raphson, and logging details, see the [Total Lagrangian document](../../../../../../docs/r/R8_total_lagrangian.md).

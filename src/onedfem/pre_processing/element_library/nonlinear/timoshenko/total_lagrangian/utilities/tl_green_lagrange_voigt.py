@@ -3,7 +3,7 @@
 Chord-frame Green–Lagrange Voigt strain for 12-DOF Total Lagrangian Timoshenko.
 
 Used by :class:`NonlinearTimoshenkoBeamElement3D` and referenced from the GESDB strain hook
-(:doc:`docs/element_library/gesdb_weak_form.md`). Voigt ordering follows
+(:doc:`docs/r/R11_gesdb_weak_form.md`). Voigt ordering follows
 ``FORMULATION_DOCSTRING_STANDARDS.md``.
 """
 

@@ -31,7 +31,7 @@ class SectionParser:
     moment ``I_p = int (y^2 + z^2) dA`` about the centroid and gives the twist rotary inertia
     ``rho I_p`` [kg m] about that axis. They are equal only for circular sections.
 
-    See ``docs/conventions/JOB_INPUT_BEAM_WARPING.md`` for the column definitions and when to set ``Gamma``, shear centre, and how this ties to ``[warping]`` in ``element.txt``.
+    See ``docs/u/U5_beam_warping_input.md`` for the column definitions and when to set ``Gamma``, shear centre, and how this ties to ``[warping]`` in ``element.txt``.
     """
 
     def __init__(self, filepath: str, job_results_dir: str) -> None:

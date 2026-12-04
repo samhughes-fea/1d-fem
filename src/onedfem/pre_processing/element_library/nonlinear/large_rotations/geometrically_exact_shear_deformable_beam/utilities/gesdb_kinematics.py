@@ -2,7 +2,7 @@
 """
 GESDB strain kernels and mapping to the repository Voigt layout.
 
-The reference weak form is summarised in ``docs/element_library/gesdb_weak_form.md``.
+The reference weak form is summarised in ``docs/r/R11_gesdb_weak_form.md``.
 """
 
 from __future__ import annotations

@@ -21,7 +21,7 @@ the gap is 1.9 % on that mesh and 0.5 % on a fine one:
 Every 2D variant is compared with CalculiX on that same 2D mesh, extruded into 60 `C3D20R`
 bricks along the span, so the reference refines with the mesh. All runs use 8 distortional
 modes (the frequencies are converged by 8 modes; see
-[gbt_cross_section_modes.md](../../docs/element_library/gbt_cross_section_modes.md)).
+[gbt_cross_section_modes.md](../../docs/r/R4_gbt_modes.md)).
 
 ```
 python examples/gbt_2d_box_study/run.py      # needs ccx on the PATH, a few minutes
