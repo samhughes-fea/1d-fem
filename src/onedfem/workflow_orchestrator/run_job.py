@@ -259,11 +259,15 @@ def _write_section_force_checks(job_dir, job_results_dir, element_dictionary, el
 
     if not os.path.exists(os.path.join(job_dir, SECTION_FORCES_FILE)):
         return
-    from onedfem.post_processing.failure.section_force_checks import write_section_force_checks
+    from onedfem.post_processing.failure.section_force_checks import (
+        write_section_force_checks,
+        write_section_force_sensitivity,
+    )
 
-    write_section_force_checks(job_dir, job_results_dir, elements,
-                               element_dictionary.get("thin_walled_analysis_per_element"),
-                               element_dictionary.get("solid_analysis_per_element"))
+    tw = element_dictionary.get("thin_walled_analysis_per_element")
+    solid = element_dictionary.get("solid_analysis_per_element")
+    write_section_force_checks(job_dir, job_results_dir, elements, tw, solid)
+    write_section_force_sensitivity(job_dir, job_results_dir, elements, tw, solid)
 
 
 def _write_layup_sensitivity(job_dir, job_results_dir, element_dictionary, elements, runner, solver_type,

@@ -20,9 +20,9 @@ dependencies = [
     "pathvalidate>=3.2",
     # the section provider (onedfem.sections): composite thin-walled, 2D and table sections
     # come from it. Neither is on PyPI yet, so both come from GitHub.
-    "laminate-constitutive-model @ git+https://github.com/samhughes-fea/laminate-constitutive-model@v0.3.0",
+    "laminate-constitutive-model @ git+https://github.com/samhughes-fea/laminate-constitutive-model@v0.4.0",
     # section contract 2.2 (ASM 0.9.0: MidlineGeometry names; includes 0.8.x and the 0.6.1 shear-centre coupling)
-    "anisotropic-section-model @ git+https://github.com/samhughes-fea/anisotropic-section-model@v0.9.0",
+    "anisotropic-section-model @ git+https://github.com/samhughes-fea/anisotropic-section-model@v0.10.0",
 ]
 classifiers = [
     "Programming Language :: Python :: 3",
