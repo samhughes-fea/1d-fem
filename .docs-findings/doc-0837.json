@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0837",
+  "module": "src/onedfem/processing/spectral/operations",
+  "domain": "documentation",
+  "subclass": "flat_namespace",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "units and dependency components of the directory",
+      "result": {
+        "files": 5,
+        "dependency_components": 5,
+        "units": [
+          "src/onedfem/processing/spectral/operations/assemble_spectral_global.py",
+          "src/onedfem/processing/spectral/operations/buckling_stages.py",
+          "src/onedfem/processing/spectral/operations/modify_spectral_global.py",
+          "src/onedfem/processing/spectral/operations/prepare_spectral_local.py",
+          "src/onedfem/processing/spectral/operations/solve_generalized_eigenproblem.py"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/spectral/operations, max_tokens=8000)",
+    "bundle_hash": "sha256:e916d82b711d3a7da50ebc9c0af397a79ba04c9bb3c14fdb843b4d4b77fce8a7",
+    "tokens": 6019
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

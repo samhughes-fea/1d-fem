@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0795",
+  "module": "src/onedfem/pre_processing/element_library/utilities",
+  "domain": "documentation",
+  "subclass": "flat_namespace",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "units and dependency components of the directory",
+      "result": {
+        "files": 8,
+        "dependency_components": 8,
+        "units": [
+          "src/onedfem/pre_processing/element_library/utilities/dof_mapping.py",
+          "src/onedfem/pre_processing/element_library/utilities/gauss_quadrature.py",
+          "src/onedfem/pre_processing/element_library/utilities/interpolate_loads.py",
+          "src/onedfem/pre_processing/element_library/utilities/jacobian.py",
+          "src/onedfem/pre_processing/element_library/utilities/logging_tensors.py",
+          "src/onedfem/pre_processing/element_library/utilities/shape_function_coefficient_evaluator.py",
+          "src/onedfem/pre_processing/element_library/utilities/shape_function_library",
+          "src/onedfem/pre_processing/element_library/utilities/total_lagrangian_beam.py"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/utilities, max_tokens=8000)",
+    "bundle_hash": "sha256:de333a3184256e321bceb9a0a33285aa8de499b9179f6f39f28dc37bd7988610",
+    "tokens": 3830
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

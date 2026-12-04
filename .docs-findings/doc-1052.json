@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-1052",
+  "module": "src/onedfem/simulation_runner/spectral/vibration_buckling_backend.py",
+  "domain": "documentation",
+  "subclass": "context_fragmentation",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "graphify(scope=src/onedfem/simulation_runner/spectral/vibration_buckling_backend.py) files",
+      "result": {
+        "files": [
+          "src/onedfem/pre_processing/element_library/dof_layout.py",
+          "src/onedfem/pre_processing/element_library/rotating_frame.py",
+          "src/onedfem/pre_processing/parsing/simulation_settings_resolution.py",
+          "src/onedfem/processing/boundary_supports/__init__.py",
+          "src/onedfem/processing/common/primary_artifact_manifest.py",
+          "src/onedfem/processing/eigen/added_mass.py",
+          "src/onedfem/processing/eigen/metrics/directional_effective_mass.py",
+          "src/onedfem/processing/spectral/operations/__init__.py",
+          "src/onedfem/processing/static/diagnostics/runtime_monitor_telemetry.py",
+          "src/onedfem/processing/transient/assembly.py",
+          "src/onedfem/simulation_runner/buckling/buckling_simulation.py",
+          "src/onedfem/simulation_runner/eigen/eigen_simulation.py",
+          "src/onedfem/simulation_runner/spectral/__init__.py",
+          "src/onedfem/simulation_runner/spectral/vibration_buckling_backend.py",
+          "src/onedfem/stage_log.py"
+        ],
+        "limit": 12,
+        "fan_in": 3,
+        "fan_out": 11
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    },
+    "measurement": {
+      "metric": "files",
+      "value": 15,
+      "unit": "files",
+      "threshold": 12
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/simulation_runner/spectral/vibration_buckling_backend.py, max_tokens=8000)",
+    "bundle_hash": "sha256:712e3f7658ec5d2521433375097d1892373be87a54ecbddfab239186ca3421fa",
+    "tokens": 7940,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

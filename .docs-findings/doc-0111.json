@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0111",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/levinson/nonlinear_levinson_3D.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.nonlinear.tosdt.levinson.nonlinear_levinson_3D",
+          "onedfem.pre_processing.element_library.nonlinear.tosdt.levinson.nonlinear_levinson_3D.NonlinearLevinsonBeamElement3D"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/tosdt/levinson/nonlinear_levinson_3D.py, max_tokens=8000)",
+    "bundle_hash": "sha256:7a12afb64271d79dbc01b801539b5118ec645b43a4e6935b1abde2d7cf252dbe",
+    "tokens": 967,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

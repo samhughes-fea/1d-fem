@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0254",
+  "module": "src/onedfem/simulation_runner/harmonic/harmonic_simulation.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.simulation_runner.harmonic.harmonic_simulation",
+          "onedfem.simulation_runner.harmonic.harmonic_simulation.HarmonicSimulationRunner.assemble_harmonic_load_vector",
+          "onedfem.simulation_runner.harmonic.harmonic_simulation.HarmonicSimulationRunner.assemble_harmonic_structural_matrices",
+          "onedfem.simulation_runner.harmonic.harmonic_simulation.HarmonicSimulationRunner.build_harmonic_complex_load_vector",
+          "onedfem.simulation_runner.harmonic.harmonic_simulation.HarmonicSimulationRunner.build_harmonic_damping_matrix",
+          "onedfem.simulation_runner.harmonic.harmonic_simulation.HarmonicSimulationRunner.collect_harmonic_assembly_inputs",
+          "onedfem.simulation_runner.harmonic.harmonic_simulation.HarmonicSimulationRunner.log_harmonic_structural_diagnostics",
+          "onedfem.simulation_runner.harmonic.harmonic_simulation.HarmonicSimulationRunner.modify_harmonic_structural_matrices",
+          "onedfem.simulation_runner.harmonic.harmonic_simulation.HarmonicSimulationRunner.prepare_harmonic_job_tree",
+          "onedfem.simulation_runner.harmonic.harmonic_simulation.HarmonicSimulationRunner.run",
+          "onedfem.simulation_runner.harmonic.harmonic_simulation.HarmonicSimulationRunner.run_harmonic_post_processing_if_enabled",
+          "onedfem.simulation_runner.harmonic.harmonic_simulation.HarmonicSimulationRunner.save_harmonic_primary_results",
+          "onedfem.simulation_runner.harmonic.harmonic_simulation.HarmonicSimulationRunner.solve_harmonic_frequency_sweep",
+          "onedfem.simulation_runner.harmonic.harmonic_simulation.HarmonicSimulationRunner.write_harmonic_primary_artifact_manifest"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/simulation_runner/harmonic/harmonic_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:57c975b8f1e25e50e2138423ef3a38766583c87bb2f9eeafbc69f22b7d58c807",
+    "tokens": 5189,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

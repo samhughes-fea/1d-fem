@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0365",
+  "module": "src/onedfem/post_processing/failure/ply_failure.py",
+  "domain": "documentation",
+  "subclass": "name_content_mismatch",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "import_vs_path(module)",
+      "result": {
+        "directory": "src/onedfem/post_processing/failure",
+        "siblings_shared": 0,
+        "depends_with": "src/onedfem",
+        "modules": [
+          "onedfem.sections"
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/failure/ply_failure.py, max_tokens=8000)",
+    "bundle_hash": "sha256:9b6fbb478c14deda1bb7b8d3a0532a140ffb84c190a1d9bffba92db95359b34b",
+    "tokens": 998,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0834",
+  "module": "src/onedfem/processing/modal",
+  "domain": "documentation",
+  "subclass": "orphan_directory",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "orphans().directories",
+      "result": {
+        "modules": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/modal, max_tokens=8000)",
+    "bundle_hash": "sha256:fe720e34e18585e9d4ee16458f8e0078821782d39f35c492d53eea0b4fe69cb5",
+    "tokens": 243
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

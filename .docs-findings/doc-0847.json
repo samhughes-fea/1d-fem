@@ -1,0 +1,419 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0847",
+  "module": "src/onedfem/processing/static/results",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/processing/static/results)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/processing/static/results/build_converged_formulation_cache.py",
+            "b": "src/onedfem/processing/static/results/compute_primary",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/build_converged_formulation_cache.py",
+            "b": "src/onedfem/processing/static/results/compute_secondary",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/build_converged_formulation_cache.py",
+            "b": "src/onedfem/processing/static/results/compute_tertiary",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/build_converged_formulation_cache.py",
+            "b": "src/onedfem/processing/static/results/containers",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/build_converged_formulation_cache.py",
+            "b": "src/onedfem/processing/static/results/map_reader.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/build_converged_formulation_cache.py",
+            "b": "src/onedfem/processing/static/results/postprocess_secondary_tertiary.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/build_converged_formulation_cache.py",
+            "b": "src/onedfem/processing/static/results/save_formulation_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/build_converged_formulation_cache.py",
+            "b": "src/onedfem/processing/static/results/save_index_map_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/build_converged_formulation_cache.py",
+            "b": "src/onedfem/processing/static/results/save_nonlinear_static_validation_summary.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/build_converged_formulation_cache.py",
+            "b": "src/onedfem/processing/static/results/save_primary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/build_converged_formulation_cache.py",
+            "b": "src/onedfem/processing/static/results/save_secondary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/build_converged_formulation_cache.py",
+            "b": "src/onedfem/processing/static/results/save_tertiary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_primary",
+            "b": "src/onedfem/processing/static/results/compute_secondary",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_primary",
+            "b": "src/onedfem/processing/static/results/compute_tertiary",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_primary",
+            "b": "src/onedfem/processing/static/results/containers",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_primary",
+            "b": "src/onedfem/processing/static/results/map_reader.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_primary",
+            "b": "src/onedfem/processing/static/results/postprocess_secondary_tertiary.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_primary",
+            "b": "src/onedfem/processing/static/results/save_formulation_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_primary",
+            "b": "src/onedfem/processing/static/results/save_index_map_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_primary",
+            "b": "src/onedfem/processing/static/results/save_nonlinear_static_validation_summary.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_primary",
+            "b": "src/onedfem/processing/static/results/save_primary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_primary",
+            "b": "src/onedfem/processing/static/results/save_secondary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_primary",
+            "b": "src/onedfem/processing/static/results/save_tertiary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary",
+            "b": "src/onedfem/processing/static/results/compute_tertiary",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary",
+            "b": "src/onedfem/processing/static/results/containers",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary",
+            "b": "src/onedfem/processing/static/results/map_reader.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary",
+            "b": "src/onedfem/processing/static/results/postprocess_secondary_tertiary.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary",
+            "b": "src/onedfem/processing/static/results/save_formulation_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary",
+            "b": "src/onedfem/processing/static/results/save_index_map_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary",
+            "b": "src/onedfem/processing/static/results/save_nonlinear_static_validation_summary.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary",
+            "b": "src/onedfem/processing/static/results/save_primary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary",
+            "b": "src/onedfem/processing/static/results/save_secondary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_secondary",
+            "b": "src/onedfem/processing/static/results/save_tertiary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary",
+            "b": "src/onedfem/processing/static/results/containers",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary",
+            "b": "src/onedfem/processing/static/results/map_reader.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary",
+            "b": "src/onedfem/processing/static/results/postprocess_secondary_tertiary.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary",
+            "b": "src/onedfem/processing/static/results/save_formulation_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary",
+            "b": "src/onedfem/processing/static/results/save_index_map_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary",
+            "b": "src/onedfem/processing/static/results/save_nonlinear_static_validation_summary.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary",
+            "b": "src/onedfem/processing/static/results/save_primary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary",
+            "b": "src/onedfem/processing/static/results/save_secondary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary",
+            "b": "src/onedfem/processing/static/results/save_tertiary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers",
+            "b": "src/onedfem/processing/static/results/map_reader.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers",
+            "b": "src/onedfem/processing/static/results/postprocess_secondary_tertiary.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers",
+            "b": "src/onedfem/processing/static/results/save_formulation_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers",
+            "b": "src/onedfem/processing/static/results/save_index_map_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers",
+            "b": "src/onedfem/processing/static/results/save_nonlinear_static_validation_summary.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers",
+            "b": "src/onedfem/processing/static/results/save_primary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers",
+            "b": "src/onedfem/processing/static/results/save_secondary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers",
+            "b": "src/onedfem/processing/static/results/save_tertiary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/map_reader.py",
+            "b": "src/onedfem/processing/static/results/postprocess_secondary_tertiary.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/map_reader.py",
+            "b": "src/onedfem/processing/static/results/save_formulation_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/map_reader.py",
+            "b": "src/onedfem/processing/static/results/save_index_map_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/map_reader.py",
+            "b": "src/onedfem/processing/static/results/save_nonlinear_static_validation_summary.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/map_reader.py",
+            "b": "src/onedfem/processing/static/results/save_primary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/map_reader.py",
+            "b": "src/onedfem/processing/static/results/save_secondary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/map_reader.py",
+            "b": "src/onedfem/processing/static/results/save_tertiary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/postprocess_secondary_tertiary.py",
+            "b": "src/onedfem/processing/static/results/save_formulation_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/postprocess_secondary_tertiary.py",
+            "b": "src/onedfem/processing/static/results/save_index_map_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/postprocess_secondary_tertiary.py",
+            "b": "src/onedfem/processing/static/results/save_nonlinear_static_validation_summary.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/postprocess_secondary_tertiary.py",
+            "b": "src/onedfem/processing/static/results/save_primary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/postprocess_secondary_tertiary.py",
+            "b": "src/onedfem/processing/static/results/save_secondary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/postprocess_secondary_tertiary.py",
+            "b": "src/onedfem/processing/static/results/save_tertiary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/save_formulation_container.py",
+            "b": "src/onedfem/processing/static/results/save_index_map_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/save_formulation_container.py",
+            "b": "src/onedfem/processing/static/results/save_nonlinear_static_validation_summary.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/save_formulation_container.py",
+            "b": "src/onedfem/processing/static/results/save_primary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/save_formulation_container.py",
+            "b": "src/onedfem/processing/static/results/save_secondary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/save_formulation_container.py",
+            "b": "src/onedfem/processing/static/results/save_tertiary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/save_index_map_container.py",
+            "b": "src/onedfem/processing/static/results/save_nonlinear_static_validation_summary.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/save_index_map_container.py",
+            "b": "src/onedfem/processing/static/results/save_primary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/save_index_map_container.py",
+            "b": "src/onedfem/processing/static/results/save_secondary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/save_index_map_container.py",
+            "b": "src/onedfem/processing/static/results/save_tertiary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/save_nonlinear_static_validation_summary.py",
+            "b": "src/onedfem/processing/static/results/save_primary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/save_nonlinear_static_validation_summary.py",
+            "b": "src/onedfem/processing/static/results/save_secondary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/save_nonlinear_static_validation_summary.py",
+            "b": "src/onedfem/processing/static/results/save_tertiary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/save_primary_container.py",
+            "b": "src/onedfem/processing/static/results/save_secondary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/save_primary_container.py",
+            "b": "src/onedfem/processing/static/results/save_tertiary_container.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/save_secondary_container.py",
+            "b": "src/onedfem/processing/static/results/save_tertiary_container.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/results, max_tokens=8000)",
+    "bundle_hash": "sha256:c3750e45166a03bebbbff0cf1b6d1757217655ccef733c81444bfc15744ea66e",
+    "tokens": 6416
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

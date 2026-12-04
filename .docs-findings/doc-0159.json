@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0159",
+  "module": "src/onedfem/pre_processing/parsing/section_geometry_parser.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.parsing.section_geometry_parser",
+          "onedfem.pre_processing.parsing.section_geometry_parser.parse_section_mesh",
+          "onedfem.pre_processing.parsing.section_geometry_parser.parse_section_mesh_2d_block"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/parsing/section_geometry_parser.py, max_tokens=8000)",
+    "bundle_hash": "sha256:785cfc4b21d1eb22579e0a1e32d4717a273115410a3fef015521daa894f35b4c",
+    "tokens": 2634,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

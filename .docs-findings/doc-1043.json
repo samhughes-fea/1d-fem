@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-1043",
+  "module": "src/onedfem",
+  "domain": "documentation",
+  "subclass": "context_bloat",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "graphify(scope=src/onedfem, max_tokens=8000)",
+      "result": {
+        "budget_used": 15522,
+        "budget_max": 8000
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    },
+    "measurement": {
+      "metric": "budget_used",
+      "value": 15522,
+      "unit": "tokens",
+      "threshold": 8000
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem, max_tokens=8000)",
+    "bundle_hash": "sha256:49afe464adafa61b1e448c9bf98f6a3a7d85c17ad5f2b9f9f69072683b6e7104",
+    "tokens": 15522
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

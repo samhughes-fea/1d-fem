@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0515",
+  "module": "src/onedfem/pre_processing/element_library/utilities/shape_function_library/shape_function_visualiser.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/pre_processing/element_library/utilities/shape_function_library/test_shape_function_visualiser.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/utilities/shape_function_library/shape_function_visualiser.py, max_tokens=8000)",
+    "bundle_hash": "sha256:97e3dd2ce75db59240b59556b8a1ff241b8e801e032f04dc4b12f5922d6b347f",
+    "tokens": 347,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

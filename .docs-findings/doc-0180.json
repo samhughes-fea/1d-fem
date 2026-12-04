@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0180",
+  "module": "src/onedfem/processing/harmonic/diagnostics/harmonic_run_diagnostic.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.harmonic.diagnostics.harmonic_run_diagnostic.log_harmonic_structural_summary"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/harmonic/diagnostics/harmonic_run_diagnostic.py, max_tokens=8000)",
+    "bundle_hash": "sha256:22b4469129ffc87ab843b4130e88a9b442050803b7a7cbc2a41df5503b9b142f",
+    "tokens": 561,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}
