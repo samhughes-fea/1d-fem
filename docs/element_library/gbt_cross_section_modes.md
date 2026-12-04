@@ -184,10 +184,14 @@ u_x = u - y\theta_z + z\theta_y + \Omega_j b_j + u_k a_k', \qquad
   \(\alpha\)), as in plate theory: the wall is free to thin. Without it the longitudinal
   bending of a wall is held in plane strain and `C` is
   \((1-\nu)/((1+\nu)(1-2\nu))\) times the plate value instead of \(1/(1-\nu^2)\), 22 % high
-  for \(\nu = 0.3\), which put 2D local buckling 10 % high. The membrane part of
-  \(\partial_x u_k\) keeps its hoop strain restrained, whereas the thin-walled modes release
-  it (\(N_{ss} = 0\)), so for a membrane-dominated mode `C` can be up to \(1/(1-\nu^2)\)
-  above the thin-walled value (none for a ply whose \(\nu_{21}\) is small).
+  for \(\nu = 0.3\), which put 2D local buckling 10 % high.
+- The axial strains of the warping and distortion amplitudes (\(\partial_x \Omega_j\),
+  \(\partial_x u_k\)) also come with a hoop strain, uniform across the wall at each wall
+  station (`SectionMesh.stations`), that makes the station's hoop force zero
+  (\(N_{ss} = 0\), as in the thin-walled wall law), with the wall's hoop bending still
+  restrained (anisotropic-section-model 0.11.0). Before, the hoop strain was held, so a
+  membrane-dominated mode's `C` was up to \(1/(1-\nu^2)\) above the thin-walled value. A
+  `section_mesh_2d.txt` without the `[Section_Element_Station]` block keeps it held.
 
 The stiffness is \(\int H^T C H\,\mathrm dA\) with the 3D material law, so anisotropy and
 Poisson coupling between distortion and the beam strains are kept. Extra shear-lag modes are
@@ -207,21 +211,21 @@ mitres the corners of a closed section like this one (see below):
 | Lowest eight modes (Hz) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
 | CalculiX `C3D20R` | 59.1 | 76.9 | 83.9 | 87.5 | 94.7 | 105.8 | 106.0 | 113.9 |
-| 2D GBT, 4 modes | 59.6 | 80.0 | 85.7 | 89.2 | 96.3 | 107.4 | 110.5 | 118.5 |
-| 2D GBT, 8 to 20 modes | 59.5 | 79.7 | 85.7 | 89.2 | 96.3 | 107.3 | 110.0 | 118.0 |
+| 2D GBT, 4 modes | 59.6 | 78.6 | 85.7 | 89.2 | 96.3 | 107.4 | 110.4 | 118.5 |
+| 2D GBT, 8 to 20 modes | 59.5 | 78.4 | 85.7 | 89.2 | 96.3 | 107.3 | 110.0 | 118.0 |
 | Thin-walled GBT, 4 modes | 58.2 | 76.4 | 82.2 | 85.6 | 92.6 | 100.8 | 103.6 | 108.5 |
 
 - Both GBT models find the local wall modes within 5 %. 2D GBT puts the torsion-distortion
-  mode 3.6 % high (8 % before anisotropic-section-model 0.8.1 kept the wall offsets in its
-  meshes); thin-walled GBT gets it within 1 %. The remaining gap is in the 2D section's
-  distortional mode stiffness, which the section provider computes:
-  [examples/gbt_2d_box_study](../../examples/gbt_2d_box_study/README.md) splits it into the
-  mesh along the walls (about a third) and the Poisson restraint of the 2D modes (about
-  half); the mesh through the wall thickness is not a cause, and corners must be mitred.
+  mode 1.9 % high on this 12-per-wall mesh (3.6 % before anisotropic-section-model 0.11.0
+  released the hoop force of the modes' warping, 8 % before 0.8.1 kept the wall offsets in
+  its meshes); thin-walled GBT gets it within 1 %.
+  [examples/gbt_2d_box_study](../../examples/gbt_2d_box_study/README.md) shows what is
+  left is the mesh along the walls: 0.9 % at 24 elements per wall, 0.5 % on a fine mesh.
+  The mesh through the wall thickness is not a cause, and corners must be mitred.
 - Without distortional modes, edge bending (130.1 Hz) is within 1 % of CalculiX. Flap
   bending is then 11 % high (65.5 Hz), because the wide flanges' shear lag needs the modes.
 - The frequencies converge by 8 modes and stay put up to 20 (rechecked 2026-12 with
-  anisotropic-section-model 0.9.0); the ill-conditioning above about 8 modes seen with
+  anisotropic-section-model 0.9.0, and with 0.11.0); the ill-conditioning above about 8 modes seen with
   earlier section meshes no longer occurs on this box.
 
 **Junctions.** `SectionMesh.from_thin_walled(..., junctions=...)` joins walls in one of

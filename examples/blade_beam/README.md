@@ -80,10 +80,10 @@ against the shell (grey band ±3 %).
 
 | Mode | Shell | Timoshenko | Benscoter | Timoshenko 2D | GBT 2D, 4 modes | GBT 2D, cores stiff in shear |
 |---|---|---|---|---|---|---|
-| 1 flap | 3.61 Hz | +0.1 % | +0.3 % | +2.8 % | +2.9 % | +3.0 % |
+| 1 flap | 3.61 Hz | +0.1 % | +0.3 % | +2.8 % | +2.8 % | +2.9 % |
 | 2 edge | 4.69 Hz | −0.5 % | −0.5 % | −0.3 % | −0.2 % | −0.1 % |
-| 3 torsion | 9.94 Hz | +6.8 % | +9.8 % | +10.7 % | −3.5 % | +0.7 % |
-| 4 torsion with flap | 11.99 Hz | +6.5 % | +6.6 % | +11.8 % | −7.9 % | −2.2 % |
+| 3 torsion | 9.94 Hz | +6.8 % | +9.8 % | +10.7 % | −4.0 % | +0.2 % |
+| 4 torsion with flap | 11.99 Hz | +6.5 % | +6.6 % | +11.8 % | −8.2 % | −2.5 % |
 
 All beams are tapered and pretwisted, as the shell is. Flap and edge agree within 0.5 % on
 the thin-walled sections (they were 3.3 % and 0.8 % low before the taper coupling); the
@@ -98,7 +98,9 @@ distortion, mostly of the large unsupported trailing-edge panels.
 
 **GBT on the 2D sections carries that inertia.** Its distortional modes (the sections' own
 in-plane modes, `solid.cross_section_modes`) come with their mass, coupled with the
-rotation (`gbt_mass`). Four modes take the first torsion frequency from +10.7 % to −3.5 %.
+rotation (`gbt_mass`). Four modes take the first torsion frequency from +10.7 % to −4.0 %
+(−3.5 % before anisotropic-section-model 0.11.0 released the hoop force of the modes'
+warping).
 It was converged on the earlier cuts: eight modes or 40 elements moved it by under 0.1 %. The
 GBT beam also gains the shell's denser set of torsion-distortion modes between 11 and 13 Hz,
 which the plane-section beams do not have.
@@ -119,8 +121,8 @@ triax, foam, triax) in CalculiX ([data/sandwich_strip.json](data/sandwich_strip.
 
 The bricks follow sandwich theory with the core's shear; the composite shell follows it
 without. GBT with the foam made 100 times stiffer in transverse shear (`G13`, `G23`), as the
-shell has it, puts the first torsion frequency within 0.7 % of the shell and the second
-within 2.2 %. So the GBT beam on 2D sections, with the cores' shear, is the closer of the
+shell has it, puts the first torsion frequency within 0.2 % of the shell and the second
+within 2.5 %. So the GBT beam on 2D sections, with the cores' shear, is the closer of the
 two models to the blade; the shell's torsion frequencies are a few per cent high. A
 layerwise or solid shell reference would settle it.
 

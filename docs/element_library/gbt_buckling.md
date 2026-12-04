@@ -108,7 +108,9 @@ within 1 % of plate theory for the first local mode.
   +1.2 % at 48). It was 10 % high (17.3 MPa) before the modes' walls were free to thin:
   the axial strain of \(a_k''\) held the wall in plane strain, so `C` was
   \((1-\nu)/((1+\nu)(1-2\nu))\) times the plate value instead of \(1/(1-\nu^2)\), 22 % high
-  (`gbt_cross_section_modes.md`).
+  (`gbt_cross_section_modes.md`). The hoop release of anisotropic-section-model 0.11.0
+  leaves these within 0.05 % (+6.2, +1.9 and +0.8 %): the local mode is plate bending, not
+  membrane.
 
 ## Example
 
