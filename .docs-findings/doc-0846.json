@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0846",
+  "module": "src/onedfem/processing/static/results",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "results",
+        "dependency_components": [
+          [
+            "src/onedfem/processing/static/results/compute_secondary",
+            "src/onedfem/processing/static/results/compute_tertiary",
+            "src/onedfem/processing/static/results/containers",
+            "src/onedfem/processing/static/results/build_converged_formulation_cache.py",
+            "src/onedfem/processing/static/results/map_reader.py",
+            "src/onedfem/processing/static/results/postprocess_secondary_tertiary.py",
+            "src/onedfem/processing/static/results/save_primary_container.py",
+            "src/onedfem/processing/static/results/save_secondary_container.py",
+            "src/onedfem/processing/static/results/save_tertiary_container.py"
+          ],
+          [
+            "src/onedfem/processing/static/results/compute_primary"
+          ],
+          [
+            "src/onedfem/processing/static/results/save_formulation_container.py"
+          ],
+          [
+            "src/onedfem/processing/static/results/save_index_map_container.py"
+          ],
+          [
+            "src/onedfem/processing/static/results/save_nonlinear_static_validation_summary.py"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/results, max_tokens=8000)",
+    "bundle_hash": "sha256:c3750e45166a03bebbbff0cf1b6d1757217655ccef733c81444bfc15744ea66e",
+    "tokens": 6416
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

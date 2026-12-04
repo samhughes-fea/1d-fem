@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0383",
+  "module": "src/onedfem/processing/transient/primary_summary.py",
+  "domain": "documentation",
+  "subclass": "name_content_mismatch",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "import_vs_path(module)",
+      "result": {
+        "directory": "src/onedfem/processing/transient",
+        "siblings_shared": 0,
+        "depends_with": "src/onedfem/simulation_runner/transient",
+        "modules": [
+          "onedfem.simulation_runner.transient.dynamic_simulation"
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/transient/primary_summary.py, max_tokens=8000)",
+    "bundle_hash": "sha256:1fa7848c9cb13fcc261346b0a16b905a454854c045fd93773eff2fb06e8a2209",
+    "tokens": 483,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

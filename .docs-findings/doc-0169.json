@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0169",
+  "module": "src/onedfem/processing/buckling/p_delta.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.buckling.p_delta",
+          "onedfem.processing.buckling.p_delta.PDeltaResult",
+          "onedfem.processing.buckling.p_delta.solve_p_delta"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/buckling/p_delta.py, max_tokens=8000)",
+    "bundle_hash": "sha256:8ca1397d817d4ec85724f9f5c29e83f8ca7eafe82dbd34d77c7887660be5dafb",
+    "tokens": 618,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

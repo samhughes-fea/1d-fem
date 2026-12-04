@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0284",
+  "module": "src/onedfem/interfaces/blade/blade_beam_job.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/u/U6_thin_walled_section_input.md)",
+      "result": {
+        "doc": "docs/u/U6_thin_walled_section_input.md",
+        "broken": [
+          {
+            "ref": "thin_walled.MidlineGeometry",
+            "line": 54
+          },
+          {
+            "ref": "onedfem.interfaces.blade.thin_walled_sections.thin_walled_from_cut",
+            "line": 193
+          },
+          {
+            "ref": "thin_walled.from_geometry",
+            "line": 194
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/u/U6_thin_walled_section_input.md#L54"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/interfaces/blade/blade_beam_job.py, max_tokens=8000)",
+    "bundle_hash": "sha256:91bfb8f5df76e70d3a8a7a2eb52f3951edbaa1055841c9cd2058e1d6648d25a2",
+    "tokens": 1768,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0011",
+  "module": "src/onedfem/post_processing/graphical_visualisers/primary_visualisers/load/load_visualisation.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.post_processing.graphical_visualisers.primary_visualisers.load.load_visualisation",
+          "onedfem.post_processing.graphical_visualisers.primary_visualisers.load.load_visualisation.VisualiseLoad",
+          "onedfem.post_processing.graphical_visualisers.primary_visualisers.load.load_visualisation.VisualiseLoad.process_all"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/primary_visualisers/load/load_visualisation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:80ca46df6101bf831cd39e26e2653a8735ce5e441b2da152c87037322efd9083",
+    "tokens": 1306,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

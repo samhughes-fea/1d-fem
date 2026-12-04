@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0189",
+  "module": "src/onedfem/processing/solver_registry.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.solver_registry",
+          "onedfem.processing.solver_registry.LinearSolverRegistry",
+          "onedfem.processing.solver_registry.LinearSolverRegistry.get_solver",
+          "onedfem.processing.solver_registry.LinearSolverRegistry.get_solver_registry",
+          "onedfem.processing.solver_registry.LinearSolverRegistry.list_solvers",
+          "onedfem.processing.solver_registry.LinearSolverRegistry.solver_exists",
+          "onedfem.processing.solver_registry.conjugate_gradient_solver"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/solver_registry.py, max_tokens=8000)",
+    "bundle_hash": "sha256:a6dfc81b1a7fe7bead547b5fbb6a9b6b938a37fb407ac6bc6a1a638bed27404c",
+    "tokens": 547,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0488",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/gebt_unshearable/utilities/kinematics.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/pre_processing/element_library/nonlinear/large_rotations/gebt_unshearable/utilities/test_kinematics.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/large_rotations/gebt_unshearable/utilities/kinematics.py, max_tokens=8000)",
+    "bundle_hash": "sha256:c856f282c34960d22cefe123f2d9a3281a3090d27136bf8aa57500e70f19251c",
+    "tokens": 2870,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

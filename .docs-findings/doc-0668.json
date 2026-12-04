@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0668",
+  "module": "src/onedfem/post_processing/graphical_visualisers",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "graphical_visualisers",
+        "dependency_components": [
+          [
+            "src/onedfem/post_processing/graphical_visualisers/beam_field_sampling.py"
+          ],
+          [
+            "src/onedfem/post_processing/graphical_visualisers/figure_style.py",
+            "src/onedfem/post_processing/graphical_visualisers/thin_walled_drawing.py"
+          ],
+          [
+            "src/onedfem/post_processing/graphical_visualisers/primary_visualisers",
+            "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers",
+            "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers",
+            "src/onedfem/post_processing/graphical_visualisers/job_discovery_utils.py",
+            "src/onedfem/post_processing/graphical_visualisers/resolution_plotting_utils.py"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers, max_tokens=8000)",
+    "bundle_hash": "sha256:ab9e631610bcd1bfbb389ac87b2591ef039bb87d62f7060e299ab5e7324ffe88",
+    "tokens": 7427
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

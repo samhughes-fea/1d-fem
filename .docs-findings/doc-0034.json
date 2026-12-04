@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0034",
+  "module": "src/onedfem/pre_processing/containers/mesh_container.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.containers.mesh_container",
+          "onedfem.pre_processing.containers.mesh_container.MeshContainer",
+          "onedfem.pre_processing.containers.mesh_container.MeshContainer.get"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/containers/mesh_container.py, max_tokens=8000)",
+    "bundle_hash": "sha256:6b571b4d3c5eb61adc2f67ba4a1fb55440bf180a81e16befab940d1efdbeec37",
+    "tokens": 670,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

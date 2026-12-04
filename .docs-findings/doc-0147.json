@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0147",
+  "module": "src/onedfem/pre_processing/parsing/element_parser.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.parsing.element_parser",
+          "onedfem.pre_processing.parsing.element_parser.ElementParser.parse"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/parsing/element_parser.py, max_tokens=8000)",
+    "bundle_hash": "sha256:5c34499c81cca15cff7a7271bb753d7953cac98f7f9a4f04f223537a6eb2dcb6",
+    "tokens": 3082,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

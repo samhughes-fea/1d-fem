@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0742",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/utilities",
+  "domain": "documentation",
+  "subclass": "flat_namespace",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "units and dependency components of the directory",
+      "result": {
+        "files": 4,
+        "dependency_components": 4,
+        "units": [
+          "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/utilities/B_matrix.py",
+          "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/utilities/D_matrix.py",
+          "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/utilities/interpolate_loads.py",
+          "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/utilities/shape_functions.py"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/utilities, max_tokens=8000)",
+    "bundle_hash": "sha256:21e87545e2ef668b9e74c6f4bcf77bb3ee6002a094b72e6639d3524826c509a4",
+    "tokens": 7194
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

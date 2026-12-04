@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0811",
+  "module": "src/onedfem/pre_processing/parsing",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "parsing",
+        "dependency_components": [
+          [
+            "src/onedfem/pre_processing/parsing/distributed_load_parser.py"
+          ],
+          [
+            "src/onedfem/pre_processing/parsing/element_parser.py"
+          ],
+          [
+            "src/onedfem/pre_processing/parsing/element_section_parser.py",
+            "src/onedfem/pre_processing/parsing/laminate_parser.py",
+            "src/onedfem/pre_processing/parsing/region_laminate_parser.py",
+            "src/onedfem/pre_processing/parsing/section_forces_parser.py",
+            "src/onedfem/pre_processing/parsing/section_geometry_parser.py",
+            "src/onedfem/pre_processing/parsing/section_matrix_parser.py",
+            "src/onedfem/pre_processing/parsing/section_taper_parser.py",
+            "src/onedfem/pre_processing/parsing/wall_load_parser.py"
+          ],
+          [
+            "src/onedfem/pre_processing/parsing/grid_parser.py"
+          ],
+          [
+            "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py"
+          ],
+          [
+            "src/onedfem/pre_processing/parsing/material_parser.py"
+          ],
+          [
+            "src/onedfem/pre_processing/parsing/ply_strength_parser.py"
+          ],
+          [
+            "src/onedfem/pre_processing/parsing/point_load_parser.py"
+          ],
+          [
+            "src/onedfem/pre_processing/parsing/precurvature_parser.py"
+          ],
+          [
+            "src/onedfem/pre_processing/parsing/prescribed_displacement_parser.py"
+          ],
+          [
+            "src/onedfem/pre_processing/parsing/section_parser.py"
+          ],
+          [
+            "src/onedfem/pre_processing/parsing/simulation_settings_parser.py",
+            "src/onedfem/pre_processing/parsing/simulation_settings_resolution.py"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/parsing, max_tokens=8000)",
+    "bundle_hash": "sha256:085c44fa34bd1b17821759b4afb2112af01097b895c6a4fa63f4cd3b136ec8e8",
+    "tokens": 5173
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

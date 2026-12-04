@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0199",
+  "module": "src/onedfem/processing/static/operations/assembly.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.static.operations.assembly.AssembleGlobalSystem",
+          "onedfem.processing.static.operations.assembly.AssembleGlobalSystem.assemble"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/operations/assembly.py, max_tokens=8000)",
+    "bundle_hash": "sha256:e5544444ebbd41375bac3231150fd6d1a2a1c086633dfbeb9f4ebffb4bbb9d1d",
+    "tokens": 2621,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}
