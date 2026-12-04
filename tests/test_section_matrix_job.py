@@ -50,12 +50,12 @@ def _tables(frame="engine"):
     sa = SectionAnalysis.from_thin_walled(an)
     K, M = an.stiffness, sa.mass_matrix()
     if frame in ("public", "beamdyn"):
-        K = axes.from_engine(K)
+        K = axes.from_engine(K)            # frame B, BeamDyn's blade frame
         props = an.mass_properties
         M = axes.mass_matrix(props)
         M[5, 5] = props["I_p"]
-        if frame == "beamdyn":
-            K, M = axes.to_beamdyn_frame(K), axes.to_beamdyn_frame(M)
+        if frame == "public":              # the swapped order
+            K, M = axes.to_swapped(K), axes.to_swapped(M)
     return K, M
 
 
