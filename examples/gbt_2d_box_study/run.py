@@ -110,7 +110,8 @@ def calculix_frequencies(work: str, name: str, mesh) -> list:
     os.makedirs(d, exist_ok=True)
     deck = os.path.join(d, "box.inp")
     prism.write_deck(mesh, LENGTH, N_ALONG_CCX, deck, (0, 1))
-    head, rest = open(deck, encoding="utf-8").read().split("*RIGID BODY", 1)
+    with open(deck, encoding="utf-8") as f:
+        head, rest = f.read().split("*RIGID BODY", 1)
     text = head + rest.split("\n", 1)[1].split("*BOUNDARY")[0]
     for mid, m in mesh.materials.items():
         text = text.replace(f"*MATERIAL, NAME=M{mid}\n", f"*MATERIAL, NAME=M{mid}\n*DENSITY\n{m.rho!r}\n")
@@ -118,7 +119,8 @@ def calculix_frequencies(work: str, name: str, mesh) -> list:
     with open(deck, "w", encoding="utf-8") as f:
         f.write(text)
     subprocess.run(["ccx", "box"], cwd=d, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    dat = open(os.path.join(d, "box.dat"), encoding="utf-8").read()
+    with open(os.path.join(d, "box.dat"), encoding="utf-8") as f:
+        dat = f.read()
     block = dat.split("E I G E N V A L U E   O U T P U T")[1]
     freqs = [float(ln.split()[3]) for ln in block.splitlines()
              if re.match(r"\s+\d+\s+[-\d.E+]+\s+[-\d.E+]+\s+[-\d.E+]+", ln)]
