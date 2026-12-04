@@ -35,7 +35,7 @@ classifiers = [
 # core dependency
 sections = []
 # blade geometry from implicit-geometry-kernel
-geometry = ["implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@v0.9.7"]
+geometry = ["implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@v0.9.8"]
 test = ["pytest>=7.0", "pytest-xdist>=3.5"]
 # the documentation site: Sphinx, its extensions and the docstring-coverage report
 docs = [
