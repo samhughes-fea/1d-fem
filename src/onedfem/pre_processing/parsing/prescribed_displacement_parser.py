@@ -6,7 +6,7 @@ import re
 import os
 
 # Set up detailed logging
-logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+logger = logging.getLogger(__name__)
 
 from onedfem.pre_processing.element_library.dof_layout import dof_name_map
 
@@ -49,7 +49,7 @@ def parse_prescribed_displacement(file_path, dof_per_node: int = 6):
     dof_map = dof_name_map(dof_per_node)
     # Check if the file exists
     if not os.path.exists(file_path):
-        logging.warning(f"[Prescribed Displacement] File not found: {file_path}. Returning empty arrays.")
+        logger.warning(f"[Prescribed Displacement] File not found: {file_path}. Returning empty arrays.")
         return {
             'id': np.array([], dtype=int),
             'node_id': np.array([], dtype=int),
@@ -61,7 +61,7 @@ def parse_prescribed_displacement(file_path, dof_per_node: int = 6):
             'phase_rad': np.array([], dtype=float),
         }
 
-    logging.info(f"[Prescribed Displacement] Reading file: {file_path}")
+    logger.info(f"[Prescribed Displacement] Reading file: {file_path}")
 
     ids = []
     node_ids = []
@@ -84,7 +84,7 @@ def parse_prescribed_displacement(file_path, dof_per_node: int = 6):
 
             # Detect the [Prescribed Displacement] section
             if header_pattern.match(line):
-                logging.info(f"[Prescribed Displacement] Found section at line {line_number}")
+                logger.info(f"[Prescribed Displacement] Found section at line {line_number}")
                 current_section = True
                 continue
 
@@ -96,14 +96,14 @@ def parse_prescribed_displacement(file_path, dof_per_node: int = 6):
             if not first_data_line_detected:
                 # Check if line contains column headers (non-numeric except for potential numeric IDs)
                 if any(re.search(r"[^\d\.\-+eE\s]", p) for p in line.split() if p.startswith('[')):
-                    logging.debug(f"[Prescribed Displacement] Skipping header line {line_number}")
+                    logger.debug(f"[Prescribed Displacement] Skipping header line {line_number}")
                     continue
                 first_data_line_detected = True
 
             # Parse data line
             parts = line.split()
             if len(parts) < 5:
-                logging.warning(f"[Prescribed Displacement] Line {line_number}: Expected at least 5 values, found {len(parts)}. Skipping.")
+                logger.warning(f"[Prescribed Displacement] Line {line_number}: Expected at least 5 values, found {len(parts)}. Skipping.")
                 continue
 
             try:
@@ -133,7 +133,7 @@ def parse_prescribed_displacement(file_path, dof_per_node: int = 6):
 
                 # Validate DOF name
                 if dof_name not in dof_map:
-                    logging.warning(
+                    logger.warning(
                         f"[Prescribed Displacement] Line {line_number}: Invalid DOF '{parts[2]}'. "
                         f"Expected one of {list(dof_map.keys())}. Skipping."
                     )
@@ -150,15 +150,15 @@ def parse_prescribed_displacement(file_path, dof_per_node: int = 6):
                 types.append(condition_type)
                 phases.append(phase_row)
 
-                logging.debug(f"[Prescribed Displacement] Line {line_number}: Node {node_id}, DOF {dof_name} (index {dof_index}), value {value}, global DOF {global_dof}")
+                logger.debug(f"[Prescribed Displacement] Line {line_number}: Node {node_id}, DOF {dof_name} (index {dof_index}), value {value}, global DOF {global_dof}")
 
             except (ValueError, IndexError) as e:
-                logging.warning(f"[Prescribed Displacement] Line {line_number}: Parsing error: {e}. Skipping.")
+                logger.warning(f"[Prescribed Displacement] Line {line_number}: Parsing error: {e}. Skipping.")
                 continue
 
     # Handle case where no valid entries were found
     if not ids:
-        logging.warning(f"[Prescribed Displacement] No valid entries found in '{file_path}'. Returning empty arrays.")
+        logger.warning(f"[Prescribed Displacement] No valid entries found in '{file_path}'. Returning empty arrays.")
         return {
             'id': np.array([], dtype=int),
             'node_id': np.array([], dtype=int),
@@ -185,8 +185,8 @@ def parse_prescribed_displacement(file_path, dof_per_node: int = 6):
         'phase_rad': np.array(phases, dtype=float),
     }
 
-    logging.info(f"[Prescribed Displacement] Successfully parsed {len(ids)} prescribed displacement conditions from '{file_path}'.")
-    logging.debug(f"[Prescribed Displacement] Summary: {len(np.unique(result['node_id']))} unique nodes, {len(np.unique(result['dof']))} unique DOFs")
+    logger.info(f"[Prescribed Displacement] Successfully parsed {len(ids)} prescribed displacement conditions from '{file_path}'.")
+    logger.debug(f"[Prescribed Displacement] Summary: {len(np.unique(result['node_id']))} unique nodes, {len(np.unique(result['dof']))} unique DOFs")
 
     return result
 
@@ -194,7 +194,7 @@ def parse_prescribed_displacement(file_path, dof_per_node: int = 6):
 if __name__ == "__main__":
     test_file = r"sandbox\job_new\prescribed_displacement.txt"
     if not os.path.exists(test_file):
-        logging.error(f"Test file '{test_file}' not found. Make sure it exists before running.")
+        logger.error(f"Test file '{test_file}' not found. Make sure it exists before running.")
     else:
         try:
             output = parse_prescribed_displacement(test_file)
@@ -202,5 +202,5 @@ if __name__ == "__main__":
             for key, value in output.items():
                 print(f"{key}: {value}")
         except Exception as e:
-            logging.error(f"Error parsing prescribed displacement file: {e}")
+            logger.error(f"Error parsing prescribed displacement file: {e}")
 

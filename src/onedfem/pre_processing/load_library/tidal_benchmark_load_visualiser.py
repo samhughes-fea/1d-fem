@@ -24,7 +24,7 @@ from onedfem.pre_processing.parsing.distributed_load_parser import parse_distrib
 # -----------------------------------------
 # ✅ Logging Setup
 # -----------------------------------------
-logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+logger = logging.getLogger(__name__)
 
 # -----------------------------------------
 # ✅ File Discovery
@@ -34,7 +34,7 @@ file_pattern = os.path.join(data_directory, "load_profile_TSR*_*.txt")
 files = glob.glob(file_pattern)
 
 if not files:
-    logging.error("No files found. Check the directory path: %s", data_directory)
+    logger.error("No files found. Check the directory path: %s", data_directory)
     sys.exit(1)
 
 # -----------------------------------------
@@ -44,7 +44,7 @@ def extract_tsr(filename):
     try:
         return int(filename.split("TSR")[-1].split("_")[0])
     except Exception as e:
-        logging.warning(f"Could not extract TSR from filename {filename}: {e}")
+        logger.warning(f"Could not extract TSR from filename {filename}: {e}")
         return None
 
 # -----------------------------------------
@@ -60,7 +60,7 @@ for file in files:
         df = pd.DataFrame(data, columns=["x", "y", "z", "F_x", "F_y", "F_z", "M_x", "M_y", "M_z"])
         data_dict[tsr] = df
     except Exception as e:
-        logging.error(f"Failed to parse data from file {file}: {e}")
+        logger.error(f"Failed to parse data from file {file}: {e}")
 
 sorted_tsrs = sorted(data_dict.keys())
 

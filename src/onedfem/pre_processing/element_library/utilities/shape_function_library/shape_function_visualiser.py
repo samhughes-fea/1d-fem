@@ -5,28 +5,28 @@ import matplotlib.pyplot as plt
 from labellines import labelLines
 import logging
 
-# Configure logging
-logging.basicConfig(level=logging.DEBUG, format='%(asctime)s - %(levelname)s - %(message)s')
+# Module logger; the application (run_job) configures handlers and levels
+logger = logging.getLogger(__name__)
 
 # Ensure the project root directory is added to sys.path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
 
 # Debug sys.path
-logging.debug("Available module paths:")
+logger.debug("Available module paths:")
 for path in sys.path:
-    logging.debug(path)
+    logger.debug(path)
 
 # Import shape functions with error handling
 try:
     from onedfem.pre_processing.element_library.utilities.shape_function_library.eb_6DOF import shape_functions
     from onedfem.pre_processing.element_library.utilities.shape_function_library.timoshenko_sf import timoshenko_shape_functions
 except ModuleNotFoundError as e:
-    logging.error(f"Module import error: {e}")
-    logging.error("Check if pre_processing is correctly structured and in sys.path")
+    logger.error(f"Module import error: {e}")
+    logger.error("Check if pre_processing is correctly structured and in sys.path")
     sys.exit(1)
 except ImportError as e:
-    logging.error(f"Import error: {e}")
-    logging.error("Possible circular import or missing function in module.")
+    logger.error(f"Import error: {e}")
+    logger.error("Possible circular import or missing function in module.")
     sys.exit(1)
 
 def plot_shape_functions():
@@ -81,7 +81,7 @@ def plot_shape_functions():
         # Plot for Timoshenko
         plot_functions("Timoshenko Beam Shape Functions", N_t, dN_t, d2N_t)
     except Exception as e:
-        logging.error(f"Error during shape function computation or plotting: {e}")
+        logger.error(f"Error during shape function computation or plotting: {e}")
 
 # Run the visualization
 if __name__ == "__main__":

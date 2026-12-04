@@ -3,8 +3,8 @@ import matplotlib.pyplot as plt
 import logging
 from labellines import labelLines
 
-# Configure logging
-logging.basicConfig(level=logging.DEBUG, format="%(asctime)s - %(levelname)s - %(message)s")
+# Module logger; the application (run_job) configures handlers and levels
+logger = logging.getLogger(__name__)
 
 def shape_functions(xi: np.ndarray, L: float = 1.0) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
