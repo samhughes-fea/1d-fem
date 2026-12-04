@@ -7,14 +7,37 @@
 - generalised strains `[eps, kappa_y, kappa_z, gamma_xy, gamma_xz, phi]`;
 - section forces `[N, M_y, M_z, V_y, V_z, T]`.
 
-The provider hands 1d-fem right-handed matrices (section contract 2.x,
-`SectionAnalysis.frame == "engine"`). 1d-fem's beam `B` matrices have `kappa_y = -theta_y'`,
-so an element re-signs its section once, when it takes it
+The provider hands out its sections in the geometry kernel's blade frame **B** (section
+contract 3.0, `SectionAnalysis.frame == "B"`; BeamDyn's frame, below): beam axis **Z**,
+strains `[gamma_X, gamma_Y, eps, kappa_X, kappa_Y, kappa_Z]` and forces
+`[F_X, F_Y, N, M_X, M_Y, M_Z]`. 1d-fem's beam axes are B reflected, `(x, y, z) = (Z, Y, X)`,
+so moments and rotations change sign and every map is a signed permutation
+(`onedfem.sections.B_FROM_BEAM`, the same as the provider's `axes.from_engine`):
+
+```python
+from onedfem.sections import B_FROM_BEAM
+
+# [gamma_X, gamma_Y, eps, kappa_X, kappa_Y, kappa_Z] = [gamma_xz, gamma_xy, eps, -kappa_z, -kappa_y, -phi]
+K_B = B_FROM_BEAM @ K_onedfem @ B_FROM_BEAM.T
+K_onedfem = B_FROM_BEAM.T @ K_B @ B_FROM_BEAM
+```
+
+A mass matrix is on `[u_X, u_Y, u_Z, theta_X, theta_Y, theta_Z] = [u_z, u_y, u_x, -theta_z,
+-theta_y, -theta_x]`, section points are `(X, Y) = (z, y)`, and the mass keys `X_m`, `Y_m`,
+`I_XX`, `I_YY`, `I_XY` are 1d-fem's `z_m`, `y_m`, `I_zz`, `I_yy`, `I_yz`.
+
+1d-fem converts a section once, where it reads it (`onedfem.sections.from_provider`, exact,
+and `to_provider` back). 1d-fem's beam `B` matrices have `kappa_y = -theta_y'`, so an
+element also re-signs its section once, when it takes it
 (`onedfem.sections.to_element_section`, `ELEMENT_SIGN = diag(1, -1, 1, 1, 1, 1)`):
-`K_element = ELEMENT_SIGN @ K @ ELEMENT_SIGN`, and the copy has `frame == "element"`. The
-flip is its own inverse (`to_engine_section`). Tapers and GBT alignment work on the
-provider's sections before any element sees them; pretwist goes through
-`element_pretwist`, which re-signs back and forth around the provider's `with_pretwist`.
+`K_element = ELEMENT_SIGN @ K @ ELEMENT_SIGN`, and the copy has `frame == "element"`
+(`to_engine_section` undoes the signs). Tapers and GBT alignment work on the provider's
+sections in B before any element sees them; pretwist goes through `element_pretwist`,
+which goes back to B around the provider's `with_pretwist` (whose rate is about +Z: 1d-fem's
+rate about x with its sign changed). The provider's section solvers
+(`ThinWalledSectionAnalysis`, `SolidSectionAnalysis`, `CrossSectionModes`) are outside the
+contract and stay in 1d-fem's beam axes. `SectionStrength` takes B forces;
+`section_force_checks` and the strength responses convert to it.
 
 Two other frames appear where 1d-fem meets other tools. anisotropic-section-model's `axes`
 module holds every conversion; the summary:
@@ -52,5 +75,5 @@ BeamDyn takes the stiffness about its reference axis: move the 1d-fem stiffness 
 (`anisotropic_section_model.axes.stiffness_about(K, reference)`) and then convert.
 
 Sections given as tables in any of the three frames can go straight into a job:
-`section_matrix.txt` names the frame of each section and the provider converts it
-(`SectionAnalysis.from_matrices`; [format](JOB_INPUT_THIN_WALLED_SECTIONS.md#section_matrixtxt-optional)).
+`section_matrix.txt` names the frame of each section, 1d-fem converts `engine` and `public`
+tables to B and the provider builds the section (`SectionAnalysis.from_matrices`; [format](JOB_INPUT_THIN_WALLED_SECTIONS.md#section_matrixtxt-optional)).

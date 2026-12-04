@@ -100,14 +100,15 @@ the beam, Gauss-point values and their shape-function projections on sections.
 
 `tests/test_repo_boundaries.py` fails if library code imports any of them. The split with
 anisotropic-section-model is one section at a station there, everything along the span here
-(its [docs/package_boundary.md](https://github.com/samhughes-fea/anisotropic-section-model/blob/main/docs/package_boundary.md)).
+(its [docs/d/D10_package_boundary.md](https://github.com/samhughes-fea/anisotropic-section-model/blob/main/docs/d/D10_package_boundary.md)).
 Sections are a plug-in: `onedfem.sections` defines what 1d-fem needs from a section provider
 (`PROVIDER_MODULES`, and the contract version `SECTION_API`, which the provider must meet)
 and imports the provider the first time a section is used.
 anisotropic-section-model is the default and can be swapped with
-`set_section_provider("other_package")`. The provider works in 1d-fem's beam axes (beam
-axis x, strains `[eps, kappa_y, kappa_z, gamma_xy, gamma_xz, phi]`); for BeamDyn's order
-see [docs/conventions/SECTION_STIFFNESS_ORDER.md](docs/conventions/SECTION_STIFFNESS_ORDER.md).
+`set_section_provider("other_package")`. The provider hands out sections in the blade
+frame B (section contract 3.0), and 1d-fem converts each once to its beam axes (beam axis
+x, strains `[eps, kappa_y, kappa_z, gamma_xy, gamma_xz, phi]`); for the maps and BeamDyn's
+order see [docs/conventions/SECTION_STIFFNESS_ORDER.md](docs/conventions/SECTION_STIFFNESS_ORDER.md).
 
 ## Documentation
 

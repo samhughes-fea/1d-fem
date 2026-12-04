@@ -234,7 +234,9 @@ def test_section_mass_matrix_rigid_body_kinetic_energy(etype):
     L = 1.5
     _, els, _ = fe_tip(etype, sa, L, LOADS["axial"], n_el=1)
     Me = els[0]["Me"]
-    mp = sa.mass
+    from onedfem.sections import from_provider
+
+    mp = from_provider(sa).mass                      # 1d-fem's beam axes (the provider's is in B)
     m, ym, zm = mp["m"], mp["y_m"], mp["z_m"]
     # rigid translation along z: T = m L / 2
     U = np.zeros(12); U[[2, 8]] = 1.0
@@ -267,7 +269,7 @@ def test_isotropic_thin_walled_box_matches_section_txt_element(etype):
     # same element stiffness as the isotropic section.txt path with these EA, EI, GA, GJ
     from anisotropic_section_model.section_analysis import SectionAnalysis as SA
     K = sa.stiffness
-    iso = SA(np.diag(np.diag(K)), np.diag(np.diag(sa.classical_stiffness)))
+    iso = SA(np.diag(np.diag(K)), np.diag(np.diag(sa.classical_stiffness)), frame="engine")
     _, els_iso, _ = fe_tip(etype, iso, 1.0, LOADS["axial"], n_el=1)
     np.testing.assert_allclose(els[0]["Ke"], els_iso[0]["Ke"], rtol=1e-9, atol=1e-9 * np.abs(els[0]["Ke"]).max())
 

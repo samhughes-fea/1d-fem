@@ -69,7 +69,7 @@ Parse ``laminate.txt``: ply materials and wall laminates for thin-walled section
 
 Parse ``layup_sensitivity.txt``: the ply parameters and responses of a sensitivity run.
 
-- **class `Response(type: str, node_id: Optional[int] = None, dof: Optional[str] = None, mode: Optional[int] = None) -> None`**
+- **class `Response(type: str, node_id: Optional[int] = None, dof: Optional[str] = None, mode: Optional[int] = None, rho: Optional[float] = None) -> None`**
   A response of a sensitivity run (see the module docstring).
 - **`parse_layup_sensitivity_file(path: str) -> Tuple[List[LayupParameter], List[Response]]`**
   Parameters and responses from ``path``; two empty lists when the file is absent.
@@ -142,6 +142,8 @@ Parse ``section_forces.txt``: section forces from outside the job, for ply check
 
 - **`parse_section_forces_file(filepath: str) -> List[SectionForceRow]`**
   The rows of ``section_forces.txt``, in file order.
+- **`to_b_forces(forces, frame: str) -> np.ndarray`**
+  Six section forces in ``frame`` to the blade frame B, ``[F_X, F_Y, N, M_X, M_Y, M_Z]``: the section provider's frame (section contract 3).
 - **`to_engine_forces(forces, frame: str) -> np.ndarray`**
   Six section forces in ``frame`` to 1d-fem's right-handed ``[N, M_y, M_z, V_y, V_z, T]``.
 - **`format_section_forces_file(rows) -> str`**

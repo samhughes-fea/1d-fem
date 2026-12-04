@@ -23,6 +23,7 @@ from onedfem.pre_processing.parsing.layup_sensitivity_parser import (  # noqa: E
     format_layup_sensitivity_file,
     parse_layup_sensitivity_file,
 )
+from onedfem.sections import from_provider  # noqa: E402
 from anisotropic_section_model.section_analysis import SectionAnalysis  # noqa: E402
 from anisotropic_section_model.thin_walled import MidlineGeometry, MidlineWall  # noqa: E402
 from anisotropic_section_model.thin_walled.laminate import Ply, PlyMaterial, WallLaminate  # noqa: E402
@@ -64,7 +65,7 @@ PARAMS = [(LayupParameter(1, 3, "angle"), 1e-3), (LayupParameter(2, 1, "angle"),
 @pytest.mark.parametrize("hoop", ["free", "restrained"])
 @pytest.mark.parametrize("prm, h", PARAMS, ids=[p.label for p, _ in PARAMS])
 def test_section_stiffness_derivative_matches_central_differences(prm, h, hoop):
-    d = section_derivative(_box(hoop=hoop), prm)
+    d = from_provider(section_derivative(_box(hoop=hoop), prm))      # the solver's beam axes
     fd = (_box((prm, h), hoop).stiffness - _box((prm, -h), hoop).stiffness) / (2 * h)
     assert np.abs(d.stiffness - fd).max() <= 1e-6 * np.abs(fd).max()
 
@@ -232,7 +233,7 @@ def _run(name, sec, kind, element="LinearTimoshenkoBeamElement3D", precurvature=
 def test_benscoter_derivative_matches_central_differences(prm, h):
     """The 8 x 8 Benscoter stiffness and the warping inertia, both hoop options."""
     for hoop in ("free", "restrained"):
-        d = section_derivative(_box(hoop=hoop), prm, benscoter=True)
+        d = from_provider(section_derivative(_box(hoop=hoop), prm, benscoter=True))
         p, m = _box((prm, h), hoop), _box((prm, -h), hoop)
         fd = (p.benscoter_stiffness - m.benscoter_stiffness) / (2 * h)
         assert np.abs(d.benscoter_stiffness - fd).max() <= 1e-6 * np.abs(fd).max()
@@ -364,7 +365,7 @@ def test_2d_section_derivatives_match_central_differences(prm):
     from anisotropic_section_model.solid.layup_sensitivity import solid_section_derivative
 
     h = 1e-2
-    d = solid_section_derivative(_solid_box(), prm, benscoter=True, geometric=True)
+    d = from_provider(solid_section_derivative(_solid_box(), prm, benscoter=True, geometric=True))
     p, m = _solid_box((prm, h)), _solid_box((prm, -h))
 
     def close(a, b):

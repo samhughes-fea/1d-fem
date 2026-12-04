@@ -33,7 +33,7 @@ from typing import Dict, Optional
 
 import numpy as np
 
-from onedfem.sections import section_import
+from onedfem.sections import from_provider, section_import
 
 __all__ = ["isotropic_section", "isotropic_section_of", "isotropic_stiffness", "isotropic_mass", "nodal_mass_diagonal"]
 
@@ -41,10 +41,11 @@ __all__ = ["isotropic_section", "isotropic_section_of", "isotropic_stiffness", "
 @lru_cache(maxsize=4096)
 def _cached(E, G, A, I_y, I_z, J_t, kappa, I_x, y_sc, z_sc, Gamma, rho, provider):
     SectionAnalysis = section_import("section_analysis", "SectionAnalysis")
-    section = SectionAnalysis.from_isotropic(
-        E=E, G=G, A=A, I_y=I_y, I_z=I_z, J_t=J_t, kappa=kappa, I_p=I_x,
-        y_sc=y_sc, z_sc=z_sc, Gamma=Gamma, rho=rho,
-    )
+    # the provider builds it in frame B, where (X, Y) = (z, y): I_YY = I_y, I_XX = I_z
+    section = from_provider(SectionAnalysis.from_isotropic(
+        E=E, G=G, A=A, I_YY=I_y, I_XX=I_z, J_t=J_t, kappa=kappa, I_p=I_x,
+        Y_sc=y_sc, X_sc=z_sc, Gamma=Gamma, rho=rho,
+    ))
     # one object is shared by every element with these constants: make its arrays read-only
     for value in vars(section).values():
         if isinstance(value, np.ndarray):

@@ -26,10 +26,14 @@ A 1d-fem beam job for a blade or wing lofted by implicit-geometry-kernel.
   What ``blade_beam_job`` wrote.
 - **`blade_beam_job(job_dir: str, geometry, laminates: Mapping[str, object], n_elements: Optional[int] = None, kind: str = 'thin_walled', *, z_nodes: Optional[Sequence[float]] = None, library: Optional[Mapping[int, object]] = None, element_type: str = 'LinearTimoshenkoBeamElement3D', pretwist: bool = True, taper: bool = True, n_sub: int = 1, mesh_options: Optional[Mapping[str, object]] = None, loads: Optional[Mapping[float, Sequence[float]]] = None, line_loads: Optional[Mapping[float, Sequence[float]]] = None, thickness_tol: float = 0.01, settings: Optional[str] = None, gbt_modes: int = 0) -> BladeBeamJob`**
   Write a cantilever beam job for ``geometry`` into ``job_dir`` (replaced).
+- **`b_to_job(v: Sequence[float]) -> np.ndarray`**
+  Components in the kernel's blade frame B ``(X_B, Y_B, Z_B)`` (or a force-moment, or displacement-rotation, 6-vector) in job axes ``(X, Y, Z)``. Moments and rotations change sign: the job axes are a reflection of B.
+- **`job_to_b(v: Sequence[float]) -> np.ndarray`**
+  Job-axis ``(X, Y, Z)`` components (or a 6-vector) in the kernel's blade frame B; the inverse of ``b_to_job`` (the same map).
 - **`blade_to_job(v: Sequence[float]) -> np.ndarray`**
-  Blade-frame ``(x, y, z)`` components (or a force-moment 6-vector) in job axes ``(X, Y, Z)``.
+  Kernel Cartesian ``(x, y, z)`` components (or a force-moment 6-vector) in job axes ``(X, Y, Z)``. For loads in the suite's frame B use ``b_to_job``.
 - **`job_to_blade(v: Sequence[float]) -> np.ndarray`**
-  Job-axis ``(X, Y, Z)`` components (or a 6-vector) in the blade frame ``(x, y, z)``.
+  Job-axis ``(X, Y, Z)`` components (or a 6-vector) in the kernel's Cartesian order ``(x, y, z)``. For results in the suite's frame B use ``job_to_b``.
 - **`NONLINEAR_SETTINGS`** (constant)
 
 ### `onedfem.interfaces.blade.solid_sections`

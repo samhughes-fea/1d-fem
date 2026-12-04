@@ -204,7 +204,7 @@ Isotropic section properties, from the section provider.
 
 [src/onedfem/pre_processing/element_library/linear/beam/fosdt/benscoter/utilities/__init__.py](../../src/onedfem/pre_processing/element_library/linear/beam/fosdt/benscoter/utilities/__init__.py)
 
-- **class `StrainDisplacementOperator(element_length: float, n_dof: int, psi_cols: tuple, parent: object) -> None`**
+- **class `StrainDisplacementOperator(element_length: float, n_dof: int, psi_cols: tuple, parent: TimoshenkoStrainDisplacementOperator) -> None`**
   Benscoter **B** at Gauss stations; composes Timoshenko 6×12 kinematics.
 - **class `MaterialStiffnessOperator(D: np.ndarray) -> None`**
   Wraps the 8×8 Benscoter section stiffness for assembly.
@@ -220,7 +220,7 @@ Isotropic section properties, from the section provider.
 
 [src/onedfem/pre_processing/element_library/linear/beam/fosdt/gbt/utilities/__init__.py](../../src/onedfem/pre_processing/element_library/linear/beam/fosdt/gbt/utilities/__init__.py)
 
-- **class `StrainDisplacementOperator(element_length: float, n_dof: int, n_modes: int, n_warping: int, parent: object, warping_cols: Callable[[int], tuple], mode_cols: Callable[[int], tuple], reduced_rows: np.ndarray, natural_shape: Callable[[np.ndarray], tuple]) -> None`**
+- **class `StrainDisplacementOperator(element_length: float, n_dof: int, n_modes: int, n_warping: int, parent: TimoshenkoStrainDisplacementOperator, warping_cols: Callable[[int], tuple], mode_cols: Callable[[int], tuple], reduced_rows: np.ndarray, natural_shape: Callable[[np.ndarray], tuple]) -> None`**
   GBT **B** at a station, with optional B-bar on reduced rows.
 - **class `MaterialStiffnessOperator(D: np.ndarray, M: np.ndarray | None = None) -> None`**
   Wraps the GBT stiffness (and optional mass) for assembly.
@@ -241,6 +241,8 @@ Isotropic section properties, from the section provider.
 
 2-node 3D Timoshenko beam (shear-deformable).
 
+- **`reduced_rows_projection(B_at: Callable[[float], numpy.ndarray], xi: float, rows: Sequence[int], n_keep: int, n_quad: int) -> numpy.ndarray`**
+  ``B(xi)`` with ``rows`` replaced by their L2 projection onto Legendre degree ``n_keep - 1``.
 - **class `LinearTimoshenkoBeamElement3D(*, element_id: int, element_dictionary: dict, grid_dictionary: dict, section_dictionary: dict, material_dictionary: dict, point_load_array: numpy.ndarray, distributed_load_array: numpy.ndarray, job_results_dir: str, quadrature_order: int = 3)`**
   2-node straight beam, 6 DOF per node, 12 total; local ``x`` along the chord.
 
