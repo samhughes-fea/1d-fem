@@ -12,6 +12,9 @@ section's stiffness (6 x 6, or the Benscoter 8 x 8), its mass and its warping in
 - **static:** ``K U = F`` with ``F`` independent of the layup, so for ``J = g^T U``
   (a displacement) ``dJ/dp = -lambda^T dK U`` with ``K lambda = g`` on the free DOFs (the
   adjoint), and the compliance ``F^T U`` has ``dC/dp = -U^T dK U``;
+- **static strength** (``strength`` responses): a KS aggregate of the ply exposures; the
+  section part at fixed forces comes from the provider and the force part by one adjoint
+  solve (``strength_sensitivity``);
 - **eigen:** ``d(omega^2) = phi^T (dK - omega^2 dM) phi / phi^T M phi`` for each mode (simple
   eigenvalues), and ``df = d(omega^2) / (8 pi^2 f)``.
 - **linear buckling:** ``(K + lambda K_g(U_0)) phi = 0`` with the prestress ``K U_0 = F``, so
@@ -216,7 +219,7 @@ def _geometric_gradient(el, phi_e) -> np.ndarray:
 def layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter], *, K, U=None, F=None,
                         fixed_dofs=(), M=None, frequencies_hz=None, mode_shapes=None,
                         responses: Sequence[Response] = (), dof_index=None, load_factors=None,
-                        prestress=None, laminates=None, tapers=None) -> List[dict]:
+                        prestress=None, laminates=None, tapers=None, strength=None) -> List[dict]:
     """Rows of ``LAYUP_SENSITIVITY_COLUMNS`` for a solved static (``U``, ``F``), eigen
     (``M``, ``frequencies_hz``, ``mode_shapes``) or linear buckling (``load_factors``,
     ``mode_shapes``, ``prestress`` ``U_0``, ``fixed_dofs``) job.
@@ -228,6 +231,9 @@ def layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter],
     per-element ``SectionTaper`` (``None`` where the element has none): a 2D section's taper
     from two meshes (``[Section_Taper_2D]``) is differentiated through them
     (``solid_section_derivative(taper=)``); a thin-walled one by its split by laminate.
+    ``strength`` is ``(checks, gauss_xi)`` for ``strength`` responses of a static job:
+    ``{element_id: SectionStrength}`` and the Gauss points of each element
+    (``strength_sensitivity``).
     """
     section_analysis_derivative = section_import("thin_walled.layup_sensitivity", "section_analysis_derivative")
     import scipy.sparse as sp
@@ -287,7 +293,7 @@ def layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter],
         fixed = np.unique(np.asarray(fixed_dofs, dtype=int))
         free = np.setdiff1d(np.arange(n), fixed)
         lu = spla.splu(sp.csc_matrix(K[free][:, free]))
-        adj = {}
+        adj: Dict[Response, tuple] = {}
         for r in responses:
             if r.type == "displacement":
                 g = np.zeros(n)
@@ -297,6 +303,19 @@ def layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter],
                 adj[r] = (float(U[dof_index(r.node_id, r.dof)]), lam)
             elif r.type == "compliance":
                 adj[r] = (float(F @ U), U)                # self-adjoint: dC = -U^T dK U
+            elif r.type == "strength":
+                from onedfem.post_processing.sensitivity.strength_sensitivity import strength_adjoint
+
+                if strength is None:
+                    raise ValueError("strength responses need ply_strength.txt (the plies' strengths)")
+                if any(t is not None for t in tapers):
+                    raise NotImplementedError("strength responses on tapered elements: the forces of a tapered "
+                                              "section are not D psi")
+                checks, gauss_xi = strength
+                ks = strength_adjoint(r, elements, thin_walled, checks, gauss_xi, U, n)
+                mu = np.zeros(n)
+                mu[free] = lu.solve(ks.load[free])
+                adj[r] = (ks.J, mu, ks)
     else:
         Phi = np.asarray(mode_shapes, dtype=float)
         if Phi.ndim == 1:
@@ -308,12 +327,14 @@ def layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter],
 
     for p in params:
         dKe, dMe, dGe = [], [], []
+        dDe: List[Optional[np.ndarray]] = []      # right-handed d stiffness per element (strength responses)
         for el, tw, taper in zip(elements, thin_walled, tapers):
             taper = taper if _solid_taper(taper) else None   # thin-walled: by taper_parts
             if tw is None:
                 dKe.append(np.zeros((el._n_dof, el._n_dof)))
                 dMe.append(np.zeros((el._n_dof, el._n_dof)))
                 dGe.append((None, None, None))
+                dDe.append(None)
                 continue
             bens = _kind(el) == "benscoter"
             gbt = _kind(el) == "gbt"
@@ -324,6 +345,7 @@ def layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter],
                 if gbt:
                     d = dataclasses.replace(d, **_gbt_derivative(modes_cache, tw, d, sa))
                 cache[key] = d
+            dDe.append(np.asarray(cache[key].stiffness))
             dd = section_analysis_derivative(to_engine_section(sa), cache[key])
             dsa = element_section_derivative(sa, dd)
             a, b = element_derivatives(el, dsa, mass=eigen, taper=taper)
@@ -348,7 +370,12 @@ def layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter],
                     num += lam * float(phi[d] @ dKg @ phi[d])
                 rows.append(_row(p, value, r, lam, -num / kg))
         elif not eigen:
-            for r, (J, lam) in adj.items():
+            for r, got in adj.items():
+                if r.type == "strength":
+                    J, mu, ks = got
+                    rows.append(_row(p, value, r, J, ks.direct(p, dDe.__getitem__) - form(dKe, mu, U)))
+                    continue
+                J, lam = got
                 rows.append(_row(p, value, r, J, -form(dKe, lam, U)))
         else:
             for r in responses:
@@ -486,9 +513,29 @@ def _row(p: LayupParameter, value: float, r: Response, J: float, dJ: float) -> d
             "response": r.label, "response_value": J, "derivative": dJ, "relative_derivative": rel}
 
 
+def _strength_inputs(job_dir, elements, thin_walled, solid, element_objects, solver_type):
+    """``(checks, gauss_xi)`` for ``strength`` responses (``layup_sensitivities(strength=)``)."""
+    from onedfem.post_processing.failure.ply_failure import _gauss_xi
+    from onedfem.post_processing.failure.section_force_checks import section_strength_checks
+    from onedfem.pre_processing.parsing.ply_strength_parser import PLY_STRENGTH_FILE, parse_ply_strength_file
+
+    if solver_type != "static":
+        raise ValueError("strength responses need a linear static job")
+    strengths = parse_ply_strength_file(os.path.join(job_dir, PLY_STRENGTH_FILE))
+    if not strengths:
+        raise ValueError(f"strength responses need {PLY_STRENGTH_FILE}: the plies have no strengths")
+    if element_objects is None:
+        raise ValueError("strength responses need the solved elements' Gauss points")
+    ids = [int(el.element_id) for el in elements]
+    checks = {eid: c for eid, (c, _) in section_strength_checks(job_dir, ids, thin_walled, solid, strengths).items()}
+    return checks, [_gauss_xi(obj) for obj in element_objects]
+
+
 def write_layup_sensitivity(job_dir: str, job_results_dir: str, element_dictionary, elements, runner,
-                            solver_type: str) -> Optional[str]:
-    """Write ``layup_sensitivity.csv`` for a job with ``layup_sensitivity.txt``; the path, or ``None``."""
+                            solver_type: str, element_objects=None) -> Optional[str]:
+    """Write ``layup_sensitivity.csv`` for a job with ``layup_sensitivity.txt``; the path, or ``None``.
+    ``element_objects`` (the solved elements' Gauss data) places the points of ``strength``
+    responses, as ``ply_failure.csv``."""
     params, responses = parse_layup_sensitivity_file(os.path.join(job_dir, LAYUP_SENSITIVITY_FILE))
     if not params:
         return None
@@ -504,6 +551,9 @@ def write_layup_sensitivity(job_dir: str, job_results_dir: str, element_dictiona
                                   "moves with the cross-section modes and is not differentiated")
     solid = element_dictionary.get("solid_analysis_per_element")
     tapers = element_dictionary.get("section_taper_per_element")
+    strength = None
+    if any(r.type == "strength" for r in responses):
+        strength = _strength_inputs(job_dir, elements, tw, solid, element_objects, solver_type)
     if solid is not None:
         tw = tuple(s if s is not None else t for t, s in zip(tw, solid))
     dpn = mesh_dof_per_node(element_dictionary)
@@ -524,7 +574,7 @@ def write_layup_sensitivity(job_dir: str, job_results_dir: str, element_dictiona
     if solver_type == "static":
         rows = layup_sensitivities(elements, tw, params, K=runner.K_global, U=runner.U_global, F=runner.F_global,
                                    fixed_dofs=runner.fixed_dofs, responses=responses, dof_index=dof_index,
-                                   laminates=laminates, tapers=tapers)
+                                   laminates=laminates, tapers=tapers, strength=strength)
     elif solver_type == "eigen":
         rows = layup_sensitivities(elements, tw, params, K=runner.K_global, M=runner.M_global,
                                    frequencies_hz=runner.vibration_frequencies_hz,

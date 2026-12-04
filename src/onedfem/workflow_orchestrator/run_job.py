@@ -271,7 +271,7 @@ def _write_section_force_checks(job_dir, job_results_dir, element_dictionary, el
 
 
 def _write_layup_sensitivity(job_dir, job_results_dir, element_dictionary, elements, runner, solver_type,
-                             simulation_settings) -> None:
+                             simulation_settings, element_objects=None) -> None:
     """``layup_sensitivity.csv`` of a linear static, eigen or linear buckling job with ``layup_sensitivity.txt``
     (``post_processing/sensitivity/layup_sensitivity.py``)."""
     from onedfem.pre_processing.element_library.rotating_frame import rotation_from_settings
@@ -292,7 +292,8 @@ def _write_layup_sensitivity(job_dir, job_results_dir, element_dictionary, eleme
                          "second-order or rotation terms")
     from onedfem.post_processing.sensitivity.layup_sensitivity import write_layup_sensitivity
 
-    write_layup_sensitivity(job_dir, job_results_dir, element_dictionary, elements, runner, solver_type)
+    write_layup_sensitivity(job_dir, job_results_dir, element_dictionary, elements, runner, solver_type,
+                            element_objects=element_objects)
 
 
 def process_job(job_dir, job_results_dir, job_times, job_start_end_times, force_serial=False, max_processes_per_job=None):
@@ -740,7 +741,7 @@ def process_job(job_dir, job_results_dir, job_times, job_start_end_times, force_
         _write_stress_files(job_dir, job_results_dir, element_dictionary, all_elements, runner,
                             solver_type, simulation_settings, element_objects=element_objects)
         _write_layup_sensitivity(job_dir, job_results_dir, element_dictionary, all_elements, runner,
-                                 solver_type, simulation_settings)
+                                 solver_type, simulation_settings, element_objects=element_objects)
         _write_section_force_checks(job_dir, job_results_dir, element_dictionary, all_elements)
         simulation_time = time.time() - step_start
         performance_data.append(["Full Simulation", simulation_time, *track_usage().values()])
