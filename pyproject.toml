@@ -168,7 +168,7 @@ module = [
     "onedfem.pre_processing.parsing.wall_load_parser",
     "onedfem.pre_processing.section_job",
     "onedfem.processing.common.nonlinear_equilibrium",
-    "onedfem.processing.dynamic.assembly",
+    "onedfem.processing.transient.assembly",
     "onedfem.processing.eigen.rotating_frame",
     "onedfem.processing.eigen.smallest_generalized_eigenpairs",
     "onedfem.processing.harmonic.frequency_response",

@@ -40,8 +40,8 @@ Prestress (**linear_static** / **nonlinear_static**) produces **U**; then **K_g*
 | Linear static (`onedfem.processing.static.operations`) | Eigen vibration | Linear buckling | Harmonic (Section 4) | Transient (Section 3) |
 |-----------------------------------------------|-----------------|-----------------|----------------------|-------------------------|
 | `PrepareLocalSystem` | `PrepareSpectralLocalMatrices` | Same | COO `K_e` / `M_e` / `F_e` from `element_objects` | (Matrices supplied by job; no separate prepare class) |
-| `AssembleGlobalSystem` | `AssembleSpectralGlobalSystem` | Same elastic `K`, then `AssembleBucklingGeometricStiffness` | `AssembleHarmonicStructuralMatrices` + `AssembleHarmonicLoadVector` | `AssembleDynamicGlobalSystem` |
-| `ModifyGlobalSystem` | `ModifySpectralGlobalSystem` | `ModifyBucklingGlobalMatrices` | `ModifyHarmonicStructuralMatrices` | `ModifyDynamicGlobalSystem` |
+| `AssembleGlobalSystem` | `AssembleSpectralGlobalSystem` | Same elastic `K`, then `AssembleBucklingGeometricStiffness` | `AssembleHarmonicStructuralMatrices` + `AssembleHarmonicLoadVector` | `AssembleTransientGlobalSystem` |
+| `ModifyGlobalSystem` | `ModifySpectralGlobalSystem` | `ModifyBucklingGlobalMatrices` | `ModifyHarmonicStructuralMatrices` | `ModifyTransientGlobalSystem` |
 | `CondenseModifiedSystem` | **N/A** (full modified pencil) | **N/A** (dense subspace eigen inside buckling kernel) | **N/A** | **N/A** |
 | `SolveCondensedSystem` | `SolveGeneralizedEigenproblem` | `SolveLinearBucklingEigenpairs` | `SolveHarmonicFrequencySweep` | `IntegrateTransientSystem` |
 | `ReconstructGlobalSystem` | **N/A** (mode vectors are full global length) | **N/A** | Prescribed DOFs merged inside sweep helpers | **N/A** |

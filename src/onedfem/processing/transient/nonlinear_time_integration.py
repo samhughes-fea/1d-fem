@@ -26,7 +26,7 @@ and the balance taken at ``n + 1 + alpha`` for the forces (``-1/3 <= alpha <= 0`
                  - M a_{n+1} - (1 + alpha) (C v_{n+1} + F_int,n+1) + alpha (C v_n + F_int,n) = 0
 
 ``alpha = 0`` with ``beta = 1/4``, ``gamma = 1/2`` is the trapezoidal rule (no numerical
-dissipation; the linear scheme of :func:`~onedfem.processing.dynamic.time_integration.newmark_integrate`).
+dissipation; the linear scheme of :func:`~onedfem.processing.transient.time_integration.newmark_integrate`).
 ``alpha < 0`` with ``beta = (1 - alpha)^2 / 4`` and ``gamma = 1/2 - alpha`` damps the
 high-frequency content that a stiff axial or shear mode of a nonlinear beam can pump energy
 into, while keeping second-order accuracy.

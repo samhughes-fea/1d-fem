@@ -35,36 +35,6 @@ Shared processing utilities.
 - **`init_stage_logger(class_name: str, job_results_dir: Optional[Union[str, Path]]) -> logging.Logger`**
   Return a logger with optional ``logs/<ClassName>.log`` under the job tree.
 
-### `onedfem.processing.dynamic`
-
-[src/onedfem/processing/dynamic/__init__.py](../../src/onedfem/processing/dynamic/__init__.py)
-
-Deprecated compatibility shim for transient processing.
-
-- **`assemble_global_system(*args, **kwargs)`**
-- **`apply_boundary_conditions(*args, **kwargs)`**
-- **`newmark_integrate(*args, **kwargs)`**
-
-### `onedfem.processing.dynamic.operations`
-
-[src/onedfem/processing/dynamic/operations/__init__.py](../../src/onedfem/processing/dynamic/operations/__init__.py)
-
-Staged transient dynamics pipeline.
-
-- **class `AssembleDynamicGlobalSystem(elements: List, element_stiffness_matrices, element_mass_matrices, total_dof: int, job_results_dir: Optional[Union[str, Path]] = None, element_damping_matrices=None)`**
-- **class `ModifyDynamicGlobalSystem(fixed_dofs: Optional[Sequence[int]] = None, prescribed_displacements: Optional[dict] = None, job_results_dir: Optional[Union[str, Path]] = None)`**
-- **class `IntegrateTransientSystem(t_grid: np.ndarray, force_func: Callable[[float], np.ndarray], job_results_dir: Optional[Union[str, Path]] = None)`**
-  Wrap :func:`onedfem.processing.dynamic.time_integration.newmark_integrate`.
-
-### `onedfem.processing.dynamic.operations._logging`
-
-[src/onedfem/processing/dynamic/operations/_logging.py](../../src/onedfem/processing/dynamic/operations/_logging.py)
-
-Re-export shared stage logger for transient operations.
-
-- **`init_stage_logger(class_name: str, job_results_dir: Optional[Union[str, Path]]) -> logging.Logger`**
-  Return a logger with optional ``logs/<ClassName>.log`` under the job tree.
-
 ### `onedfem.processing.eigen`
 
 [src/onedfem/processing/eigen/__init__.py](../../src/onedfem/processing/eigen/__init__.py)
@@ -206,7 +176,7 @@ Staged spectral pipeline (eigen vibration + linear buckling matrix steps).
 
 Static FEM processing: assembly, boundary conditions, condensation, solve, results.
 
-- **class `PrepareLocalSystem(Ke_raw: Union[List[Union[numpy.ndarray, scipy.sparse._coo.coo_matrix]], numpy.ndarray], Fe_raw: Union[List[Union[numpy.ndarray, list]], numpy.ndarray], job_results_dir: Union[str, pathlib.Path, NoneType] = None)`**
+- **class `PrepareLocalSystem(Ke_raw: Union[List[Union[numpy.ndarray, scipy.sparse._coo.coo_matrix]], numpy.ndarray], Fe_raw: Union[List[Union[numpy.ndarray, list]], numpy.ndarray], job_results_dir: Union[str, pathlib._local.Path, NoneType] = None)`**
   Validates and formats local element stiffness matrices (Ke) and force vectors (Fe) into the formats required by AssembleGlobalSystem: - Ke: scipy.sparse.coo_matrix with float64 precision - Fe: 1D numpy arrays with float64 precision
 - **class `AssembleGlobalSystem(elements: List[object], element_stiffness_matrices: Optional[List[scipy.sparse._coo.coo_matrix]] = None, element_force_vectors: Optional[List[numpy.ndarray]] = None, total_dof: Optional[int] = None, job_results_dir: Optional[str] = None, symmetry_tol: float = 1e-08)`**
   Assembles the global stiffness matrix and force vector for a finite element system.
@@ -216,9 +186,9 @@ Static FEM processing: assembly, boundary conditions, condensation, solve, resul
   Static condensation system with advanced validation and adaptive numerics.
 - **class `SolveCondensedSystem(K_cond: sp.spmatrix, F_cond: np.ndarray, solver_name: str, job_results_dir: str, *, preconditioner: str | None = 'auto', max_mem_gb: float = 10.0, tolerance: float = 1e-06, max_iterations: int = 1000, restart: int = 20, ilu_drop_tol: float = 1e-06, ilu_fill_factor: float = 1.0, disable_scaling: bool = False)`**
   Solve `K_cond · U_cond = F_cond`.
-- **class `ReconstructGlobalSystem(active_dofs: numpy.ndarray, U_cond: numpy.ndarray, total_dofs: int, job_results_dir: pathlib.Path, *, local_global_dof_map: Sequence[numpy.ndarray], fixed_dofs: Optional[numpy.ndarray] = None, inactive_dofs: Optional[numpy.ndarray] = None)`**
+- **class `ReconstructGlobalSystem(active_dofs: numpy.ndarray, U_cond: numpy.ndarray, total_dofs: int, job_results_dir: pathlib._local.Path, *, local_global_dof_map: Sequence[numpy.ndarray], fixed_dofs: Optional[numpy.ndarray] = None, inactive_dofs: Optional[numpy.ndarray] = None)`**
   High-performance displacement reconstruction system with validation and diagnostics.
-- **class `DisassembleGlobalSystem(*, U_global: numpy.ndarray, R_global: numpy.ndarray, R_residual: numpy.ndarray, local_global_dof_map: Sequence[numpy.ndarray], job_results_dir: str | pathlib.Path | None = None, F_e: Optional[Sequence[numpy.ndarray]] = None) -> None`**
+- **class `DisassembleGlobalSystem(*, U_global: numpy.ndarray, R_global: numpy.ndarray, R_residual: numpy.ndarray, local_global_dof_map: Sequence[numpy.ndarray], job_results_dir: str | pathlib._local.Path | None = None, F_e: Optional[Sequence[numpy.ndarray]] = None) -> None`**
   Reverse-assembles global results to each element and writes:
 
 ### `onedfem.processing.static.follower_loads`
@@ -245,29 +215,6 @@ Transient analysis: canonical Section 3 package name.
   Apply BCs to K, M, and optionally C (penalty method).
 - **`newmark_integrate(K: scipy.sparse._csr.csr_matrix, M: scipy.sparse._csr.csr_matrix, C: Optional[scipy.sparse._csr.csr_matrix], u0: numpy.ndarray, v0: numpy.ndarray, t_grid: numpy.ndarray, F_func: Callable[[float], numpy.ndarray], beta: float = 0.25, gamma: float = 0.5) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]`**
   Newmark-beta time integration: M u'' + C u' + K u = F(t).
-
-### `onedfem.processing.transient.assembly`
-
-[src/onedfem/processing/transient/assembly.py](../../src/onedfem/processing/transient/assembly.py)
-
-- **`assemble_global_system(elements: List, element_stiffness_matrices: Optional[List] = None, element_mass_matrices: Optional[List] = None, element_damping_matrices: Optional[List] = None, total_dof: Optional[int] = None, job_results_dir: Optional[str] = None) -> Tuple[scipy.sparse._csr.csr_matrix, scipy.sparse._csr.csr_matrix, Optional[scipy.sparse._csr.csr_matrix], List[numpy.ndarray]]`**
-  Assemble global K, M, and optionally C for dynamic analysis.
-- **`assemble_global_force_vector(elements: List, element_force_vectors: Optional[Sequence], total_dof: int, *, job_results_dir: Union[str, pathlib.Path, NoneType] = None, local_global_dof_map: Optional[List[numpy.ndarray]] = None) -> numpy.ndarray`**
-  Scatter element nodal loads ``F_e`` into a global vector (same pattern as static force assembly).
-
-### `onedfem.processing.transient.boundary_conditions`
-
-[src/onedfem/processing/transient/boundary_conditions.py](../../src/onedfem/processing/transient/boundary_conditions.py)
-
-- **`apply_boundary_conditions(K_global: scipy.sparse._csr.csr_matrix, M_global: scipy.sparse._csr.csr_matrix, C_global: Optional[scipy.sparse._csr.csr_matrix] = None, fixed_dofs: Union[Sequence[int], numpy.ndarray, NoneType] = None, prescribed_displacements: Optional[dict] = None) -> Tuple[scipy.sparse._csr.csr_matrix, scipy.sparse._csr.csr_matrix, Optional[scipy.sparse._csr.csr_matrix], numpy.ndarray]`**
-  Apply BCs to K, M, and optionally C (penalty method).
-
-### `onedfem.processing.transient.diagnostics.transient_run_diagnostic`
-
-[src/onedfem/processing/transient/diagnostics/transient_run_diagnostic.py](../../src/onedfem/processing/transient/diagnostics/transient_run_diagnostic.py)
-
-- **`log_transient_modified_system(K_mod: csr_matrix, M_mod: csr_matrix, C_mod: Optional[csr_matrix], *, n_bc_dofs: int, job_results_dir: Optional[Union[str, Path]] = None) -> None`**
-  Log Frobenius norms and BC counts after dynamic BC application.
 
 ### `onedfem.processing.transient.nonlinear_assembly`
 
@@ -302,37 +249,16 @@ Staged transient dynamics pipeline.
 - **class `AssembleTransientGlobalSystem(elements: List, element_stiffness_matrices, element_mass_matrices, total_dof: int, job_results_dir: Optional[Union[str, Path]] = None, element_damping_matrices=None)`**
 - **class `ModifyTransientGlobalSystem(fixed_dofs: Optional[Sequence[int]] = None, prescribed_displacements: Optional[dict] = None, job_results_dir: Optional[Union[str, Path]] = None)`**
 - **class `IntegrateTransientSystem(t_grid: np.ndarray, force_func: Callable[[float], np.ndarray], job_results_dir: Optional[Union[str, Path]] = None)`**
-  Wrap :func:`onedfem.processing.dynamic.time_integration.newmark_integrate`.
-- **class `AssembleDynamicGlobalSystem(elements: List, element_stiffness_matrices, element_mass_matrices, total_dof: int, job_results_dir: Optional[Union[str, Path]] = None, element_damping_matrices=None)`**
-- **class `ModifyDynamicGlobalSystem(fixed_dofs: Optional[Sequence[int]] = None, prescribed_displacements: Optional[dict] = None, job_results_dir: Optional[Union[str, Path]] = None)`**
+  Wrap :func:`onedfem.processing.transient.time_integration.newmark_integrate`.
 
 ### `onedfem.processing.transient.operations._logging`
 
 [src/onedfem/processing/transient/operations/_logging.py](../../src/onedfem/processing/transient/operations/_logging.py)
 
+Re-export shared stage logger for transient operations.
+
 - **`init_stage_logger(class_name: str, job_results_dir: Optional[Union[str, Path]]) -> logging.Logger`**
   Return a logger with optional ``logs/<ClassName>.log`` under the job tree.
-
-### `onedfem.processing.transient.operations.integrate_transient_system`
-
-[src/onedfem/processing/transient/operations/integrate_transient_system.py](../../src/onedfem/processing/transient/operations/integrate_transient_system.py)
-
-- **class `IntegrateTransientSystem(t_grid: np.ndarray, force_func: Callable[[float], np.ndarray], job_results_dir: Optional[Union[str, Path]] = None)`**
-  Wrap :func:`onedfem.processing.dynamic.time_integration.newmark_integrate`.
-
-### `onedfem.processing.transient.time_integration`
-
-[src/onedfem/processing/transient/time_integration.py](../../src/onedfem/processing/transient/time_integration.py)
-
-- **`newmark_integrate(K: scipy.sparse._csr.csr_matrix, M: scipy.sparse._csr.csr_matrix, C: Optional[scipy.sparse._csr.csr_matrix], u0: numpy.ndarray, v0: numpy.ndarray, t_grid: numpy.ndarray, F_func: Callable[[float], numpy.ndarray], beta: float = 0.25, gamma: float = 0.5) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]`**
-  Newmark-beta time integration: M u'' + C u' + K u = F(t).
-
-### `onedfem.processing.transient.transient_forcing`
-
-[src/onedfem/processing/transient/transient_forcing.py](../../src/onedfem/processing/transient/transient_forcing.py)
-
-- **`build_transient_force_func(F_ref: np.ndarray, dyn_config: dict, *, total_dof: int, job_dir: Optional[str], end_time: float) -> Callable[[float], np.ndarray]`**
-  Build ``F(t)`` from assembled reference load ``F_ref`` and merged transient settings.
 
 ### `onedfem.simulation_runner.buckling`
 
@@ -395,7 +321,5 @@ Re-export spectral diagnostics from :mod:`onedfem.processing.spectral` (single s
 
 §3 Transient dynamics runners.
 
-- **class `DynamicSimulationRunner(*args, **kwargs)`**
-  Deprecated alias for :class:`TransientSimulationRunner`.
 - **class `TransientSimulationRunner(settings: dict, job_name: str)`**
   Transient finite element analysis: assemble K/M/C, apply BCs, Newmark integrate.
