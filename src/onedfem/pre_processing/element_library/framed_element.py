@@ -56,8 +56,8 @@ _TOL = 1e-12
 
 
 def _supports_frame(type_name: str) -> bool:
-    """Whether the element type takes rotated and curved geometry (else ``precurvature.txt``
-    keeps its older meaning for it: a reference strain on a straight element)."""
+    """Whether the element type takes rotated and curved geometry (the other types refuse a
+    nonzero ``precurvature.txt`` row in ``Element1DBase``)."""
     from onedfem.pre_processing.element_library.element_factory import ElementFactory
 
     return bool(ElementFactory.capability(type_name, "supports_element_frame", False))

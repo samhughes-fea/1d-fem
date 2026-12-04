@@ -184,6 +184,14 @@ class Element1DBase(ABC):
 
         # Reference strain ``E_0`` (6,) from optional ``precurvature_per_element``; Voigt order ``FORMULATION_DOCSTRING_STANDARDS``.
         self._E_0_voigt = element_reference_strain_voigt(element_dictionary, element_id)
+        if np.any(self._E_0_voigt != 0.0) and not getattr(type(self), "supports_element_frame", False):
+            from onedfem.pre_processing.element_library.element_factory import ElementFactory
+
+            raise ValueError(
+                f"Element {element_id} ({type(self).__name__}): precurvature.txt gives an element "
+                "curved or twisted geometry, which only the types with supports_element_frame take: "
+                f"{', '.join(ElementFactory.types_with('supports_element_frame'))}. "
+                "Use one of them, or mesh the curved axis as a chain of straight elements.")
 
         # Element frame: rotated (off the global x axis, [twist]) or curved (precurvature.txt)
         from onedfem.pre_processing.element_library.framed_element import setup_frame
