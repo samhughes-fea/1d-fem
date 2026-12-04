@@ -39,7 +39,7 @@ Set **`FEM_LEGACY_MODAL_ERROR=1`** to **raise** on legacy **`[Modal]`** / **`[Ty
 - **`processing.modal`** — placeholder package only (**`src/onedfem/processing/modal/__init__.py`**); legacy **`onedfem.processing.modal.assembly`**, **`boundary_conditions`**, and **`buckling`** submodules were **removed** — import **`processing.eigen`** and **`processing.buckling`** instead ([CHANGELOG](../../../docs/CHANGELOG.md) **Removed**).
 - **`processing.buckling`** — linear buckling kernels; reuses §2 scatter/BC helpers from **`processing.eigen`**. Runners import **`processing.buckling`** directly.
 
-**Transient:** import **`TransientSimulationRunner`** from **`onedfem.simulation_runner.transient.dynamic_simulation`** (the old **`simulation_runner.dynamic`** shim was removed; **`DynamicSimulationRunner`** is a deprecated alias). Canonical processing package name is **`processing.transient`**; **`processing.dynamic`** remains a deprecated compatibility shim.
+**Transient:** import **`TransientSimulationRunner`** from **`onedfem.simulation_runner.transient.dynamic_simulation`** (the old **`simulation_runner.dynamic`** shim was removed; **`DynamicSimulationRunner`** is a deprecated alias). Canonical processing package name is **`processing.transient`**; **`processing.transient`** remains a deprecated compatibility shim.
 
 ## Runtime telemetry and per-stage logs
 
@@ -91,4 +91,4 @@ Mirror the static stack when adding a new primary analysis type:
 
 ## Deferred refactor (assembly sharing)
 
-Nodal **force** scatter is shared via [`assemble_global_force_vector`](../processing/dynamic/assembly.py) (used by static `AssembleGlobalSystem`, transient, and eigen participation). **Stiffness** scatter between [src/onedfem/processing/eigen/assembly.py](../processing/eigen/assembly.py) and static assembly remains intentionally separate until dispatch and regressions are stable.
+Nodal **force** scatter is shared via [`assemble_global_force_vector`](../processing/transient/assembly.py) (used by static `AssembleGlobalSystem`, transient, and eigen participation). **Stiffness** scatter between [src/onedfem/processing/eigen/assembly.py](../processing/eigen/assembly.py) and static assembly remains intentionally separate until dispatch and regressions are stable.

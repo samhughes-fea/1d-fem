@@ -4,7 +4,7 @@ Shared utilities used across analysis families (§1–§5).
 
 ## Stage logging
 
-[`stage_logging.init_stage_logger`](stage_logging.py) attaches optional file handlers so each staged operation class can write **`logs/<ClassName>.log`** next to the job tree (typically when `job_results_dir` points under `primary_results/`). Runners that use it include spectral (`PrepareSpectralLocalMatrices`, …), harmonic (`ModifyHarmonicStructuralMatrices`, …), and dynamic (`AssembleDynamicGlobalSystem`, …). See [`src/onedfem/simulation_runner/transient/README.md`](../../simulation_runner/transient/README.md) and [`src/onedfem/simulation_runner/harmonic/README.md`](../../simulation_runner/harmonic/README.md) for telemetry layout.
+[`stage_logging.init_stage_logger`](stage_logging.py) attaches optional file handlers so each staged operation class can write **`logs/<ClassName>.log`** next to the job tree (typically when `job_results_dir` points under `primary_results/`). Runners that use it include spectral (`PrepareSpectralLocalMatrices`, …), harmonic (`ModifyHarmonicStructuralMatrices`, …), and dynamic (`AssembleTransientGlobalSystem`, …). See [`src/onedfem/simulation_runner/transient/README.md`](../../simulation_runner/transient/README.md) and [`src/onedfem/simulation_runner/harmonic/README.md`](../../simulation_runner/harmonic/README.md) for telemetry layout.
 
 Element-level matrix dumps use **`onedfem.pre_processing.element_library.base_logger_operator.BaseLoggerOperator`** instead (per-element subfolders under the job).
 
@@ -19,7 +19,7 @@ Runner-specific notes: [src/onedfem/simulation_runner/README.md](../../simulatio
 
 ## Stagewise `run()` vs static `assemble()` / `apply_*()`
 
-Non-static families (**`processing.spectral`**, **`processing.harmonic`**, **`processing.dynamic`**) use a uniform **`run(...)`** method on staged operation classes. Linear static under **`onedfem.processing.static.operations`** historically uses operation-specific verbs (**`assemble()`**, **`apply_boundary_conditions()`**, etc.). Prefer **`run`** for new non-static stages; do not mass-rename static operations without a dedicated refactor. Details: [`src/onedfem/processing/spectral/README.md`](../spectral/README.md).
+Non-static families (**`processing.spectral`**, **`processing.harmonic`**, **`processing.transient`**) use a uniform **`run(...)`** method on staged operation classes. Linear static under **`onedfem.processing.static.operations`** historically uses operation-specific verbs (**`assemble()`**, **`apply_boundary_conditions()`**, etc.). Prefer **`run`** for new non-static stages; do not mass-rename static operations without a dedicated refactor. Details: [`src/onedfem/processing/spectral/README.md`](../spectral/README.md).
 
 ## Snapshot post-processing (neutral contract)
 

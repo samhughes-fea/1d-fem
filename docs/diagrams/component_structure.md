@@ -73,6 +73,6 @@ flowchart TB
 | **src/onedfem/processing/static** | Operations (prepare, assemble, modify, condense, solve, reconstruct, disassemble); results (primary, secondary, tertiary); containers; diagnostics. |
 | **src/onedfem/processing/eigen** | Global **K** / **M** assembly and BCs for eigen, buckling, harmonic (and related). |
 | **src/onedfem/processing/modal** | Placeholder package only; legacy shims removed — use **processing.eigen**. |
-| **src/onedfem/processing/dynamic** | Global assembly, boundary conditions, and time integration for transient analysis. |
+| **src/onedfem/processing/transient** | Global assembly, boundary conditions, and time integration for transient analysis. |
 | **simulation_runner** | **LinearStaticSimulationRunner** (linear static); **NonlinearStaticSimulationRunner** (nonlinear static); **EigenSimulationRunner** / **LinearBucklingSimulationRunner** (eigen/linear buckling); **TransientSimulationRunner** in **transient/**; **HarmonicSimulationRunner**; etc. |
 | **post_processing** | Scripts that read result directories: graphical (deformation, load, stress, strain, section forces, etc.), verification (Roark, deflection convergence, GCI), tensor visualisers. |

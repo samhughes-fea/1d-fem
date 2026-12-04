@@ -26,7 +26,7 @@ import pytest
 from scipy.integrate import solve_ivp
 from scipy.sparse import csr_matrix, diags
 
-from onedfem.processing.dynamic.time_integration import newmark_integrate
+from onedfem.processing.transient.time_integration import newmark_integrate
 from onedfem.processing.transient.nonlinear_time_integration import (
     hht_parameters,
     integrate_nonlinear_transient,

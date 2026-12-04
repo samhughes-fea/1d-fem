@@ -59,9 +59,9 @@ def test_dynamic_runner_runtime_monitor_telemetry_stages():
         log_path = root / "diagnostics" / "RuntimeMonitorTelemetry.log"
         assert log_path.is_file(), f"missing telemetry log: {log_path}"
         text = log_path.read_text(encoding="utf-8", errors="replace")
-        assert "AssembleDynamicGlobalSystem BEGIN" in text
-        assert "AssembleDynamicGlobalSystem END" in text
-        assert "ModifyDynamicGlobalSystem BEGIN" in text
+        assert "AssembleTransientGlobalSystem BEGIN" in text
+        assert "AssembleTransientGlobalSystem END" in text
+        assert "ModifyTransientGlobalSystem BEGIN" in text
         assert "IntegrateTransientSystem END" in text
         tdiag = root / "logs" / "transient_run_diagnostic.log"
         assert tdiag.is_file(), f"missing transient diagnostic log: {tdiag}"
@@ -105,8 +105,8 @@ def test_dynamic_runner_stage_log_files_under_logs():
         TransientSimulationRunner(settings=dyn_settings, job_name="stage_logs_dyn").run()
         root = Path(settings["job_results_dir"])
         logs = root / "logs"
-        assert (logs / "AssembleDynamicGlobalSystem.log").is_file()
-        assert (logs / "ModifyDynamicGlobalSystem.log").is_file()
+        assert (logs / "AssembleTransientGlobalSystem.log").is_file()
+        assert (logs / "ModifyTransientGlobalSystem.log").is_file()
         assert (logs / "IntegrateTransientSystem.log").is_file()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
