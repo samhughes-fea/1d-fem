@@ -21,6 +21,8 @@ Ply checks under section forces given from outside the job, and their envelope.
   ``{element_id: (SectionStrength, material id per sampling point)}`` for every element with a thin-walled or 2D section; elements sharing a section share its check.
 - **`write_section_force_checks(job_dir: str, job_results_dir: str, elements: Sequence, thin_walled: Optional[Sequence], solid: Optional[Sequence], strengths: Optional[Mapping[int, object]] = None, points_per_wall: Optional[int] = None) -> Optional[str]`**
   Write ``section_force_checks.csv`` and ``section_force_envelope.csv``; return the first path, or ``None`` when the job has no ``section_forces.txt``.
+- **`write_section_force_sensitivity(job_dir: str, job_results_dir: str, elements: Sequence, thin_walled: Optional[Sequence], solid: Optional[Sequence], strengths: Optional[Mapping[int, object]] = None, points_per_wall: Optional[int] = None) -> Optional[str]`**
+  Write ``section_force_sensitivity.csv`` and ``section_force_envelope_sensitivity.csv`` for the ``[Layup_Parameter]`` rows of ``layup_sensitivity.txt``; the first path, or ``None`` when the job has no ``section_forces.txt`` or no parameter.
 
 ### `onedfem.post_processing.sensitivity.layup_sensitivity`
 
@@ -29,12 +31,23 @@ Ply checks under section forces given from outside the job, and their envelope.
 Sensitivities of beam responses to ply angles and thicknesses (``layup_sensitivity.txt``).
 
 - **`LAYUP_SENSITIVITY_COLUMNS`** (constant)
-- **`element_derivatives(el, d_section, mass: bool = False) -> Tuple[np.ndarray, Optional[np.ndarray]]`**
+- **`element_derivatives(el, d_section, mass: bool = False, taper=None) -> Tuple[np.ndarray, Optional[np.ndarray]]`**
   ``dK_e`` (and ``dM_e``) of element ``el`` for the derivative section ``d_section``.
-- **`layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter], *, K, U=None, F=None, fixed_dofs=(), M=None, frequencies_hz=None, mode_shapes=None, responses: Sequence[Response] = (), dof_index=None, load_factors=None, prestress=None, laminates=None) -> List[dict]`**
+- **`layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter], *, K, U=None, F=None, fixed_dofs=(), M=None, frequencies_hz=None, mode_shapes=None, responses: Sequence[Response] = (), dof_index=None, load_factors=None, prestress=None, laminates=None, tapers=None, strength=None) -> List[dict]`**
   Rows of ``LAYUP_SENSITIVITY_COLUMNS`` for a solved static (``U``, ``F``), eigen (``M``, ``frequencies_hz``, ``mode_shapes``) or linear buckling (``load_factors``, ``mode_shapes``, ``prestress`` ``U_0``, ``fixed_dofs``) job.
-- **`write_layup_sensitivity(job_dir: str, job_results_dir: str, element_dictionary, elements, runner, solver_type: str) -> Optional[str]`**
-  Write ``layup_sensitivity.csv`` for a job with ``layup_sensitivity.txt``; the path, or ``None``.
+- **`write_layup_sensitivity(job_dir: str, job_results_dir: str, element_dictionary, elements, runner, solver_type: str, element_objects=None) -> Optional[str]`**
+  Write ``layup_sensitivity.csv`` for a job with ``layup_sensitivity.txt``; the path, or ``None``. ``element_objects`` (the solved elements' Gauss data) places the points of ``strength`` responses, as ``ply_failure.csv``.
+
+### `onedfem.post_processing.sensitivity.strength_sensitivity`
+
+[src/onedfem/post_processing/sensitivity/strength_sensitivity.py](../../src/onedfem/post_processing/sensitivity/strength_sensitivity.py)
+
+Layup sensitivities of ply strength: a KS aggregate of the exposures along the beam.
+
+- **class `StrengthAdjoint(J: float, load: np.ndarray, points: List[_Point], _dS: Dict[Tuple[int, object], np.ndarray] = <factory>) -> None`**
+  A ``strength`` response of a solved static job: its value ``J``, the adjoint load ``a`` (global, ``K mu = a``) and what ``direct`` needs for each parameter.
+- **`strength_adjoint(response, elements: Sequence, sections: Sequence, checks: Dict[int, Any], gauss_xi: Sequence[Sequence[float]], U: np.ndarray, n_dof: int) -> StrengthAdjoint`**
+  The KS aggregate of ``response`` (``Response`` of type ``strength``) over the Gauss points ``gauss_xi[i]`` of ``elements[i]`` and its adjoint load.
 
 ### `onedfem.post_processing.solid.element_recovery`
 

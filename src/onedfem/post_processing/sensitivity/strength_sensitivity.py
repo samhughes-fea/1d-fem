@@ -24,9 +24,9 @@ elements, so one adjoint solve ``K mu = a`` gives it as ``-mu^T dK U`` for every
 parameter, as for a displacement response.
 
 The section half (``dS_i``, ``g_i``) is the section provider's; the aggregation, the
-force derivative and the adjoint belong to the beam, so they are here. Straight or framed
-Timoshenko elements without taper (whose forces are ``D psi``); other elements are
-refused.
+force derivative and the adjoint belong to the beam, so they are here. Elements whose own
+class declares ``layup_sensitivity = "section"`` (linear Timoshenko, straight or framed,
+whose forces are ``D psi``); other elements are refused.
 
 Public API
 ----------
@@ -139,7 +139,8 @@ def _gradient_criteria():
 
 
 def _check_element(el) -> None:
-    name = type(el).__name__
-    if "Timoshenko" not in name or "Nonlinear" in name or "Corotational" in name:
-        raise NotImplementedError(f"strength responses need linear Timoshenko elements (section forces D psi); "
-                                  f"element {el.element_id} is {name}")
+    """Refuse an element whose section forces are not ``D psi``: only the types that declare
+    ``layup_sensitivity = "section"`` on their own class (linear Timoshenko) qualify."""
+    if type(el).__dict__.get("layup_sensitivity") != "section":
+        raise NotImplementedError(f"strength responses need elements with section-linear layup sensitivities "
+                                  f"(forces D psi); element {el.element_id} is {type(el).__name__}")
