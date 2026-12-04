@@ -112,6 +112,11 @@ order see [docs/conventions/SECTION_STIFFNESS_ORDER.md](docs/conventions/SECTION
 
 ## Documentation
 
+The documentation site (user guide, theory, examples, validation and the API reference)
+is built from these pages with Sphinx and published to GitHub Pages:
+<https://samhughes-fea.github.io/1d-fem/>. To build it locally see
+[docs/site/docs_site.md](docs/site/docs_site.md).
+
 - [docs/api](docs/api/README.md): API reference, generated from the docstrings.
 - [docs/element_library](docs/element_library/): theory of each element, section model and
   feature, with its checks.
