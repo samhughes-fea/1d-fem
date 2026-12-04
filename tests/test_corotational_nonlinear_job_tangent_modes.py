@@ -1,7 +1,7 @@
 """
 Nonlinear static smoke: same mesh/load with CorotationalBeamElement3D and FD vs elastic_material tangents.
 
-See ``docs/element_library/large_rotation_vs_total_lagrangian.md`` and plan epic 4.
+See ``docs/r/R9_large_rotation.md`` and plan epic 4.
 """
 
 from __future__ import annotations

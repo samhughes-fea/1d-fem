@@ -20,7 +20,7 @@ coupling, as in an aeroelastically tailored blade). The webs are `[45, -45, -45,
    twist `RX@12`, the compliance and the first four frequencies with respect to nine
    parameters (the off-axis pair of each cap and the ±45 pair of the webs by angle; one 0°
    ply of each cap and one web ply by thickness). Method:
-   [docs/element_library/layup_sensitivity.md](../../../docs/element_library/layup_sensitivity.md).
+   [docs/r/R21_layup_sensitivity.md](../../../docs/r/R21_layup_sensitivity.md).
 2. **Check.** Every derivative against central differences of two re-solved jobs
    (h = 10⁻³ degrees, 10⁻⁸ m).
 3. **Design.** Newton iterations on θ, with the two caps linked (`θ_top = -θ`), to reach a

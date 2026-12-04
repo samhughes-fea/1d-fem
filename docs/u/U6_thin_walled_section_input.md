@@ -1,0 +1,274 @@
+# U6 · Job input: thin-walled anisotropic sections
+
+Three optional job files describe anisotropic thin-walled sections from their walls and plies and assign them to elements. They must be given together. Sections meshed in 2D come from `section_mesh_2d.txt` instead and are assigned in the same `element_section.txt`; `laminate.txt` is then optional and only supplies ply materials (see [../r/R18_solid_sections.md](../r/R18_solid_sections.md)). A job with none of them runs exactly as before. `section.txt` is still required for every element and still supplies the properties of elements that are not assigned a thin-walled section.
+
+## `laminate.txt`
+
+```text
+[Ply_Material]
+[material_id] [E1] [E2] [G12] [nu12] [G13] [G23] [rho]
+1  140e9 10e9 5e9 0.3 5e9 3.5e9 1600
+
+[Laminate]
+[laminate_id] [ply] [material_id] [angle_deg] [thickness]
+1  1  1   0.0  0.125e-3
+1  2  1  45.0  0.125e-3
+
+[Laminate_Offset]
+[laminate_id] [offset]
+1  -0.004
+```
+
+- `[Laminate_Offset]` is optional. `offset` is the height of the laminate's mid-plane above its wall's reference line, along the wall normal; its stiffness is then taken about that line. `blade_beam_job` writes it for a spar cap stacked on a skin, whose wall stays on the skin mid-surface. Laminates not listed have no offset.
+- `[rho]` is optional (omit the column on every row, or give it on every row).
+- `E1`, `E2`, `G12`, `G13`, `G23` must be positive and `nu12**2 * E2 / E1 < 1`.
+- Plies are numbered `1..n` within each laminate. Ply 1 is the bottom ply (at \(n=-h/2\)); rows may come in any order.
+- `angle_deg` is measured from the beam axis \(x\) toward the wall direction \(s\).
+- Each laminate gets transverse shear factor 5/6.
+
+Parser: `onedfem.pre_processing.parsing.laminate_parser.parse_laminate_file` returns `{laminate_id: WallLaminate}`.
+
+## `section_geometry.txt`
+
+```text
+[Section_Point]
+[section_id] [point_id] [y] [z]
+1  1  0.0  0.0
+1  2  0.4  0.0
+1  3  0.4  0.2
+1  4  0.0  0.2
+
+[Section_Wall]
+[section_id] [wall_id] [point_start] [point_end] [laminate_id]
+1  1  1  2  1
+1  2  2  3  1
+1  3  3  4  1
+1  4  4  1  1
+```
+
+- Points are mid-line points in the section plane \((y, z)\). Walls are straight segments between them.
+- A wall runs from `point_start` to `point_end`; that sets its \(s\) direction and so the side its plies stack toward (\(\mathbf{e}_n = \mathbf{e}_x\times\mathbf{e}_s\)). On a counter-clockwise cell the bottom ply is on the outside.
+- Rejected: unknown point or laminate ids, zero-length walls, two walls on the same pair of points, points on no wall, duplicate ids.
+- Closed cells are counted from the wall graph (`walls - points + components`).
+
+Parser: `onedfem.pre_processing.parsing.section_geometry_parser.parse_section_geometry_file` returns `{section_id: MidlineGeometry}` (ASM's `thin_walled.MidlineGeometry`).
+
+## `element_section.txt`
+
+```text
+[Element_Section]
+[element_id] [section_id]
+0  1
+1  1
+```
+
+- Each listed element uses the thin-walled section `section_id`. Each section is analysed once, however many elements use it.
+- Section coordinates \((y, z)\) are measured from the beam reference line through the element nodes, in the global \(y\) and \(z\) directions. The linear elements have no element frames yet, so the beam axis is global \(x\).
+- Unknown element or section ids are errors.
+- Element types that do not yet build their stiffness from a `SectionAnalysis` raise `NotImplementedError` when assigned a section, rather than silently using `section.txt`.
+- `LinearGBTBeamElement3D` rows carry the section's warping modes. Optional columns set how many distortional modes (`[modes]`) and extra shear-lag warping modes (`[shear_modes]`) they carry. Each node then has `n_sv + shear_modes + 2 × modes` extra DOFs `Q1 … Qn`. Here `n_sv` is the number of Saint-Venant warping modes of the section (3 for a rectangular box). The warping amplitudes come first (`Q1 … Q(n_sv + shear_modes)`), then each mode's amplitude and slope. Warping restraint is all warping amplitudes zero. A diaphragm (rib) is the mode amplitudes zero; also fixing the slopes stops the mode warping. A 2D section (`section_mesh_2d.txt`) takes `[modes]` too: its modes are the in-plane eigenmodes of the meshed walls, `n_sv` is the number of its axial warping fields, and `[shear_modes]` is refused. See [../r/R4_gbt_modes.md](../r/R4_gbt_modes.md).
+
+```text
+[Element_Section]
+[element_id] [section_id] [modes] [shear_modes]
+0  1  2  1
+1  1  2  1
+```
+
+## `section_matrix.txt` (optional)
+
+Sections given only as their 6 x 6 stiffness and 6 x 6 mass per length: a BeamDyn blade
+file, windIO 2.0 elastic properties, VABS or BECAS output. Six rows of each matrix per
+section; `element_section.txt` assigns them like the other sections (their ids must differ
+from the thin-walled and 2D ones). A job of table sections alone needs neither
+`laminate.txt` nor `section_geometry.txt`.
+
+```text
+[Section_Matrix]
+[section_id] [frame] [matrix] [row] [c1] [c2] [c3] [c4] [c5] [c6]
+1 beamdyn stiffness 1  1.2e10 0 0 0 0 3.1e8
+...
+1 beamdyn stiffness 6  ...
+1 beamdyn mass 1  678.9 0 0 0 0 -12.3
+...
+1 beamdyn mass 6  ...
+```
+
+- `frame`: `engine` (1d-fem's beam axes, right-handed strains
+  `[eps, kappa_y, kappa_z, gamma_xy, gamma_xz, phi]`), `public` (the swapped order,
+  beam axis z, x to the trailing edge, y to the suction side: anisotropic-section-model's public
+  frame before 0.11) or `beamdyn` (BeamDyn's blade frame, as a BeamDyn blade file has it, which
+  is anisotropic-section-model's frame B from 0.11); see [SECTION_STIFFNESS_ORDER.md](U10_section_stiffness_order.md).
+  One frame per section.
+- Both matrices are about the beam axis through the element nodes. The mass must be a
+  rigid-section mass (mass, its centre, the second moments); its rows may be left out for
+  static analyses.
+- The shear and tension centres are the ones the stiffness implies.
+- The section provider builds each section (`SectionAnalysis.from_matrices`). A table
+  section has no second-order, warping, third-order or GBT data, so buckling, Benscoter,
+  third-order and GBT elements refuse it, as do `section_taper.txt`, `wall_load.txt` and
+  stress recovery. Pretwisted and curved elements take the tables as they are (no
+  helical-fibre or Winkler correction, which need the section's geometry).
+
+## `[Section_Mesh]` (optional, in `section_geometry.txt`)
+
+```text
+[Section_Mesh]
+[section_id] [n_sub]
+1  4
+```
+
+Sets how many cubic elements each wall of a section is split into (default 1). More elements give more warping and distortional modes.
+
+## `[Section_Mesh_2D]` (optional, in `section_geometry.txt`)
+
+```text
+[Section_Mesh_2D]
+[section_id] [elements_along] [rows_per_ply]
+1  8  1
+```
+
+Meshes the listed sections in 2D from their walls and `laminate.txt` (`SectionMesh.from_thin_walled`: each ply `rows_per_ply` elements thick and each wall `elements_along` long, junctions mitred where they can be and tied elsewhere) and analyses them in 2D (`SolidSectionAnalysis`) instead of as thin walls. They are then used like `section_mesh_2d.txt` sections, and their meshes also carry how the nodes move with each ply's thickness, so they take ply-thickness sensitivities (`layup_sensitivity.txt`, [../r/R21_layup_sensitivity.md](../r/R21_layup_sensitivity.md)). A section may not be in both this block and `section_mesh_2d.txt`.
+
+## `wall_load.txt` (optional)
+
+```text
+[Wall_Load]
+[element_id] [wall_id] [p_x] [p_s] [p_n]
+4  3  0.0  0.0  -2000.0
+```
+
+A uniform surface load (force per area) on a wall over an element: `p_x` along the beam axis, `p_s` along the wall direction and `p_n` along the wall normal. Rows for the same element and wall add up. GBT elements get the load on all their DOFs, so an eccentric load also drives distortion. Other elements get the resultant forces and moments (and the Benscoter warping load).
+
+The parsed result reaches every element as `element.section_analysis` (a `SectionAnalysis`, see [../r/R14_section_analysis.md](../r/R14_section_analysis.md)).
+
+Theory: [../r/R16_thin_walled_walls.md](../r/R16_thin_walled_walls.md).
+
+## `section_taper.txt` (optional)
+
+The taper coupling of each element's section (`SectionTaper`), in right-handed section
+axes. A wall that changes position along the beam (`r' = dr/dx`) carries part of the
+transverse shear in its axial stress. With the fibre strain
+`eps_f = eps + z kappa_y - y kappa_z + y' gamma_xy + z' gamma_xz` the section stiffness
+gains the coupling `C = int A f r'^T ds` (rows `eps`, `kappa_y`, `kappa_z`; columns
+`gamma_xy`, `gamma_xz`; `f = (1, z, -y)`) and the shear term `Q = int A r' r'^T ds`
+(`A` the wall's axial membrane stiffness). `section_taper` computes both from two cuts a
+short step apart.
+
+```
+[Section_Taper]
+[element_id] [C_eps_y] [C_eps_z] [C_ky_y] [C_ky_z] [C_kz_y] [C_kz_z] [Q_yy] [Q_yz] [Q_zz]
+0 1.2e7 -3.4e8 ...
+[Section_Taper_Laminate]
+[element_id] [laminate_id] [C_eps_y] [C_eps_z] [C_ky_y] [C_ky_z] [C_kz_y] [C_kz_z] [Q_yy] [Q_yz] [Q_zz]
+0 1 -0.0395 0.00087 ...
+```
+
+Every listed element must have a section. The optional `[Section_Taper_Laminate]` block
+splits each row by laminate per unit axial wall stiffness (`C = sum_l A_l C_l`, the same for
+`Q`); layup sensitivities of tapered elements on thin-walled sections need it.
+`blade_beam_job(..., taper=True)` (the default) writes both blocks from the loft.
+
+An element on a section meshed in 2D can take its coupling from two 2D meshes instead:
+
+```
+[Section_Taper_2D]
+[element_id] [section_start] [section_end] [distance]
+0 2 3 0.02
+```
+
+`section_start` and `section_end` are 2D sections of the job (`[Section_Mesh_2D]` in
+`section_geometry.txt`, or `section_mesh_2d.txt`) with the same mesh topology (each node the
+same material point), `distance` apart along the beam, `section_end` further along `x`:
+typically cuts close either side of the element's own section. The coupling is the
+provider's `solid_section_taper` of the section midway between them (the same `C` and `Q`
+with the 2D axial modulus `E_x` in place of `A`). It is differentiated through the two
+meshes (`solid_section_derivative(taper=)`), so layup sensitivities of a tapered 2D section
+need this block, and ply thicknesses need meshes with node velocities. An element takes a
+row in `[Section_Taper]` or `[Section_Taper_2D]`, not both, and the file may hold the 2D
+block alone.
+
+## Sections from implicit-geometry-kernel, and `region_laminate.txt`
+
+`onedfem.interfaces.blade.thin_walled_sections.thin_walled_from_cut` (the section
+provider's `thin_walled.from_geometry`, re-exported) turns a blade section
+cut by [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel)
+(`BladeGeometry.section_at(z)`, an optional dependency that needs Python 3.11 or later)
+into a `MidlineGeometry` and its laminates:
+
+```python
+from implicit_geometry_kernel import Airfoil, BladeGeometry, Station
+from onedfem.interfaces.blade.thin_walled_sections import thin_walled_from_cut
+
+cut = BladeGeometry(stations, "2D-F-LC-0R", skin_thickness=0.003, spar_cap_thickness=0.008,
+                    shear_web_thickness=0.002, pitch_axis=0.3).section_at(z)
+geo = thin_walled_from_cut(cut, {"skin": skin, "cap": cap, "web": web})
+analysis = geo.analysis()          # ThinWalledSectionAnalysis, hoop="free"
+```
+
+- Each straight segment of the cut's mid-surface becomes a wall. A spar cap is merged
+  with its skin along the bond: the wall is the cap and skin stacked, cap plies inside.
+- Walls find their laminate by full label (`skin_suction_surface:bay_0`), then region
+  (`skin_suction_surface`), then kind (`skin`, `cap`, `web`).
+- Laminates list their plies from the inside of the section out on skins and caps, and
+  from the leading-edge face to the trailing-edge face on webs.
+- Skin and cap laminates must match the geometry's wall thickness within 1 %
+  (`thickness_tol`), since the thicknesses place the walls.
+- Section coordinates are `(y, z) = (x, y)` of the blade frame (chord, thickness),
+  measured from the pitch-axis point. The beam axis is the span.
+
+`region_laminate.txt` gives the same binding as a file, by `laminate.txt` id:
+
+```text
+[Region_Laminate]
+[region] [laminate_id]
+skin                          1
+cap                           2
+web                           3
+skin_suction_surface:bay_2    4
+```
+
+`parse_region_laminate_file(path)` returns `{label: laminate_id}`, which
+`thin_walled_from_cut(cut, mapping, library)` takes with `library = parse_laminate_file(...)`.
+
+## Blade beam jobs from implicit-geometry-kernel
+
+`src/onedfem/interfaces/blade/blade_beam_job.py` writes a whole cantilever job for a
+`BladeGeometry`:
+
+```python
+from onedfem.interfaces.blade.blade_beam_job import blade_beam_job, blade_to_job
+
+job = blade_beam_job("jobs/my_blade", geometry, {"skin": skin, "cap": cap, "web": web},
+                     n_elements=24, kind="thin_walled",               # or kind="2d"
+                     loads={geometry.stations[-1].z: blade_to_job([0, 1e3, 0, 0, 0, 0])})
+```
+
+- **Axes.** Job axes are `X = z` (span), `Y = x` (chord), `Z = y` (flap) of the blade
+  frame, so a straight blade lies along `X` and its element axes are the section axes.
+  `blade_to_job` and `job_to_blade` convert vectors and force-moment 6-vectors.
+- **Reference axis.** Nodes lie on the pitch axis, at the station offsets (presweep
+  edgewise, prebend flapwise). A prebent or swept blade is a chain of straight elements,
+  so `k_y0` and `k_z0` of `precurvature.txt` stay zero. How pretwist, prebend and
+  presweep map to `k_x0`, `k_y0` and `k_z0` is in
+  [element_frames.md](../r/R6_element_frames.md#blade-terms).
+- **Sections.** Element `e` takes the cut at its mid-span as section `e + 1`, written to
+  `laminate.txt` and `section_geometry.txt` (thin-walled; equal laminates share an id)
+  or to `section_mesh_2d.txt` (2D layered mesh).
+- **Twist.** The cuts are already twisted, so a layout's flapwise webs stay normal to
+  the rotor plane, and the `[twist]` column is not used. The twist gradient is each
+  element's pretwist rate in `precurvature.txt`: `k_x0 = -(t_1 - t_0) / L` (radians per
+  metre, twist nose up). Pretwisted elements are the twisting arcs of
+  [element_frames.md](../r/R6_element_frames.md).
+- **Supports and loads.** The root node is clamped (and its warping, for
+  `LinearBenscoterBeamElement3D`). `loads` are nodal and `line_loads` per length of the
+  axis (`distributed_load.txt`, sampled at span positions), both in job axes.
+- Element types: `LinearTimoshenkoBeamElement3D` (default),
+  `LinearEulerBernoulliBeamElement3D`, `LinearBenscoterBeamElement3D`, and their
+  corotational versions (`CorotationalTimoshenkoBeamElement3D` and so on) for large
+  deflection. With a corotational type the job is nonlinear static by default
+  (`NONLINEAR_SETTINGS`, ten load increments), and each element is straight with its
+  section frame at mid-length, so use about twice as many elements as a linear blade.
+
+Cuts lie in planes of constant `z`, not normal to a bent axis; the difference is second
+order in the axis slope.

@@ -1,4 +1,4 @@
-"""v0.4.0 release gate checks (shim removal) — see docs/conventions/API_STANDARDS.md."""
+"""v0.4.0 release gate checks (shim removal) — see docs/d/D2_api_standards.md."""
 
 from __future__ import annotations
 

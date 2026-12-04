@@ -25,7 +25,7 @@ Optional bracket sections **`[Static]`**, **`[Eigen]`**, **`[Transient]`**, **`[
 
 Parser deprecation warnings log at **`WARNING`** unless **`FEM_SILENCE_LEGACY_SIMULATION_SETTINGS_WARNINGS=1`** is set.
 
-Set **`FEM_LEGACY_MODAL_ERROR=1`** to **raise** on legacy **`[Modal]`** / **`[Type] modal`** input (see [**SIMULATION_SETTINGS_TAXONOMY.md**](../../../docs/conventions/SIMULATION_SETTINGS_TAXONOMY.md)).
+Set **`FEM_LEGACY_MODAL_ERROR=1`** to **raise** on legacy **`[Modal]`** / **`[Type] modal`** input (see [**SIMULATION_SETTINGS_TAXONOMY.md**](../../../docs/u/U4_analysis_settings.md)).
 
 **`ModalSimulationRunner`** was removed — use **`EigenSimulationRunner`** / **`LinearBucklingSimulationRunner`** via **`run_job`** ([**CHANGELOG**](../../../docs/CHANGELOG.md) **Removed**).
 
@@ -59,7 +59,7 @@ Per-class **`logs/<StageClassName>.log`** files come from [`init_stage_logger`](
 
 Canonical job root is **`job_results_dir`** (same tree for all types). Below: **primary** paths only; optional formulation-cache post writes **`secondary_results/`** and **`tertiary_results/`** when **`[PostProcessing]`** flags are set (see [RESULTS_DESIGN.md](../processing/static/results/RESULTS_DESIGN.md)).
 
-| `type` | Primary folders / files | Post keys (see [SIMULATION_SETTINGS_TAXONOMY.md](../../../docs/conventions/SIMULATION_SETTINGS_TAXONOMY.md)) |
+| `type` | Primary folders / files | Post keys (see [SIMULATION_SETTINGS_TAXONOMY.md](../../../docs/u/U4_analysis_settings.md)) |
 |--------|-------------------------|-----------------------------------------------------------------------------------------------------|
 | `eigen` | `primary_results/modal_results/{job}_frequencies.txt`, `{job}_mode_shapes.txt`; optional secondary `.txt` in same folder | `run_secondary_tertiary_eigen` / `run_secondary_tertiary_modal`, `modal_mode_index`, `modal_amplitude` |
 | `buckling` | `primary_results/modal_results/{job}_buckling_load_factors.txt`, `{job}_buckling_mode_shapes.txt` | Same modal flag family + `buckling_displacement`, `buckling_mode_index` |
@@ -70,7 +70,7 @@ Canonical job root is **`job_results_dir`** (same tree for all types). Below: **
 
 Family READMEs: [eigen/README.md](eigen/README.md), [buckling/README.md](buckling/README.md), [spectral/README.md](spectral/README.md), [harmonic/README.md](harmonic/README.md), [transient/README.md](transient/README.md).
 
-Production-readiness target for non-static families: [`NONSTATIC_PRODUCTION_READINESS_CHECKLIST.md`](../../../docs/conventions/NONSTATIC_PRODUCTION_READINESS_CHECKLIST.md).
+Production-readiness target for non-static families: [`NONSTATIC_PRODUCTION_READINESS_CHECKLIST.md`](../../../docs/d/D8_production_readiness.md).
 
 ## Usage
 

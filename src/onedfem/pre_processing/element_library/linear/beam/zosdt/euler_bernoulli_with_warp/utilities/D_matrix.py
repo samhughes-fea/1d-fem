@@ -56,33 +56,33 @@ class WarpingMaterialStiffnessOperator:
     -----
     **Sparsity structure of D (warping EB, Voigt order)**
 
-    ```text
-    S = D ε
-    ε = [ε_x, κ_y, κ_z, γ_xy, γ_xz, φ_x, ε_w]^T
-    S = [N,   M_y, M_z, V_y, V_z, T,   S_w]^T
+    ::
 
-    D =
-    [ EA     0      0      0    0    0     0    ]
-    [ 0     EI_y    0      0    0    0     0    ]
-    [ 0      0     EI_z    0    0    0     0    ]
-    [ 0      0      0      0    0    0     0    ]
-    [ 0      0      0      0    0    0     0    ]
-    [ 0      0      0      0    0   G·J_t  0    ]
-    [ 0      0      0      0    0    0    E·Γ   ]
-    ```
+        S = D ε
+        ε = [ε_x, κ_y, κ_z, γ_xy, γ_xz, φ_x, ε_w]^T
+        S = [N,   M_y, M_z, V_y, V_z, T,   S_w]^T
+
+        D =
+        [ EA     0      0      0    0    0     0    ]
+        [ 0     EI_y    0      0    0    0     0    ]
+        [ 0      0     EI_z    0    0    0     0    ]
+        [ 0      0      0      0    0    0     0    ]
+        [ 0      0      0      0    0    0     0    ]
+        [ 0      0      0      0    0   G·J_t  0    ]
+        [ 0      0      0      0    0    0    E·Γ   ]
 
     **Component definitions — D ∈ ℝ^{7×7}, block-diagonal extension of EB**
 
-    ```text
-    D[0,0] = E·A        (axial stiffness)
-    D[1,1] = E·I_y      (bending stiffness about y)
-    D[2,2] = E·I_z      (bending stiffness about z)
-    D[3,3] = 0          (no constitutive shear; γ_xy = 0 by EB kinematic constraint)
-    D[4,4] = 0          (no constitutive shear; γ_xz = 0 by EB kinematic constraint)
-    D[5,5] = G·J_t      (St. Venant torsional stiffness; shear-dominated uniform twist)
-    D[6,6] = E·Γ        (warping / bimoment stiffness; Γ [m⁶]; normal-stress-type warping mode)
-    D[i,j] = 0  for all i ≠ j   (uncoupled across the seven modes in this implementation)
-    ```
+    ::
+
+        D[0,0] = E·A        (axial stiffness)
+        D[1,1] = E·I_y      (bending stiffness about y)
+        D[2,2] = E·I_z      (bending stiffness about z)
+        D[3,3] = 0          (no constitutive shear; γ_xy = 0 by EB kinematic constraint)
+        D[4,4] = 0          (no constitutive shear; γ_xz = 0 by EB kinematic constraint)
+        D[5,5] = G·J_t      (St. Venant torsional stiffness; shear-dominated uniform twist)
+        D[6,6] = E·Γ        (warping / bimoment stiffness; Γ [m⁶]; normal-stress-type warping mode)
+        D[i,j] = 0  for all i ≠ j   (uncoupled across the seven modes in this implementation)
 
     **Weak-form assembly linkage**
 
@@ -99,7 +99,7 @@ class WarpingMaterialStiffnessOperator:
         ``B`` (7, 14) in ``euler_bernoulli_with_warp/utilities/B_matrix.py``.
     linear_euler_bernoulli_3D.LinearEulerBernoulliBeamElement3D
         Unified linear EB; use with `[warping]` / warping mesh for 14 local DOFs.
-    docs/conventions/FORMULATION_DOCSTRING_STANDARDS.md
+    docs/d/D3_formulation_docstrings.md
         Baseline ``ε`` / ``S`` rows 0–5; extensions for seventh row/column.
     """
 

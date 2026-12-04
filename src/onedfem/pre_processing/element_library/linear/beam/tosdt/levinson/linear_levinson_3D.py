@@ -16,7 +16,7 @@ for a rectangle), the known result for Levinson's beam; the higher-order kinemat
 still set the stresses. Levinson's boundary conditions are the classical ones, so
 the slopes ``Q1``, ``Q2`` are usually left free at a clamp.
 
-See ``docs/element_library/higher_order_shear.md``.
+See ``docs/r/R2_higher_order_shear.md``.
 """
 
 from onedfem.pre_processing.element_library.linear.beam.tosdt.third_order_beam import (

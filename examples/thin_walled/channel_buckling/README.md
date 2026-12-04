@@ -31,4 +31,4 @@ Left: the deflected shape at each load, P-delta (solid) and linear (dotted),
 against the exact beam-column shape `e (cos(k(x − L/2)) / cos(kL/2) − 1)`.
 Right: mid-span deflection, one marker per solve, against the secant formula.
 
-Results are in `summary.json`. Method: [docs/element_library/second_order.md](../../../docs/element_library/second_order.md).
+Results are in `summary.json`. Method: [docs/r/R7_second_order.md](../../../docs/r/R7_second_order.md).

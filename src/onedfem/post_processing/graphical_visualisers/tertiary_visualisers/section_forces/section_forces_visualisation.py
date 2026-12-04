@@ -12,7 +12,7 @@ formulation order; we reorder on read so existing plots correct without re-runni
 Gauss points: Physical plot positions use natural coordinates **ξ** per CSV row.
 When the saver writes ``# xi_per_row=...`` (ascending ξ, same order as GP rows),
 those values are used. Otherwise ξ defaults to Gauss–Legendre points for ``n_gp``
-(3-point: ξ ≈ −0.77, 0, 0.77). See docs/proofs/timoshenko/gauss_points_and_reduced_integration.md.
+(3-point: ξ ≈ −0.77, 0, 0.77). See docs/r/proofs/timoshenko/gauss_points_and_reduced_integration.md.
 
 **Nodal markers:** If ``tertiary_results/nodal/nodal_section_forces.csv`` exists
 (pipeline ``NodalSectionForcesProjector``: formulation-cache shape matrix,

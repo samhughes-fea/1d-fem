@@ -144,7 +144,7 @@ def maybe_warn_timoshenko_default_kappa(section_array: np.ndarray, element_id: i
         return
     logger.warning(
         "element %s: section tier has no explicit shear correction κ — Timoshenko uses default 5/6 for rectangular "
-        "sections; for thin-walled open sections set tier 8+ with [kappa] (see docs/conventions/BEAM_SHEAR_CORRECTION_AND_THINWALL.md)",
+        "sections; for thin-walled open sections set tier 8+ with [kappa] (see docs/u/U11_shear_correction.md)",
         element_id,
     )
 

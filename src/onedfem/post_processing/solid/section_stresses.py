@@ -8,7 +8,7 @@ quadrature point of the section are written to
 (ply or core) axes, and the interlaminar stresses in wall axes. The interlaminar stresses
 on the ply interfaces, recovered by ``SolidSectionAnalysis.interface_stresses``, go to
 ``interface_stresses.csv`` next to it.
-See docs/element_library/solid_section_analysis.md.
+See docs/r/R18_solid_sections.md.
 
 Public API
 ----------

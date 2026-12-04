@@ -110,7 +110,7 @@ class MaterialStiffnessOperator:
     See Also
     --------
     linear_timoshenko_3D.LinearTimoshenkoBeamElement3D
-    docs/conventions/FORMULATION_DOCSTRING_STANDARDS.md
+    docs/d/D3_formulation_docstrings.md
 
     """
 

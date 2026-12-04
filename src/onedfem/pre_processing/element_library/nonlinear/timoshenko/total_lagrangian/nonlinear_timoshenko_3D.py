@@ -6,7 +6,7 @@ Linear operators, selective ``K_0``, loads, mass and warping come from
 ``LinearTimoshenkoBeamElement3D``. This module adds Green–Lagrange ``K_delta``,
 Hessian ``K_sigma``, and ``F_int``.
 
-**See Also:** ``docs/element_library/total_lagrangian_beam_formulation.md``.
+**See Also:** ``docs/r/R8_total_lagrangian.md``.
 """
 
 from typing import List, Tuple

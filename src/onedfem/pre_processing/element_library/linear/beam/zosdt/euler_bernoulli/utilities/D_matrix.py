@@ -97,7 +97,7 @@ class MaterialStiffnessOperator:
     See Also
     --------
     linear_euler_bernoulli_3D.LinearEulerBernoulliBeamElement3D
-    docs/conventions/FORMULATION_DOCSTRING_STANDARDS.md
+    docs/d/D3_formulation_docstrings.md
 
     """
 

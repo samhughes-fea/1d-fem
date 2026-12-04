@@ -4,7 +4,7 @@
 [`LinearEulerBernoulliBeamElement3D`](../euler_bernoulli/linear_euler_bernoulli_3D.py);
 `utilities/` here holds the 7-row **B**, 7×7 **D**, and extended **N** used by that path.
 
-This document is a formulation reference for the 2-node 3D **Euler–Bernoulli** beam extended with **Vlasov-type** non-uniform torsion: two extra nodal degrees of freedom carry a **warping intensity** \(\chi\). Rows **0–5** of strain/stress and columns **0–11** of **B** match the linear EB element documented in [linear Euler–Bernoulli (3D)](../euler_bernoulli/README.md). Voigt ordering for those rows follows [`docs/conventions/FORMULATION_DOCSTRING_STANDARDS.md`](../../../../../docs/conventions/FORMULATION_DOCSTRING_STANDARDS.md).
+This document is a formulation reference for the 2-node 3D **Euler–Bernoulli** beam extended with **Vlasov-type** non-uniform torsion: two extra nodal degrees of freedom carry a **warping intensity** \(\chi\). Rows **0–5** of strain/stress and columns **0–11** of **B** match the linear EB element documented in [linear Euler–Bernoulli (3D)](../euler_bernoulli/README.md). Voigt ordering for those rows follows [`docs/d/D3_formulation_docstrings.md`](../../../../../docs/d/D3_formulation_docstrings.md).
 
 ---
 

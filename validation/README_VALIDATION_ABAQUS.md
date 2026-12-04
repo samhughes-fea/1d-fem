@@ -82,9 +82,9 @@ There is no separate .inp-only or command-line `abaqus job=... input=...` path; 
    ```
    Use `--n500-only --dry-run` to list jobs without running; `--n500-only --script-only` to generate only CAE scripts (no Abaqus license required). Results go to `abaqus_results/job_XXXX_n500/`.
 
-**Batch validation (optional):** For regression runs when Abaqus is available, use [run_batch_validation.py](post_processing/validation_visualisers/run_batch_validation.py): it runs Abaqus for a fixed set of jobs (default `job_0000_n128`, `job_0005_n128`), runs the comparison scripts, and checks that output files exist. Use `--n500-reference` to run the full Abaqus n500 batch (12 jobs) then comparisons and checks. Example: `python validation/run_batch_validation.py --n500-reference` or `--compare-only` to skip Abaqus and only run comparisons + checks.
+**Batch validation (optional):** For regression runs when Abaqus is available, use [run_batch_validation.py](run_batch_validation.py): it runs Abaqus for a fixed set of jobs (default `job_0000_n128`, `job_0005_n128`), runs the comparison scripts, and checks that output files exist. Use `--n500-reference` to run the full Abaqus n500 batch (12 jobs) then comparisons and checks. Example: `python validation/run_batch_validation.py --n500-reference` or `--compare-only` to skip Abaqus and only run comparisons + checks.
 
-**Re-run all Abaqus results:** To regenerate and run Abaqus for every validation job (all `job_XXXX_nN` under `jobs/`), see [PLAN_RERUN_ABAQUS_RESULTS.md](post_processing/validation_visualisers/PLAN_RERUN_ABAQUS_RESULTS.md). Use: `python validation/run_all_abaqus_jobs.py` (optional: `--dry-run`, `--jobs job_0000_n8 ...`, `--no-regenerate`).
+**Re-run all Abaqus results:** To regenerate and run Abaqus for every validation job (all `job_XXXX_nN` under `jobs/`), see [PLAN_RERUN_ABAQUS_RESULTS.md](PLAN_RERUN_ABAQUS_RESULTS.md). Use: `python validation/run_all_abaqus_jobs.py` (optional: `--dry-run`, `--jobs job_0000_n8 ...`, `--no-regenerate`).
 
 **Generate Abaqus files from src/onedfem/post_processing/results:** To generate Abaqus scripts (and optionally run Abaqus) only for jobs that have at least one FEM result directory under `results`, use `--from-results`. Jobs are discovered from timestamped result dir names (`job_XXXX_nN_<timestamp>_pid...`); only jobs that also exist under `jobs/` are run (others are skipped with a message). **Run these commands from the project root** (the `fem_model` directory), not from inside `validation_visualisers`:
 ```bash
@@ -114,7 +114,7 @@ Mesh variants (e.g. job_0000_n4, n8, n16, n32, n64, n128) are used for GCI–Ric
 To confirm the full pipeline on your machine:
 
 1. Run: `python validation/abaqus/run_abaqus_cae.py --job job_0000_n8` (abqpy and Abaqus installed; `ABAQUS_BAT_PATH` from `C:\SIMULIA\CAE` or **ABAQUS_CAE_ROOT**).
-2. If the generated script fails in Abaqus, apply version fixes from the "Abaqus version notes" section in [job_to_abaqus_script.py](post_processing/validation_visualisers/abaqus/job_to_abaqus_script.py) or document workarounds here.
+2. If the generated script fails in Abaqus, apply version fixes from the "Abaqus version notes" section in [job_to_abaqus_script.py](abaqus/job_to_abaqus_script.py) or document workarounds here.
 3. Confirm outputs exist: `abaqus_results/job_0000_n8/U_global.csv` and `section_forces.csv`.
 4. After FEM results exist for the same job, run `python validation/run_all_validation_visualisers.py` and check overlay plots in `deformation/deformation_plots/` and `section_forces/section_forces_plots/`, and GCI/review CSVs in `grid_convergence_study/gci_tables/`.
 5. If you use a different Abaqus version, add a line under "Abaqus version notes" (e.g. *Tested with Abaqus 2024.*).
@@ -155,7 +155,7 @@ Run `run_abaqus_cae.py` for additional jobs to populate `abaqus_results` for def
 python validation/abaqus/run_abaqus_cae.py --job job_0005_n16 --job job_0006_n8 --job job_0007_n8
 ```
 
-For new commits, follow [docs/conventions/](docs/conventions/) and use conventional commits (e.g. `docs(validation): tested with Abaqus 2024`).
+For new commits, follow the [development manual](../docs/d/index.md) and use conventional commits (e.g. `docs(validation): tested with Abaqus 2024`).
 
 ## Section forces (SF/SM) and section_forces.csv
 

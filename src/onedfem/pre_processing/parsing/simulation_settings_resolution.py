@@ -57,7 +57,7 @@ def _enforce_legacy_modal_strict_errors(
         raise ValueError(
             f"Legacy [Modal] section is not allowed when {_LEGACY_MODAL_ERROR_ENV}=1; "
             "use [Eigen] for vibration or [Buckling] for linear buckling "
-            "(see docs/conventions/SIMULATION_SETTINGS_TAXONOMY.md)."
+            "(see docs/u/U4_analysis_settings.md)."
         )
     pt = str(parsed_type_before_finalize).strip().lower()
     if type_line_explicit and pt == "modal":

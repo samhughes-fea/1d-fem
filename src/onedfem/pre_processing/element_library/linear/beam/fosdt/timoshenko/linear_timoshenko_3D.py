@@ -4,7 +4,7 @@
 
 **Tensors:** U_e (12,) node-major (u_x, u_y, u_z, θ_x, θ_y, θ_z) per node; K_e (12,12), F_e (12,);
 per Gauss point B (6,12), D (6,6), ε (6,), S = D ε (6,) in the standard Voigt order.
-See `docs/conventions/FORMULATION_DOCSTRING_STANDARDS.md`. detJ = L/2.
+See `docs/d/D3_formulation_docstrings.md`. detJ = L/2.
 
 **Weak forms (Gauss, xi in [-1, 1]):** ``K_e += B.T @ D @ B * w_g * detJ`` summed over Gauss point sets
 (full rule plus bending/shear block replacements — still weak-form quadrature);
@@ -631,7 +631,7 @@ class LinearTimoshenkoBeamElement3D(GeometricStiffnessMixin, Element1DBase):
         The section forces are ``D (B U_e - E_0)`` on the twelve beam DOFs, with the shear
         strains taken at the centre as the reduced shear rule sees them (elsewhere a linear
         element's shear strain carries the parasitic part of the bending). The legacy
-        warping DOFs carry no stress here (``docs/element_library/second_order.md``).
+        warping DOFs carry no stress here (``docs/r/R7_second_order.md``).
         """
 
         def strains(x):

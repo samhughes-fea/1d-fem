@@ -84,7 +84,7 @@ def test_job_to_abaqus_script_emits_nonlinear_static_tip_history_contract() -> N
 
 
 def test_tip_load_fine_reference_pair_docs_exist() -> None:
-    plan = PROJECT_ROOT / "docs" / "conventions" / "NONLINEAR_STATIC_ABAQUS_VALIDATION_PLAN.md"
+    plan = PROJECT_ROOT / "docs" / "d" / "internal" / "nonlinear_static_abaqus_validation_plan.md"
     text = plan.read_text(encoding="utf-8")
     assert "job_benchmark_nl_static_cantilever_tip_n64" in text
     assert "job_benchmark_nl_static_cantilever_tip_n500" in text
@@ -92,28 +92,28 @@ def test_tip_load_fine_reference_pair_docs_exist() -> None:
 
 def test_wave1_pyabaqus_contract_docs_exist() -> None:
     docs = {
-        "LINEAR_STATIC_PYABAQUS_REFERENCE_CONTRACT.md": [
+        "V3_linear_static_reference.md": [
             "Linear static pyAbaqus reference contract",
             "U_global.csv",
             "rotation_source.txt",
         ],
-        "HARMONIC_PYABAQUS_REFERENCE_CONTRACT.md": [
+        "V13_harmonic_reference.md": [
             "Harmonic pyAbaqus reference contract",
             "frequency_response.csv",
             "frequency_hz",
         ],
-        "EIGEN_PYABAQUS_REFERENCE_CONTRACT.md": [
+        "V7_eigen_reference.md": [
             "Eigen pyAbaqus reference contract",
             "eigen_frequencies.csv",
             "mode_shapes.csv",
         ],
-        "LINEAR_BUCKLING_PYABAQUS_REFERENCE_CONTRACT.md": [
+        "V9_linear_buckling_reference.md": [
             "Linear buckling pyAbaqus reference contract",
             "buckling_load_factors.csv",
             "buckling_mode_shapes.csv",
         ],
     }
-    base = PROJECT_ROOT / "docs" / "conventions"
+    base = PROJECT_ROOT / "docs" / "v"
     for name, required_snippets in docs.items():
         path = base / name
         assert path.is_file(), f"missing contract doc: {name}"
@@ -442,11 +442,11 @@ def test_mesh_variant_generators_exist() -> None:
 
 def test_wave_docs_and_track1_status_exist() -> None:
     assert (PROJECT_ROOT / "TRACK1_STATUS.md").is_file()
-    assert (PROJECT_ROOT / "docs" / "validation_index.md").is_file()
+    assert (PROJECT_ROOT / "docs" / "v" / "V0_evidence_map.md").is_file()
     assert (
-        PROJECT_ROOT / "docs" / "pyabaqus_validation_suite_wave2_implementation_plan.md"
+        PROJECT_ROOT / "docs" / "d" / "internal" / "pyabaqus_validation_suite_wave2_plan.md"
     ).is_file()
     assert (
-        PROJECT_ROOT / "docs" / "pyabaqus_validation_suite_wave3_implementation_plan.md"
+        PROJECT_ROOT / "docs" / "d" / "internal" / "pyabaqus_validation_suite_wave3_plan.md"
     ).is_file()
 

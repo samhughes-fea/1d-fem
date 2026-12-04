@@ -15,7 +15,7 @@ region (the label without the ``:part`` suffix), then its kind (``skin``, ``cap`
     skin_suction_surface:bay_2    4      # a core panel aft of the rear web
 
 See ``anisotropic_section_model/thin_walled/from_geometry.py`` and
-docs/conventions/JOB_INPUT_THIN_WALLED_SECTIONS.md.
+docs/u/U6_thin_walled_section_input.md.
 """
 
 from __future__ import annotations

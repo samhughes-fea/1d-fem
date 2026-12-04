@@ -4,7 +4,7 @@
 
 **Tensors:** U_e (12,) node-major DOFs (u_x, u_y, u_z, θ_x, θ_y, θ_z) per node;
 K_e (12,12), F_e (12,); per Gauss point B (6,12), D (6,6), ε (6,), S = D ε (6,).
-Voigt order follows `docs/conventions/FORMULATION_DOCSTRING_STANDARDS.md`. detJ = |J| = L/2.
+Voigt order follows `docs/d/D3_formulation_docstrings.md`. ``detJ = |J| = L/2``.
 
 **Weak forms (Gauss, ξ in [-1, 1]):** `K_e += B.T @ D @ B * w_g * detJ` summed over Gauss points;
 `F_dist += w_g * N.T @ q * detJ`; `F_point = N.T @ P` at the load station; M_e via consistent mass.
@@ -121,7 +121,7 @@ class LinearEulerBernoulliBeamElement3D(GeometricStiffnessMixin, Element1DBase):
         quadrature_order
             Gauss–Legendre order. If ``None``, taken as the max of ``element_array`` fields
             ``[axial, bending_y, bending_z, torsion, load]`` (indices 3–5, 8–9), at least 2.
-            See ``docs/element_library/shape_function_conventions.md``.
+            See ``docs/r/shape_function_conventions.md``.
         """
         idx = int(np.where(element_dictionary["ids"] == element_id)[0][0])
         etype_str = str(element_dictionary["types"][idx])

@@ -18,5 +18,5 @@ pip install -r requirements/sections.txt -r requirements/geometry.txt
 FEM_FORMULATION_CACHE_STRICT_SHAPE=1 python -m pytest tests -q -n auto
 ```
 
-This repository's own conventions are in
-[docs/conventions/README.md](docs/conventions/README.md).
+This repository's own conventions are in the
+[development manual](docs/d/index.md).

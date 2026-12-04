@@ -185,7 +185,7 @@ class NonlinearBucklingSimulationRunner:
                 "Nonlinear buckling continuation MVP executed.\n"
                 f"increments_completed={completed}\n"
                 f"history_csv={summary['history_csv']}\n"
-                "See docs/conventions/NONLINEAR_BUCKLING_CONTINUATION.md\n"
+                "See docs/u/U13_nonlinear_buckling.md\n"
             )
         logger.info("Nonlinear buckling continuation history written to %s", history_path)
 

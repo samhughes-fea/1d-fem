@@ -7,7 +7,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_validation_directory_standard_files_exist() -> None:
-    assert (PROJECT_ROOT / "docs" / "conventions" / "ABAQUS_VALIDATION_DIRECTORY_STANDARD.md").is_file()
+    assert (PROJECT_ROOT / "docs" / "v" / "V2_abaqus_case_layout.md").is_file()
     for family in ("static", "eigen", "buckling", "transient", "harmonic", "nonlinear_buckling"):
         family_dir = PROJECT_ROOT / "validation" / family
         assert family_dir.is_dir()
@@ -20,12 +20,12 @@ def test_nonlinear_static_validation_phase1_assets_exist() -> None:
     root = PROJECT_ROOT
     assert (root / "validation" / "static" / "README_VALIDATION_NONLINEAR_STATIC.md").is_file()
     assert (root / "jobs" / "job_benchmark_nl_static_cantilever_tip" / "simulation_settings.txt").is_file()
-    assert (root / "docs" / "conventions" / "NONLINEAR_STATIC_ABAQUS_VALIDATION_PLAN.md").is_file()
+    assert (root / "docs" / "d" / "internal" / "nonlinear_static_abaqus_validation_plan.md").is_file()
 
 
 def test_nonlinear_static_tip_displacement_contract_assets_exist() -> None:
     root = PROJECT_ROOT
-    assert (root / "docs" / "conventions" / "NONLINEAR_STATIC_TIP_DISPLACEMENT_CONTRACT.md").is_file()
+    assert (root / "docs" / "v" / "V6_nonlinear_tip_displacement.md").is_file()
     text = (root / "validation" / "static" / "README_VALIDATION_NONLINEAR_STATIC.md").read_text(encoding="utf-8")
     assert "tip displacement vs load level" in text
 
@@ -47,7 +47,7 @@ def test_nonlinear_static_tip_history_writer_outputs_csv(tmp_path) -> None:
 
 def test_nonlinear_static_abaqus_reference_contract_assets_exist() -> None:
     root = PROJECT_ROOT
-    doc = root / "docs" / "conventions" / "NONLINEAR_STATIC_ABAQUS_REFERENCE_CONTRACT.md"
+    doc = root / "docs" / "v" / "V4_nonlinear_static_reference.md"
     assert doc.is_file()
     text = doc.read_text(encoding="utf-8")
     assert "tip_load_history.csv" in text
@@ -142,7 +142,7 @@ def test_nonlinear_static_tip_n500_reference_job_exists() -> None:
 
 def test_nonlinear_static_suite_docs_record_common_fem_artifact_contract() -> None:
     root = PROJECT_ROOT
-    suite_doc = (root / "docs" / "conventions" / "NONLINEAR_STATIC_ABAQUS_VALIDATION_SUITE.md").read_text(encoding="utf-8")
+    suite_doc = (root / "docs" / "v" / "V5_nonlinear_static_suite.md").read_text(encoding="utf-8")
     assert "nonlinear_static_validation" in suite_doc
     assert "tip_load_history.csv" in suite_doc
     readme = (root / "validation" / "static" / "README_VALIDATION_NONLINEAR_STATIC.md").read_text(encoding="utf-8")
@@ -151,7 +151,7 @@ def test_nonlinear_static_suite_docs_record_common_fem_artifact_contract() -> No
 
 def test_nonlinear_static_suite_docs_record_common_abaqus_artifact_contract() -> None:
     root = PROJECT_ROOT
-    suite_doc = (root / "docs" / "conventions" / "NONLINEAR_STATIC_ABAQUS_VALIDATION_SUITE.md").read_text(encoding="utf-8")
+    suite_doc = (root / "docs" / "v" / "V5_nonlinear_static_suite.md").read_text(encoding="utf-8")
     assert "U_global.csv" in suite_doc
     assert "rotation_source.txt" in suite_doc
     assert "frame_index" in suite_doc

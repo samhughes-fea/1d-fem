@@ -1,0 +1,99 @@
+# V · Validation
+
+1d-fem against external solvers (Abaqus, CalculiX shells and solids) and against closed
+forms (Roark, the elastica, grid convergence). The documents keyed below set out what is
+compared and how; the case pages, listed after them, hold the results, each next to the
+script that produces it.
+
+| Key | Document |
+|---|---|
+| [V0](V0_evidence_map.md) | Validation and verification index |
+| [V1](V1_benchmark_ladder.md) | Benchmark ladder standard |
+| [V2](V2_abaqus_case_layout.md) | Abaqus validation directory standard |
+| [V3](V3_linear_static_reference.md) | Linear static pyAbaqus reference contract |
+| [V4](V4_nonlinear_static_reference.md) | Nonlinear static Abaqus reference contract |
+| [V5](V5_nonlinear_static_suite.md) | Nonlinear static Abaqus validation suite |
+| [V6](V6_nonlinear_tip_displacement.md) | Nonlinear static validation: tip displacement vs load contract |
+| [V7](V7_eigen_reference.md) | Eigen pyAbaqus reference contract |
+| [V8](V8_eigen_buckling_benchmarks.md) | Eigen and linear buckling benchmark suite |
+| [V9](V9_linear_buckling_reference.md) | Linear buckling pyAbaqus reference contract |
+| [V10](V10_lateral_torsional_buckling.md) | Modal buckling: lateral–torsional buckling (LTB) and warping χ — validation playbook |
+| [V11](V11_nonlinear_buckling_benchmarks.md) | Nonlinear buckling benchmarks and validation status |
+| [V12](V12_imperfect_column.md) | Nonlinear buckling benchmark: imperfect Euler-type column |
+| [V13](V13_harmonic_reference.md) | Harmonic pyAbaqus reference contract |
+| [V14](V14_harmonic_sdof.md) | Harmonic reference validation: SDOF analytical benchmark |
+| [V15](V15_transient_reference.md) | Transient pyAbaqus external-reference contract |
+| [V16](V16_transient_sdof.md) | Transient reference validation: SDOF Newmark benchmark |
+| [V17](V17_transient_multi_dof.md) | Transient multi-DOF reference validation |
+| [V18](V18_transient_rayleigh_cantilever.md) | Transient reference validation: Rayleigh-damped cantilever case |
+
+## Validation cases
+
+| Case | Compares |
+|---|---|
+| [Validation overview](/validation/README.md) | Validation visualisers: deformation, section forces and grid convergence |
+| [Abaqus validation](/validation/README_VALIDATION_ABAQUS.md) | Euler-Bernoulli and Timoshenko beams against Abaqus B33 and B31 |
+| [Linear static](/validation/static/README_VALIDATION_STATIC.md) | Linear static cases against Abaqus |
+| [Nonlinear static](/validation/static/README_VALIDATION_NONLINEAR_STATIC.md) | Nonlinear static cases against Abaqus |
+| [Eigen](/validation/eigen/README_VALIDATION_EIGEN.md) | Eigen cases against Abaqus |
+| [Linear buckling](/validation/buckling/README_VALIDATION_BUCKLING.md) | Linear buckling cases against Abaqus |
+| [Nonlinear buckling](/validation/nonlinear_buckling/README_VALIDATION_NONLINEAR_BUCKLING.md) | Nonlinear buckling cases against Abaqus |
+| [Harmonic](/validation/harmonic/README_VALIDATION_HARMONIC.md) | Harmonic cases against Abaqus |
+| [Transient](/validation/transient/README_VALIDATION_TRANSIENT.md) | Transient cases against Abaqus |
+| [Nonlinear solid box](/validation/nonlinear_solid_box/README.md) | The corotational beam against a CalculiX NLGEOM solid composite box |
+| [Shell validation](/validation/abaqus/shell_validation/README.md), [CalculiX report](/validation/abaqus/shell_validation/report_calculix_linear.md) | Second-order and corotational beams against Abaqus and CalculiX shell models |
+| [IEA 15 MW sections](/validation/iea15mw_sections/README.md), [report](/validation/iea15mw_sections/report.md) | The thin-walled and 2D section models on three stations of the IEA 15 MW blade |
+| [Roark verification](/verification/README_ROARK_VERIFICATION.md), [derivations](/verification/roark/ROARK_DEFLECTION_ROTATION_DERIVATIONS.md) | Deflections and rotations against Roark's closed forms |
+
+```{toctree}
+:hidden:
+:caption: Contracts and benchmarks
+
+V0_evidence_map
+V1_benchmark_ladder
+V2_abaqus_case_layout
+V3_linear_static_reference
+V4_nonlinear_static_reference
+V5_nonlinear_static_suite
+V6_nonlinear_tip_displacement
+V7_eigen_reference
+V8_eigen_buckling_benchmarks
+V9_linear_buckling_reference
+V10_lateral_torsional_buckling
+V11_nonlinear_buckling_benchmarks
+V12_imperfect_column
+V13_harmonic_reference
+V14_harmonic_sdof
+V15_transient_reference
+V16_transient_sdof
+V17_transient_multi_dof
+V18_transient_rayleigh_cantilever
+```
+
+```{toctree}
+:hidden:
+:caption: Validation cases
+
+/validation/README
+/validation/README_VALIDATION_ABAQUS
+/validation/static/README_VALIDATION_STATIC
+/validation/static/README_VALIDATION_NONLINEAR_STATIC
+/validation/eigen/README_VALIDATION_EIGEN
+/validation/buckling/README_VALIDATION_BUCKLING
+/validation/nonlinear_buckling/README_VALIDATION_NONLINEAR_BUCKLING
+/validation/harmonic/README_VALIDATION_HARMONIC
+/validation/transient/README_VALIDATION_TRANSIENT
+/validation/nonlinear_solid_box/README
+/validation/abaqus/shell_validation/README
+/validation/abaqus/shell_validation/report_calculix_linear
+/validation/iea15mw_sections/README
+/validation/iea15mw_sections/report
+```
+
+```{toctree}
+:hidden:
+:caption: Verification
+
+/verification/README_ROARK_VERIFICATION
+/verification/roark/ROARK_DEFLECTION_ROTATION_DERIVATIONS
+```

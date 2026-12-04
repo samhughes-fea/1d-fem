@@ -19,7 +19,7 @@ File layout (comments start with ``#``)::
 Plies are numbered 1..n within each laminate, bottom ply first. ``[Laminate_Offset]``
 gives the height of a laminate's mid-plane above its wall's reference line (along the
 wall normal); laminates not listed have none. See
-docs/conventions/JOB_INPUT_THIN_WALLED_SECTIONS.md.
+docs/u/U6_thin_walled_section_input.md.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 # Transient dynamics (§3)
 
-**Status:** Newmark integration in [`dynamic_simulation.py`](dynamic_simulation.py) via **`TransientSimulationRunner`**; matrix path in [`src/onedfem/processing/transient/operations`](../../processing/transient/operations/__init__.py). Taxonomy: [SIMULATION_SETTINGS_TAXONOMY.md](../../../../docs/conventions/SIMULATION_SETTINGS_TAXONOMY.md).
+**Status:** Newmark integration in [`dynamic_simulation.py`](dynamic_simulation.py) via **`TransientSimulationRunner`**; matrix path in [`src/onedfem/processing/transient/operations`](../../processing/transient/operations/__init__.py). Taxonomy: [SIMULATION_SETTINGS_TAXONOMY.md](../../../../docs/u/U4_analysis_settings.md).
 
 ## Telemetry
 

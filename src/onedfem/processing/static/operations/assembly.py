@@ -98,10 +98,11 @@ class AssembleGlobalSystem:
         Returns
         -------
         tuple
-            (K_global, F_global, local_global_dof_map) where  
-            • **K_global** – csr_matrix, global stiffness  
-            • **F_global** – (N,) float64 array, global load vector  
-            • **local_global_dof_map** – list of 1-D int32 arrays, one per element,
+            ``(K_global, F_global, local_global_dof_map)``:
+
+            - **K_global**: csr_matrix, the global stiffness.
+            - **F_global**: (N,) float64 array, the global load vector.
+            - **local_global_dof_map**: list of 1-D int32 arrays, one per element,
               mapping each local DOF index (0…nᵢ-1) to its global DOF.
         """
         start_time = time.perf_counter()
