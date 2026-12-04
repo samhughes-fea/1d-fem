@@ -1,5 +1,14 @@
 # 1d-fem
 
+[![tests](https://github.com/samhughes-fea/1d-fem/actions/workflows/pytest.yml/badge.svg?branch=main)](https://github.com/samhughes-fea/1d-fem/actions/workflows/pytest.yml)
+[![CodeQL](https://github.com/samhughes-fea/1d-fem/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/samhughes-fea/1d-fem/actions/workflows/codeql.yml)
+[![docs](https://github.com/samhughes-fea/1d-fem/actions/workflows/docs.yml/badge.svg?branch=main)](https://samhughes-fea.github.io/1d-fem/)
+[![docs audit](https://github.com/samhughes-fea/1d-fem/actions/workflows/doc-audit.yml/badge.svg?branch=main)](https://github.com/samhughes-fea/1d-fem/actions/workflows/doc-audit.yml)
+[![release](https://img.shields.io/github/v/tag/samhughes-fea/1d-fem?label=release&sort=semver)](https://github.com/samhughes-fea/1d-fem/releases)
+[![python](https://img.shields.io/python/required-version-toml?tomlFilePath=https://raw.githubusercontent.com/samhughes-fea/1d-fem/main/pyproject.toml)](pyproject.toml)
+[![licence](https://img.shields.io/github/license/samhughes-fea/1d-fem?label=licence)](LICENSE)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+
 Beam finite elements in 3D for slender composite structures: blades, wings and spars.
 A job is a directory of text files; 1d-fem solves it and writes the results, from nodal
 displacements down to ply stresses and failure margins at every Gauss point.
