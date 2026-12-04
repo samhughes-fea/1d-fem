@@ -38,7 +38,7 @@ A 1d-fem beam job for a blade or wing lofted by implicit-geometry-kernel.
 
 Conforming 2D section meshes of an implicit-geometry-kernel blade section.
 
-- **`section_mesh_from_cut(cut, laminates: Mapping[str, object], library: Optional[Mapping[int, object]] = None, element_size: Optional[float] = None, rows_per_ply: int = 1, thickness_tol: float = 0.01, origin: str = 'pitch_axis', materials: Optional[Mapping[object, SolidMaterial]] = None, section_id: Optional[int] = None) -> SectionMesh`**
+- **`section_mesh_from_cut(cut, laminates: Mapping[str, Any], library: Optional[Mapping[int, Any]] = None, element_size: Optional[float] = None, rows_per_ply: int = 1, thickness_tol: float = 0.01, origin: str = 'pitch_axis', materials: Optional[Mapping[object, SolidMaterial]] = None, section_id: Optional[int] = None, velocities: bool = True) -> SectionMesh`**
   Layered ``Q8`` mesh of an implicit-geometry-kernel ``SectionCut``.
 - **`write_section_mesh_2d(path: str, meshes: Mapping[int, SectionMesh]) -> None`**
   Write ``section_mesh_2d.txt`` for ``{section_id: SectionMesh}``, with its materials.

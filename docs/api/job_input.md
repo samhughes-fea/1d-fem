@@ -189,9 +189,11 @@ Parse ``section_matrix.txt``: sections given only as their 6 x 6 stiffness and m
 Parse ``section_taper.txt``: the taper coupling of each element's section (the Resal effect).
 
 - **`parse_section_taper_file(filepath: str) -> "Dict[int, 'SectionTaper']"`**
-  Return ``{element_id: SectionTaper}``.
-- **`format_section_taper_file(tapers: "Dict[int, 'SectionTaper']") -> str`**
-  Text of ``section_taper.txt`` for ``{element_id: SectionTaper}``.
+  Return ``{element_id: SectionTaper}`` of the ``[Section_Taper]`` block (empty without it).
+- **`parse_section_taper_2d(filepath: str) -> Dict[int, Tuple[int, int, float]]`**
+  Return ``{element_id: (section_start, section_end, distance)}`` of the ``[Section_Taper_2D]`` block (empty without it).
+- **`format_section_taper_file(tapers: "Dict[int, 'SectionTaper']", tapers_2d: Optional[Dict[int, Tuple[int, int, float]]] = None) -> str`**
+  Text of ``section_taper.txt`` for ``{element_id: SectionTaper}`` and, optionally, the ``[Section_Taper_2D]`` rows ``{element_id: (section_start, section_end, distance)}``.
 
 ### `onedfem.pre_processing.parsing.simulation_settings_parser`
 

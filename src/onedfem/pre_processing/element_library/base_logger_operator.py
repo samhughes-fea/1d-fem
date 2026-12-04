@@ -125,7 +125,7 @@ class BaseLoggerOperator:
 
         # Configure display precision rules
         default_precision = 6 if dtype == np.float64 else 0  # Default to 6 decimal places
-        config = {
+        config: Dict[str, Any] = {
             "precision": default_precision,
             "max_line_width": 120,
             "name": "Unnamed Matrix"

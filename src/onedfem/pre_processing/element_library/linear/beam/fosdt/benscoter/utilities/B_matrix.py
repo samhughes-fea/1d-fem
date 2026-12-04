@@ -14,6 +14,10 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.B_matrix import (
+    StrainDisplacementOperator as TimoshenkoStrainDisplacementOperator,
+)
+
 
 _N_STD = 12
 _N_STRAIN = 8
@@ -26,7 +30,7 @@ class StrainDisplacementOperator:
     element_length: float
     n_dof: int
     psi_cols: tuple
-    parent: object
+    parent: TimoshenkoStrainDisplacementOperator
 
     def physical_coordinate_form(
         self,

@@ -49,9 +49,10 @@ CorotationalReddyBeamElement3D, CorotationalLevinsonBeamElement3D, rotation_exp,
 
 from __future__ import annotations
 
-from typing import Tuple
+from typing import TYPE_CHECKING, Any, Tuple
 
 import numpy as np
+import numpy.typing as npt
 
 from onedfem.pre_processing.element_library.linear.beam.fosdt.benscoter.linear_benscoter_3D import (
     LinearBenscoterBeamElement3D,
@@ -98,6 +99,23 @@ class CorotationalMixin:
     supports_element_frame = True
 
     supports_section_analysis = True
+
+    if TYPE_CHECKING:  # provided by the linear element core the mixin is combined with
+        element_id: int
+        section_analysis: Any
+        n_modes: int
+        n_shear: int
+        node_coords: npt.NDArray[np.float64]
+        logger_operator: Any
+        _n_dof: int
+        _E_0_voigt: npt.NDArray[np.float64]
+        _pretwist_rate: float
+        _frame_p0: npt.NDArray[np.float64]
+
+        def element_stiffness_matrix(self) -> Any: ...
+        def linear_geometric_stiffness_matrix(self, U_e: Any) -> Any: ...
+        def _geometric_state(self, xi: float, U_e: np.ndarray) -> Any: ...
+        def _precurvature_equivalent_load(self) -> np.ndarray: ...
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)

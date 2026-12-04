@@ -306,10 +306,12 @@ class LinearEulerBernoulliBeamElement3D(GeometricStiffnessMixin, Element1DBase):
                 f_e += (B.T @ D @ self._E_0_voigt) * w_g * detJ
             return f_e
         E0 = np.concatenate([self._E_0_voigt, np.zeros(1, dtype=np.float64)])
-        D = self.warping_material_stiffness_operator.assembly_form()
+        warping_D, warping_B = self.warping_material_stiffness_operator, self.warping_strain_displacement_operator
+        assert warping_D is not None and warping_B is not None   # nd > 12: the element carries warping
+        D = warping_D.assembly_form()
         for xi_g, w_g in zip(xi, w):
             _, dN_dξ, d2N_dξ2 = self.shape_function_operator.natural_coordinate_form(np.array([xi_g]))
-            B = self.warping_strain_displacement_operator.physical_coordinate_form(dN_dξ, d2N_dξ2)[0]
+            B = warping_B.physical_coordinate_form(dN_dξ, d2N_dξ2)[0]
             f_e += (B.T @ D @ E0) * w_g * detJ
         return f_e
 

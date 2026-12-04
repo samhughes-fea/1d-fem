@@ -1,6 +1,6 @@
 # Transient dynamics (§3)
 
-**Status:** Newmark integration in [`dynamic_simulation.py`](dynamic_simulation.py) via **`TransientSimulationRunner`** (`DynamicSimulationRunner` is a deprecated alias); matrix path in [`src/onedfem/processing/dynamic/operations`](../../processing/dynamic/operations/__init__.py). Taxonomy: [SIMULATION_SETTINGS_TAXONOMY.md](../../../../docs/conventions/SIMULATION_SETTINGS_TAXONOMY.md).
+**Status:** Newmark integration in [`dynamic_simulation.py`](dynamic_simulation.py) via **`TransientSimulationRunner`**; matrix path in [`src/onedfem/processing/transient/operations`](../../processing/transient/operations/__init__.py). Taxonomy: [SIMULATION_SETTINGS_TAXONOMY.md](../../../../docs/conventions/SIMULATION_SETTINGS_TAXONOMY.md).
 
 ## Telemetry
 
@@ -8,15 +8,15 @@
 
 | Stage name | Meaning |
 |------------|---------|
-| `AssembleDynamicGlobalSystem` | Global `K`, `M`, optional element `C` (or Rayleigh `C` if assembled). |
-| `ModifyDynamicGlobalSystem` | Penalty BCs on `K`/`M`/`C`. |
+| `AssembleTransientGlobalSystem` | Global `K`, `M`, optional element `C` (or Rayleigh `C` if assembled). |
+| `ModifyTransientGlobalSystem` | Penalty BCs on `K`/`M`/`C`. |
 | `IntegrateTransientSystem` | Newmark time stepping. |
 
 Per-class detail logs are written next to the job tree under **`logs/`** (for example `logs/IntegrateTransientSystem.log`) via [`init_stage_logger`](../../processing/common/stage_logging.py).
 
 ## `[Transient]` settings (merged with legacy `[Dynamic]`)
 
-Resolved at runtime with [`effective_transient_config`](../../pre_processing/parsing/simulation_settings_resolution.py): time stepping (`time_step`, `end_time`, `scheme`), `load_scale`, `load_ramp`, optional **`fixed_node_id`** (all DOFs at that node when no `prescribed_displacement_dict`), optional **`force_time_series_file`** (two columns `time` + scalar scale on `F_ref`, or `1 + n_dof` columns for full `F(t)`), **`force_analytic`** (`none`, `sin`, `sin_burst`) with `force_analytic_amplitude`, `force_analytic_frequency_hz`, `force_analytic_phase_rad`, and burst window `force_analytic_t_start` / `force_analytic_t_end`. Rayleigh **`rayleigh_alpha`** / **`rayleigh_beta`** (aliases `rayleigh_m` / `rayleigh_k` in the parser) build **`C = α M + β K`** when element damping matrices are absent. Reference nodal loads for `F(t)` are assembled via [`assemble_global_force_vector`](../../processing/dynamic/assembly.py) (no static assembly dependency in the runner).
+Resolved at runtime with [`effective_transient_config`](../../pre_processing/parsing/simulation_settings_resolution.py): time stepping (`time_step`, `end_time`, `scheme`), `load_scale`, `load_ramp`, optional **`fixed_node_id`** (all DOFs at that node when no `prescribed_displacement_dict`), optional **`force_time_series_file`** (two columns `time` + scalar scale on `F_ref`, or `1 + n_dof` columns for full `F(t)`), **`force_analytic`** (`none`, `sin`, `sin_burst`) with `force_analytic_amplitude`, `force_analytic_frequency_hz`, `force_analytic_phase_rad`, and burst window `force_analytic_t_start` / `force_analytic_t_end`. Rayleigh **`rayleigh_alpha`** / **`rayleigh_beta`** (aliases `rayleigh_m` / `rayleigh_k` in the parser) build **`C = α M + β K`** when element damping matrices are absent. Reference nodal loads for `F(t)` are assembled via [`assemble_global_force_vector`](../../processing/transient/assembly.py) (no static assembly dependency in the runner).
 
 Relative `force_time_series_file` paths resolve against the job directory (`settings["job_dir"]` from `run_job`).
 
@@ -28,7 +28,7 @@ Relative `force_time_series_file` paths resolve against the job directory (`sett
 
 | Location | Role |
 |----------|------|
-| `diagnostics/RuntimeMonitorTelemetry.log` | Stages `AssembleDynamicGlobalSystem`, `ModifyDynamicGlobalSystem`, `IntegrateTransientSystem`. |
+| `diagnostics/RuntimeMonitorTelemetry.log` | Stages `AssembleTransientGlobalSystem`, `ModifyTransientGlobalSystem`, `IntegrateTransientSystem`. |
 | `logs/*.log` | Per-operation logs (`IntegrateTransientSystem`, …). |
 | `logs/primary_artifacts.json` | Optional JSON index of primary time-history files. |
 | `primary_results/dynamic_results/` | Newmark outputs (see below). |

@@ -207,15 +207,19 @@ mitres the corners of a closed section like this one (see below):
 | Lowest eight modes (Hz) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
 | CalculiX `C3D20R` | 59.1 | 76.9 | 83.9 | 87.5 | 94.7 | 105.8 | 106.0 | 113.9 |
-| 2D GBT, 4 modes | 59.7 | 83.3 | 85.8 | 89.3 | 96.6 | 108.2 | 110.5 | 118.8 |
+| 2D GBT, 4 modes | 59.6 | 80.0 | 85.7 | 89.2 | 96.3 | 107.4 | 110.5 | 118.5 |
+| 2D GBT, 8 to 20 modes | 59.5 | 79.7 | 85.7 | 89.2 | 96.3 | 107.3 | 110.0 | 118.0 |
 | Thin-walled GBT, 4 modes | 58.2 | 76.4 | 82.2 | 85.6 | 92.6 | 100.8 | 103.6 | 108.5 |
 
 - Both GBT models find the local wall modes within 5 %. 2D GBT puts the torsion-distortion
-  mode 8 % high; thin-walled GBT gets it within 1 %.
+  mode 3.6 % high (8 % before anisotropic-section-model 0.8.1 kept the wall offsets in its
+  meshes); thin-walled GBT gets it within 1 %. The remaining gap is in the 2D section's
+  distortional mode stiffness, which the section provider computes.
 - Without distortional modes, edge bending (130.1 Hz) is within 1 % of CalculiX. Flap
   bending is then 11 % high (65.5 Hz), because the wide flanges' shear lag needs the modes.
-- With more than about 8 modes the 2D GBT eigenproblem becomes ill-conditioned and gives
-  spurious frequencies. Use up to 6.
+- The frequencies converge by 8 modes and stay put up to 20 (rechecked 2026-12 with
+  anisotropic-section-model 0.9.0); the ill-conditioning above about 8 modes seen with
+  earlier section meshes no longer occurs on this box.
 
 **Junctions.** `SectionMesh.from_thin_walled(..., junctions=...)` joins walls in one of
 three ways.

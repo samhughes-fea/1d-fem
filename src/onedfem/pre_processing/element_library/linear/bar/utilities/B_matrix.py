@@ -7,7 +7,7 @@ Parent element: ``K_e += B.T @ D @ B * w_g * detJ``, ``detJ = L/2``.
 
 import numpy as np
 from typing import Tuple
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -42,6 +42,9 @@ class StrainDisplacementOperator:
 
     element_length: float
     axial: np.ndarray
+    _axial: np.ndarray = field(init=False, repr=False, compare=False)
+    _jacobian: float = field(init=False, repr=False, compare=False)
+    _dξ_dx: float = field(init=False, repr=False, compare=False)
 
     def __post_init__(self):
         if self.element_length <= 0:

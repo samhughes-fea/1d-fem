@@ -80,7 +80,7 @@ def _chord_integral(k: np.ndarray, length: float, n: int = 64) -> np.ndarray:
     """``int_{-l/2}^{l/2} exp(s [k]x) e_x ds`` in the frame at the middle of the arc."""
     x, w = np.polynomial.legendre.leggauss(n)
     s = 0.5 * length * x
-    return 0.5 * length * sum(wi * rotation_exp(si * k)[:, 0] for si, wi in zip(s, w))
+    return np.asarray(0.5 * length * sum(wi * rotation_exp(si * k)[:, 0] for si, wi in zip(s, w)), dtype=np.float64)
 
 
 def _align(a: np.ndarray, b: np.ndarray) -> np.ndarray:

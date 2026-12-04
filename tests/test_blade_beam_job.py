@@ -19,7 +19,8 @@ pytest.importorskip("implicit_geometry_kernel")
 
 from implicit_geometry_kernel import Airfoil, BladeGeometry, Station  # noqa: E402
 
-from onedfem.interfaces.blade.blade_beam_job import blade_beam_job, blade_to_job, job_to_blade  # noqa: E402
+from onedfem.interfaces.blade.blade_beam_job import (  # noqa: E402
+    b_to_job, blade_beam_job, blade_to_job, job_to_b, job_to_blade)
 from anisotropic_section_model.thin_walled import Ply, PlyMaterial, WallLaminate  # noqa: E402
 
 GLASS = PlyMaterial(E1=38.6e9, E2=8.27e9, G12=4.14e9, nu12=0.26, G13=4.14e9, G23=3.063e9, rho=1800.0)
@@ -58,6 +59,20 @@ def test_axes():
     np.testing.assert_array_equal(job_to_blade(blade_to_job(v)), v)
     # right handed: blade x cross y = z maps to job Y cross Z = X
     np.testing.assert_array_equal(np.cross(blade_to_job([1, 0, 0]), blade_to_job([0, 1, 0])), blade_to_job([0, 0, 1]))
+
+
+def test_b_axes():
+    """B is the kernel's Cartesian order with x and y swapped, a reflection: moments change sign."""
+    v = np.array([1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+    np.testing.assert_array_equal(b_to_job(v), [3, 2, 1, -6, -5, -4])
+    np.testing.assert_array_equal(job_to_b(b_to_job(v)), v)
+    swapped = v[[1, 0, 2, 4, 3, 5]] * [1, 1, 1, -1, -1, -1]  # the same vector in the Cartesian order
+    np.testing.assert_array_equal(blade_to_job(swapped), b_to_job(v))
+    # a moment r x F in B is the same physical moment in job axes
+    rng = np.random.default_rng(3)
+    r, f = rng.normal(size=3), rng.normal(size=3)
+    m_job = b_to_job(np.concatenate([f, np.cross(r, f)]))[3:]
+    np.testing.assert_allclose(m_job, np.cross(b_to_job(r), b_to_job(f)), atol=1e-12)
 
 
 def test_straight_loft_matches_a_hand_written_job(tmp_path):
