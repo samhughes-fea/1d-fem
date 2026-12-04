@@ -12,7 +12,7 @@ import pytest
 from onedfem.pre_processing.element_library.shape_function_registry import get_shape_function_operator
 from onedfem.pre_processing.parsing.element_section_parser import parse_element_section_file
 from anisotropic_section_model.section_analysis import SectionAnalysis
-from onedfem.sections import ELEMENT_SIGN, to_element_section, to_engine_section
+from onedfem.sections import ELEMENT_SIGN, from_provider, to_element_section, to_engine_section, to_provider
 from anisotropic_section_model.thin_walled import (
     Ply,
     PlyMaterial,
@@ -86,7 +86,9 @@ def test_offset_strip_axial_bending_coupling_sign():
     pts = {1: (-b / 2, z0 - h / 2), 2: (b / 2, z0 - h / 2), 3: (b / 2, z0 + h / 2), 4: (-b / 2, z0 + h / 2)}
     sa = _tw(pts, [MidlineWall(i, i, i % 4 + 1, 1) for i in range(1, 5)], {1: WallLaminate.isotropic(E, NU, t)}, hoop="free")
     rh = SectionAnalysis.from_thin_walled(sa, section_id=7)
-    assert rh.frame == "engine" and rh.stiffness[0, 1] == pytest.approx(E * 2 * (b + h) * t * z0, rel=1e-10)
+    assert rh.frame == "B" and from_provider(rh).stiffness[0, 1] == pytest.approx(E * 2 * (b + h) * t * z0, rel=1e-10)
+    # in B the box sits at X = z0, which couples N with kappa_Y (= -kappa_y)
+    assert rh.stiffness[2, 4] == pytest.approx(-E * 2 * (b + h) * t * z0, rel=1e-10)
     se = to_element_section(rh)
     assert se.frame == "element" and to_element_section(se) is se
     EA = E * 2 * (b + h) * t
@@ -125,7 +127,8 @@ def test_isotropic_section_analysis_matches_timoshenko_D():
         moment_inertia_y=props["I_y"], moment_inertia_z=props["I_z"], torsion_constant=props["J_t"],
         shear_correction_factor=0.8,
     ).assembly_form()
-    sa = SectionAnalysis.from_isotropic(E=2.1e11, G=8.1e10, kappa=0.8, **props)
+    sa = from_provider(SectionAnalysis.from_isotropic(E=2.1e11, G=8.1e10, kappa=0.8, A=props["A"], I_YY=props["I_y"],
+                                                      I_XX=props["I_z"], J_t=props["J_t"]))
     np.testing.assert_array_equal(sa.stiffness, D)
     assert not sa.is_coupled
 
@@ -134,7 +137,8 @@ def test_thin_walled_isotropic_rectangle_tube_matches_line_formulas():
     b, h, t = 0.4, 0.2, 2e-3
     pts = {1: (-b / 2, -h / 2), 2: (b / 2, -h / 2), 3: (b / 2, h / 2), 4: (-b / 2, h / 2)}
     walls = [MidlineWall(i, i, i % 4 + 1, 1) for i in range(1, 5)]
-    se = SectionAnalysis.from_thin_walled(_tw(pts, walls, {1: WallLaminate.isotropic(E, NU, t)}, hoop="free"))
+    se = from_provider(SectionAnalysis.from_thin_walled(_tw(pts, walls, {1: WallLaminate.isotropic(E, NU, t)},
+                                                            hoop="free")))
     I_y = 2 * b * t * (h / 2) ** 2 + 2 * t * h**3 / 12 + 2 * b * t**3 / 12
     assert se.stiffness[1, 1] == pytest.approx(E * I_y, rel=1e-10)
     assert se.stiffness[0, 0] == pytest.approx(E * 2 * (b + h) * t, rel=1e-12)
@@ -192,7 +196,7 @@ def test_attach_section_analyses(tmp_path):
     per = out["section_analysis_per_element"]
     assert per[1] is None
     assert per[0] is per[2]
-    assert per[0].stiffness[0, 0] == pytest.approx(E * 1.2 * 0.002, rel=1e-6)
+    assert per[0].stiffness[2, 2] == pytest.approx(E * 1.2 * 0.002, rel=1e-6)      # EA, frame B
     _write(tmp_path, "element_section.txt", "[Element_Section]\n[element_id] [section_id]\n5 1\n")
     with pytest.raises(ValueError, match="unknown elements"):
         attach_section_analyses(str(tmp_path), ed)
@@ -236,7 +240,7 @@ def test_base_class_isotropic_section_analysis_and_unsupported_assignment():
         assert not el.has_thin_walled_section
         np.testing.assert_allclose(el.section_analysis.stiffness, el.D_matrix(), rtol=1e-15)
         assert el.section_analysis.mass["m"] == pytest.approx(7850.0 * 1e-3)
-        se = SectionAnalysis.from_isotropic(E=1.0, G=1.0, A=1.0, I_y=1.0, I_z=1.0, J_t=1.0)
+        se = SectionAnalysis.from_isotropic(E=1.0, G=1.0, A=1.0, I_YY=1.0, I_XX=1.0, J_t=1.0)
         se = SectionAnalysis(se.stiffness, se.classical_stiffness, source="thin_walled", section_id=3)
         kw["element_dictionary"] = {**kw["element_dictionary"], "section_analysis_per_element": (se,)}
         if LinearTimoshenkoBeamElement3D.supports_section_analysis:
@@ -249,12 +253,20 @@ def test_base_class_isotropic_section_analysis_and_unsupported_assignment():
 
 
 def test_element_re_signing_is_its_own_inverse_and_keeps_sharing():
-    """``to_engine_section`` undoes ``to_element_section`` field by field, and two elements of
-    one provider section share one re-signed copy."""
+    """``to_engine_section`` undoes the element signs of ``to_element_section`` field by field,
+    ``to_provider`` goes back to B exactly, and two elements of one provider section share one
+    re-signed copy."""
     lam = WallLaminate([Ply(CFRP, 30.0, 1e-3), Ply(CFRP, -10.0, 2e-3)])
     pts = {1: (-0.2, -0.05), 2: (0.2, -0.05), 3: (0.2, 0.15), 4: (-0.2, 0.15)}
     tw = _tw(pts, [MidlineWall(i, i, i % 4 + 1, 1) for i in range(1, 5)], {1: lam}, hoop="restrained")
-    rh = SectionAnalysis.from_thin_walled(tw, gbt_modes=2)
+    b = SectionAnalysis.from_thin_walled(tw, gbt_modes=2)
+    rh = from_provider(b)
+    el = to_element_section(b)
+    assert to_element_section(b) is el
+    for name in ("stiffness", "classical_stiffness", "benscoter_stiffness", "third_order_stiffness",
+                 "third_order_rate", "geometric_terms", "gbt_stiffness", "gbt_mass", "axial_points"):
+        np.testing.assert_array_equal(getattr(to_provider(el), name), getattr(b, name), err_msg=name)
+    assert to_provider(el).mass == b.mass and to_provider(el).shear_centre == b.shear_centre
     el = to_element_section(rh)
     assert to_element_section(rh) is el
     back = to_engine_section(el)

@@ -35,7 +35,9 @@ def test_coupled_section_converges_to_the_exact_frequencies():
     from anisotropic_section_model.section_analysis import SectionAnalysis
 
     an = tm.common.build_analysis(tm.SECTION)
-    M = SectionAnalysis.from_thin_walled(an).mass_matrix()
+    from onedfem.sections import from_provider
+
+    M = from_provider(SectionAnalysis.from_thin_walled(an)).mass_matrix()      # the solver's beam axes
     errors = []
     for n in (6, 12, 24):
         fe = tm._run(f"eigen_exact_{n}", "eigen", table="engine", n_el=n)

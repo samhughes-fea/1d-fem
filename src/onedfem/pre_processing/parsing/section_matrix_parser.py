@@ -118,11 +118,19 @@ def format_section_matrix_file(sections: Dict[int, Tuple[str, np.ndarray, Option
 def section_matrix_analyses(filepath: str) -> Dict[int, object]:
     """``{section_id: SectionAnalysis}`` for every section of ``section_matrix.txt``, built by the
     section provider (``SectionAnalysis.from_matrices``)."""
-    from onedfem.sections import section_import, section_module
+    from onedfem.sections import B_FROM_BEAM, section_import, section_module
 
     SectionAnalysis = section_import("section_analysis", "SectionAnalysis")
+    # displacements [u_X, u_Y, u_Z, th_X, th_Y, th_Z] = [u_z, u_y, u_x, -th_z, -th_y, -th_x]
+    D6 = np.zeros((6, 6))
+    for i, (j, s) in enumerate([(2, 1), (1, 1), (0, 1), (5, -1), (4, -1), (3, -1)]):
+        D6[i, j] = s
     out = {}
     for sid, (frame, K, M) in parse_section_matrix_file(filepath).items():
+        if frame == "engine":   # 1d-fem's beam axes to B: the provider takes B (contract 3)
+            K = B_FROM_BEAM @ K @ B_FROM_BEAM.T
+            M = None if M is None else D6 @ M @ D6.T
+            frame = "beamdyn"
         if frame == "public":   # the swapped order, the provider's public frame before 0.11, to B
             axes = section_module("axes")
             K = axes.from_swapped(K)

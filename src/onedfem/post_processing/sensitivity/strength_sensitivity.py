@@ -10,7 +10,7 @@ the Kreisselmeier-Steinhauser function
 a smooth upper bound of the largest exposure (by at most ``ln(n) / rho``). Its weights
 ``w_i = exp(rho (f_i - f_max)) / sum`` sum to one.
 
-Each exposure is ``f_i = f(S_i F)``: the section provider's stress influence ``S_i`` at a
+Forces and strains here are in the section provider's frame B. Each exposure is ``f_i = f(S_i F)``: the section provider's stress influence ``S_i`` at a
 sampling point of the section times the section forces ``F = D psi`` at the Gauss point,
 ``psi = H U_e`` the element strains. A ply angle or thickness changes ``S_i`` and ``D``
 (the section, at fixed forces: the provider's ``SectionStrength.derivative``) and the
@@ -42,8 +42,10 @@ import numpy as np
 
 
 def _force_operator(el, xi: float, analysis) -> np.ndarray:
-    """``G`` (6, n_dof): right-handed section forces at ``xi`` per element DOF (``F = G U_e``)."""
+    """``G`` (6, n_dof): section forces at ``xi`` per element DOF (``F = G U_e``), in the
+    section provider's frame B (``[F_X, F_Y, N, M_X, M_Y, M_Z]``)."""
     from onedfem.post_processing.solid.element_recovery import element_section_state
+    from onedfem.sections import B_FROM_BEAM
 
     n = len(el.assemble_global_dof_indices())
     G = np.zeros((6, n))
@@ -52,15 +54,15 @@ def _force_operator(el, xi: float, analysis) -> np.ndarray:
         u[k] = 1.0
         F, _ = element_section_state(el, u, xi, analysis)
         G[:, k] = F
-    return G
+    return B_FROM_BEAM @ G
 
 
 @dataclass
 class _Point:
     element: int                       # position in the element list
     check: Any                         # SectionStrength
-    F: np.ndarray                      # analysis-order section forces (6,)
-    psi: np.ndarray                    # section strains (6,)
+    F: np.ndarray                      # B section forces (6,)
+    psi: np.ndarray                    # B section strains (6,)
     wg: np.ndarray                     # (m, 6): sum over criteria of w_ci g_ci
 
 
@@ -76,7 +78,8 @@ class StrengthAdjoint:
 
     def direct(self, param, dD: Callable[[int], Optional[np.ndarray]]) -> float:
         """``sum_i w_i g_i . (dS_i F + S_i dD psi)`` for ``param``; ``dD(element)`` is the
-        right-handed derivative of the element's section stiffness (``None``: unchanged)."""
+        derivative of the element's section stiffness in B (the provider's ``SectionDerivative``;
+        ``None``: unchanged)."""
         total = 0.0
         for p in self.points:
             key = (id(p.check), param)
@@ -97,6 +100,8 @@ def strength_adjoint(response, elements: Sequence, sections: Sequence, checks: D
     ``sections`` are the per-element section analyses (thin-walled or 2D), ``checks`` the
     ``{element_id: SectionStrength}`` of ``section_force_checks.section_strength_checks``.
     """
+    from onedfem.sections import B_FROM_BEAM
+
     GRADIENT_CRITERIA = _gradient_criteria()
     criteria = tuple(GRADIENT_CRITERIA) if response.dof == "exposure" else (response.dof,)
     rho = float(response.rho)
@@ -116,8 +121,8 @@ def strength_adjoint(response, elements: Sequence, sections: Sequence, checks: D
         for xi in gauss_xi[i]:
             G = _force_operator(el, float(xi), an)
             F = G @ U_e
-            psi = an.flexibility @ F
-            _, ex, grad, _ = check.gradients(F, order="analysis", criteria=criteria)
+            psi = B_FROM_BEAM @ an.flexibility @ B_FROM_BEAM.T @ F    # the solver's flexibility is in beam axes
+            _, ex, grad, _ = check.gradients(F, criteria=criteria)
             raw.append((i, check, G, F, psi, ex, grad))
     fmax = max(float(max(ex[c].max() for c in criteria)) for *_, ex, _ in raw)
     Z = sum(float(sum(np.exp(rho * (ex[c] - fmax)).sum() for c in criteria)) for *_, ex, _ in raw)
@@ -135,7 +140,7 @@ def strength_adjoint(response, elements: Sequence, sections: Sequence, checks: D
 def _gradient_criteria():
     from onedfem.sections import section_import
 
-    return section_import("ply_failure", "GRADIENT_CRITERIA")
+    return section_import("ply_failure", "DEFAULT_GRADIENT_CRITERIA")
 
 
 def _check_element(el) -> None:

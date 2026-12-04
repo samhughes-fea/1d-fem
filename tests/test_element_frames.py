@@ -301,14 +301,17 @@ def test_pretwisted_strip_untwists_under_tension(etype):
 
 
 def test_pretwist_coupling_in_the_section():
-    sa = SectionAnalysis.from_isotropic(E=E, G=G, A=1e-4, I_y=2e-8, I_z=8e-9, J_t=1e-9)
-    tw = sa.with_pretwist(2.0)
+    from onedfem.sections import element_pretwist, from_provider
+
+    # in 1d-fem's beam axes; element_pretwist goes through the provider's with_pretwist (frame B)
+    sa = from_provider(SectionAnalysis.from_isotropic(E=E, G=G, A=1e-4, I_YY=2e-8, I_XX=8e-9, J_t=1e-9))
+    tw = element_pretwist(sa, 2.0)
     y, z, wE = sa.axial_points.T
     r2 = y * y + z * z
     assert tw.stiffness[0, 5] == pytest.approx(2.0 * wE @ r2)
     assert tw.stiffness[5, 5] == pytest.approx(sa.stiffness[5, 5] + 4.0 * wE @ (r2 * r2))
     np.testing.assert_allclose(tw.classical_stiffness[3, 0], tw.stiffness[5, 0])
-    assert sa.with_pretwist(0.0) is sa
+    assert element_pretwist(sa, 0.0) is sa
 
 
 # Total and Updated Lagrangian beams subclass the linear beams, but their tangent and internal

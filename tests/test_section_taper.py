@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from anisotropic_section_model.section_analysis import SectionAnalysis
-from onedfem.sections import ELEMENT_SIGN, to_element_section
+from onedfem.sections import B_FROM_BEAM, ELEMENT_SIGN, to_element_section
 from anisotropic_section_model.thin_walled.laminate import WallLaminate
 from anisotropic_section_model.thin_walled.section_analysis import ThinWalledSectionAnalysis
 from anisotropic_section_model.thin_walled.taper import SectionTaper, section_taper
@@ -46,13 +46,18 @@ def test_depth_taper_of_a_box():
     assert abs(tp.shear[0, 0]) < 1e-9 * Iy and abs(tp.shear[0, 1]) < 1e-9 * Iy
 
 
+def _beam_axes(K):
+    """A B 6 x 6 (``SectionTaper.matrix()``) in 1d-fem's beam axes."""
+    return B_FROM_BEAM.T @ K @ B_FROM_BEAM
+
+
 def test_web_shear_follows_resal():
     """gamma_xz = (V_z - M_y h'/h) / GA with the taper coupling added to the section."""
     b, h0, h1, d = 0.3, 0.2, 0.19, 0.1
     h = 0.5 * (h0 + h1)
     beta = (h1 - h0) / d / h
     K = ThinWalledSectionAnalysis(box(b, h), LAM, hoop="free").stiffness
-    Kt = K + section_taper(box(b, h0), box(b, h1), LAM, d).matrix()
+    Kt = K + _beam_axes(section_taper(box(b, h0), box(b, h1), LAM, d).matrix())
     # a cantilever under an upward tip force: hogging M_y (top fibres in compression) with V_z > 0,
     # and the depth falling towards the tip, so the inclined flanges take part of V_z
     F = np.array([0.0, -1.0e3, 0.0, 0.0, 1.0e4, 0.0])          # N, M_y, M_z, V_y, V_z, T
@@ -87,11 +92,11 @@ def test_with_taper_in_element_signs():
     tp = section_taper(box(0.3, 0.2), box(0.3, 0.19), LAM, 0.1)
     assert np.allclose(rh.with_taper(tp).stiffness, rh.stiffness + tp.matrix())
     sa, out = to_element_section(rh), to_element_section(rh.with_taper(tp))
-    assert np.allclose(out.stiffness, sa.stiffness + ELEMENT_SIGN @ tp.matrix() @ ELEMENT_SIGN)
+    assert np.allclose(out.stiffness, sa.stiffness + ELEMENT_SIGN @ _beam_axes(tp.matrix()) @ ELEMENT_SIGN)
     assert np.allclose(out.classical_stiffness, sa.classical_stiffness)
     assert np.allclose(out.benscoter_stiffness[:6, :6], out.stiffness)
     assert rh.with_taper(SectionTaper.zero()) is rh
-    with pytest.raises(ValueError, match="engine frame"):
+    with pytest.raises(ValueError, match="frame B"):
         sa.with_taper(tp)
 
 
