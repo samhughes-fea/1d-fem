@@ -1,7 +1,7 @@
 """IEA 15 MW blade stations as implicit-geometry-kernel sections, and their 1d-fem models.
 
-``iea15/derived/sections/precomp/precomp_sections.json`` in the private reference-blades catalogue (see
-``reference_blades.py``) holds stations of the IEA Wind 15 MW reference blade as PreComp
+``iea15/derived/sections/precomp/precomp_sections.json`` in the private blade data (see
+``private_data.py``) holds stations of the IEA Wind 15 MW published blade as PreComp
 sees them: profile, sector layups, web positions and PreComp's section properties. The
 examples use three of them: root (index 0), maximum chord (6) and 70 % span (20).
 
@@ -32,9 +32,9 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
-from reference_blades import ReferenceBladesUnavailable, reference_blade_file  # noqa: E402,F401
+from private_data import PrivateDataUnavailable, private_data_file  # noqa: E402,F401
 
-DATA_FILE = reference_blade_file("iea15/derived/sections/precomp/precomp_sections.json")
+DATA_FILE = private_data_file("iea15/derived/sections/precomp/precomp_sections.json")
 DATA = json.loads(DATA_FILE.read_text(encoding="utf-8"))
 NU23 = 0.3          # transversely isotropic plies, as laminate-constitutive-model takes them
 TE_CLOSE = 0.015    # trailing-edge gaps below this fraction of the chord are closed

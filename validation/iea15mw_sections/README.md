@@ -1,6 +1,6 @@
 # IEA 15 MW blade-section validation
 
-Validates 1d-fem's two section models on three stations of the IEA Wind 15 MW reference blade: the root (r = 4.0 m), maximum chord (r = 28.2 m) and 70 % span (r = 84.7 m). The models are the thin-walled section (`thin_walled_from_cut`, `hoop="free"`) and the 2D layered `Q8` section (`section_mesh_from_cut`). Each station is checked against three independent models:
+Validates 1d-fem's two section models on three stations of the IEA Wind 15 MW published blade: the root (r = 4.0 m), maximum chord (r = 28.2 m) and 70 % span (r = 84.7 m). The models are the thin-walled section (`thin_walled_from_cut`, `hoop="free"`) and the 2D layered `Q8` section (`section_mesh_from_cut`). Each station is checked against three independent models:
 
 - a shell-fem shell segment;
 - PreComp;
