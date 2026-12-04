@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- **Strip-heave added mass where the plate is.** The labelled `strip_heave` model now takes the plate's mid-chord point (`midchord`) and chord direction (`chord_direction`), both `(X, Y)` section components in the blade frame B, and `chord` may vary by element: `added_mass_per_element(settings, n_elements)` reads `chord` as one value or `(n_elem,)` and the other two as one pair or `(n_elem, 2)`, and eigen, transient and harmonic jobs use it. The added mass acts on the heave of the mid-chord point normal to the chord, `h = n . u + (r x n) . theta`, so a plate off the beam axis along its chord couples heave and torsion. Without the new keys the model is unchanged (one chord, on the axis, along `heave_local_axis`). `[AddedMass]` reads `midchord` and `chord_direction` as two numbers; `added_mass_gauss.csv` gains the columns `chord`, `midchord_X`, `midchord_Y` and the global offset `r_x`, `r_y`, `r_z`. The plate's own rotary added inertia about its mid-chord is not in the model. `tests/test_added_mass.py` checks the torsion and coupling terms against `m_a L e^2` and `m_a L e`, the plate normal, and the per-element sums.
+
 ### Changed
 
 - **Licence metadata.** `pyproject.toml` names the licence in the PEP 639 form, `license = "MIT"` with `license-files = ["LICENSE"]`, as the guidelines' documentation standard asks; the `License ::` classifier is gone and the build needs `setuptools>=77`. The licence itself is unchanged (MIT). (#128)

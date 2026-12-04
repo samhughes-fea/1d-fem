@@ -169,6 +169,8 @@ def _get_defaults():
             "rho_fluid": None,          # kg/m^3; not defaulted to seawater
             "chord": None,              # m; plate chord in the Newman/Theodorsen formula
             "heave_local_axis": "z",    # local y or z (section-normal heave)
+            "midchord": None,           # (X, Y) m in B from the beam axis; None is (0, 0)
+            "chord_direction": None,    # (X, Y) in B, leading to trailing edge; heave is its normal
         },
     }
 
@@ -729,6 +731,11 @@ def parse_simulation_settings(file_path):
                         am[key] = _convert_value(value, float)
                     elif key == "heave_local_axis":
                         am[key] = str(value).strip().lower()
+                    elif key in ("midchord", "chord_direction"):
+                        pair = [float(t) for t in re.split(r"[,\s]+", value.strip()) if t]
+                        if len(pair) != 2:
+                            raise ValueError(f"[AddedMass] {key} takes two numbers (X, Y); got {value!r}")
+                        am[key] = tuple(pair)
                     else:
                         raise ValueError(f"[AddedMass] unknown key {key!r}")
 
