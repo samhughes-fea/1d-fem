@@ -14,12 +14,19 @@ Format::
     compliance - - -
     frequency - - 1
     buckling - - 1
+    strength - tsai_wu 50
+    strength 3 exposure 100
 
 - ``ply`` counts from 1 at the bottom of the laminate (as ``[ply]`` in ``laminate.txt``);
   ``kind`` is ``angle`` (derivative per degree) or ``thickness`` (per metre).
 - Responses: ``displacement`` (a nodal DOF ``UX`` ... ``RZ`` or ``Qk``) and ``compliance``
   (``F^T U``) in static jobs; ``frequency`` (mode number from 1, in Hz) in eigen jobs;
   ``buckling`` (the load factor of buckling mode number from 1) in linear buckling jobs.
+- ``strength`` (static jobs with ``ply_strength.txt``): a KS aggregate
+  ``f_max + ln(sum exp(rho (f_i - f_max))) / rho`` of the ply exposures at the Gauss points of
+  one element (its id) or of every element (``-``), for one smooth criterion (``tsai_wu``,
+  ``max_stress``) or both (``exposure``), with aggregation parameter ``rho`` (last column; it
+  overestimates the largest exposure by at most ``ln(n) / rho``).
 
 Public API
 ----------
@@ -35,7 +42,9 @@ from typing import List, Optional, Sequence, Tuple
 from onedfem.sections import section_import
 
 LAYUP_SENSITIVITY_FILE = "layup_sensitivity.txt"
-RESPONSE_TYPES = ("displacement", "compliance", "frequency", "buckling")
+RESPONSE_TYPES = ("displacement", "compliance", "frequency", "buckling", "strength")
+#: criteria a ``strength`` response aggregates: one of the section provider's gradient criteria, or both
+STRENGTH_CRITERIA = ("exposure", "tsai_wu", "max_stress")
 
 
 @dataclass(frozen=True)
@@ -46,6 +55,9 @@ class Response:
     node_id: Optional[int] = None
     dof: Optional[str] = None
     mode: Optional[int] = None
+    #: ``strength`` only: the KS aggregation parameter (``node_id`` is the element id or ``None``
+    #: for all, ``dof`` the criterion)
+    rho: Optional[float] = None
 
     def __post_init__(self) -> None:
         if self.type not in RESPONSE_TYPES:
@@ -54,6 +66,11 @@ class Response:
             raise ValueError("a displacement response needs a node_id and a dof")
         if self.type in ("frequency", "buckling") and (self.mode is None or self.mode < 1):
             raise ValueError(f"a {self.type} response needs a mode number from 1")
+        if self.type == "strength":
+            if self.dof not in STRENGTH_CRITERIA:
+                raise ValueError(f"a strength response aggregates one of {STRENGTH_CRITERIA}, got {self.dof!r}")
+            if self.rho is None or not self.rho > 0:
+                raise ValueError("a strength response needs a positive KS parameter rho")
 
     @property
     def label(self) -> str:
@@ -63,6 +80,9 @@ class Response:
             return f"f{self.mode}"
         if self.type == "buckling":
             return f"lambda{self.mode}"
+        if self.type == "strength":
+            where = "" if self.node_id is None else f"@e{self.node_id}"
+            return f"KS{self.rho:g}.{self.dof}{where}"
         return "compliance"
 
 
@@ -102,6 +122,9 @@ def parse_layup_sensitivity_file(path: str) -> Tuple[List[LayupParameter], List[
         elif block == "r":
             if len(tok) != 4:
                 raise ValueError(f"{path}: a response row is [type] [node_id] [dof] [mode], got {ln!r}")
+            if tok[0].lower() == "strength":
+                responses.append(Response("strength", _opt(tok[1], int), tok[2].lower(), rho=float(tok[3])))
+                continue
             responses.append(Response(tok[0].lower(), _opt(tok[1], int), _opt(tok[2], str.upper), _opt(tok[3], int)))
         else:
             raise ValueError(f"{path}: rows must follow [Layup_Parameter] or [Response]")
@@ -115,5 +138,6 @@ def format_layup_sensitivity_file(params: Sequence[LayupParameter], responses: S
     out += ["[Response]", "[type] [node_id] [dof] [mode]"]
     for r in responses:
         f = lambda v: "-" if v is None else str(v)  # noqa: E731
-        out.append(f"{r.type} {f(r.node_id)} {f(r.dof)} {f(r.mode)}")
+        last = f"{r.rho:g}" if r.type == "strength" else f(r.mode)
+        out.append(f"{r.type} {f(r.node_id)} {f(r.dof)} {last}")
     return "\n".join(out) + "\n"
