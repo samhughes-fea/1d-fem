@@ -7,16 +7,26 @@ per element cut at its mid-span, the root clamp and any nodal loads.
 
 Axes
 ----
-The geometry's blade frame has ``z`` along the span, ``x`` along the chord (towards the
-trailing edge) and ``y`` through the thickness (suction side positive). The job's
-global axes are a cyclic relabelling, which keeps them right handed::
+The suite exchanges vectors in the geometry kernel's blade frame B (implicit-geometry-kernel
+R1): ``X_B`` flapwise towards the suction side, ``Y_B`` edgewise towards the trailing
+edge, ``Z_B`` root to tip, right-handed. ``b_to_job`` and ``job_to_b`` convert loads and
+results between B and the job's axes; use them at this interface.
+
+The geometry's cuts and meshes are in the kernel's Cartesian order, ``z`` along the
+span, ``x`` along the chord (towards the trailing edge) and ``y`` through the thickness
+(suction side positive): B with its first two axes swapped, a reflection of it (kernel
+R1.27 to R1.29). The job's global axes are a cyclic relabelling of that order, which keeps
+them right handed::
 
     X = z (span),   Y = x (chord),   Z = y (flap)
 
 so a straight blade lies along global ``X`` and its elements' own axes (``x`` along
 the beam, ``y`` = ``Z cross x``, ``z`` up; ``element_frame.straight_frame``) are the
-section axes ``(y_s, z_s) = (x, y)`` the section builders use. ``blade_to_job`` maps
-blade-frame vectors to job axes.
+section axes ``(y_s, z_s) = (x, y)`` the section builders use. ``blade_to_job`` and
+``job_to_blade`` map vectors in that Cartesian order. From B the job axes are a
+reflection, so moments and rotations (pseudo-vectors) change sign on the way::
+
+    job (X, Y, Z) = (Z_B, Y_B, X_B),   job (M_X, M_Y, M_Z) = -(M_Z, M_Y, M_X)_B
 
 Reference axis
 --------------
@@ -76,7 +86,8 @@ from typing import Dict, Mapping, Optional, Sequence
 import numpy as np
 from onedfem.sections import section_import
 
-__all__ = ["BladeBeamJob", "blade_beam_job", "blade_to_job", "job_to_blade", "NONLINEAR_SETTINGS"]
+__all__ = ["BladeBeamJob", "blade_beam_job", "b_to_job", "job_to_b", "blade_to_job", "job_to_blade",
+           "NONLINEAR_SETTINGS"]
 
 STANDARD_DOFS = ("UX", "UY", "UZ", "RX", "RY", "RZ")
 
@@ -96,8 +107,27 @@ NONLINEAR_SETTINGS = ("[Simulation]\n[Type]\nstatic_nonlinear\n\n[Newton]\ntoler
                       "[Nonlinear]\nnum_increments = 10\nline_search = false\n")
 
 
+def b_to_job(v: Sequence[float]) -> np.ndarray:
+    """Components in the kernel's blade frame B ``(X_B, Y_B, Z_B)`` (or a force-moment, or
+    displacement-rotation, 6-vector) in job axes ``(X, Y, Z)``. Moments and rotations
+    change sign: the job axes are a reflection of B."""
+    v = np.asarray(v, dtype=np.float64)
+    if v.shape == (3,):
+        return v[[2, 1, 0]]
+    if v.shape == (6,):
+        return np.concatenate([v[[2, 1, 0]], -v[[5, 4, 3]]])
+    raise ValueError("expected 3 or 6 components")
+
+
+def job_to_b(v: Sequence[float]) -> np.ndarray:
+    """Job-axis ``(X, Y, Z)`` components (or a 6-vector) in the kernel's blade frame B; the
+    inverse of ``b_to_job`` (the same map)."""
+    return b_to_job(v)
+
+
 def blade_to_job(v: Sequence[float]) -> np.ndarray:
-    """Blade-frame ``(x, y, z)`` components (or a force-moment 6-vector) in job axes ``(X, Y, Z)``."""
+    """Kernel Cartesian ``(x, y, z)`` components (or a force-moment 6-vector) in job axes
+    ``(X, Y, Z)``. For loads in the suite's frame B use ``b_to_job``."""
     v = np.asarray(v, dtype=np.float64)
     if v.shape == (3,):
         return v[[2, 0, 1]]
@@ -107,7 +137,8 @@ def blade_to_job(v: Sequence[float]) -> np.ndarray:
 
 
 def job_to_blade(v: Sequence[float]) -> np.ndarray:
-    """Job-axis ``(X, Y, Z)`` components (or a 6-vector) in the blade frame ``(x, y, z)``."""
+    """Job-axis ``(X, Y, Z)`` components (or a 6-vector) in the kernel's Cartesian order
+    ``(x, y, z)``. For results in the suite's frame B use ``job_to_b``."""
     v = np.asarray(v, dtype=np.float64)
     if v.shape == (3,):
         return v[[1, 2, 0]]
@@ -243,7 +274,7 @@ def blade_beam_job(
         ``rows_per_ply``).
     loads : mapping z -> 6 floats, optional
         Nodal loads ``[F_X, F_Y, F_Z, M_X, M_Y, M_Z]`` in job axes at nodes ``z``
-        (``blade_to_job`` turns blade-frame loads).
+        (``b_to_job`` turns loads in the kernel's blade frame B).
     line_loads : mapping z -> 6 floats, optional
         Distributed loads per length of the axis, ``[q_X, q_Y, q_Z, m_X, m_Y, m_Z]`` in job
         axes, sampled at span positions ``z`` (linear between them; the samples must cover

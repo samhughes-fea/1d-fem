@@ -11,7 +11,7 @@ See `FORMULATION_DOCSTRING_STANDARDS.md`.
 
 import numpy as np
 from typing import Tuple
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 @dataclass(frozen=True)
 class ShapeFunctionOperator:
@@ -104,6 +104,8 @@ class ShapeFunctionOperator:
     """
 
     element_length: float
+    _dξ_dx: float = field(init=False, repr=False, compare=False)
+    _d2ξ_dx2: float = field(init=False, repr=False, compare=False)
 
     def __post_init__(self):
         """Precompute and validate coordinate transformation factors."""

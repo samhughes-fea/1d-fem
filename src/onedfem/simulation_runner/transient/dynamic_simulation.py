@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import logging
 import os
-import warnings
 from typing import Any, Callable
 
 import numpy as np
@@ -27,7 +26,7 @@ from onedfem.processing.transient.operations import (
     ModifyTransientGlobalSystem,
 )
 from onedfem.processing.transient.transient_forcing import build_transient_force_func
-from onedfem.processing.dynamic.assembly import assemble_global_force_vector
+from onedfem.processing.transient.assembly import assemble_global_force_vector
 from onedfem.processing.static.diagnostics.runtime_monitor_telemetry import RuntimeMonitorTelemetry
 from onedfem.pre_processing.element_library.dof_layout import mesh_dof_per_node
 from onedfem.pre_processing.parsing.simulation_settings_resolution import effective_transient_config
@@ -564,12 +563,12 @@ class TransientSimulationRunner:
             total_dof = self._total_dof()
             monitor = RuntimeMonitorTelemetry(job_results_dir=self.diagnostics_dir)
 
-            with monitor.stage("AssembleDynamicGlobalSystem"):
+            with monitor.stage("AssembleTransientGlobalSystem"):
                 K_global, M_global, C_global, _ = self.assemble_dynamic_global_system(total_dof)
 
             C_global = self.apply_rayleigh_damping_if_needed(K_global, M_global, C_global, dyn_config)
 
-            with monitor.stage("ModifyDynamicGlobalSystem"):
+            with monitor.stage("ModifyTransientGlobalSystem"):
                 K_mod, M_mod, C_mod, _bc_dyn = self.modify_dynamic_global_system(
                     K_global, M_global, C_global
                 )
@@ -610,15 +609,3 @@ class TransientSimulationRunner:
         except Exception as exc:
             logger.exception("Dynamic simulation failed")
             raise RuntimeError("Dynamic simulation aborted") from exc
-
-
-class DynamicSimulationRunner(TransientSimulationRunner):
-    """Deprecated alias for :class:`TransientSimulationRunner`."""
-
-    def __init__(self, *args, **kwargs):
-        warnings.warn(
-            "DynamicSimulationRunner is deprecated; use TransientSimulationRunner.",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        super().__init__(*args, **kwargs)

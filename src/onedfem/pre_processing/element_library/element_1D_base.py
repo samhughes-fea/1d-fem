@@ -6,6 +6,7 @@ from typing import Optional, Dict, Any
 from abc import ABC, abstractmethod
 import os
 from onedfem.pre_processing.element_library.base_logger_operator import BaseLoggerOperator
+from onedfem.pre_processing.element_library.gauss_point_data import ElementObject, ForceObject
 from onedfem.pre_processing.element_library.section_curvature import with_curvature
 from onedfem.pre_processing.parsing.precurvature_parser import element_reference_strain_voigt
 from onedfem.sections import element_pretwist, to_element_section
@@ -58,6 +59,8 @@ class Element1DBase(ABC):
     bending_interpolation: str = "linear"
     #: The type carries a warping amplitude (the ``[warping]`` column of ``element.txt``).
     restrained_warping: bool = False
+    #: Set by ``framed_element.setup_frame``: the element is rotated or curved.
+    _frame_on: bool = False
     #: The type carries cross-section (GBT) mode amplitudes (``[modes]`` in ``element_section.txt``).
     cross_section_modes: bool = False
     #: The geometrically nonlinear type that prestressed vibration swaps this type for. Read
@@ -184,6 +187,14 @@ class Element1DBase(ABC):
 
         # Reference strain ``E_0`` (6,) from optional ``precurvature_per_element``; Voigt order ``FORMULATION_DOCSTRING_STANDARDS``.
         self._E_0_voigt = element_reference_strain_voigt(element_dictionary, element_id)
+        if np.any(self._E_0_voigt != 0.0) and not getattr(type(self), "supports_element_frame", False):
+            from onedfem.pre_processing.element_library.element_factory import ElementFactory
+
+            raise ValueError(
+                f"Element {element_id} ({type(self).__name__}): precurvature.txt gives an element "
+                "curved or twisted geometry, which only the types with supports_element_frame take: "
+                f"{', '.join(ElementFactory.types_with('supports_element_frame'))}. "
+                "Use one of them, or mesh the curved axis as a chain of straight elements.")
 
         # Element frame: rotated (off the global x axis, [twist]) or curved (precurvature.txt)
         from onedfem.pre_processing.element_library.framed_element import setup_frame
@@ -366,13 +377,13 @@ class Element1DBase(ABC):
     # Finite element kernels, replaced by subclass
 
     @abstractmethod
-    def element_stiffness_matrix(self) -> np.ndarray:
-        """Return local stiffness matrix."""
+    def element_stiffness_matrix(self) -> ElementObject:
+        """Return the local stiffness matrix (``K_e``) with its Gauss point data."""
         raise NotImplementedError
 
     @abstractmethod
-    def element_force_vector(self) -> np.ndarray:
-        """Return local equivalent nodal force vector."""
+    def element_force_vector(self) -> ForceObject:
+        """Return the local equivalent nodal force vector (``F_e``) with its Gauss point data."""
         raise NotImplementedError
 
     def element_mass_matrix(self):

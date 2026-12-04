@@ -22,7 +22,7 @@ dependencies = [
     # come from it. Neither is on PyPI yet, so both come from GitHub.
     "laminate-constitutive-model @ git+https://github.com/samhughes-fea/laminate-constitutive-model@v0.4.0",
     # section contract 2.2 (ASM 0.9.0: MidlineGeometry names; includes 0.8.x and the 0.6.1 shear-centre coupling)
-    "anisotropic-section-model @ git+https://github.com/samhughes-fea/anisotropic-section-model@72b51999036a06702935340f8f00e6a6b3a98c29",
+    "anisotropic-section-model @ git+https://github.com/samhughes-fea/anisotropic-section-model@v0.10.0",
 ]
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -76,8 +76,8 @@ select = ["E9", "F"]
 # Typing levels: https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/typing.md
 # This repository: level 1 (annotated functions) with a baseline of modules that
 # do not pass yet; a module leaves the baseline once it passes.
-# Next 1: Empty the baseline, starting with the element operators in
-#   `pre_processing.element_library` (20 modules, one pattern).
+# Next 1: Empty the baseline. `pre_processing.element_library` is out of it; next the
+#   `processing` modules (mixin selves, Optional checks) and the visualisers.
 # Next 2: Then `pre_processing` and `processing` to level 2.
 # 3.12, not 3.11: NumPy 2.5's stubs reject ndarray.min() with no arguments under 3.11.
 python_version = "3.12"
@@ -139,26 +139,6 @@ module = [
     "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.total_strain_energy.total_strain_energy_visualisation",
     "onedfem.post_processing.sensitivity.layup_sensitivity",
     "onedfem.post_processing.thin_walled.element_recovery",
-    "onedfem.pre_processing.element_library.base_logger_operator",
-    "onedfem.pre_processing.element_library.element_1D_base",
-    "onedfem.pre_processing.element_library.element_frame",
-    "onedfem.pre_processing.element_library.framed_element",
-    "onedfem.pre_processing.element_library.linear.bar.utilities.B_matrix",
-    "onedfem.pre_processing.element_library.linear.bar.utilities.shape_functions",
-    "onedfem.pre_processing.element_library.linear.beam.fosdt.benscoter.utilities.B_matrix",
-    "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.B_matrix",
-    "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.B_matrix",
-    "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.shape_functions",
-    "onedfem.pre_processing.element_library.linear.beam.second_order",
-    "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.linear_euler_bernoulli_3D",
-    "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.B_matrix",
-    "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.shape_functions",
-    "onedfem.pre_processing.element_library.linear.truss.utilities.B_matrix",
-    "onedfem.pre_processing.element_library.linear.truss.utilities.shape_functions",
-    "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities.current_chord",
-    "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_3D",
-    "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section",
-    "onedfem.pre_processing.element_library.utilities",
     "onedfem.pre_processing.mesh_library.benchmark_generation",
     "onedfem.pre_processing.mesh_library.job_generation",
     "onedfem.pre_processing.mesh_library.reduced_blade_beam",
@@ -168,7 +148,7 @@ module = [
     "onedfem.pre_processing.parsing.wall_load_parser",
     "onedfem.pre_processing.section_job",
     "onedfem.processing.common.nonlinear_equilibrium",
-    "onedfem.processing.dynamic.assembly",
+    "onedfem.processing.transient.assembly",
     "onedfem.processing.eigen.rotating_frame",
     "onedfem.processing.eigen.smallest_generalized_eigenpairs",
     "onedfem.processing.harmonic.frequency_response",
