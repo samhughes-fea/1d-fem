@@ -92,10 +92,10 @@ The figure is one corner of the box (2 mm walls, one element row through each wa
   against rotation, and the outer corner square is missing material. Every distortional
   mode turns the corners (that is how the walls bend round the section), so every one is
   too stiff: on this box no tied 2D mode is below 124 Hz. The CalculiX model extruded from
-  the tied mesh carries the same pinned nodes along the span and is too stiff too (90.8 Hz),
-  but less, because its torsion-distortion mode is partly carried by the walls' own
-  bending along the span, which the ties do not touch. GBT uses the in-plane modes as fixed
-  shapes along the whole span, so the corner stiffening goes into all of its distortion.
+  the tied mesh carries the same pinned nodes along the span and is too stiff as well
+  (90.8 Hz against 76.9 Hz mitred). Why 2D GBT suffers more (123.7 Hz) was not separated
+  here; a likely part is that GBT holds each in-plane mode's shape fixed along the span, so
+  it cannot relieve the stiff corner the way the 3D model's free displacement field can.
 
 At a T-junction away from a wall end the whole end edge lies inside the through wall's
 strip, so the tie is exact there; `"auto"` mitres where it can and ties only the junctions it
