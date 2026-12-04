@@ -1,7 +1,7 @@
 # processing/eigen/added_mass.py
 """Assemble the labelled strip-heave added-mass matrix onto global DOFs.
 
-The structural mass is unchanged unless ``added_mass_from_settings`` returns a
+The structural mass is unchanged unless ``added_mass_per_element`` returns a
 model. ``M_total = M + M_a``. This is not a measured frequency in water.
 
 Public API
@@ -12,7 +12,7 @@ assemble_added_mass, add_labelled_added_mass, write_added_mass_gauss.
 from __future__ import annotations
 
 import os
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
 import numpy.typing as npt
@@ -21,7 +21,7 @@ import scipy.sparse as sp
 from onedfem.pre_processing.element_library.added_mass import (
     AddedMass,
     AddedMassObject,
-    added_mass_from_settings,
+    added_mass_per_element,
     element_added_mass,
 )
 
@@ -52,15 +52,22 @@ def assemble_added_mass(
     elements: Sequence,
     coordinates: npt.ArrayLike,
     connectivity: Sequence,
-    model: AddedMass,
+    model: Union[AddedMass, Sequence[AddedMass]],
     total_dof: int,
 ) -> Tuple[sp.csr_matrix, List[AddedMassObject]]:
-    """Global ``M_a`` (sparse) and the per-element added-mass objects."""
+    """Global ``M_a`` (sparse) and the per-element added-mass objects.
+
+    ``model`` is one ``AddedMass`` for every element or one per element.
+    """
     xyz = np.asarray(coordinates, dtype=np.float64)
+    elements = list(elements)
+    models = [model] * len(elements) if isinstance(model, AddedMass) else list(model)
+    if len(models) != len(elements):
+        raise ValueError(f"need one AddedMass per element: {len(models)} for {len(elements)} elements")
     rows, cols, data = [], [], []
     objs: List[AddedMassObject] = []
-    for elem, dofs, (n0, n1) in zip(elements, _dof_maps(elements), connectivity):
-        o = element_added_mass(elem, xyz[int(n0)], xyz[int(n1)], model, n_dof=dofs.size)
+    for elem, dofs, (n0, n1), m in zip(elements, _dof_maps(elements), connectivity, models):
+        o = element_added_mass(elem, xyz[int(n0)], xyz[int(n1)], m, n_dof=dofs.size)
         objs.append(o)
         r, c = np.meshgrid(dofs, dofs, indexing="ij")
         rows.append(r.ravel())
@@ -85,14 +92,25 @@ def write_added_mass_gauss(objs: Sequence[AddedMassObject], out_dir: str) -> str
             handle.write(f"formula = {model.formula}\n")
             handle.write(f"source = {model.source}\n")
             handle.write(f"rho_fluid = {model.rho_fluid}\n")
-            handle.write(f"chord = {model.chord}\n")
-            handle.write(f"heave_local_axis = {model.heave_local_axis}\n")
+            if all(o.model == model for o in objs):
+                handle.write(f"chord = {model.chord}\n")
+                handle.write(f"midchord = {model.midchord[0]}, {model.midchord[1]}\n")
+            else:
+                handle.write("chord = per element (added_mass_gauss.csv)\n")
+                handle.write("midchord = per element (added_mass_gauss.csv)\n")
+            if model.chord_direction is None:
+                handle.write(f"heave_local_axis = {model.heave_local_axis}\n")
+            else:
+                handle.write("heave = plate normal from chord_direction (B section components)\n")
             handle.write(
                 "note = labelled potential-flow model; not a measured frequency in water\n"
             )
     path = os.path.join(out_dir, "added_mass_gauss.csv")
     with open(path, "w", encoding="utf-8") as handle:
-        handle.write("element_id,xi,weight,jacobian,mass_per_length,e_x,e_y,e_z\n")
+        handle.write(
+            "element_id,xi,weight,jacobian,mass_per_length,e_x,e_y,e_z,"
+            "chord,midchord_X,midchord_Y,r_x,r_y,r_z\n"
+        )
         for obj in objs:
             for g in obj.gauss_data:
                 handle.write(
@@ -105,6 +123,9 @@ def write_added_mass_gauss(objs: Sequence[AddedMassObject], out_dir: str) -> str
                             g.jacobian,
                             g.mass_per_length,
                             *g.direction,
+                            obj.model.chord,
+                            *obj.model.midchord,
+                            *g.offset,
                         )
                     )
                     + "\n"
@@ -124,10 +145,12 @@ def add_labelled_added_mass(
 ) -> Tuple[sp.csr_matrix, Optional[List[AddedMassObject]]]:
     """Add strip-heave ``M_a`` when the labelled model is on; otherwise return ``M``.
 
-    When on and ``results_dir`` is set, writes ``added_mass/added_mass_gauss.csv``
+    ``chord``, ``midchord`` and ``chord_direction`` may be given per element
+    (``added_mass_per_element``). When on and ``results_dir`` is set, writes ``added_mass/added_mass_gauss.csv``
     under that directory.
     """
-    model = added_mass_from_settings(simulation_settings)
+    elements = list(elements)
+    model = added_mass_per_element(simulation_settings, len(elements))
     M_csr = sp.csr_matrix(M)
     if model is None:
         return M_csr, None

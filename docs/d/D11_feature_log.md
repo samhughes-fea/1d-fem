@@ -21,5 +21,6 @@ the pull request where the changelog records one.
 | FD-012 | Layup sensitivities of the section-force checks | [R21](../r/R21_layup_sensitivity.md) | – | – | 0.6.0 |
 | FD-013 | Strength responses (KS aggregate of ply exposures) in `layup_sensitivity.txt`, with adjoint derivatives | [R21](../r/R21_layup_sensitivity.md) | – | – | 0.6.0 |
 | FD-014 | Documentation site: the U, R, V and D manuals and the generated API reference | – | – | #121 | Unreleased |
+| FD-015 | Strip-heave added mass per element at the plate's mid-chord, normal to its chord (B section components) | – | – | – | Unreleased |
 
 Earlier features, in 0.1.0 and 0.2.0, are in the [changelog](../CHANGELOG.md).

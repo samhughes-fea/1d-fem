@@ -18,6 +18,7 @@ from onedfem.pre_processing.element_library.added_mass import (
     STRIP_HEAVE_SOURCE,
     AddedMass,
     added_mass_from_settings,
+    added_mass_per_element,
     element_added_mass,
     strip_heave_added_mass_per_length,
 )
@@ -262,3 +263,133 @@ def test_eigen_job_added_mass_block_attaches_and_default_job_is_unchanged(tmp_pa
     assert np.any(f1[:n] < f0[:n] - 1e-9)
     assert (res_labelled / "primary_results" / "added_mass" / "added_mass_model.txt").is_file()
     assert not (res_default / "primary_results" / "added_mass").exists()
+
+
+def _rigid(n_dof: int, translation=(0.0, 0.0, 0.0), rotation=(0.0, 0.0, 0.0)) -> np.ndarray:
+    """A rigid translation and small rotation about the beam axis line (both nodes on it)."""
+    u = np.zeros(n_dof)
+    for base in (0, 6):
+        u[base:base + 3] = translation
+        u[base + 3:base + 6] = rotation
+    return u
+
+
+def test_midchord_off_the_axis_couples_heave_and_torsion():
+    """A torsion ``theta`` heaves a mid-chord point ``e`` along the chord by ``e theta``."""
+    built = _cantilever(n_elem=2, L=2.0)
+    try:
+        elem = built["elements"][0]
+        p0, p1 = built["coordinates"][0], built["coordinates"][1]
+        L_e = float(np.linalg.norm(p1 - p0))
+        e = 0.15
+        # Chord along Y_B (edgewise), so the heave is along X_B (local z); the plate sits
+        # e towards the trailing edge.
+        model = AddedMass(rho_fluid=1025.0, chord=0.6, midchord=(0.0, e), chord_direction=(0.0, 1.0))
+        obj = element_added_mass(elem, p0, p1, model)
+        n = obj.M_a.shape[0]
+        twist = _rigid(n, rotation=(1.0, 0.0, 0.0))
+        heave = _rigid(n, translation=(0.0, 0.0, 1.0))
+        ma_L = model.mass_per_length * L_e
+        assert twist @ obj.M_a @ twist == pytest.approx(ma_L * e**2, rel=1e-12)
+        assert heave @ obj.M_a @ heave == pytest.approx(ma_L, rel=1e-12)
+        # theta_x x r with r = e y_local gives +e on z: heave and torsion in phase.
+        assert heave @ obj.M_a @ twist == pytest.approx(ma_L * e, rel=1e-12)
+        # The same plate on the axis carries no torsion.
+        on_axis = element_added_mass(elem, p0, p1, AddedMass(1025.0, 0.6, chord_direction=(0.0, 1.0)))
+        assert abs(twist @ on_axis.M_a @ twist) < 1e-12 * ma_L
+        np.testing.assert_allclose(obj.gauss_data[0].offset, [0.0, e, 0.0], atol=1e-15)
+    finally:
+        shutil.rmtree(built["temp"], ignore_errors=True)
+
+
+def test_offset_along_the_heave_direction_does_not_couple_torsion():
+    built = _cantilever(n_elem=2, L=2.0)
+    try:
+        elem = built["elements"][0]
+        p0, p1 = built["coordinates"][0], built["coordinates"][1]
+        model = AddedMass(1025.0, 0.6, midchord=(0.2, 0.0), chord_direction=(0.0, 1.0))
+        obj = element_added_mass(elem, p0, p1, model)
+        twist = _rigid(obj.M_a.shape[0], rotation=(1.0, 0.0, 0.0))
+        assert abs(twist @ obj.M_a @ twist) < 1e-12 * model.mass_per_length
+    finally:
+        shutil.rmtree(built["temp"], ignore_errors=True)
+
+
+def test_chord_direction_turns_the_heave_to_the_plate_normal():
+    """A chord at angle ``a`` from Y_B heaves along its normal: no added mass along the chord."""
+    built = _cantilever(n_elem=2, L=2.0)
+    try:
+        elem = built["elements"][0]
+        p0, p1 = built["coordinates"][0], built["coordinates"][1]
+        L_e = float(np.linalg.norm(p1 - p0))
+        a = np.radians(20.0)
+        t_B = (np.sin(a), np.cos(a))                     # (X, Y) in B
+        model = AddedMass(1025.0, 0.5, chord_direction=t_B)
+        obj = element_added_mass(elem, p0, p1, model)
+        n = obj.M_a.shape[0]
+        # B (X, Y) is local (z, y) on a beam along global x.
+        along = _rigid(n, translation=(0.0, t_B[1], t_B[0]))
+        normal = _rigid(n, translation=(0.0, -t_B[0], t_B[1]))
+        ma_L = model.mass_per_length * L_e
+        assert abs(along @ obj.M_a @ along) < 1e-12 * ma_L
+        assert normal @ obj.M_a @ normal == pytest.approx(ma_L, rel=1e-12)
+        # The default chord along Y_B is today's heave_local_axis = "z".
+        default = element_added_mass(elem, p0, p1, AddedMass(1025.0, 0.5))
+        along_y = element_added_mass(elem, p0, p1, AddedMass(1025.0, 0.5, chord_direction=(0.0, 2.0)))
+        np.testing.assert_allclose(along_y.M_a, default.M_a, rtol=0.0, atol=1e-12 * ma_L)
+    finally:
+        shutil.rmtree(built["temp"], ignore_errors=True)
+
+
+def test_per_element_chord_and_midchord_assemble_element_by_element():
+    built = _cantilever(n_elem=4, L=2.0)
+    try:
+        ndof = built["n_nodes"] * 6
+        chord = np.array([0.8, 0.6, 0.4, 0.2])
+        mid = np.column_stack([np.zeros(4), [0.1, 0.05, 0.0, -0.05]])
+        settings = {"added_mass": {"model": "strip_heave", "rho_fluid": 1025.0, "chord": chord,
+                                   "midchord": mid, "chord_direction": (0.0, 1.0)}}
+        models = added_mass_per_element(settings, 4)
+        assert [m.chord for m in models] == pytest.approx(chord.tolist())
+        M_out, objs = add_labelled_added_mass(
+            sp.csr_matrix((ndof, ndof)), elements=built["elements"],
+            coordinates=built["coordinates"], connectivity=built["connectivity"],
+            simulation_settings=settings, total_dof=ndof,
+            results_dir=os.path.join(built["temp"], "primary_results"))
+        dx = built["L"] / 4
+        heave = np.zeros(ndof)
+        heave[2::6] = 1.0
+        expected = sum(strip_heave_added_mass_per_length(1025.0, c) * dx for c in chord)
+        assert heave @ M_out @ heave == pytest.approx(expected, rel=1e-12)
+        twist = np.zeros(ndof)
+        twist[3::6] = 1.0
+        expected_t = sum(strip_heave_added_mass_per_length(1025.0, c) * dx * e**2
+                         for c, e in zip(chord, mid[:, 1]))
+        assert twist @ M_out @ twist == pytest.approx(expected_t, rel=1e-12)
+        csv = os.path.join(built["temp"], "primary_results", "added_mass", "added_mass_gauss.csv")
+        header = open(csv, encoding="utf-8").readline().strip().split(",")
+        assert header[-6:] == ["chord", "midchord_X", "midchord_Y", "r_x", "r_y", "r_z"]
+        assert "per element" in open(os.path.join(os.path.dirname(csv), "added_mass_model.txt"),
+                                     encoding="utf-8").read()
+        with pytest.raises(ValueError, match="per element"):
+            added_mass_from_settings(settings)
+        with pytest.raises(ValueError, match="one per element"):
+            added_mass_per_element(settings, 3)
+    finally:
+        shutil.rmtree(built["temp"], ignore_errors=True)
+
+
+def test_parser_reads_midchord_and_chord_direction(tmp_path):
+    from onedfem.pre_processing.parsing.simulation_settings_parser import parse_simulation_settings
+
+    path = tmp_path / "simulation_settings.txt"
+    path.write_text(
+        "[Simulation]\n[Type]\neigen\n\n[AddedMass]\nmodel = strip_heave\n"
+        "rho_fluid = 1025\nchord = 0.4\nmidchord = 0.01, 0.12\nchord_direction = 0 1\n",
+        encoding="utf-8",
+    )
+    model = added_mass_from_settings(parse_simulation_settings(str(path)))
+    assert model.midchord == pytest.approx((0.01, 0.12))
+    assert model.chord_direction == pytest.approx((0.0, 1.0))
+    with pytest.raises(ValueError, match="chord_direction must not be zero"):
+        AddedMass(1025.0, 0.4, chord_direction=(0.0, 0.0))
