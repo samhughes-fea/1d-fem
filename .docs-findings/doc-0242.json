@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0242",
+  "module": "src/onedfem/processing/transient/nonlinear_assembly.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.transient.nonlinear_assembly",
+          "onedfem.processing.transient.nonlinear_assembly.InternalStateAssembler",
+          "onedfem.processing.transient.nonlinear_assembly.InternalStateAssembler.any_nonlinear",
+          "onedfem.processing.transient.nonlinear_assembly.InternalStateAssembler.update_reference_configurations",
+          "onedfem.processing.transient.nonlinear_assembly.is_geometrically_nonlinear"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/transient/nonlinear_assembly.py, max_tokens=8000)",
+    "bundle_hash": "sha256:1a03d5916e4f78659f6762d517eb8958110afbc2b3c4bf4a823d35bb7285a303",
+    "tokens": 696,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

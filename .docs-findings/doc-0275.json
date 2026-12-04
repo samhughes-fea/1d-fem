@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0275",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/frame.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/r/R20_ply_failure.md)",
+      "result": {
+        "doc": "docs/r/R20_ply_failure.md",
+        "broken": [
+          {
+            "ref": "ply_failure.csv",
+            "line": 76
+          },
+          {
+            "ref": "wall_stresses.csv",
+            "line": 89
+          },
+          {
+            "ref": "section_force_checks.csv",
+            "line": 122
+          },
+          {
+            "ref": "ply_failure.csv",
+            "line": 129
+          },
+          {
+            "ref": "ply_failure.csv",
+            "line": 131
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/r/R20_ply_failure.md#L76"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/frame.py, max_tokens=8000)",
+    "bundle_hash": "sha256:5c474e09d1493d7202a794e7d81c987d80febf0526171f5d058910dd79c92e6e",
+    "tokens": 2201,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

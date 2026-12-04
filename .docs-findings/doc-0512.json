@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0512",
+  "module": "src/onedfem/pre_processing/element_library/utilities/jacobian.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/pre_processing/element_library/utilities/test_jacobian.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/utilities/jacobian.py, max_tokens=8000)",
+    "bundle_hash": "sha256:b71c0c43ccef69e810e2ffc8a965163f75058f494cd18a1b39d128aebd46d549",
+    "tokens": 827,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

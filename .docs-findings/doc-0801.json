@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0801",
+  "module": "src/onedfem/pre_processing/load_library",
+  "domain": "documentation",
+  "subclass": "orphan_directory",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "orphans().modules covering the directory",
+      "result": {
+        "modules": [
+          "onedfem.pre_processing.load_library.load_vis",
+          "onedfem.pre_processing.load_library.schemes.distributed_loads",
+          "onedfem.pre_processing.load_library.schemes.equivalent_lineload",
+          "onedfem.pre_processing.load_library.schemes.generate_load_for_tidal_benchmark",
+          "onedfem.pre_processing.load_library.tidal_benchmark_load_visualiser"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/load_library, max_tokens=8000)",
+    "bundle_hash": "sha256:a1dc239b529e4c761d97e61aa5df978d58566792daf2fef52dc3aeebbc1f03e5",
+    "tokens": 1029
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

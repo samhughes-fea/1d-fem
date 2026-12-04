@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0293",
+  "module": "src/onedfem/stage_log.py",
+  "domain": "documentation",
+  "subclass": "generic_bucket",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "symbol_count(public top-level symbols, call components)",
+      "result": {
+        "symbols": 11,
+        "limit": 10,
+        "components": 7
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/stage_log.py, max_tokens=8000)",
+    "bundle_hash": "sha256:7a77ee2cbfe74cc40bfb871e022b48f7d64ac0d23bd2a0e78ee09cd7aade663e",
+    "tokens": 2933,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

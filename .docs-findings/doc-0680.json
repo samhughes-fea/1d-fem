@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0680",
+  "module": "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers",
+  "domain": "documentation",
+  "subclass": "flat_namespace",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "units and dependency components of the directory",
+      "result": {
+        "files": 3,
+        "dependency_components": 3,
+        "units": [
+          "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers/energy_density",
+          "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers/strain",
+          "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers/stress"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/secondary_visualisers, max_tokens=8000)",
+    "bundle_hash": "sha256:28fb216f32cc824c307252b9be0db2e7f1d80187faa5253549b9ad3cc7e7a618",
+    "tokens": 6081
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

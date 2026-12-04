@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0829",
+  "module": "src/onedfem/processing/eigen/metrics",
+  "domain": "documentation",
+  "subclass": "over_partitioning",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "contains(directory)",
+      "result": {
+        "children": 1,
+        "module": "src/onedfem/processing/eigen/metrics/directional_effective_mass.py"
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/eigen/metrics, max_tokens=8000)",
+    "bundle_hash": "sha256:bc61b2896c6c4d26941a73264b913d58de1ed7ee2b1d042a53116b9e4ee783fc",
+    "tokens": 736
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

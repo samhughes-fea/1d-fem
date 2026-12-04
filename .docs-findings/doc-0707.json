@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0707",
+  "module": "src/onedfem/pre_processing",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing)",
+      "result": {
+        "cohesion": 0.048,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/containers",
+            "b": "src/onedfem/pre_processing/element_library",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/containers",
+            "b": "src/onedfem/pre_processing/load_library",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/containers",
+            "b": "src/onedfem/pre_processing/mesh_library",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/containers",
+            "b": "src/onedfem/pre_processing/parsing",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/containers",
+            "b": "src/onedfem/pre_processing/section_integration",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/containers",
+            "b": "src/onedfem/pre_processing/section_job.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library",
+            "b": "src/onedfem/pre_processing/load_library",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library",
+            "b": "src/onedfem/pre_processing/mesh_library",
+            "jaccard": 0.3333333333333333
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library",
+            "b": "src/onedfem/pre_processing/parsing",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library",
+            "b": "src/onedfem/pre_processing/section_integration",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library",
+            "b": "src/onedfem/pre_processing/section_job.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/load_library",
+            "b": "src/onedfem/pre_processing/mesh_library",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/load_library",
+            "b": "src/onedfem/pre_processing/parsing",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/load_library",
+            "b": "src/onedfem/pre_processing/section_integration",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/load_library",
+            "b": "src/onedfem/pre_processing/section_job.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library",
+            "b": "src/onedfem/pre_processing/parsing",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library",
+            "b": "src/onedfem/pre_processing/section_integration",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library",
+            "b": "src/onedfem/pre_processing/section_job.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing",
+            "b": "src/onedfem/pre_processing/section_integration",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing",
+            "b": "src/onedfem/pre_processing/section_job.py",
+            "jaccard": 0.6666666666666666
+          },
+          {
+            "a": "src/onedfem/pre_processing/section_integration",
+            "b": "src/onedfem/pre_processing/section_job.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing, max_tokens=8000)",
+    "bundle_hash": "sha256:77dbb62ac28736864093564e6101a2169e18ff8d5069565d14ad7c81f9401cdf",
+    "tokens": 14472
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

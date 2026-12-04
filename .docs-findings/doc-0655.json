@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0655",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/corotational_section.py",
+  "domain": "documentation",
+  "subclass": "boundary_leak",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "hierarchy_conformance() where leak",
+      "result": [
+        {
+          "from": "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section",
+          "to": "onedfem.pre_processing.element_library.linear.beam.second_order",
+          "distance": 5,
+          "up": 3,
+          "down": 2,
+          "leak": true,
+          "symbol": "onedfem.pre_processing.element_library.linear.beam.second_order._linear_rows"
+        }
+      ],
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/corotational_section.py, max_tokens=8000)",
+    "bundle_hash": "sha256:e758c7d0a93f37ea180b20b625a2bea1782b9e364b026fedac55e163a792901e",
+    "tokens": 6436,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0468",
+  "module": "src/onedfem/pre_processing/element_library/linear/truss/utilities/interpolate_loads.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/pre_processing/element_library/linear/truss/utilities/test_interpolate_loads.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/truss/utilities/interpolate_loads.py, max_tokens=8000)",
+    "bundle_hash": "sha256:fced39b6171449e6c08ad213399f61db6db626cb40bf01f68d8d02e38d01907d",
+    "tokens": 1331,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

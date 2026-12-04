@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0713",
+  "module": "src/onedfem/pre_processing/element_library/linear",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/linear)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/bar",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/bar",
+            "b": "src/onedfem/pre_processing/element_library/linear/truss",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam",
+            "b": "src/onedfem/pre_processing/element_library/linear/truss",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear, max_tokens=8000)",
+    "bundle_hash": "sha256:e1cd0784cd6b8a0eb4869bfe960a9c3e7a48ed6ba9efba0d05edae5e91000029",
+    "tokens": 8139
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

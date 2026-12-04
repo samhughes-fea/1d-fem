@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0833",
+  "module": "src/onedfem/processing/harmonic/operations",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/processing/harmonic/operations)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/processing/harmonic/operations/_logging.py",
+            "b": "src/onedfem/processing/harmonic/operations/assemble_harmonic_load_vector.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/operations/_logging.py",
+            "b": "src/onedfem/processing/harmonic/operations/assemble_harmonic_structural.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/operations/_logging.py",
+            "b": "src/onedfem/processing/harmonic/operations/build_harmonic_damping.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/operations/_logging.py",
+            "b": "src/onedfem/processing/harmonic/operations/modify_harmonic_structural.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/operations/_logging.py",
+            "b": "src/onedfem/processing/harmonic/operations/solve_harmonic_frequency_sweep.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/operations/assemble_harmonic_load_vector.py",
+            "b": "src/onedfem/processing/harmonic/operations/assemble_harmonic_structural.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/operations/assemble_harmonic_load_vector.py",
+            "b": "src/onedfem/processing/harmonic/operations/build_harmonic_damping.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/operations/assemble_harmonic_load_vector.py",
+            "b": "src/onedfem/processing/harmonic/operations/modify_harmonic_structural.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/operations/assemble_harmonic_load_vector.py",
+            "b": "src/onedfem/processing/harmonic/operations/solve_harmonic_frequency_sweep.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/operations/assemble_harmonic_structural.py",
+            "b": "src/onedfem/processing/harmonic/operations/build_harmonic_damping.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/operations/assemble_harmonic_structural.py",
+            "b": "src/onedfem/processing/harmonic/operations/modify_harmonic_structural.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/operations/assemble_harmonic_structural.py",
+            "b": "src/onedfem/processing/harmonic/operations/solve_harmonic_frequency_sweep.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/operations/build_harmonic_damping.py",
+            "b": "src/onedfem/processing/harmonic/operations/modify_harmonic_structural.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/operations/build_harmonic_damping.py",
+            "b": "src/onedfem/processing/harmonic/operations/solve_harmonic_frequency_sweep.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/harmonic/operations/modify_harmonic_structural.py",
+            "b": "src/onedfem/processing/harmonic/operations/solve_harmonic_frequency_sweep.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/harmonic/operations, max_tokens=8000)",
+    "bundle_hash": "sha256:cf3de1df5e2d51a493496c2b5273e8ef7cfbed5d7b3193bf6704739d369bcb66",
+    "tokens": 5495
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}
