@@ -72,3 +72,7 @@ run_job.log
 
 # Private reference-blades checkout (see examples/iea15mw/reference_blades.py); never commit it
 reference_blades/
+
+# Documentation site: build output and the API pages generated at build time
+docs/site/_build/
+docs/site/api/

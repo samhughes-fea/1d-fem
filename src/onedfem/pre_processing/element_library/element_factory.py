@@ -108,8 +108,8 @@ class ElementFactory:
     * Concrete element classes (e.g. ``LinearEulerBernoulliBeamElement3D``) **must**
       inherit from
       :class:`onedfem.pre_processing.element_library.element_1D_base.Element1DBase`.
-    * Classes are discovered via :pyattr:`ELEMENT_CLASS_MAP` (combined from
-      :pyattr:`LINEAR_ELEMENT_CLASS_MAP` and :pyattr:`NONLINEAR_ELEMENT_CLASS_MAP`).
+    * Classes are discovered via :py:attr:`ELEMENT_CLASS_MAP` (combined from
+      :py:attr:`LINEAR_ELEMENT_CLASS_MAP` and :py:attr:`NONLINEAR_ELEMENT_CLASS_MAP`).
     * Per-element logs are written to ``<job_results_dir>/logs``.
     * Optional ``precurvature_per_element`` (shape ``(N_e, 3)``) is merged into
       a copy of ``element_dictionary`` as key ``"precurvature_per_element"`` (rows
