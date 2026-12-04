@@ -62,7 +62,7 @@ python_classes = Test*
 python_functions = test_*
 ```
 
-**Per-package `pytest.ini` (inside e.g. `blade_structure_fatigue/`):**
+**Per-package `pytest.ini` (inside e.g. `pkg_fatigue/`):**
 
 ```ini
 [pytest]
@@ -83,17 +83,17 @@ Avoid custom discovery rules unless strictly necessary.
 
 ### 2.3 Multi-package (monorepo) layout
 
-When a monorepo contains **multiple installable packages** (not this repo) (e.g. `blade_structure_fatigue`, `blade_structure_precompute`, `blade_structure_utilities`), use **per-package** test directories:
+When a monorepo contains **multiple installable packages** (not this repo) (e.g. `pkg_fatigue`, `pkg_precompute`, `pkg_utilities`), use **per-package** test directories:
 
 - Each package has its own `tests/` directory: `<package>/tests/`.
 - Under `<package>/tests/`, mirror that package's module layout where practical (e.g. `tests/section_buckling/`, `tests/stress/unit/`).
 - Shared fixtures for that package live in `<package>/tests/conftest.py`; subdirectories may have their own `conftest.py` for scoped fixtures.
 - Nested `pytest.ini` files may define markers or options for that subtree (e.g. `tests/section_selection/pytest.ini`); root and package-level `pytest.ini` remain the main config.
 
-**Example (blade-structure style):**
+**Example (a monorepo of several packages):**
 
 ```text
-blade_structure_fatigue/
+pkg_fatigue/
   tests/
     conftest.py
     internal_force_history/
@@ -101,7 +101,7 @@ blade_structure_fatigue/
     stress_history/
       test_stress_history.py
 
-blade_structure_utilities/
+pkg_utilities/
   tests/
     section_buckling/
       conftest.py
@@ -111,7 +111,7 @@ blade_structure_utilities/
         test_analytical_validation.py
 ```
 
-Ensure the repo root is on `PYTHONPATH` or packages are installed in editable mode (`pip install -e .`) so imports like `from blade_structure_utilities.stress import ...` resolve when running tests from any directory.
+Ensure the repo root is on `PYTHONPATH` or packages are installed in editable mode (`pip install -e .`) so imports like `from pkg_utilities.stress import ...` resolve when running tests from any directory.
 
 ---
 
@@ -354,9 +354,9 @@ def test_full_pipeline_with_real_files(...):
 - **Local development:** Run `pytest` at minimum before pushing.
 - **Single top-level `tests/`:** From repo root, `pytest` (with root `testpaths = tests`).
 - **Multi-package (per-package `tests/`):**
-  - From repo root, run one package: `pytest blade_structure_fatigue/tests` or `pytest blade_structure_utilities/tests`.
-  - Run all packages: `pytest blade_structure_fatigue/tests blade_structure_utilities/tests blade_structure_precompute/tests blade_structure_vibration/tests` (adjust to actual package list).
-  - From inside a package: `cd blade_structure_fatigue && pytest` (uses that package's `pytest.ini` and `testpaths = tests`).
+  - From repo root, run one package: `pytest pkg_fatigue/tests` or `pytest pkg_utilities/tests`.
+  - Run all packages: `pytest pkg_fatigue/tests pkg_utilities/tests pkg_precompute/tests pkg_vibration/tests` (adjust to actual package list).
+  - From inside a package: `cd pkg_fatigue && pytest` (uses that package's `pytest.ini` and `testpaths = tests`).
 - **Imports:** Ensure repo root is on `PYTHONPATH` or install packages in editable mode so test imports resolve from any working directory.
 - **CI:** Must run `pytest` on every PR (with appropriate paths in multi-package repos). Consider `pytest --maxfail=1 --disable-warnings` for faster feedback.
 
