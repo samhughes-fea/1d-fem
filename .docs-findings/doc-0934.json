@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0934",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/utilities/interpolate_loads.py",
+  "domain": "documentation",
+  "subclass": "deep_nesting",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path depth",
+      "result": {
+        "depth": 9,
+        "max": 5
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/utilities/interpolate_loads.py, max_tokens=8000)",
+    "bundle_hash": "sha256:42b1b0084c158ec64bb9790d1be6a6602a1b36c0e1dd01adc36b739953bf98cd",
+    "tokens": 1728,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

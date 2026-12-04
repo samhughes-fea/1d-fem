@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0367",
+  "module": "src/onedfem/post_processing/solid/gauss_projection.py",
+  "domain": "documentation",
+  "subclass": "name_content_mismatch",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "import_vs_path(module)",
+      "result": {
+        "directory": "src/onedfem/post_processing/solid",
+        "siblings_shared": 0,
+        "depends_with": "src/onedfem",
+        "modules": [
+          "onedfem.sections"
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/solid/gauss_projection.py, max_tokens=8000)",
+    "bundle_hash": "sha256:6734f50b669db21ddf2a3c5a5396e48d32fbe122089f813e89ef5c962e5d96d0",
+    "tokens": 885,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

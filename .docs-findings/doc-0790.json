@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0790",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy",
+  "domain": "documentation",
+  "subclass": "flat_namespace",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "units and dependency components of the directory",
+      "result": {
+        "files": 3,
+        "dependency_components": 3,
+        "units": [
+          "src/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy/nonlinear_reddy_3D.py",
+          "src/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy/updated_lagrangian",
+          "src/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy/utilities"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy, max_tokens=8000)",
+    "bundle_hash": "sha256:01f92b0016fa61ccdbd8f545f44aa369d1e02e660abe5b5603e12b9acc76401c",
+    "tokens": 1668
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

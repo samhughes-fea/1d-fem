@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0805",
+  "module": "src/onedfem/pre_processing/load_library/schemes",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/load_library/schemes)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/load_library/schemes/distributed_loads.py",
+            "b": "src/onedfem/pre_processing/load_library/schemes/equivalent_lineload.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/load_library/schemes/distributed_loads.py",
+            "b": "src/onedfem/pre_processing/load_library/schemes/generate_load_for_tidal_benchmark.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/load_library/schemes/equivalent_lineload.py",
+            "b": "src/onedfem/pre_processing/load_library/schemes/generate_load_for_tidal_benchmark.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/load_library/schemes, max_tokens=8000)",
+    "bundle_hash": "sha256:4043cf60ce191f9d097bfbc7a50baf5dfce3a3d0a130c1e80a2443cb30c06baa",
+    "tokens": 2140
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

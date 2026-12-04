@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0258",
+  "module": "src/onedfem/simulation_runner/transient/dynamic_simulation.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.simulation_runner.transient.dynamic_simulation",
+          "onedfem.simulation_runner.transient.dynamic_simulation.TransientSimulationRunner.apply_rayleigh_damping_if_needed",
+          "onedfem.simulation_runner.transient.dynamic_simulation.TransientSimulationRunner.assemble_dynamic_global_system",
+          "onedfem.simulation_runner.transient.dynamic_simulation.TransientSimulationRunner.integrate_nonlinear_transient_system",
+          "onedfem.simulation_runner.transient.dynamic_simulation.TransientSimulationRunner.integrate_transient_system",
+          "onedfem.simulation_runner.transient.dynamic_simulation.TransientSimulationRunner.modify_dynamic_global_system",
+          "onedfem.simulation_runner.transient.dynamic_simulation.TransientSimulationRunner.nonlinear_requested",
+          "onedfem.simulation_runner.transient.dynamic_simulation.TransientSimulationRunner.run",
+          "onedfem.simulation_runner.transient.dynamic_simulation.TransientSimulationRunner.run_dynamic_post_processing_if_enabled",
+          "onedfem.simulation_runner.transient.dynamic_simulation.TransientSimulationRunner.save_nonlinear_transient_results",
+          "onedfem.simulation_runner.transient.dynamic_simulation.TransientSimulationRunner.save_transient_primary_results",
+          "onedfem.simulation_runner.transient.dynamic_simulation.TransientSimulationRunner.setup_simulation",
+          "onedfem.simulation_runner.transient.dynamic_simulation.TransientSimulationRunner.write_transient_primary_artifact_manifest"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/simulation_runner/transient/dynamic_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:6e51f6ba6d4f545875d55e80991e8d35375beafdf2b98f881c8a1c21cf2e8ec3",
+    "tokens": 5333,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

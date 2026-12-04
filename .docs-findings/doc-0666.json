@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0666",
+  "module": "src/onedfem/post_processing",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "post_processing",
+        "dependency_components": [
+          [
+            "src/onedfem/post_processing/failure"
+          ],
+          [
+            "src/onedfem/post_processing/graphical_visualisers",
+            "src/onedfem/post_processing/limit_states.py",
+            "src/onedfem/post_processing/stations.py"
+          ],
+          [
+            "src/onedfem/post_processing/sensitivity"
+          ],
+          [
+            "src/onedfem/post_processing/solid",
+            "src/onedfem/post_processing/thin_walled"
+          ]
+        ],
+        "cohesion": 0.048
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing, max_tokens=8000)",
+    "bundle_hash": "sha256:732ed9a59e5798cabd3680fb19ecd1cc6ba7819fd2c8e0b10fc59293d408f9c9",
+    "tokens": 6199
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0198",
+  "module": "src/onedfem/processing/static/follower_loads.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.static.follower_loads",
+          "onedfem.processing.static.follower_loads.FollowerLoads",
+          "onedfem.processing.static.follower_loads.FollowerLoads.forces",
+          "onedfem.processing.static.follower_loads.FollowerLoads.stiffness",
+          "onedfem.processing.static.follower_loads.follower_loads_for_job",
+          "onedfem.processing.static.follower_loads.parse_follower_load",
+          "onedfem.processing.static.follower_loads.rotation_exp",
+          "onedfem.processing.static.follower_loads.tangent_operator"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/follower_loads.py, max_tokens=8000)",
+    "bundle_hash": "sha256:dc0ace228ba9d39ab6e715b28f83f907a2c84a478b4a544d680facb57c807c2a",
+    "tokens": 1071,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

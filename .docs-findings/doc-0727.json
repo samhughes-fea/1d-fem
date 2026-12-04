@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0727",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/gbt/utilities",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "utilities",
+        "dependency_components": [
+          [
+            "src/onedfem/pre_processing/element_library/linear/beam/fosdt/gbt/utilities/B_matrix.py",
+            "src/onedfem/pre_processing/element_library/linear/beam/fosdt/gbt/utilities/shape_functions.py"
+          ],
+          [
+            "src/onedfem/pre_processing/element_library/linear/beam/fosdt/gbt/utilities/D_matrix.py"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/fosdt/gbt/utilities, max_tokens=8000)",
+    "bundle_hash": "sha256:92c82cb5803fd3b7af885ddc827e6b82ef4d887a64853084506e0abd6af75187",
+    "tokens": 3269
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

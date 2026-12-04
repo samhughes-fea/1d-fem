@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0121",
+  "module": "src/onedfem/pre_processing/element_library/section_curvature.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.section_curvature",
+          "onedfem.pre_processing.element_library.section_curvature.with_curvature"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/section_curvature.py, max_tokens=8000)",
+    "bundle_hash": "sha256:1074dad887e1b84599c2d7d4e602888a3b0a03ccfc7be7b6f1afc43766e190a3",
+    "tokens": 703,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

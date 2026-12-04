@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0765",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/frame.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/k_local.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/frame.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/local_energy.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/frame.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/local_map.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/frame.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/rotation.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/k_local.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/local_energy.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/k_local.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/local_map.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/k_local.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/rotation.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/local_energy.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/local_map.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/local_energy.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/rotation.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/local_map.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/rotation.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities, max_tokens=8000)",
+    "bundle_hash": "sha256:c6dd9eb8a1c1cad2867e469f3bb4563fa83669d84bfe715a4fa7dc1f47f8f80d",
+    "tokens": 6804
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

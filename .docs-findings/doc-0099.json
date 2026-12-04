@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0099",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/gebt_unshearable/gebt_unshearable_3D.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.nonlinear.large_rotations.gebt_unshearable.gebt_unshearable_3D",
+          "onedfem.pre_processing.element_library.nonlinear.large_rotations.gebt_unshearable.gebt_unshearable_3D.GEBTUnshearableBeamElement3D.internal_force_vector",
+          "onedfem.pre_processing.element_library.nonlinear.large_rotations.gebt_unshearable.gebt_unshearable_3D.GEBTUnshearableBeamElement3D.tangent_stiffness_matrix"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/large_rotations/gebt_unshearable/gebt_unshearable_3D.py, max_tokens=8000)",
+    "bundle_hash": "sha256:fb4a91fc780f3625743d73b5cb0a9de5dd408a018aff6be77df3745160f47ad5",
+    "tokens": 3265,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

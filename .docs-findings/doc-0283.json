@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0283",
+  "module": "src/onedfem/pre_processing/element_library/added_mass.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/u/U4_analysis_settings.md)",
+      "result": {
+        "doc": "docs/u/U4_analysis_settings.md",
+        "broken": [
+          {
+            "ref": "onedfem.processing.modal.assembly",
+            "line": 51
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/u/U4_analysis_settings.md#L51"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/added_mass.py, max_tokens=8000)",
+    "bundle_hash": "sha256:7ddf29675a4aaa22fcdef7621e7cd9e95ffde784f15f42f3b316f4ac112ab272",
+    "tokens": 2710,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

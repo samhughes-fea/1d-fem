@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0285",
+  "module": "docs/v/V13_harmonic_reference.md",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/v/V13_harmonic_reference.md)",
+      "result": {
+        "doc": "docs/v/V13_harmonic_reference.md",
+        "broken": [
+          {
+            "ref": "frequency_response.csv",
+            "line": 38
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/v/V13_harmonic_reference.md#L38"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src, max_tokens=8000)",
+    "bundle_hash": "sha256:c6bba9f29a95bef6ef00a378ed1346f9945bddeda8b59ae61d91d370e9b17648",
+    "tokens": 15293
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

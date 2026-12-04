@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0243",
+  "module": "src/onedfem/processing/transient/nonlinear_time_integration.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.transient.nonlinear_time_integration",
+          "onedfem.processing.transient.nonlinear_time_integration.NonlinearTransientResult",
+          "onedfem.processing.transient.nonlinear_time_integration.hht_parameters",
+          "onedfem.processing.transient.nonlinear_time_integration.integrate_nonlinear_transient"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/transient/nonlinear_time_integration.py, max_tokens=8000)",
+    "bundle_hash": "sha256:1ceea63e02d39099d79b474e9cbb45742480a3bcea669125eee975293ea33272",
+    "tokens": 751,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

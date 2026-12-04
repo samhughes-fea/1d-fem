@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0001",
+  "module": "src/onedfem/interfaces/blade/blade_beam_job.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.interfaces.blade.blade_beam_job.BladeBeamJob",
+          "onedfem.interfaces.blade.blade_beam_job.BladeBeamJob.n_elements",
+          "onedfem.interfaces.blade.blade_beam_job.BladeBeamJob.node_at",
+          "onedfem.interfaces.blade.blade_beam_job.b_to_job",
+          "onedfem.interfaces.blade.blade_beam_job.framed_types"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/interfaces/blade/blade_beam_job.py, max_tokens=8000)",
+    "bundle_hash": "sha256:91bfb8f5df76e70d3a8a7a2eb52f3951edbaa1055841c9cd2058e1d6648d25a2",
+    "tokens": 1768,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

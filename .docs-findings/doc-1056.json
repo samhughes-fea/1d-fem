@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-1056",
+  "module": "src/onedfem/workflow_orchestrator/run_job.py",
+  "domain": "documentation",
+  "subclass": "context_fragmentation",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "graphify(scope=src/onedfem/workflow_orchestrator/run_job.py) files",
+      "result": {
+        "files": [
+          "src/onedfem/paths.py",
+          "src/onedfem/pre_processing/element_library/dof_layout.py",
+          "src/onedfem/pre_processing/parsing/distributed_load_parser.py",
+          "src/onedfem/pre_processing/parsing/element_parser.py",
+          "src/onedfem/pre_processing/parsing/grid_parser.py",
+          "src/onedfem/pre_processing/parsing/material_parser.py",
+          "src/onedfem/pre_processing/parsing/point_load_parser.py",
+          "src/onedfem/pre_processing/parsing/precurvature_parser.py",
+          "src/onedfem/pre_processing/parsing/prescribed_displacement_parser.py",
+          "src/onedfem/pre_processing/parsing/section_parser.py",
+          "src/onedfem/pre_processing/parsing/simulation_settings_parser.py",
+          "src/onedfem/pre_processing/section_job.py",
+          "src/onedfem/workflow_orchestrator/run_job.py",
+          "src/onedfem/workflow_orchestrator/run_manifest.py"
+        ],
+        "limit": 12,
+        "fan_in": 0,
+        "fan_out": 13
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    },
+    "measurement": {
+      "metric": "files",
+      "value": 14,
+      "unit": "files",
+      "threshold": 12
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/workflow_orchestrator/run_job.py, max_tokens=8000)",
+    "bundle_hash": "sha256:a076b2f9f11c0af1a3c786b35357daae7f4398e5dee3e8cb67a970a2c11de7f4",
+    "tokens": 4299,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

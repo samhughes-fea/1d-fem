@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0117",
+  "module": "src/onedfem/pre_processing/element_library/parallel_compute.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.parallel_compute",
+          "onedfem.pre_processing.element_library.parallel_compute.compute_element_force_parallel",
+          "onedfem.pre_processing.element_library.parallel_compute.compute_element_mass_parallel",
+          "onedfem.pre_processing.element_library.parallel_compute.compute_element_mass_sequential",
+          "onedfem.pre_processing.element_library.parallel_compute.compute_element_stiffness_parallel"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/parallel_compute.py, max_tokens=8000)",
+    "bundle_hash": "sha256:d0b7988edad6b7aff711f82080fb2ec06bb60341d6bf8db681aed08de60d01f7",
+    "tokens": 1209,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

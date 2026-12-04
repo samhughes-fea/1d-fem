@@ -1,0 +1,979 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0710",
+  "module": "src/onedfem/pre_processing/element_library",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library)",
+      "result": {
+        "cohesion": 0.014,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/added_mass.py",
+            "b": "src/onedfem/pre_processing/element_library/base_logger_operator.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/added_mass.py",
+            "b": "src/onedfem/pre_processing/element_library/beam_load_interpolation.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/added_mass.py",
+            "b": "src/onedfem/pre_processing/element_library/beam_warping.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/added_mass.py",
+            "b": "src/onedfem/pre_processing/element_library/dof_layout.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/added_mass.py",
+            "b": "src/onedfem/pre_processing/element_library/element_1D_base.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/added_mass.py",
+            "b": "src/onedfem/pre_processing/element_library/element_factory.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/added_mass.py",
+            "b": "src/onedfem/pre_processing/element_library/element_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/added_mass.py",
+            "b": "src/onedfem/pre_processing/element_library/framed_element.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/added_mass.py",
+            "b": "src/onedfem/pre_processing/element_library/gauss_point_data.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/added_mass.py",
+            "b": "src/onedfem/pre_processing/element_library/isotropic_section.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/added_mass.py",
+            "b": "src/onedfem/pre_processing/element_library/linear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/added_mass.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/added_mass.py",
+            "b": "src/onedfem/pre_processing/element_library/parallel_compute.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/added_mass.py",
+            "b": "src/onedfem/pre_processing/element_library/point_load_utils.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/added_mass.py",
+            "b": "src/onedfem/pre_processing/element_library/removed_element_types.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/added_mass.py",
+            "b": "src/onedfem/pre_processing/element_library/rotating_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/added_mass.py",
+            "b": "src/onedfem/pre_processing/element_library/section_curvature.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/added_mass.py",
+            "b": "src/onedfem/pre_processing/element_library/shape_function_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/added_mass.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/base_logger_operator.py",
+            "b": "src/onedfem/pre_processing/element_library/beam_load_interpolation.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/base_logger_operator.py",
+            "b": "src/onedfem/pre_processing/element_library/beam_warping.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/base_logger_operator.py",
+            "b": "src/onedfem/pre_processing/element_library/dof_layout.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/base_logger_operator.py",
+            "b": "src/onedfem/pre_processing/element_library/element_1D_base.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/base_logger_operator.py",
+            "b": "src/onedfem/pre_processing/element_library/element_factory.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/base_logger_operator.py",
+            "b": "src/onedfem/pre_processing/element_library/element_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/base_logger_operator.py",
+            "b": "src/onedfem/pre_processing/element_library/framed_element.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/base_logger_operator.py",
+            "b": "src/onedfem/pre_processing/element_library/gauss_point_data.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/base_logger_operator.py",
+            "b": "src/onedfem/pre_processing/element_library/isotropic_section.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/base_logger_operator.py",
+            "b": "src/onedfem/pre_processing/element_library/linear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/base_logger_operator.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/base_logger_operator.py",
+            "b": "src/onedfem/pre_processing/element_library/parallel_compute.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/base_logger_operator.py",
+            "b": "src/onedfem/pre_processing/element_library/point_load_utils.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/base_logger_operator.py",
+            "b": "src/onedfem/pre_processing/element_library/removed_element_types.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/base_logger_operator.py",
+            "b": "src/onedfem/pre_processing/element_library/rotating_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/base_logger_operator.py",
+            "b": "src/onedfem/pre_processing/element_library/section_curvature.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/base_logger_operator.py",
+            "b": "src/onedfem/pre_processing/element_library/shape_function_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/base_logger_operator.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_load_interpolation.py",
+            "b": "src/onedfem/pre_processing/element_library/beam_warping.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_load_interpolation.py",
+            "b": "src/onedfem/pre_processing/element_library/dof_layout.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_load_interpolation.py",
+            "b": "src/onedfem/pre_processing/element_library/element_1D_base.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_load_interpolation.py",
+            "b": "src/onedfem/pre_processing/element_library/element_factory.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_load_interpolation.py",
+            "b": "src/onedfem/pre_processing/element_library/element_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_load_interpolation.py",
+            "b": "src/onedfem/pre_processing/element_library/framed_element.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_load_interpolation.py",
+            "b": "src/onedfem/pre_processing/element_library/gauss_point_data.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_load_interpolation.py",
+            "b": "src/onedfem/pre_processing/element_library/isotropic_section.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_load_interpolation.py",
+            "b": "src/onedfem/pre_processing/element_library/linear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_load_interpolation.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_load_interpolation.py",
+            "b": "src/onedfem/pre_processing/element_library/parallel_compute.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_load_interpolation.py",
+            "b": "src/onedfem/pre_processing/element_library/point_load_utils.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_load_interpolation.py",
+            "b": "src/onedfem/pre_processing/element_library/removed_element_types.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_load_interpolation.py",
+            "b": "src/onedfem/pre_processing/element_library/rotating_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_load_interpolation.py",
+            "b": "src/onedfem/pre_processing/element_library/section_curvature.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_load_interpolation.py",
+            "b": "src/onedfem/pre_processing/element_library/shape_function_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_load_interpolation.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_warping.py",
+            "b": "src/onedfem/pre_processing/element_library/dof_layout.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_warping.py",
+            "b": "src/onedfem/pre_processing/element_library/element_1D_base.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_warping.py",
+            "b": "src/onedfem/pre_processing/element_library/element_factory.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_warping.py",
+            "b": "src/onedfem/pre_processing/element_library/element_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_warping.py",
+            "b": "src/onedfem/pre_processing/element_library/framed_element.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_warping.py",
+            "b": "src/onedfem/pre_processing/element_library/gauss_point_data.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_warping.py",
+            "b": "src/onedfem/pre_processing/element_library/isotropic_section.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_warping.py",
+            "b": "src/onedfem/pre_processing/element_library/linear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_warping.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_warping.py",
+            "b": "src/onedfem/pre_processing/element_library/parallel_compute.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_warping.py",
+            "b": "src/onedfem/pre_processing/element_library/point_load_utils.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_warping.py",
+            "b": "src/onedfem/pre_processing/element_library/removed_element_types.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_warping.py",
+            "b": "src/onedfem/pre_processing/element_library/rotating_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_warping.py",
+            "b": "src/onedfem/pre_processing/element_library/section_curvature.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_warping.py",
+            "b": "src/onedfem/pre_processing/element_library/shape_function_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/beam_warping.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/dof_layout.py",
+            "b": "src/onedfem/pre_processing/element_library/element_1D_base.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/dof_layout.py",
+            "b": "src/onedfem/pre_processing/element_library/element_factory.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/dof_layout.py",
+            "b": "src/onedfem/pre_processing/element_library/element_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/dof_layout.py",
+            "b": "src/onedfem/pre_processing/element_library/framed_element.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/dof_layout.py",
+            "b": "src/onedfem/pre_processing/element_library/gauss_point_data.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/dof_layout.py",
+            "b": "src/onedfem/pre_processing/element_library/isotropic_section.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/dof_layout.py",
+            "b": "src/onedfem/pre_processing/element_library/linear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/dof_layout.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/dof_layout.py",
+            "b": "src/onedfem/pre_processing/element_library/parallel_compute.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/dof_layout.py",
+            "b": "src/onedfem/pre_processing/element_library/point_load_utils.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/dof_layout.py",
+            "b": "src/onedfem/pre_processing/element_library/removed_element_types.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/dof_layout.py",
+            "b": "src/onedfem/pre_processing/element_library/rotating_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/dof_layout.py",
+            "b": "src/onedfem/pre_processing/element_library/section_curvature.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/dof_layout.py",
+            "b": "src/onedfem/pre_processing/element_library/shape_function_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/dof_layout.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_1D_base.py",
+            "b": "src/onedfem/pre_processing/element_library/element_factory.py",
+            "jaccard": 0.5
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_1D_base.py",
+            "b": "src/onedfem/pre_processing/element_library/element_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_1D_base.py",
+            "b": "src/onedfem/pre_processing/element_library/framed_element.py",
+            "jaccard": 0.3333333333333333
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_1D_base.py",
+            "b": "src/onedfem/pre_processing/element_library/gauss_point_data.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_1D_base.py",
+            "b": "src/onedfem/pre_processing/element_library/isotropic_section.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_1D_base.py",
+            "b": "src/onedfem/pre_processing/element_library/linear",
+            "jaccard": 0.2
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_1D_base.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear",
+            "jaccard": 0.3333333333333333
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_1D_base.py",
+            "b": "src/onedfem/pre_processing/element_library/parallel_compute.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_1D_base.py",
+            "b": "src/onedfem/pre_processing/element_library/point_load_utils.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_1D_base.py",
+            "b": "src/onedfem/pre_processing/element_library/removed_element_types.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_1D_base.py",
+            "b": "src/onedfem/pre_processing/element_library/rotating_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_1D_base.py",
+            "b": "src/onedfem/pre_processing/element_library/section_curvature.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_1D_base.py",
+            "b": "src/onedfem/pre_processing/element_library/shape_function_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_1D_base.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_factory.py",
+            "b": "src/onedfem/pre_processing/element_library/element_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_factory.py",
+            "b": "src/onedfem/pre_processing/element_library/framed_element.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_factory.py",
+            "b": "src/onedfem/pre_processing/element_library/gauss_point_data.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_factory.py",
+            "b": "src/onedfem/pre_processing/element_library/isotropic_section.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_factory.py",
+            "b": "src/onedfem/pre_processing/element_library/linear",
+            "jaccard": 0.25
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_factory.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear",
+            "jaccard": 0.5
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_factory.py",
+            "b": "src/onedfem/pre_processing/element_library/parallel_compute.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_factory.py",
+            "b": "src/onedfem/pre_processing/element_library/point_load_utils.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_factory.py",
+            "b": "src/onedfem/pre_processing/element_library/removed_element_types.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_factory.py",
+            "b": "src/onedfem/pre_processing/element_library/rotating_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_factory.py",
+            "b": "src/onedfem/pre_processing/element_library/section_curvature.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_factory.py",
+            "b": "src/onedfem/pre_processing/element_library/shape_function_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_factory.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_frame.py",
+            "b": "src/onedfem/pre_processing/element_library/framed_element.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_frame.py",
+            "b": "src/onedfem/pre_processing/element_library/gauss_point_data.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_frame.py",
+            "b": "src/onedfem/pre_processing/element_library/isotropic_section.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_frame.py",
+            "b": "src/onedfem/pre_processing/element_library/linear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_frame.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_frame.py",
+            "b": "src/onedfem/pre_processing/element_library/parallel_compute.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_frame.py",
+            "b": "src/onedfem/pre_processing/element_library/point_load_utils.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_frame.py",
+            "b": "src/onedfem/pre_processing/element_library/removed_element_types.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_frame.py",
+            "b": "src/onedfem/pre_processing/element_library/rotating_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_frame.py",
+            "b": "src/onedfem/pre_processing/element_library/section_curvature.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_frame.py",
+            "b": "src/onedfem/pre_processing/element_library/shape_function_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/element_frame.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/framed_element.py",
+            "b": "src/onedfem/pre_processing/element_library/gauss_point_data.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/framed_element.py",
+            "b": "src/onedfem/pre_processing/element_library/isotropic_section.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/framed_element.py",
+            "b": "src/onedfem/pre_processing/element_library/linear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/framed_element.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear",
+            "jaccard": 0.3333333333333333
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/framed_element.py",
+            "b": "src/onedfem/pre_processing/element_library/parallel_compute.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/framed_element.py",
+            "b": "src/onedfem/pre_processing/element_library/point_load_utils.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/framed_element.py",
+            "b": "src/onedfem/pre_processing/element_library/removed_element_types.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/framed_element.py",
+            "b": "src/onedfem/pre_processing/element_library/rotating_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/framed_element.py",
+            "b": "src/onedfem/pre_processing/element_library/section_curvature.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/framed_element.py",
+            "b": "src/onedfem/pre_processing/element_library/shape_function_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/framed_element.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/gauss_point_data.py",
+            "b": "src/onedfem/pre_processing/element_library/isotropic_section.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/gauss_point_data.py",
+            "b": "src/onedfem/pre_processing/element_library/linear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/gauss_point_data.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/gauss_point_data.py",
+            "b": "src/onedfem/pre_processing/element_library/parallel_compute.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/gauss_point_data.py",
+            "b": "src/onedfem/pre_processing/element_library/point_load_utils.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/gauss_point_data.py",
+            "b": "src/onedfem/pre_processing/element_library/removed_element_types.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/gauss_point_data.py",
+            "b": "src/onedfem/pre_processing/element_library/rotating_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/gauss_point_data.py",
+            "b": "src/onedfem/pre_processing/element_library/section_curvature.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/gauss_point_data.py",
+            "b": "src/onedfem/pre_processing/element_library/shape_function_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/gauss_point_data.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/isotropic_section.py",
+            "b": "src/onedfem/pre_processing/element_library/linear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/isotropic_section.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/isotropic_section.py",
+            "b": "src/onedfem/pre_processing/element_library/parallel_compute.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/isotropic_section.py",
+            "b": "src/onedfem/pre_processing/element_library/point_load_utils.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/isotropic_section.py",
+            "b": "src/onedfem/pre_processing/element_library/removed_element_types.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/isotropic_section.py",
+            "b": "src/onedfem/pre_processing/element_library/rotating_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/isotropic_section.py",
+            "b": "src/onedfem/pre_processing/element_library/section_curvature.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/isotropic_section.py",
+            "b": "src/onedfem/pre_processing/element_library/shape_function_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/isotropic_section.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear",
+            "jaccard": 0.2
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear",
+            "b": "src/onedfem/pre_processing/element_library/parallel_compute.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear",
+            "b": "src/onedfem/pre_processing/element_library/point_load_utils.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear",
+            "b": "src/onedfem/pre_processing/element_library/removed_element_types.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear",
+            "b": "src/onedfem/pre_processing/element_library/rotating_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear",
+            "b": "src/onedfem/pre_processing/element_library/section_curvature.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear",
+            "b": "src/onedfem/pre_processing/element_library/shape_function_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear",
+            "b": "src/onedfem/pre_processing/element_library/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear",
+            "b": "src/onedfem/pre_processing/element_library/parallel_compute.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear",
+            "b": "src/onedfem/pre_processing/element_library/point_load_utils.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear",
+            "b": "src/onedfem/pre_processing/element_library/removed_element_types.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear",
+            "b": "src/onedfem/pre_processing/element_library/rotating_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear",
+            "b": "src/onedfem/pre_processing/element_library/section_curvature.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear",
+            "b": "src/onedfem/pre_processing/element_library/shape_function_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear",
+            "b": "src/onedfem/pre_processing/element_library/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/parallel_compute.py",
+            "b": "src/onedfem/pre_processing/element_library/point_load_utils.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/parallel_compute.py",
+            "b": "src/onedfem/pre_processing/element_library/removed_element_types.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/parallel_compute.py",
+            "b": "src/onedfem/pre_processing/element_library/rotating_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/parallel_compute.py",
+            "b": "src/onedfem/pre_processing/element_library/section_curvature.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/parallel_compute.py",
+            "b": "src/onedfem/pre_processing/element_library/shape_function_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/parallel_compute.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/point_load_utils.py",
+            "b": "src/onedfem/pre_processing/element_library/removed_element_types.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/point_load_utils.py",
+            "b": "src/onedfem/pre_processing/element_library/rotating_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/point_load_utils.py",
+            "b": "src/onedfem/pre_processing/element_library/section_curvature.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/point_load_utils.py",
+            "b": "src/onedfem/pre_processing/element_library/shape_function_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/point_load_utils.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/removed_element_types.py",
+            "b": "src/onedfem/pre_processing/element_library/rotating_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/removed_element_types.py",
+            "b": "src/onedfem/pre_processing/element_library/section_curvature.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/removed_element_types.py",
+            "b": "src/onedfem/pre_processing/element_library/shape_function_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/removed_element_types.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/rotating_frame.py",
+            "b": "src/onedfem/pre_processing/element_library/section_curvature.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/rotating_frame.py",
+            "b": "src/onedfem/pre_processing/element_library/shape_function_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/rotating_frame.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/section_curvature.py",
+            "b": "src/onedfem/pre_processing/element_library/shape_function_registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/section_curvature.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/shape_function_registry.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library, max_tokens=8000)",
+    "bundle_hash": "sha256:964def116edafe2a3a613a835b070e0015b6abae7d1cadb04d5b8044715cf018",
+    "tokens": 11588
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

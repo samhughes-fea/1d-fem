@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0150",
+  "module": "src/onedfem/pre_processing/parsing/laminate_parser.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.parsing.laminate_parser",
+          "onedfem.pre_processing.parsing.laminate_parser.parse_laminate_offsets",
+          "onedfem.pre_processing.parsing.laminate_parser.parse_laminates",
+          "onedfem.pre_processing.parsing.laminate_parser.parse_ply_material_file",
+          "onedfem.pre_processing.parsing.laminate_parser.parse_ply_materials",
+          "onedfem.pre_processing.parsing.laminate_parser.preprocess_lines",
+          "onedfem.pre_processing.parsing.laminate_parser.split_blocks",
+          "onedfem.pre_processing.parsing.laminate_parser.to_float",
+          "onedfem.pre_processing.parsing.laminate_parser.to_int",
+          "onedfem.pre_processing.parsing.laminate_parser.tokens_match"
+        ],
+        "coverage": 0.204,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/parsing/laminate_parser.py, max_tokens=8000)",
+    "bundle_hash": "sha256:5cf471561b7721a9487e2c7022321c21048beff60d6071aabcdb7b55b9d20b72",
+    "tokens": 6160,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}
