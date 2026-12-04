@@ -1,6 +1,6 @@
 # Linear Euler–Bernoulli beam element (3D)
 
-This document is a formulation reference for the 2-node 3D **Euler–Bernoulli** beam in **zero-order shear deformation theory** (ZOSDT): transverse shear strains are set to zero kinematically. The implementation is [`LinearEulerBernoulliBeamElement3D`](linear_euler_bernoulli_3D.py). Voigt ordering follows [`docs/conventions/FORMULATION_DOCSTRING_STANDARDS.md`](../../../../../docs/conventions/FORMULATION_DOCSTRING_STANDARDS.md).
+This document is a formulation reference for the 2-node 3D **Euler–Bernoulli** beam in **zero-order shear deformation theory** (ZOSDT): transverse shear strains are set to zero kinematically. The implementation is [`LinearEulerBernoulliBeamElement3D`](linear_euler_bernoulli_3D.py). Voigt ordering follows [`docs/d/D3_formulation_docstrings.md`](../../../../../docs/d/D3_formulation_docstrings.md).
 
 **Relationship to other elements.** The 12-DOF displacement block and the first six strain rows of **B** / **D** are the baseline embedded unchanged in the warping extension: see [Euler–Bernoulli with Vlasov warping](../euler_bernoulli_with_warp/README.md).
 

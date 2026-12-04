@@ -19,7 +19,7 @@ Plotting convention (B2):
 - Projected nodal values: hollow circle (e.g. from NodalResultProjector).
 - Explicit nodal values: solid triangle (e.g. primary solution at nodes).
 - Continuous interpolant: thin black line (linewidth 0.25); shape-function interpolation, not a curve fit.
-See docs/plans/b2_shape_function_coefficients_eb_implementation_plan.md.
+See docs/d/internal/plans/b2_shape_function_coefficients_eb_implementation_plan.md.
 """
 
 from typing import List, Optional, Tuple, Dict, Any, Union, Literal

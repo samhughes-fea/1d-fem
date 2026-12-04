@@ -2,7 +2,7 @@
 """Strain–displacement B (7, 14) per Gauss point for 2-node 3-D Euler–Bernoulli beam with Vlasov warping.
 
 At each Gauss point, ``ε = B U_e`` with ``ε ∈ ℝ^7`` and ``U_e ∈ ℝ^{14}``; rows 0–5 match
-``docs/conventions/FORMULATION_DOCSTRING_STANDARDS.md`` / linear EB; row 6 is the Vlasov-type warping strain
+``docs/d/D3_formulation_docstrings.md`` / linear EB; row 6 is the Vlasov-type warping strain
 rate (``∂θ_x/∂x + ∂χ/∂x``), work-conjugate to ``S_w`` with ``E·Γ`` on ``D`` (see class docstring).
 Parent element uses ``K_e += B.T @ D @ B * w_g * detJ`` with ``detJ = L/2``.
 Voigt order follows ``FORMULATION_DOCSTRING_STANDARDS.md`` (extensions for ``(14,) U_e`` and ``(7, 14) B``).
@@ -94,22 +94,22 @@ class WarpingStrainDisplacementOperator:
 
     **Sparsity structure of B (single Gauss point)**
 
-    ```text
-    ε = B U_e,   ε ∈ ℝ^7,   U_e ∈ ℝ^{14}
-    Cols 0–6:   [u_x¹, u_y¹, u_z¹, θ_x¹, θ_y¹, θ_z¹, u_x²]
-    Cols 7–13:  [u_y², u_z², θ_x², θ_y², θ_z², χ¹, χ²]
+    ::
 
-    Rows 0–5 on cols 0–11: identical symbolic pattern to linear EB B (6×12); cols 12–13 are 0.
+        ε = B U_e,   ε ∈ ℝ^7,   U_e ∈ ℝ^{14}
+        Cols 0–6:   [u_x¹, u_y¹, u_z¹, θ_x¹, θ_y¹, θ_z¹, u_x²]
+        Cols 7–13:  [u_y², u_z², θ_x², θ_y², θ_z², χ¹, χ²]
 
-    B =
-    [ b1,1  0     0     0     0     0    b1,7  0     0     0      0      0      0   0   ]  # ε_x
-    [ 0     0    b2,3   0    b2,5   0     0    0    b2,9   0    b2,11    0      0   0   ]  # κ_y
-    [ 0    b3,2   0     0     0    b3,6   0   b3,8   0     0      0    b3,12    0   0   ]  # κ_z
-    [ 0     0     0     0     0     0     0    0     0     0      0      0      0   0   ]  # γ_xy = 0
-    [ 0     0     0     0     0     0     0    0     0     0      0      0      0   0   ]  # γ_xz = 0
-    [ 0     0     0    b6,4   0     0     0    0     0    b6,10   0      0      0   0   ]  # φ_x = ∂θ_x/∂x
-    [ same as row 5 on cols 0–11;  b1,1  0  …  b1,7  on cols 12–13 ]  # row 6: copy row 5; χ cols = row-0 axial slopes
-    ```
+        Rows 0–5 on cols 0–11: identical symbolic pattern to linear EB B (6×12); cols 12–13 are 0.
+
+        B =
+        [ b1,1  0     0     0     0     0    b1,7  0     0     0      0      0      0   0   ]  # ε_x
+        [ 0     0    b2,3   0    b2,5   0     0    0    b2,9   0    b2,11    0      0   0   ]  # κ_y
+        [ 0    b3,2   0     0     0    b3,6   0   b3,8   0     0      0    b3,12    0   0   ]  # κ_z
+        [ 0     0     0     0     0     0     0    0     0     0      0      0      0   0   ]  # γ_xy = 0
+        [ 0     0     0     0     0     0     0    0     0     0      0      0      0   0   ]  # γ_xz = 0
+        [ 0     0     0    b6,4   0     0     0    0     0    b6,10   0      0      0   0   ]  # φ_x = ∂θ_x/∂x
+        [ same as row 5 on cols 0–11;  b1,1  0  …  b1,7  on cols 12–13 ]  # row 6: copy row 5; χ cols = row-0 axial slopes
 
     **Non-zero entries of B in physical coordinates**
 
@@ -118,11 +118,11 @@ class WarpingStrainDisplacementOperator:
 
     Row 6 (warping strain rate ``φ_x′ = ∂θ_x/∂x + ∂χ/∂x``), from ``B_6x12``:
 
-    ```text
-      B[6, j]  = B[5, j]   for j = 0..11   (∂θ_x/∂x)
-      B[6, 12] = B[0, 0]    (∂χ/∂x on χ¹; same ∂L₁/∂x as ε_x row)
-      B[6, 13] = B[0, 6]    (∂χ/∂x on χ²; same ∂L₂/∂x as ε_x row)
-    ```
+    ::
+
+          B[6, j]  = B[5, j]   for j = 0..11   (∂θ_x/∂x)
+          B[6, 12] = B[0, 0]    (∂χ/∂x on χ¹; same ∂L₁/∂x as ε_x row)
+          B[6, 13] = B[0, 6]    (∂χ/∂x on χ²; same ∂L₂/∂x as ε_x row)
 
     For 2-node linear ``L₁, L₂``, these match ``±1/L`` everywhere.
 
@@ -141,7 +141,7 @@ class WarpingStrainDisplacementOperator:
         ``D`` (7, 7) in ``euler_bernoulli_with_warp/utilities/D_matrix.py``.
     linear_euler_bernoulli_3D.LinearEulerBernoulliBeamElement3D
         Unified linear EB; use with `[warping]` for operators extended to 14 DOFs.
-    docs/conventions/FORMULATION_DOCSTRING_STANDARDS.md
+    docs/d/D3_formulation_docstrings.md
         Voigt order for rows 0–5; extensions for ``(14,) U_e`` and ``(7, 14) B``.
     """
 

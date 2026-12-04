@@ -41,16 +41,16 @@ class MaterialStiffnessOperator:
     -----
     Canonical `D` block (truss reduction):
 
-    ```text
-    S = D ε
-    ε = [ε_axial, γ_transverse, φ_torsion]^T
-    S = [N_axial, V_transverse, T]^T
+    ::
 
-    D =
-    [ EA    0    0   ]
-    [ 0    κGA   0   ]
-    [ 0     0   GJ_t ]
-    ```
+        S = D ε
+        ε = [ε_axial, γ_transverse, φ_torsion]^T
+        S = [N_axial, V_transverse, T]^T
+
+        D =
+        [ EA    0    0   ]
+        [ 0    κGA   0   ]
+        [ 0     0   GJ_t ]
 
     **D tensor (shape (3, 3))**: diag(EA, κGA, GJ_t) with zero off-diagonals.
     **Resultants:** S = [N_axial, V_transverse, T] = D @ [ε_axial, γ_transverse, φ_torsion].

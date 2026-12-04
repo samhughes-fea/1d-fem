@@ -6,7 +6,7 @@ Linear operators, loads, mass and warping come from
 ``LinearEulerBernoulliBeamElement3D``. This module adds Green–Lagrange Gauss
 assembly for ``F_int`` and ``K_T``.
 
-**See Also:** ``docs/element_library/total_lagrangian_beam_formulation.md``.
+**See Also:** ``docs/r/R8_total_lagrangian.md``.
 """
 
 from typing import List

@@ -35,7 +35,7 @@ The formulation cache (ElementObject / ForceObject and their per-Gauss `gauss_da
 - They support **any number n** of Gauss points per element; they iterate over `gauss_data` and do not assume a fixed quadrature rule.
 - They use **whatever shape functions** (and derivatives) were used to assemble the element: N(ξ), dN/dξ, B, D, J, etc. are read from the cache at each Gauss point.
 
-So result computers always see the same formulation that built the element; no duplicate shape-function logic is required in the results pipeline. For a short **checklist when adding a new element** that returns ElementObject/ForceObject, see the Phase 2 subsection “Adding a new element (checklist)” in `docs/plans/formulation_cache_shape_functions_implementation_plan.md`.
+So result computers always see the same formulation that built the element; no duplicate shape-function logic is required in the results pipeline. For a short **checklist when adding a new element** that returns ElementObject/ForceObject, see the Phase 2 subsection “Adding a new element (checklist)” in `docs/d/internal/plans/formulation_cache_shape_functions_implementation_plan.md`.
 
 ### Warping (7 DOF per node) and cached `shape_functions`
 
@@ -69,7 +69,7 @@ When **`run_secondary_tertiary_modal`** (parser aliases **`run_secondary_tertiar
 | `{job_name}_modal_effective_mass_fraction_z.txt` | One value per mode: \((\phi_j^{\mathsf T} M r)^2 / ((r^{\mathsf T} M r)(\phi_j^{\mathsf T} M \phi_j))\) with \(r\) a **unit pattern on translational +Z** DOFs (six DOFs per node: activates index `uz` per node). | **Native metric** (implemented in `onedfem.processing.eigen.metrics`); omitted for unsupported DOF layouts (e.g. warping / seven DOF per node until a pattern is defined). |
 | `{job_name}_modal_element_strain_energy.csv` | One row per element, columns ``element_id,mode_0,…``: \( \tfrac12 \phi_{e,j}^{\mathsf T} K_e \phi_{e,j} \). | Always written on a vibration run. Summing a mode column recovers \( \tfrac12 \phi_j^{\mathsf T} K \phi_j \) of the unpenalized assembled stiffness. |
 
-See also [SIMULATION_SETTINGS_TAXONOMY.md](../../../../../docs/conventions/SIMULATION_SETTINGS_TAXONOMY.md) and [src/onedfem/simulation_runner/transient/README.md](../../../simulation_runner/transient/README.md).
+See also [SIMULATION_SETTINGS_TAXONOMY.md](../../../../../docs/u/U4_analysis_settings.md) and [src/onedfem/simulation_runner/transient/README.md](../../../simulation_runner/transient/README.md).
 
 Parser: **`[PostProcessing]`** (also **`[post_processing]`**, spacing-insensitive) with keys **`run_secondary_tertiary_modal`** (aliases **`run_secondary_tertiary_eigen`**, **`run_secondary_tertiary_buckling`**), **`run_secondary_tertiary_dynamic`**, **`run_secondary_tertiary_harmonic`**, **`modal_mode_index`**, **`modal_amplitude`**, **`buckling_displacement`** (`mode` \| `prestress`), **`buckling_mode_index`**, **`dynamic_time_index`**, **`dynamic_time_indices`** (comma-separated row indices into **`U`**; when present, selects one or more snapshots), **`harmonic_frequency_index`**, **`harmonic_secondary_tertiary_all_frequencies`**, **`harmonic_secondary_tertiary_frequency_indices`** (comma-separated column indices), **`harmonic_secondary_tertiary_displacement_component`** (`real` \| `imag` \| `both` \| `complex_components`).
 
@@ -79,10 +79,10 @@ Today’s pipeline feeds **real** **`U_global`** snapshots into the same linear 
 
 #### Wiring checklist
 
-1. Every **`ElementObject`** / **`ForceObject`** must populate **`shape_functions`** (and stiffness **`shape_derivatives`**) at Gauss points used for recovery — see [`formulation_cache_shape_functions_implementation_plan.md`](../../../../../docs/plans/formulation_cache_shape_functions_implementation_plan.md).
+1. Every **`ElementObject`** / **`ForceObject`** must populate **`shape_functions`** (and stiffness **`shape_derivatives`**) at Gauss points used for recovery — see [`formulation_cache_shape_functions_implementation_plan.md`](../../../../../docs/d/internal/plans/formulation_cache_shape_functions_implementation_plan.md).
 2. **`NodalResultProjector`** prefers cache **`shape_functions`** when complete; otherwise it uses the Lagrange fallback in `compute_secondary/nodal_result_projector.py`.
 3. Run **`tests/test_formulation_cache_shape_functions.py`** and modal/dynamic post-processing tests with **`FEM_FORMULATION_CACHE_STRICT_SHAPE=1`** where CI parity matters.
 
 ### B2 shape function coefficients (optional)
 
-ElementObject may optionally carry **B2** coefficient arrays for N, dN/dxi, and d2N/dxi2 in monomial basis (shape (12, 6, 4) for 1D beams). These allow evaluating shape functions at arbitrary xi after save/load without the element class. Implemented for Euler-Bernoulli 3D; see `docs/plans/b2_shape_function_coefficients_eb_implementation_plan.md`. Generic evaluator: `evaluate_shape_functions_from_coefficients` in `src/onedfem/pre_processing/element_library/utilities/shape_function_coefficient_evaluator.py`.
+ElementObject may optionally carry **B2** coefficient arrays for N, dN/dxi, and d2N/dxi2 in monomial basis (shape (12, 6, 4) for 1D beams). These allow evaluating shape functions at arbitrary xi after save/load without the element class. Implemented for Euler-Bernoulli 3D; see `docs/d/internal/plans/b2_shape_function_coefficients_eb_implementation_plan.md`. Generic evaluator: `evaluate_shape_functions_from_coefficients` in `src/onedfem/pre_processing/element_library/utilities/shape_function_coefficient_evaluator.py`.

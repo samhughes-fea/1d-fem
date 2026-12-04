@@ -63,4 +63,4 @@ about 0.1 of their fibre strength.
 | `run.py` | writes and runs the two jobs, reads `ply_failure.csv`, plots |
 | `summary.json` | first-ply failure per criterion and section model |
 
-Method: [docs/element_library/ply_failure.md](../../../docs/element_library/ply_failure.md).
+Method: [docs/r/R20_ply_failure.md](../../../docs/r/R20_ply_failure.md).

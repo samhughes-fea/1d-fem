@@ -29,4 +29,4 @@ nonlinear Vlasov solution. Right: the tip section turned by the computed twist
 at 6 kN·m.
 
 Results are in `summary.json`. Method:
-[docs/element_library/corotational_section_beams.md](../../../docs/element_library/corotational_section_beams.md).
+[docs/r/R10_corotational.md](../../../docs/r/R10_corotational.md).

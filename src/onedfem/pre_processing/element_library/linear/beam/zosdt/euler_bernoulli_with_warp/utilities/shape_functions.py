@@ -9,7 +9,7 @@ copy the EB block; rows 12–13 interpolate χ in the **θ_x component column** 
 Stiffness ``B`` (7, 14) is built from the same registry ``(dN/dξ, d²N/dξ²)`` as linear EB via
 ``StrainDisplacementOperator.physical_coordinate_form``; the seventh strain row composes rows of that ``B_6x12``
 (see ``B_matrix.WarpingStrainDisplacementOperator``). Extended ``N`` here is **not** used for ``K_e``. See
-``docs/conventions/FORMULATION_DOCSTRING_STANDARDS.md`` for column semantics.
+``docs/d/D3_formulation_docstrings.md`` for column semantics.
 """
 
 import numpy as np

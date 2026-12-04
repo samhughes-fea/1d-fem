@@ -4,7 +4,7 @@ Registry mapping element type → ShapeFunctionOperator factory.
 
 This is the single point of control for which shape-function implementation
 each element type uses. Elements obtain their operator via get_shape_function_operator()
-instead of hardcoding imports. See docs/element_library/shape_function_conventions.md.
+instead of hardcoding imports. See docs/r/shape_function_conventions.md.
 """
 
 from typing import Any, Callable

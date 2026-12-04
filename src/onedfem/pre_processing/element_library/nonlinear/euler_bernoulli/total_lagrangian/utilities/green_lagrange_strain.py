@@ -9,7 +9,7 @@ This module implements a **reduced beam Voigt** vector \\(\\mathbf{E} = [E_x,\\k
 **Discrete:** Strain–displacement \\(\\mathbf{E} = (\\mathbf{B}_\\mathrm{lin} + \\mathbf{B}_\\mathrm{nl}(\\mathbf{U}_e))\\,\\mathbf{U}_e\\) in the code’s operator split
 (``linearized_strain_displacement`` → \\(\\mathbf{B}_\\mathrm{lin}\\), ``nonlinear_strain_displacement_gradient`` → \\(\\mathbf{B}_\\mathrm{nl}\\)).
 Per Gauss point: ``E`` (6,), ``B_lin`` and ``B_nl`` (6, 12); ``dN_dx``, ``d2N_dx2`` (12, 6), ``u_e`` (12,). Shear rows of ``E`` / ``B`` are zero (EB). Parent assembles
-\\(\\mathbf{F}_\\mathrm{int}\\) and material tangent with \\(\\mathbf{B}_\\mathrm{tot} = \\mathbf{B}_\\mathrm{lin} + \\mathbf{B}_\\mathrm{nl}\\). See `docs/element_library/total_lagrangian_beam_formulation.md`.
+\\(\\mathbf{F}_\\mathrm{int}\\) and material tangent with \\(\\mathbf{B}_\\mathrm{tot} = \\mathbf{B}_\\mathrm{lin} + \\mathbf{B}_\\mathrm{nl}\\). See `docs/r/R8_total_lagrangian.md`.
 """
 
 from dataclasses import dataclass
@@ -53,7 +53,7 @@ class GreenLagrangeStrainOperator:
     See Also
     --------
     nonlinear_euler_bernoulli_3D.NonlinearEulerBernoulliBeamElement3D
-    docs/element_library/total_lagrangian_beam_formulation.md
+    docs/r/R8_total_lagrangian.md
     """
 
     element_length: float

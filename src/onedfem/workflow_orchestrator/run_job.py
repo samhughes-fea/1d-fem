@@ -558,7 +558,7 @@ def process_job(job_dir, job_results_dir, job_times, job_start_end_times, force_
                 raise RuntimeError(
                     f"Cannot run {solver_type} simulation: {mass_none} element(s) lack a usable "
                     f"element_mass_matrix() (NotImplementedError or error).{detail} "
-                    "See docs/conventions/API_STANDARDS.md (mixed meshes / modal–dynamic)."
+                    "See docs/d/D2_api_standards.md (mixed meshes / modal–dynamic)."
                 )
             element_mass_matrices = np.array([obj.M_e for obj in mass_objects], dtype=object)
             performance_data.append(["Element Mass Computation", time.time() - step_start, *track_usage().values()])

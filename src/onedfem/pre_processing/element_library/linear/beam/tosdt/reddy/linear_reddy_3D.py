@@ -12,7 +12,7 @@ resultant ``P = D8[6:, :] e8`` has its own equilibrium equation (Reddy 1984). At
 clamp fix ``Q1`` and ``Q2`` (``v' = w' = 0``) as well as the six standard DOFs to
 restrain the shear warping (``w = w' = phi = 0``).
 
-See ``docs/element_library/higher_order_shear.md``.
+See ``docs/r/R2_higher_order_shear.md``.
 """
 
 from onedfem.pre_processing.element_library.linear.beam.tosdt.third_order_beam import (

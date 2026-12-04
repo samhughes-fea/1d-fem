@@ -1,7 +1,7 @@
 # Follower loads
 
 A follower load is a nodal force or moment that turns with the node it acts on. It goes in
-`follower_load.txt` (see `docs/conventions/JOB_INPUT_FOLLOWER_LOADS.md`):
+`follower_load.txt` (see `docs/u/U7_follower_load_input.md`):
 
 ```
 [Follower load]

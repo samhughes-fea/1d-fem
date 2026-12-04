@@ -8,13 +8,13 @@ Geometrically exact **shear-deformable** beam registration (12-DOF Timoshenko-cl
   :class:`NonlinearTimoshenkoBeamElement3D`) via :mod:`gesdb_kinematics`.
 - ``native`` — engineering axial stretch plus linear Timoshenko bending/shear/torsion rows;
   :meth:`internal_force_vector` / :meth:`tangent_stiffness_matrix` use the consistent Jacobian
-  ``B_eng`` (see ``docs/element_library/gesdb_weak_form.md``).
+  ``B_eng`` (see ``docs/r/R11_gesdb_weak_form.md``).
 
 Optional ``gesdb_tl_fallback`` forces the parent TL strain hook regardless of ``gesdb_kernel``.
 
-See ``docs/element_library/gesdb_weak_form.md``,
-``docs/element_library/geometrically_exact_shear_deformable_beam_formulation.md``, and
-``docs/element_library/large_rotation_vs_total_lagrangian.md``.
+See ``docs/r/R11_gesdb_weak_form.md``,
+``docs/r/R12_geometrically_exact_beam.md``, and
+``docs/r/R9_large_rotation.md``.
 """
 
 from __future__ import annotations

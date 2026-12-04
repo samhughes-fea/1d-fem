@@ -7,7 +7,7 @@ import numpy.typing as npt
 class ElementParser:
     """
     Parses an [Element] section and returns a dictionary whose structure is
-    identical to the other parsers in the suite:
+    identical to the other parsers in the suite::
 
         {
             "element_dictionary": {
@@ -33,8 +33,8 @@ class ElementParser:
     and ``[twist]`` columns in that order. ``[twist]`` turns the section about the element axis
     (``pre_processing/element_library/element_frame.py``).
 
-    See ``docs/conventions/JOB_INPUT_BEAM_WARPING.md`` for beam warping columns, section tiers, and legacy type migration.
-    Removed public type strings are listed in ``docs/conventions/DEPRECATED_ELEMENT_TYPES.md``.
+    See ``docs/u/U5_beam_warping_input.md`` for beam warping columns, section tiers, and legacy type migration.
+    Removed public type strings are listed in ``docs/u/U8_deprecated_element_types.md``.
     """
 
     def __init__(self, filepath: str, job_results_dir: str) -> None:

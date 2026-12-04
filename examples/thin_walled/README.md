@@ -26,4 +26,4 @@ with `process_job`, and reads back `U_global.csv` and `wall_stresses.csv`. It
 also has `bredt_multicell`, the classical multi-cell Bredt-Batho torsion
 solution used as an independent check.
 
-Method: [docs/element_library/thin_walled_stress_recovery.md](../../docs/element_library/thin_walled_stress_recovery.md).
+Method: [docs/r/R17_thin_walled_stress_recovery.md](../../docs/r/R17_thin_walled_stress_recovery.md).

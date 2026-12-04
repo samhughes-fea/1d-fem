@@ -1,9 +1,9 @@
 # Nonlinear static validation
 
-This directory hosts Abaqus-oriented validation assets for [`NonlinearStaticSimulationRunner`](../../../../simulation_runner/static/nonlinear_static_simulation.py).
+This directory hosts Abaqus-oriented validation assets for [`NonlinearStaticSimulationRunner`](../../src/onedfem/simulation_runner/static/nonlinear_static_simulation.py).
 
 Suite target specification:
-- [`NONLINEAR_STATIC_ABAQUS_VALIDATION_SUITE.md`](../../docs/conventions/NONLINEAR_STATIC_ABAQUS_VALIDATION_SUITE.md)
+- [`NONLINEAR_STATIC_ABAQUS_VALIDATION_SUITE.md`](../../docs/v/V5_nonlinear_static_suite.md)
 
 Recommended substructure:
 - `reference_cases/`

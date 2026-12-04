@@ -23,7 +23,7 @@ Local energy, in the core element's DOFs::
     Pi(p) = 1/2 p^T K p + 1/2 p^T K_sigma(p) p + Pi_4(p)
 
 ``K`` is the core's linear stiffness and ``K_sigma`` its second-order geometric stiffness
-(``docs/element_library/second_order.md``), which is linear in ``p``. The cubic term is
+(``docs/r/R7_second_order.md``), which is linear in ``p``. The cubic term is
 the work of the stresses on the quadratic strains of the rigid in-plane section motion.
 It carries the shear-centre and tension-centre offsets, the Wagner term and the bimoment.
 ``Pi_4 = 1/2 int sum_k k (eps_2)^2`` with
@@ -82,7 +82,7 @@ from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotation
 from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.local_map import (
     battini_p_batch,
 )
-# re-exported: tests and docs/api/elements.md import them from here
+# re-exported: tests and the API reference import them from here
 from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.rotation import (  # noqa: F401
     rotation_exp,
     rotation_log,

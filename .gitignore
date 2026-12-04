@@ -74,5 +74,5 @@ run_job.log
 reference_blades/
 
 # Documentation site: build output and the API pages generated at build time
-docs/site/_build/
-docs/site/api/
+docs/_build/
+docs/u/api/

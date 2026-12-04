@@ -96,7 +96,7 @@ class GeometricStiffnessMixin:
 
         The section forces come from the linear strains of ``U_e`` (less any
         precurvature), so ``K_sigma`` is linear in ``U_e``. See
-        ``docs/element_library/second_order.md``.
+        ``docs/r/R7_second_order.md``.
         """
         U_e = np.asarray(U_e, dtype=np.float64).ravel()
         if U_e.size != self._n_dof:

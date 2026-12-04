@@ -11,8 +11,9 @@ class PrepareLocalSystem:
     """
     Validates and formats local element stiffness matrices (Ke) and force vectors (Fe)
     into the formats required by AssembleGlobalSystem:
-      - Ke: scipy.sparse.coo_matrix with float64 precision
-      - Fe: 1D numpy arrays with float64 precision
+
+    - Ke: scipy.sparse.coo_matrix with float64 precision
+    - Fe: 1D numpy arrays with float64 precision
     """
 
     def __init__(

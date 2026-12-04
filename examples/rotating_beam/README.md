@@ -2,7 +2,7 @@
 
 1d-fem analyses a structure spinning at a constant rate in the rotating frame. A
 `[Rotation]` block in `simulation_settings.txt` turns it on (see
-`docs/conventions/SIMULATION_SETTINGS_TAXONOMY.md`):
+`docs/u/U4_analysis_settings.md`):
 
 ```
 [Rotation]

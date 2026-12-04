@@ -267,7 +267,7 @@ class LinearGBTBeamElement3D(LinearTimoshenkoBeamElement3D):
         prebuckling state are in it. They act on the quadratic strains of the in-plane
         motion ``[v, w, theta_x, a]``: the rigid rows are those of the beam elements
         (``second_order.py``), the mode rows give local and distortional buckling.
-        ``K_sigma = int G^T S G dx`` on the full rule. See ``docs/element_library/gbt_buckling.md``.
+        ``K_sigma = int G^T S G dx`` on the full rule. See ``docs/r/R5_gbt_buckling.md``.
         """
         U_e = np.asarray(U_e, dtype=np.float64).ravel()
         if U_e.size != self._n_dof:

@@ -16,7 +16,7 @@ class ShapeFunctionOperator:
     Bar has axial and torsion only; shape functions are linear Lagrange in ξ.
 
     Mathematical Formulation
-    -----------------------
+    ------------------------
     - Axial displacement: Linear Lagrange N₁(ξ) = 0.5(1−ξ), N₂(ξ) = 0.5(1+ξ) for DOF 0, 6.
     - Torsional rotation: Same linear Lagrange for DOF 3, 9.
 
