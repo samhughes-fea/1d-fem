@@ -367,10 +367,13 @@ def test_per_element_chord_and_midchord_assemble_element_by_element():
                          for c, e in zip(chord, mid[:, 1]))
         assert twist @ M_out @ twist == pytest.approx(expected_t, rel=1e-12)
         csv = os.path.join(built["temp"], "primary_results", "added_mass", "added_mass_gauss.csv")
-        header = open(csv, encoding="utf-8").readline().strip().split(",")
+        with open(csv, encoding="utf-8") as handle:
+            header = handle.readline().strip().split(",")
         assert header[-6:] == ["chord", "midchord_X", "midchord_Y", "r_x", "r_y", "r_z"]
-        assert "per element" in open(os.path.join(os.path.dirname(csv), "added_mass_model.txt"),
-                                     encoding="utf-8").read()
+        model_txt = os.path.join(os.path.dirname(csv), "added_mass_model.txt")
+        with open(model_txt, encoding="utf-8") as handle:
+            text = handle.read()
+        assert "per element" in text
         with pytest.raises(ValueError, match="per element"):
             added_mass_from_settings(settings)
         with pytest.raises(ValueError, match="one per element"):
