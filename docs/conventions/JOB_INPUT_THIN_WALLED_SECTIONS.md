@@ -95,9 +95,10 @@ from the thin-walled and 2D ones). A job of table sections alone needs neither
 ```
 
 - `frame`: `engine` (1d-fem's beam axes, right-handed strains
-  `[eps, kappa_y, kappa_z, gamma_xy, gamma_xz, phi]`), `public` (anisotropic-section-model's
-  public frame, beam axis z, BeamDyn's order) or `beamdyn` (BeamDyn's own mirrored blade
-  frame, as a BeamDyn blade file has it); see [SECTION_STIFFNESS_ORDER.md](SECTION_STIFFNESS_ORDER.md).
+  `[eps, kappa_y, kappa_z, gamma_xy, gamma_xz, phi]`), `public` (the swapped order,
+  beam axis z, x to the trailing edge, y to the suction side: anisotropic-section-model's public
+  frame before 0.11) or `beamdyn` (BeamDyn's blade frame, as a BeamDyn blade file has it, which
+  is anisotropic-section-model's frame B from 0.11); see [SECTION_STIFFNESS_ORDER.md](SECTION_STIFFNESS_ORDER.md).
   One frame per section.
 - Both matrices are about the beam axis through the element nodes. The mass must be a
   rigid-section mass (mass, its centre, the second moments); its rows may be left out for

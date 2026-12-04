@@ -20,8 +20,11 @@ File layout (comments start with ``#``)::
 - ``frame`` is the frame the six forces are written in, as in ``section_matrix.txt``:
 
   - ``engine``: 1d-fem's ``[N, M_y, M_z, V_y, V_z, T]``, beam axis x, right-handed;
-  - ``public``: anisotropic-section-model's ``[F_x, F_y, N, M_x, M_y, M_z]``, beam axis z;
-  - ``beamdyn``: the same order in BeamDyn's mirrored blade frame.
+  - ``public``: ``[F_x, F_y, N, M_x, M_y, M_z]`` in the swapped order (x towards the
+    trailing edge, y towards the suction side, beam axis z), anisotropic-section-model's
+    public frame before 0.11;
+  - ``beamdyn``: the same order in BeamDyn's blade frame, which is anisotropic-section-model's
+    frame B from 0.11 (X flapwise towards the suction side, Y edgewise towards the trailing edge).
 
 The forces are about the beam axis through the element nodes (the section origin).
 
@@ -87,11 +90,11 @@ def to_engine_forces(forces, frame: str) -> np.ndarray:
     from onedfem.sections import section_module
 
     axes = section_module("axes")
-    if frame == "beamdyn":
-        f = axes.MIRROR @ f          # MIRROR is its own inverse
-    elif frame != "public":
+    if frame == "public":
+        f = axes.from_swapped(f)     # the swapped order to B
+    elif frame != "beamdyn":
         raise ValueError(f"frame must be one of {FRAMES}, got {frame!r}")
-    return axes.to_engine(f)
+    return axes.to_engine(f)         # B, BeamDyn's blade frame, to the engine frame
 
 
 def format_section_forces_file(rows) -> str:

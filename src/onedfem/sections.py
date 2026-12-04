@@ -76,7 +76,7 @@ ENGINE_FRAME, ELEMENT_FRAME = "engine", "element"
 #: module (relative to the provider) -> names 1d-fem uses from it
 PROVIDER_MODULES: Dict[str, Tuple[str, ...]] = {
     "section_analysis": ("SectionAnalysis",),
-    "axes": ("MIRROR", "to_engine"),
+    "axes": ("from_swapped", "to_engine"),
     "ply_failure": ("CRITERIA", "PlyStrength", "exposures", "ply_stress_from_wall"),
     "section_strength": ("SectionStrength",),
     "gbt_alignment": ("align_gbt_pair", "gbt_signature", "mass_transform"),

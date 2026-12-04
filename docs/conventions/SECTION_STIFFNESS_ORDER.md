@@ -19,8 +19,8 @@ provider's sections before any element sees them; pretwist goes through
 Two other frames appear where 1d-fem meets other tools. anisotropic-section-model's `axes`
 module holds every conversion; the summary:
 
-**anisotropic-section-model's public frame** (its top-level `ThinWalledSection`,
-`SolidSection`, `TimoshenkoBeam`): beam axis **z**, section axes **(x, y)** with x to the
+**The swapped order** (anisotropic-section-model's public frame before 0.11, and the
+`public` frame of `section_matrix.txt` and `section_forces.txt`): beam axis **z**, section axes **(x, y)** with x to the
 trailing edge and y to the suction side, and BeamDyn's order `[Fx, Fy, N, Mx, My, Mz]`
 against `[gamma_x, gamma_y, eps, kappa_x, kappa_y, kappa_z]`. It is a cyclic relabelling,
 1d-fem (x, y, z) = public (z, x, y): both are right-handed, no signs change, and a 6 x 6
@@ -41,10 +41,12 @@ A 6 x 6 mass matrix is on the displacements and rotations, whose relabelling is
 `[u_z, u_x, u_y, theta_z, theta_x, theta_y]`).
 
 **BeamDyn's blade frame** (a BeamDyn blade file, windIO): X towards the suction side and Y
-towards the trailing edge, so it is the mirror image of the public frame, not a rotation of
-it. Going there swaps x and y and flips the sign of the moments and rotations
-(`axes.MIRROR`, `axes.to_beamdyn_frame`). Twist needs no conversion: BeamDyn's
-`initial_twist` is the public twist.
+towards the trailing edge, Z root to tip. It is the geometry kernel's blade frame B, and from
+0.11 anisotropic-section-model's public frame (its top-level `ThinWalledSection`,
+`SolidSection`, `TimoshenkoBeam` report in B; `axes.from_engine` and `axes.to_engine` convert
+to and from 1d-fem's axes). It is the mirror image of the swapped order, not a rotation of it:
+going there swaps x and y and flips the sign of the moments and rotations
+(`axes.from_swapped`, `axes.SWAPPED_TO_B`). `axes.to_beamdyn_frame` only takes the twist off.
 
 BeamDyn takes the stiffness about its reference axis: move the 1d-fem stiffness there first
 (`anisotropic_section_model.axes.stiffness_about(K, reference)`) and then convert.

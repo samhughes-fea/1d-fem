@@ -52,7 +52,7 @@ import os
 from typing import Dict, Mapping, Optional, Sequence
 
 
-from onedfem.sections import section_import
+from onedfem.sections import section_import, section_module
 
 CHECK_COLUMNS = ("load_case", "element_id", "x", "criterion", "exposure", "margin", "mode", "wall_id", "ply", "n",
                  "y", "z", "section_element", "material_id")
@@ -110,7 +110,7 @@ def section_strength_checks(job_dir: str, element_ids: Sequence[int], thin_walle
 def _row(point, mids):
     i = point.index
     return [point.wall if point.wall is not None else "", point.ply, point.n if point.wall is not None else "",
-            point.position[0], point.position[1], point.element if point.element is not None else "", mids[i]]
+            point.position[1], point.position[0], point.element if point.element is not None else "", mids[i]]
 
 
 def write_section_force_checks(job_dir: str, job_results_dir: str, elements: Sequence,
@@ -176,7 +176,7 @@ def _where(check, i: int) -> list:
     wall = int(check.wall[i])
     elem = int(check.element[i])
     return [wall if wall >= 0 else "", int(check.ply[i]), float(check.n[i]) if wall >= 0 else "",
-            float(check.position[i, 0]), float(check.position[i, 1]), elem if elem >= 0 else ""]
+            float(check.position[i, 1]), float(check.position[i, 0]), elem if elem >= 0 else ""]
 
 
 def write_section_force_sensitivity(job_dir: str, job_results_dir: str, elements: Sequence,
@@ -206,8 +206,11 @@ def write_section_force_sensitivity(job_dir: str, job_results_dir: str, elements
         strengths = parse_ply_strength_file(os.path.join(job_dir, PLY_STRENGTH_FILE))
     ids = [int(el.element_id) for el in elements]
     checks = section_strength_checks(job_dir, ids, thin_walled, solid, strengths, points_per_wall)
-    GRADIENT_CRITERIA = section_import("ply_failure", "GRADIENT_CRITERIA")
-    criteria = ("exposure",) + tuple(GRADIENT_CRITERIA)
+    ply_failure = section_module("ply_failure")
+    # the smooth criteria (maximum stress, Tsai-Wu): providers from 0.11 also differentiate
+    # Hashin and Puck but keep these as the default, so the files do not change
+    gradient_criteria = tuple(getattr(ply_failure, "DEFAULT_GRADIENT_CRITERIA", ply_failure.GRADIENT_CRITERIA))
+    criteria = ("exposure",) + gradient_criteria
 
     out_dir = os.path.join(job_results_dir, "secondary_results", "section_force_checks")
     os.makedirs(out_dir, exist_ok=True)
