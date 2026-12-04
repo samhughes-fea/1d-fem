@@ -21,8 +21,10 @@ File layout (comments start with ``#``), six rows of each matrix per section::
 - ``engine``: 1d-fem's beam axes (beam axis x, right-handed strains
   ``[eps, kappa_y, kappa_z, gamma_xy, gamma_xz, phi]``, mass on ``[u_x, u_y, u_z, theta_x,
   theta_y, theta_z]``);
-- ``public``: anisotropic-section-model's public frame (beam axis z, BeamDyn's order);
-- ``beamdyn``: BeamDyn's own mirrored blade frame, as in a BeamDyn blade file.
+- ``public``: the swapped order (beam axis z, x towards the trailing edge, y towards the
+  suction side), anisotropic-section-model's public frame before 0.11;
+- ``beamdyn``: BeamDyn's blade frame, as in a BeamDyn blade file (X towards the suction side,
+  Y towards the trailing edge), which is anisotropic-section-model's frame B from 0.11.
 
 Both matrices are about the beam axis through the element nodes. The mass rows may be left
 out (static analyses only). The mass must be a rigid-section mass (mass, its centre and the
@@ -116,11 +118,16 @@ def format_section_matrix_file(sections: Dict[int, Tuple[str, np.ndarray, Option
 def section_matrix_analyses(filepath: str) -> Dict[int, object]:
     """``{section_id: SectionAnalysis}`` for every section of ``section_matrix.txt``, built by the
     section provider (``SectionAnalysis.from_matrices``)."""
-    from onedfem.sections import section_import
+    from onedfem.sections import section_import, section_module
 
     SectionAnalysis = section_import("section_analysis", "SectionAnalysis")
     out = {}
     for sid, (frame, K, M) in parse_section_matrix_file(filepath).items():
+        if frame == "public":   # the swapped order, the provider's public frame before 0.11, to B
+            axes = section_module("axes")
+            K = axes.from_swapped(K)
+            M = None if M is None else axes.from_swapped(M)
+            frame = "beamdyn"
         try:
             out[sid] = SectionAnalysis.from_matrices(K, M, frame=frame, section_id=sid)
         except ValueError as exc:
