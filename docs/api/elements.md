@@ -135,7 +135,7 @@ Isotropic section properties, from the section provider.
 - **`isotropic_stiffness(**constants) -> np.ndarray`**
   Section ``D`` (6, 6) on ``[eps, kappa_y, kappa_z, gamma_xy, gamma_xz, phi]`` (a copy).
 - **`isotropic_mass(section) -> Dict[str, float]`**
-  Mass per length of a section: ``m``, ``I_p`` (polar), ``I_yy``, ``I_zz`` (``rho`` times areas).
+  Mass per length of a section (inertia, about the section origin = beam reference axis).
 - **`nodal_mass_diagonal(section, n_dof: int = 12) -> np.ndarray`**
   Per-DOF mass densities ``mu`` of a two-node element from the section mass.
 

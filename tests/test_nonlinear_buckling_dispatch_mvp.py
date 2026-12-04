@@ -48,15 +48,10 @@ def test_process_job_nonlinear_buckling_flag_dispatches_continuation(tmp_path: P
     assert summary.is_file(), "nonlinear buckling continuation should write summary JSON"
 
 
-def test_deprecated_runner_aliases_are_subclasses() -> None:
+def test_deprecated_buckling_runner_alias_is_a_subclass() -> None:
     from onedfem.simulation_runner.buckling.buckling_simulation import (
         BucklingSimulationRunner,
         LinearBucklingSimulationRunner,
     )
-    from onedfem.simulation_runner.transient.dynamic_simulation import (
-        DynamicSimulationRunner,
-        TransientSimulationRunner,
-    )
 
     assert issubclass(BucklingSimulationRunner, LinearBucklingSimulationRunner)
-    assert issubclass(DynamicSimulationRunner, TransientSimulationRunner)

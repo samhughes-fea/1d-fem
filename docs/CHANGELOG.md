@@ -10,7 +10,12 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
+- **Breaking: `precurvature.txt` only on frame types.** A nonzero row of `precurvature.txt` on an element type without `supports_element_frame` (bar, truss, the total and updated Lagrangian beams, `CorotationalBeamElement3D`, `GeometricallyExactShearDeformableBeam3D`) now raises a `ValueError` naming the types that take it. Until now the file was geometry (a curved, twisted element) on the frame types and a reference strain on a straight element on the others, so the same input meant two different structures. All-zero rows are still accepted on every type. No job, example or test used a nonzero row on those types. Decision record: [decisions/0001](decisions/0001-precurvature-on-frame-types-only.md) (#108).
 - **Prebend and presweep on corotational elements are geometry.** A bending curvature (`k_y0`, `k_z0`) in `precurvature.txt` now makes a corotational element (Euler-Bernoulli, Timoshenko, Benscoter, GBT, Reddy, Levinson) the arc between its nodes, stress-free at rest, as on the linear elements ([element_library/element_frames.md](element_library/element_frames.md)). Its local stiffness is the linear curved element's (8 condensed sub-elements with the Winkler section) in the arc's chord frame, so at small load it is the linear curved element, and stresses are recovered on the arc's sub-elements. Before, the curvature was a reference strain on the straight chord, so an unloaded prebent corotational beam bent towards its curvature. A quarter circle of 16 precurved elements closes into the semicircle under `EI / R` within 0.2 % of `R`, and the 45° bend of Bathe and Bolourchi follows Simo and Vu-Quoc's tip within 0.3 %. Pretwist alone is unchanged. No job in `jobs/` uses a bending curvature on a corotational element (#105).
+
+### Removed
+
+- **`onedfem.processing.dynamic` and `DynamicSimulationRunner`.** The transient code now lives in `onedfem.processing.transient` (it was the other way round: `transient` re-exported `dynamic`, which called itself the deprecated shim). The `processing.dynamic` package, the operation classes `AssembleDynamicGlobalSystem` / `ModifyDynamicGlobalSystem` (now `AssembleTransientGlobalSystem` / `ModifyTransientGlobalSystem`, with log files and telemetry stages of those names) and the `DynamicSimulationRunner` alias are gone; all were deprecated since 0.1.0. Import from `onedfem.processing.transient` and `onedfem.simulation_runner.transient`. Job input (`[Dynamic]` sections) is unchanged (#109).
 
 ### Fixed
 

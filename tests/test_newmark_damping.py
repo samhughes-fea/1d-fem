@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 from scipy.sparse import csr_matrix
 
-from onedfem.processing.dynamic.time_integration import newmark_integrate
+from onedfem.processing.transient.time_integration import newmark_integrate
 
 
 def _exact(t, w, zeta):
