@@ -123,9 +123,9 @@ def _write_api_pages() -> None:
     index = [
         "# API reference",
         "",
-        "Generated from the docstrings of the modules that declare `__all__` or a `Public API` "
-        "section. The theory behind each part is under [Theory](../theory.md) and the job file "
-        "formats under [User guide](../user_guide.md).",
+        ("Generated from the docstrings of the modules that declare `__all__` or a `Public API` "
+         "section. The theory behind each part is under [Theory](../theory.md) and the job file "
+         "formats under [User guide](../user_guide.md)."),
         "",
         "```{toctree}",
         ":maxdepth: 1",
