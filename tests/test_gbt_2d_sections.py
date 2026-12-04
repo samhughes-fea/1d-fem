@@ -36,11 +36,12 @@ def _box_section():
 
 
 def box_mesh(junctions="auto"):
-    """The box as a 2D section mesh (Q8 elements, 12 along each wall; mitred corners)."""
+    """The box as a 2D section mesh (Q8 elements, 24 along each wall, which puts the 2D GBT
+    torsion-distortion frequency within 1 % of a solid model of the same mesh; mitred corners)."""
     from anisotropic_section_model.solid.mesh import SectionMesh
 
     tw = common.build_analysis(_box_section())
-    return SectionMesh.from_thin_walled(tw.section, tw.laminates, elements_along=12, junctions=junctions)
+    return SectionMesh.from_thin_walled(tw.section, tw.laminates, elements_along=24, junctions=junctions)
 
 
 def _run(tmp_path, kind, modes, eigen=False):
@@ -104,9 +105,11 @@ def test_box_mesh_has_mitred_corners():
 
 def test_2d_gbt_beam_frequencies_match_calculix_box(tmp_path):
     """Without distortional modes, edge bending is within 1.5 % of the CalculiX box. With
-    four modes the lowest eight frequencies are within 5 % (flap within 1 %); the
-    torsion-distortion mode is 4 % high (80.0 Hz against 76.9 Hz; 8 % before the modes'
-    walls were free to thin, ``sigma_nn = 0``)."""
+    four modes the lowest eight frequencies are within 2.5 % (flap within 1 %), and the
+    torsion-distortion mode within 2 % (77.0 Hz against 76.0 Hz on this 24-per-wall mesh;
+    +0.9 % with eight modes). It was 4 % high on 12 per wall before anisotropic-section-model
+    0.11.0 released the hoop force of the modes' warping, and 8 % before the modes' walls were
+    free to thin (``sigma_nn = 0``)."""
     with open(REFERENCE, encoding="utf-8") as f:
         ref = json.load(f)
     f0 = _run(tmp_path, "2d", 0, eigen=True)
@@ -115,5 +118,5 @@ def test_2d_gbt_beam_frequencies_match_calculix_box(tmp_path):
     fc = np.array(ref["frequencies_hz"][:8])
     err = f4[:8] / fc - 1.0
     assert abs(err[0]) < 0.01
-    assert 0.0 < err[1] < 0.05
-    assert np.all(np.abs(err[2:]) < 0.05)
+    assert 0.0 < err[1] < 0.02
+    assert np.all(np.abs(err[2:]) < 0.025)

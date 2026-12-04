@@ -100,7 +100,8 @@ within 1 % of plate theory for the first local mode.
 
   | Elements along each wall, rows through it | 2D local buckling stress | Against thin-walled |
   |---|---|---|
-  | 12, 1 (`box_mesh`) | 16.67 MPa | +6.2 % |
+  | 12, 1 | 16.67 MPa | +6.2 % |
+  | 24, 1 (`box_mesh`) | 16.10 MPa | +2.6 % |
   | 24, 2 | 16.00 MPa | +1.9 % |
   | 48, 2 | 15.84 MPa | +0.9 % |
 
