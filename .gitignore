@@ -70,8 +70,8 @@ dist/
 # run_job batch log at the project root
 run_job.log
 
-# Private reference-blades checkout (see examples/iea15mw/reference_blades.py); never commit it
-reference_blades/
+# Private blade data checkout (see examples/iea15mw/private_data.py); never commit it
+private_data/
 
 # Documentation site: build output and the API pages generated at build time
 docs/site/_build/

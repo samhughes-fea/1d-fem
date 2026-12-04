@@ -10,19 +10,19 @@ pytest.importorskip("implicit_geometry_kernel")
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 
 
-def _skip_without_reference_blades():
-    """The blade examples read the IEA 15 MW stations from the private reference-blades checkout."""
+def _skip_without_private_data():
+    """The blade examples read the IEA 15 MW stations from the private blade data checkout."""
     spec = importlib.util.spec_from_file_location(
-        "reference_blades_locator", os.path.join(ROOT, "examples", "iea15mw", "reference_blades.py"))
+        "private_data_locator", os.path.join(ROOT, "examples", "iea15mw", "private_data.py"))
     blades = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(blades)
     try:
-        blades.reference_blade_file("iea15/derived/sections/precomp/precomp_sections.json")
-    except blades.ReferenceBladesUnavailable as exc:
+        blades.private_data_file("iea15/derived/sections/precomp/precomp_sections.json")
+    except blades.PrivateDataUnavailable as exc:
         pytest.skip(str(exc), allow_module_level=True)
 
 
-_skip_without_reference_blades()
+_skip_without_private_data()
 
 
 def _load(rel, name):
