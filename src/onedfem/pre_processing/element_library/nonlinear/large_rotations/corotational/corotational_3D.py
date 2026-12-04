@@ -29,7 +29,7 @@ docs/conventions/FORMULATION_DOCSTRING_STANDARDS.md
 from __future__ import annotations
 
 import logging
-from typing import Literal, Tuple
+from typing import Any, Dict, Literal, Tuple
 
 import numpy as np
 
@@ -179,7 +179,7 @@ class CorotationalBeamElement3D(Element1DBase):
 
     def _linear_reference_element(self) -> Element1DBase:
         """Undeformed linear beam element for consistent loads and mass (reference chord)."""
-        kwargs = dict(
+        kwargs: Dict[str, Any] = dict(
             element_id=self.element_id,
             element_dictionary=self._element_dictionary,
             grid_dictionary=self._grid_dictionary,

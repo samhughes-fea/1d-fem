@@ -288,7 +288,7 @@ def frame_kernel(name: str, fn):
         finally:
             self._frame_depth = 0
 
-    wrapped._frame_wrapped = True
+    setattr(wrapped, "_frame_wrapped", True)
     return wrapped
 
 

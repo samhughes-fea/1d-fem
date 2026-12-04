@@ -33,7 +33,7 @@ GEOMETRIC_TERMS, geometric_section_matrix, GeometricStiffnessMixin.
 
 from __future__ import annotations
 
-from typing import Tuple
+from typing import TYPE_CHECKING, Any, Tuple
 
 import numpy as np
 
@@ -79,6 +79,14 @@ class GeometricStiffnessMixin:
     ``_geometric_state(xi, U_e)`` returns ``(G, c)``: the rows (4, n_dof) of
     ``[v', w', phi', phi]`` and the section terms (7,) at natural coordinate ``xi``.
     """
+
+    if TYPE_CHECKING:  # provided by the element class the mixin is combined with
+        _n_dof: int
+
+        @property
+        def jacobian_determinant(self) -> float: ...
+        section_analysis: Any
+        element_id: int
 
     def _geometric_state(self, xi: float, U_e: np.ndarray):  # pragma: no cover - interface
         raise NotImplementedError

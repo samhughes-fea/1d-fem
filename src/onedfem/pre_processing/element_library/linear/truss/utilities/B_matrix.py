@@ -6,7 +6,7 @@ Strain-displacement ``B`` (3, 12) per Gauss point for 2-node 3-D truss: ``eps = 
 
 import numpy as np
 from typing import Tuple
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -38,6 +38,10 @@ class StrainDisplacementOperator:
     element_length: float
     axial: np.ndarray
     transverse: np.ndarray
+    _axial: np.ndarray = field(init=False, repr=False, compare=False)
+    _transverse: np.ndarray = field(init=False, repr=False, compare=False)
+    _jacobian: float = field(init=False, repr=False, compare=False)
+    _dξ_dx: float = field(init=False, repr=False, compare=False)
 
     def __post_init__(self):
         if self.element_length <= 0:

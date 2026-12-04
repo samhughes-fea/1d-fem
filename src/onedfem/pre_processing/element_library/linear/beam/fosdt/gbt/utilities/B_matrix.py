@@ -13,6 +13,10 @@ from typing import Callable
 
 import numpy as np
 
+from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.B_matrix import (
+    StrainDisplacementOperator as TimoshenkoStrainDisplacementOperator,
+)
+
 from onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.shape_functions import hermite_x
 
 _N_STD = 12
@@ -26,7 +30,7 @@ class StrainDisplacementOperator:
     n_dof: int
     n_modes: int
     n_warping: int
-    parent: object
+    parent: TimoshenkoStrainDisplacementOperator
     warping_cols: Callable[[int], tuple]
     mode_cols: Callable[[int], tuple]
     reduced_rows: np.ndarray
