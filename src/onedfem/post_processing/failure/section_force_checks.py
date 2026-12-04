@@ -123,7 +123,7 @@ def write_section_force_checks(job_dir: str, job_results_dir: str, elements: Seq
     from onedfem.pre_processing.parsing.section_forces_parser import (
         SECTION_FORCES_FILE,
         parse_section_forces_file,
-        to_engine_forces,
+        to_b_forces,
     )
 
     forces_path = os.path.join(job_dir, SECTION_FORCES_FILE)
@@ -155,7 +155,7 @@ def write_section_force_checks(job_dir: str, job_results_dir: str, elements: Seq
         wr.writerow(CHECK_COLUMNS)
         for case, eid, x, frame, forces in rows:
             check, mids = checks[eid]
-            result = check.evaluate(to_engine_forces(forces, frame), order="analysis")
+            result = check.evaluate(to_b_forces(forces, frame))
             for c in criteria:
                 p = result.critical(c)
                 margin = p.margin
@@ -194,7 +194,7 @@ def write_section_force_sensitivity(job_dir: str, job_results_dir: str, elements
     from onedfem.pre_processing.parsing.section_forces_parser import (
         SECTION_FORCES_FILE,
         parse_section_forces_file,
-        to_engine_forces,
+        to_b_forces,
     )
 
     forces_path = os.path.join(job_dir, SECTION_FORCES_FILE)
@@ -223,7 +223,7 @@ def write_section_force_sensitivity(job_dir: str, job_results_dir: str, elements
             if eid not in checks:
                 continue   # write_section_force_checks names it
             check, _ = checks[eid]
-            derivs = check.derivatives(params, to_engine_forces(forces, frame), order="analysis", tol=NEAR_TIE)
+            derivs = check.derivatives(params, to_b_forces(forces, frame), tol=NEAR_TIE)
             for c in criteria:
                 for p, d in zip(params, derivs):
                     cd = d.critical(c)

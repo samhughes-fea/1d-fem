@@ -30,7 +30,8 @@ The forces are about the beam axis through the element nodes (the section origin
 
 Public API
 ----------
-SECTION_FORCES_FILE, FRAMES, parse_section_forces_file, format_section_forces_file, to_engine_forces.
+SECTION_FORCES_FILE, FRAMES, parse_section_forces_file, format_section_forces_file, to_engine_forces,
+to_b_forces.
 """
 
 from __future__ import annotations
@@ -82,19 +83,28 @@ def parse_section_forces_file(filepath: str) -> List[SectionForceRow]:
     return out
 
 
-def to_engine_forces(forces, frame: str) -> np.ndarray:
-    """Six section forces in ``frame`` to 1d-fem's right-handed ``[N, M_y, M_z, V_y, V_z, T]``."""
+def to_b_forces(forces, frame: str) -> np.ndarray:
+    """Six section forces in ``frame`` to the blade frame B, ``[F_X, F_Y, N, M_X, M_Y, M_Z]``:
+    the section provider's frame (section contract 3)."""
+    from onedfem.sections import B_FROM_BEAM
+
     f = np.asarray(forces, dtype=np.float64)
     if frame == "engine":
-        return f.copy()
-    from onedfem.sections import section_module
-
-    axes = section_module("axes")
+        return B_FROM_BEAM @ f
     if frame == "public":
-        f = axes.from_swapped(f)     # the swapped order to B
-    elif frame != "beamdyn":
+        from onedfem.sections import section_module
+
+        return section_module("axes").from_swapped(f)     # the swapped order to B
+    if frame != "beamdyn":
         raise ValueError(f"frame must be one of {FRAMES}, got {frame!r}")
-    return axes.to_engine(f)         # B, BeamDyn's blade frame, to the engine frame
+    return f.copy()
+
+
+def to_engine_forces(forces, frame: str) -> np.ndarray:
+    """Six section forces in ``frame`` to 1d-fem's right-handed ``[N, M_y, M_z, V_y, V_z, T]``."""
+    from onedfem.sections import B_FROM_BEAM
+
+    return B_FROM_BEAM.T @ to_b_forces(forces, frame)
 
 
 def format_section_forces_file(rows) -> str:
