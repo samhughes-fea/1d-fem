@@ -20,9 +20,29 @@ The exposure ``f`` scales with the load, the reserve factor is ``1 / f`` and the
 ``1 / f - 1`` (negative: failed). Table sections (``section_matrix.txt``) have no plies and
 cannot be checked.
 
+Layup sensitivities
+-------------------
+With ``layup_sensitivity.txt`` in the job too, its ``[Layup_Parameter]`` rows get the
+derivatives of the critical exposures (``write_section_force_sensitivity``). The forces of
+``section_forces.txt`` are given, so they do not change with the layup: the derivative is
+the section provider's ``SectionStrength.derivative`` alone (ply stresses at fixed forces
+times the criterion's stress gradient), exact for the smooth criteria (maximum stress,
+Tsai-Wu) and their envelope ``exposure``. Two more files go to the same folder:
+
+- ``section_force_sensitivity.csv``: for every row, criterion and parameter, the critical
+  point's exposure, its derivative (per degree or per metre), the margin's derivative and
+  ``near_tie``;
+- ``section_force_envelope_sensitivity.csv``: the same for the envelope over load cases, the
+  governing case's derivative.
+
+``near_tie`` is true where the maximum is about to move (to another point, criterion,
+max-stress component or load case, within a relative ``1e-3``): there the derivative is
+one-sided, so a sizing step should not trust it far.
+
 Public API
 ----------
-CHECK_COLUMNS, ENVELOPE_COLUMNS, section_strength_checks, write_section_force_checks.
+CHECK_COLUMNS, ENVELOPE_COLUMNS, SENSITIVITY_COLUMNS, ENVELOPE_SENSITIVITY_COLUMNS,
+section_strength_checks, write_section_force_checks, write_section_force_sensitivity.
 """
 
 from __future__ import annotations
@@ -38,6 +58,12 @@ CHECK_COLUMNS = ("load_case", "element_id", "x", "criterion", "exposure", "margi
                  "y", "z", "section_element", "material_id")
 ENVELOPE_COLUMNS = ("element_id", "x", "criterion", "exposure", "margin", "mode", "load_case", "wall_id", "ply", "n",
                     "y", "z", "section_element", "material_id")
+_PARAM_COLUMNS = ("parameter", "laminate_id", "layup_ply", "kind", "exposure", "derivative", "margin_derivative",
+                  "near_tie", "wall_id", "ply", "n", "y", "z", "section_element")
+SENSITIVITY_COLUMNS = ("load_case", "element_id", "x", "criterion") + _PARAM_COLUMNS
+ENVELOPE_SENSITIVITY_COLUMNS = ("element_id", "x", "criterion", "load_case") + _PARAM_COLUMNS
+#: relative gap under which a maximum (over points, criteria, modes or load cases) is a near tie
+NEAR_TIE = 1e-3
 
 
 def _material_lookup(job_dir: str, strengths):
@@ -143,4 +169,79 @@ def write_section_force_checks(job_dir: str, job_results_dir: str, elements: Seq
         order = {c: k for k, c in enumerate(criteria)}
         for (eid, x, c) in sorted(envelope, key=lambda k: (k[0], k[1], order[k[2]])):
             wr.writerow([eid, x, c, *envelope[(eid, x, c)]])
+    return path
+
+
+def _where(check, i: int) -> list:
+    wall = int(check.wall[i])
+    elem = int(check.element[i])
+    return [wall if wall >= 0 else "", int(check.ply[i]), float(check.n[i]) if wall >= 0 else "",
+            float(check.position[i, 0]), float(check.position[i, 1]), elem if elem >= 0 else ""]
+
+
+def write_section_force_sensitivity(job_dir: str, job_results_dir: str, elements: Sequence,
+                                    thin_walled: Optional[Sequence], solid: Optional[Sequence],
+                                    strengths: Optional[Mapping[int, object]] = None,
+                                    points_per_wall: Optional[int] = None) -> Optional[str]:
+    """Write ``section_force_sensitivity.csv`` and ``section_force_envelope_sensitivity.csv`` for the
+    ``[Layup_Parameter]`` rows of ``layup_sensitivity.txt``; the first path, or ``None`` when the job
+    has no ``section_forces.txt`` or no parameter."""
+    from onedfem.pre_processing.parsing.layup_sensitivity_parser import (
+        LAYUP_SENSITIVITY_FILE,
+        parse_layup_sensitivity_file,
+    )
+    from onedfem.pre_processing.parsing.ply_strength_parser import PLY_STRENGTH_FILE, parse_ply_strength_file
+    from onedfem.pre_processing.parsing.section_forces_parser import (
+        SECTION_FORCES_FILE,
+        parse_section_forces_file,
+        to_engine_forces,
+    )
+
+    forces_path = os.path.join(job_dir, SECTION_FORCES_FILE)
+    params, _ = parse_layup_sensitivity_file(os.path.join(job_dir, LAYUP_SENSITIVITY_FILE))
+    if not params or not os.path.exists(forces_path):
+        return None
+    rows = parse_section_forces_file(forces_path)
+    if strengths is None:
+        strengths = parse_ply_strength_file(os.path.join(job_dir, PLY_STRENGTH_FILE))
+    ids = [int(el.element_id) for el in elements]
+    checks = section_strength_checks(job_dir, ids, thin_walled, solid, strengths, points_per_wall)
+    GRADIENT_CRITERIA = section_import("ply_failure", "GRADIENT_CRITERIA")
+    criteria = ("exposure",) + tuple(GRADIENT_CRITERIA)
+
+    out_dir = os.path.join(job_results_dir, "secondary_results", "section_force_checks")
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "section_force_sensitivity.csv")
+    envelope: Dict[tuple, list] = {}   # (eid, x, criterion, parameter) -> [f per case]
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        wr = csv.writer(f)
+        wr.writerow(SENSITIVITY_COLUMNS)
+        for case, eid, x, frame, forces in rows:
+            if eid not in checks:
+                continue   # write_section_force_checks names it
+            check, _ = checks[eid]
+            derivs = check.derivatives(params, to_engine_forces(forces, frame), order="analysis", tol=NEAR_TIE)
+            for c in criteria:
+                for p, d in zip(params, derivs):
+                    cd = d.critical(c)
+                    line = [p.label, p.laminate_id, p.ply + 1, p.kind, cd.exposure, cd.d_exposure, cd.d_margin,
+                            cd.near_tie, *_where(check, cd.index)]
+                    wr.writerow([case, eid, x, c, *line])
+                    envelope.setdefault((eid, x, c, p.label), []).append((case, line))
+    with open(os.path.join(out_dir, "section_force_envelope_sensitivity.csv"), "w", newline="",
+              encoding="utf-8") as f:
+        wr = csv.writer(f)
+        wr.writerow(ENVELOPE_SENSITIVITY_COLUMNS)
+        order = {c: k for k, c in enumerate(criteria)}
+        labels = {p.label: k for k, p in enumerate(params)}
+        for key in sorted(envelope, key=lambda k: (k[0], k[1], order[k[2]], labels[k[3]])):
+            cases = envelope[key]
+            exps = [line[4] for _, line in cases]
+            k = max(range(len(cases)), key=lambda j: exps[j])
+            case, line = cases[k]
+            others = [e for j, e in enumerate(exps) if j != k]
+            if others and exps[k] > 0 and (exps[k] - max(others)) / exps[k] < NEAR_TIE:
+                line = list(line)
+                line[7] = True
+            wr.writerow([key[0], key[1], key[2], case, *line])
     return path

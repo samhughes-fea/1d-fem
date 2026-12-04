@@ -17,8 +17,12 @@ See `docs/conventions/FORMULATION_DOCSTRING_STANDARDS.md`. detJ = L/2.
 
 **Quadrature / selective integration:** ``element_stiffness_matrix`` calls ``assemble_timoshenko_K0`` with
 ``TimoshenkoQuadratureOrders`` resolved from ``element_array`` (axial, bending_y/z, shear_y/z for the full-rule count,
-``shear_block`` default ``1`` for the shear-stiffness rows, torsion). Post-processing ``gauss_cache`` still uses the
-max-order Gauss points only.
+``shear_block`` default ``1`` for the shear-stiffness rows, torsion). Post-processing ``gauss_cache`` uses the
+max-order Gauss points, with the shear rows of each cached ``B`` projected onto polynomials of degree
+``shear_block - 1`` (``reduced_rows_projection``): the shear strain the reduced rule sees. The raw linear
+shear strain of the two-node element carries a spurious part, zero at the centre, that the stiffness never
+sees; recovering section forces from it gave shear forces that swing by ``~ EI / (kappa G A L^2)`` times the
+true value across an element (a ``-500 N`` cantilever showed ``-18 800`` and ``+17 800 N`` at the outer points).
 
 **Public API:** ``element_stiffness_matrix`` → ``ElementObject``; ``element_force_vector`` → ``ForceObject``;
 ``element_mass_matrix`` → ``MassObject``.
@@ -27,7 +31,33 @@ max-order Gauss points only.
 import numpy as np
 from onedfem.pre_processing.element_library.beam_load_interpolation import beam_field_interpolation
 from onedfem.pre_processing.element_library.linear.beam.second_order import GeometricStiffnessMixin, _linear_rows
-from typing import Tuple, Optional
+from typing import Callable, Optional, Sequence, Tuple
+
+
+
+def reduced_rows_projection(
+    B_at: Callable[[float], np.ndarray], xi: float, rows: Sequence[int], n_keep: int, n_quad: int,
+) -> np.ndarray:
+    """``B(xi)`` with ``rows`` replaced by their L2 projection onto Legendre degree ``n_keep - 1``.
+
+    ``B_at(x)`` is the element's ``B`` at natural coordinate ``x``. Integrated over the element on
+    the full rule, ``B_bar^T D B_bar`` on the projected rows equals the ``n_keep``-point reduced rule
+    for those rows when ``B`` is linear in ``xi`` (``n_keep = 1``: the rows are their centre value).
+    ``n_quad`` must integrate ``P_k B`` exactly.
+    """
+    rows = list(rows)
+    B = np.array(B_at(float(xi)), dtype=np.float64, copy=True)
+    xs, ws = np.polynomial.legendre.leggauss(max(int(n_quad), int(n_keep), 1))
+    samples = [np.asarray(B_at(float(x)), dtype=np.float64)[rows] for x in xs]
+    proj = np.zeros_like(B[rows])
+    for k in range(max(int(n_keep), 1)):
+        e_k = np.zeros(k + 1)
+        e_k[k] = 1.0
+        c_k = 0.5 * (2 * k + 1) * sum(w * np.polynomial.legendre.legval(x, e_k) * S for x, w, S in zip(xs, ws, samples))
+        proj += c_k * np.polynomial.legendre.legval(float(xi), e_k)
+    B[rows] = proj
+    return B
+
 
 # Import Element1DBase class
 from onedfem.pre_processing.element_library.element_1D_base import Element1DBase
@@ -290,6 +320,16 @@ class LinearTimoshenkoBeamElement3D(GeometricStiffnessMixin, Element1DBase):
         """Shear modulus (Pa)"""
         return self.material_array[1]
 
+    def recovery_B(self, xi: float) -> np.ndarray:
+        """Beam ``B`` (6, 12) at ``xi`` for strain recovery: the shear rows as the reduced shear
+        rule sees them (``reduced_rows_projection``), as in the cached ``gauss_data``."""
+        def B_at(x: float) -> np.ndarray:
+            N_x, dN_x, d2N_x = self.shape_function_operator.natural_coordinate_form(np.array([x]))
+            return self.strain_displacement_operator.physical_coordinate_form(dN_x, d2N_x, N_x)[0]
+
+        return reduced_rows_projection(B_at, xi, (3, 4), self._timoshenko_orders.shear_block,
+                                       self._timoshenko_orders.max_full_order + 1)
+
     @property
     def jacobian_determinant(self) -> float:
         """Shortcut to strain operator's Jacobian"""
@@ -411,6 +451,10 @@ class LinearTimoshenkoBeamElement3D(GeometricStiffnessMixin, Element1DBase):
                 N_12, dN_dξ_12, d2N_dξ2_12 = self.shape_function_operator.natural_coordinate_form(np.array([xi_g]))
                 B = self._B_matrix_7x14(dN_dξ_12, d2N_dξ2_12, N_12)[0]
                 Ke += B.T @ D_shear @ B * w_g * detJ
+            def B_at(x: float) -> np.ndarray:
+                N_x, dN_x, d2N_x = self.shape_function_operator.natural_coordinate_form(np.array([x]))
+                return self._B_matrix_7x14(dN_x, d2N_x, N_x)[0]
+
             for g, (xi_g, w_g) in enumerate(zip(xi_full, w_full)):
                 N_12, dN_dξ_12, d2N_dξ2_12 = self.shape_function_operator.natural_coordinate_form(np.array([xi_g]))
                 B = self._B_matrix_7x14(dN_dξ_12, d2N_dξ2_12, N_12)[0]
@@ -418,7 +462,8 @@ class LinearTimoshenkoBeamElement3D(GeometricStiffnessMixin, Element1DBase):
                 gauss_cache.append(StiffnessGaussPointData(
                     xi=float(xi_g),
                     weight=float(w_g),
-                    B_matrix=B.copy(),
+                    B_matrix=reduced_rows_projection(B_at, xi_g, (3, 4), self._timoshenko_orders.shear_block,
+                                                     self.quadrature_order + 1),
                     D_matrix=D.copy(),
                     jacobian=float(detJ),
                     shape_functions=N_12.copy(),
@@ -463,6 +508,10 @@ class LinearTimoshenkoBeamElement3D(GeometricStiffnessMixin, Element1DBase):
         Ke_full_shear = np.zeros((12, 12), dtype=np.float64)
         Ke_full = np.zeros((12, 12), dtype=np.float64)
 
+        def B_at(x: float) -> np.ndarray:
+            N_x, dN_x, d2N_x = self.shape_function_operator.natural_coordinate_form(np.array([x]))
+            return self.strain_displacement_operator.physical_coordinate_form(dN_x, d2N_x, N_x)[0]
+
         for g, (xi_g, w_g) in enumerate(zip(xi_full, w_full)):
             N, dN_dξ, d2N_dξ2 = self.shape_function_operator.natural_coordinate_form(np.array([xi_g]))
             B = self.strain_displacement_operator.physical_coordinate_form(dN_dξ, d2N_dξ2, N)[0]
@@ -471,7 +520,7 @@ class LinearTimoshenkoBeamElement3D(GeometricStiffnessMixin, Element1DBase):
             gauss_cache.append(StiffnessGaussPointData(
                 xi=float(xi_g),
                 weight=float(w_g),
-                B_matrix=B.copy(),
+                B_matrix=reduced_rows_projection(B_at, xi_g, (3, 4), orders.shear_block, max_order + 1),
                 D_matrix=D.copy(),
                 jacobian=float(detJ),
                 shape_functions=N.copy(),

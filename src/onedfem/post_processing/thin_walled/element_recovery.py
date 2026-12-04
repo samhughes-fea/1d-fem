@@ -58,9 +58,10 @@ def _kind(element) -> str:
 
 def _beam_strains(element, U: np.ndarray, xi: float) -> np.ndarray:
     """Element-signed 6 beam strains at ``xi`` (Euler-Bernoulli or Timoshenko operator)."""
+    if _kind(element) == "Timoshenko":   # shear as the reduced rule sees it, as the stiffness does
+        return element.recovery_B(xi)[:6, :12] @ U[:12]
     N, dN, d2N = element.shape_function_operator.natural_coordinate_form(np.array([xi]))
-    B = element.strain_displacement_operator.physical_coordinate_form(dN, d2N, N) if _kind(element) != "EulerBernoulli" \
-        else element.strain_displacement_operator.physical_coordinate_form(dN, d2N)
+    B = element.strain_displacement_operator.physical_coordinate_form(dN, d2N)
     return B[0] @ U[:12]
 
 
@@ -116,8 +117,7 @@ def element_wall_field(element, U_e: npt.ArrayLike, xi: float, analysis, wall_id
         S = _sign(8)
 
         def eps8(x):
-            B, _, _ = element._B_at(x)
-            return S * (B @ U)
+            return S * (element.recovery_B(x) @ U)
 
         e8 = eps8(xi)
         e8x = (eps8(xi + h) - eps8(xi - h)) / (2 * h) * (2.0 / element.L)

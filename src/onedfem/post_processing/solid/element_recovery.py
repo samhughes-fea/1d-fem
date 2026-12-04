@@ -51,8 +51,7 @@ def element_section_state(element, U_e: npt.ArrayLike, xi: float, analysis
         dc = (classical(xi + h) - classical(xi - h)) / (2 * h) * (2.0 / element.L)
         return np.array([c[0], c[1], c[2], -dc[2], dc[1], c[3]]), None
     if kind == "Benscoter":
-        B, _, _ = element._B_at(xi)
-        return None, _sign(8) * (B @ U)
+        return None, _sign(8) * (element.recovery_B(xi) @ U)
     raise NotImplementedError(f"section stress recovery on 2D sections does not support {type(element).__name__}")
 
 

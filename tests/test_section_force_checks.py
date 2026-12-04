@@ -170,3 +170,68 @@ def test_unknown_elements_are_refused(tmp_path):
                                                  encoding="utf-8")
     with pytest.raises(ValueError, match="no thin-walled or 2D section"):
         write_section_force_checks(str(tmp_path), str(tmp_path), elements, None, None)
+
+
+# ---------------------------------------------------------------------- layup sensitivities
+def _run_sensitivity(tmp_path, name, d_angle=0.0, d_thickness=0.0):
+    """The envelope job with ``layup_sensitivity.txt``; cap ply 3 (a 0-degree ply) changed by the deltas."""
+    from onedfem.pre_processing.parsing.layup_sensitivity_parser import format_layup_sensitivity_file
+    from onedfem.workflow_orchestrator.run_job import process_job
+    from anisotropic_section_model.thin_walled.layup_sensitivity import LayupParameter
+
+    sec = _section()
+    cap = list(sec.laminates[1])
+    m, a, t = cap[2]
+    cap[2] = (m, a + d_angle, t + d_thickness)
+    sec = common.SectionSpec(points=sec.points, walls=sec.walls, materials=sec.materials,
+                             laminates={1: cap, 2: sec.laminates[2]})
+    spec = common.CantileverSpec(L, N_EL, "LinearTimoshenkoBeamElement3D", sec, list(TIP))
+    job = os.path.join(str(tmp_path), "jobs", name)
+    common.write_job(job, spec)
+    common.write_supports(job, spec)
+    f = cut_forces(1.5)
+    rows = [("light", 0, 1.5, "engine", f), ("heavy", 0, 1.5, "engine", 2.0 * f),
+            ("torque", 1, 4.5, "engine", np.array([0.0, 0.0, 0.0, 0.0, 0.0, 4.0e3]))]
+    with open(os.path.join(job, "ply_strength.txt"), "w", encoding="utf-8") as fh:
+        fh.write(format_ply_strength_file({1: STRENGTH}))
+    with open(os.path.join(job, "section_forces.txt"), "w", encoding="utf-8") as fh:
+        fh.write(format_section_forces_file(rows))
+    params = [LayupParameter(1, 2, "angle"), LayupParameter(1, 2, "thickness"), LayupParameter(2, 1, "angle")]
+    with open(os.path.join(job, "layup_sensitivity.txt"), "w", encoding="utf-8") as fh:
+        fh.write(format_layup_sensitivity_file(params, []))
+    res = common.results_dir(os.path.join(str(tmp_path), "results", name))
+    logging.getLogger().setLevel(logging.WARNING)
+    process_job(job, res, {}, {}, force_serial=True, max_processes_per_job=1)
+    return os.path.join(res, "secondary_results", "section_force_checks")
+
+
+def test_section_force_sensitivities_match_rebuilt_jobs(tmp_path):
+    out = _run_sensitivity(tmp_path, "base")
+    rows = _read(os.path.join(out, "section_force_sensitivity.csv"))
+    env = _read(os.path.join(out, "section_force_envelope_sensitivity.csv"))
+    assert len(rows) == 3 * 3 * 3 and len(env) == 2 * 3 * 3
+    checks = _read(os.path.join(out, "section_force_checks.csv"))
+    for r in rows:   # the exposures are the checks' own
+        c = next(c for c in checks if c["load_case"] == r["load_case"] and c["element_id"] == r["element_id"]
+                 and c["criterion"] == r["criterion"])
+        if r["criterion"] != "exposure":   # the checks' envelope also covers Hashin and Puck
+            assert float(r["exposure"]) == pytest.approx(float(c["exposure"]), rel=1e-12)
+    compared = 0
+    for kind, h in (("angle", 1e-2), ("thickness", 1e-7)):
+        kw = {"d_angle": h} if kind == "angle" else {"d_thickness": h}
+        plus = _read(os.path.join(_run_sensitivity(tmp_path, f"{kind}+", **kw), "section_force_checks.csv"))
+        kw = {k: -v for k, v in kw.items()}
+        minus = _read(os.path.join(_run_sensitivity(tmp_path, f"{kind}-", **kw), "section_force_checks.csv"))
+        for r in rows:
+            if r["parameter"] != f"L1.p3.{kind}" or r["criterion"] != "tsai_wu" or r["near_tie"] == "True":
+                continue
+            key = lambda c: (c["load_case"], c["element_id"], c["criterion"])  # noqa: E731
+            fp = next(float(c["exposure"]) for c in plus if key(c) == key(r))
+            fm = next(float(c["exposure"]) for c in minus if key(c) == key(r))
+            fd = (fp - fm) / (2.0 * h)
+            assert float(r["derivative"]) == pytest.approx(fd, rel=1e-4, abs=1e-6 * float(r["exposure"])), r
+            compared += 1
+    assert compared >= 4   # the symmetric torque case ties between equal walls
+    for e in env:   # the envelope takes the governing (heavier) case
+        if e["element_id"] == "0":
+            assert e["load_case"] == "heavy"
