@@ -121,6 +121,11 @@ class LinearBenscoterBeamElement3D(LinearTimoshenkoBeamElement3D):
         N, dN, d2N = self.shape_function_operator.natural_coordinate_form(np.array([xi_g]))
         return self._B_matrix_7x14(dN, d2N, N, xi=np.array([xi_g]))[0], N, dN
 
+    def recovery_B(self, xi: float) -> np.ndarray:
+        """``B`` at ``xi`` for strain recovery: the reduced rows as the reduced rule sees them."""
+        return reduced_rows_projection(lambda x: self._B_at(x)[0], xi, _REDUCED_ROWS,
+                                       self._timoshenko_orders.shear_block, self._full_order() + 1)
+
     # ------------------------------------------------------------------ #
     # Stiffness
     # ------------------------------------------------------------------ #

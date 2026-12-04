@@ -320,6 +320,16 @@ class LinearTimoshenkoBeamElement3D(GeometricStiffnessMixin, Element1DBase):
         """Shear modulus (Pa)"""
         return self.material_array[1]
 
+    def recovery_B(self, xi: float) -> np.ndarray:
+        """Beam ``B`` (6, 12) at ``xi`` for strain recovery: the shear rows as the reduced shear
+        rule sees them (``reduced_rows_projection``), as in the cached ``gauss_data``."""
+        def B_at(x: float) -> np.ndarray:
+            N_x, dN_x, d2N_x = self.shape_function_operator.natural_coordinate_form(np.array([x]))
+            return self.strain_displacement_operator.physical_coordinate_form(dN_x, d2N_x, N_x)[0]
+
+        return reduced_rows_projection(B_at, xi, (3, 4), self._timoshenko_orders.shear_block,
+                                       self._timoshenko_orders.max_full_order + 1)
+
     @property
     def jacobian_determinant(self) -> float:
         """Shortcut to strain operator's Jacobian"""
