@@ -19,6 +19,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Fixed
 
+- **2D GBT box numbers rechecked.** `docs/element_library/gbt_cross_section_modes.md` had the CalculiX box comparison from before anisotropic-section-model 0.8.1: 2D GBT now puts the torsion-distortion mode 3.6 % high (was 8 %), and the frequencies converge by 8 modes and stay put up to 20, so the note that more than 8 modes are ill-conditioned is gone. Docs only (#PR).
 - **Linear Newmark with damping.** `newmark_integrate` used `gamma / (beta dt) - 1` and `dt (gamma / beta - 1)` for the damping terms of the effective stiffness and load, in place of the Newmark `gamma / (beta dt)` and `gamma / beta - 1`. Undamped runs were right; damped runs (element `C` or Rayleigh) carried an error that did not fall with the time step: 0.25 on a unit-amplitude oscillator with 10 % damping at `dt = 0.01` and at `0.005`, against 3e-3 and 8e-4 now (second order). `tests/test_newmark_damping.py` checks it against the exact damped oscillator. Golden change: the Rayleigh cantilever's `max_abs_displacement` moves from 9.517172e-10 to 9.517163e-10 (the case is short and lightly damped) in `tests/test_transient_forcing_rayleigh.py` and `TRANSIENT_RAYLEIGH_CANTILEVER_REFERENCE_VALIDATION.md` (#104).
 
 ### Changed
