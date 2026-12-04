@@ -82,6 +82,9 @@ def _first_local_mode(sa, m, half_wave=0.3):
     """Terms of the single mode with the lowest buckling strain at a ``half_wave`` (m): the
     critical axial strain and its ``C``, ``D``, ``B`` and geometric term ``X``, all over ``X``
     of the axial strain (``X`` itself over that of the rigid section)."""
+    from onedfem.sections import from_provider
+
+    sa = from_provider(sa)                    # 1d-fem's beam axes: the axial strain first
     Kd, _ = sa.gbt_matrices(m)
     TX, _ = sa.gbt_geometric_terms(m)
     E0 = np.zeros(Kd.shape[0])

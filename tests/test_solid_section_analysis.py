@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from anisotropic_section_model.section_analysis import SectionAnalysis
-from onedfem.sections import ELEMENT_SIGN, element_pretwist, to_element_section
+from onedfem.sections import B_FROM_BEAM, ELEMENT_SIGN, element_pretwist, to_element_section
 from anisotropic_section_model.solid.material import SolidMaterial
 from anisotropic_section_model.solid.mesh import SectionMesh
 from anisotropic_section_model.solid.section_analysis import SolidSectionAnalysis
@@ -179,7 +179,7 @@ def test_cas_box_couplings_match_thin_walled(cas_box):
 def test_section_analysis_from_solid(cas_box):
     _, so = cas_box
     rh = SectionAnalysis.from_solid(so, 7)
-    np.testing.assert_allclose(rh.stiffness, so.stiffness)
+    np.testing.assert_allclose(rh.stiffness, B_FROM_BEAM @ so.stiffness @ B_FROM_BEAM.T)   # frame B
     sa = to_element_section(rh)
     assert sa.source == "solid" and sa.section_id == 7
     np.testing.assert_allclose(sa.stiffness, ELEMENT_SIGN @ so.stiffness @ ELEMENT_SIGN)
@@ -231,7 +231,7 @@ def test_job_with_2d_sections(tmp_path):
     out = attach_section_analyses(str(tmp_path), ed)
     sa = out["section_analysis_per_element"][0]
     assert sa.source == "solid" and sa.section_id == 2
-    assert sa.stiffness[0, 0] == pytest.approx(135e9 * 0.02 * 0.04, rel=1e-9)
+    assert sa.stiffness[2, 2] == pytest.approx(135e9 * 0.02 * 0.04, rel=1e-9)        # EA, frame B
     assert out["thin_walled_analysis_per_element"] == (None, None, None)
     assert isinstance(out["solid_analysis_per_element"][0], SolidSectionAnalysis)
     # thin-walled sections alongside

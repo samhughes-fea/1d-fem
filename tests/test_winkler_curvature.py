@@ -17,6 +17,7 @@ from scipy.integrate import quad
 from anisotropic_section_model.section_analysis import SectionAnalysis
 
 from onedfem.pre_processing.element_library.section_curvature import with_curvature
+from onedfem.sections import from_provider
 
 E, G = 70e9, 26e9
 
@@ -24,8 +25,8 @@ E, G = 70e9, 26e9
 def _rect(b, h):
     """b along z, h along y."""
     A, I_y, I_z = b * h, h * b**3 / 12, b * h**3 / 12
-    return SectionAnalysis.from_isotropic(E=E, G=G, A=A, I_p=I_y + I_z, I_y=I_y, I_z=I_z, J_t=0.2 * b**3 * h,
-                                          kappa=5 / 6, rho=2700.0)
+    return from_provider(SectionAnalysis.from_isotropic(E=E, G=G, A=A, I_p=I_y + I_z, I_YY=I_y, I_XX=I_z,
+                                                        J_t=0.2 * b**3 * h, kappa=5 / 6, rho=2700.0))
 
 
 def test_section_block_is_the_curved_fibre_integral():

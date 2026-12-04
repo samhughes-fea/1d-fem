@@ -57,7 +57,7 @@ from onedfem.pre_processing.parsing.layup_sensitivity_parser import (
     Response,
     parse_layup_sensitivity_file,
 )
-from onedfem.sections import ELEMENT_SIGN, section_import, to_engine_section
+from onedfem.sections import ELEMENT_SIGN, from_provider, section_import, to_provider
 
 __all__ = ["LAYUP_SENSITIVITY_COLUMNS", "element_derivatives", "layup_sensitivities", "write_layup_sensitivity"]
 
@@ -327,7 +327,7 @@ def layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter],
 
     for p in params:
         dKe, dMe, dGe = [], [], []
-        dDe: List[Optional[np.ndarray]] = []      # right-handed d stiffness per element (strength responses)
+        dDe: List[Optional[np.ndarray]] = []      # d stiffness per element, frame B (strength responses)
         for el, tw, taper in zip(elements, thin_walled, tapers):
             taper = taper if _solid_taper(taper) else None   # thin-walled: by taper_parts
             if tw is None:
@@ -345,8 +345,8 @@ def layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter],
                 if gbt:
                     d = dataclasses.replace(d, **_gbt_derivative(modes_cache, tw, d, sa))
                 cache[key] = d
-            dDe.append(np.asarray(cache[key].stiffness))
-            dd = section_analysis_derivative(to_engine_section(sa), cache[key])
+            dDe.append(np.asarray(cache[key].stiffness))          # frame B, as the strength checks take it
+            dd = from_provider(section_analysis_derivative(to_provider(sa), cache[key]))
             dsa = element_section_derivative(sa, dd)
             a, b = element_derivatives(el, dsa, mass=eigen, taper=taper)
             dKe.append(a)
@@ -393,7 +393,8 @@ def layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter],
 
 def element_section_derivative(sa, dd):
     """A section like the element's ``sa`` (element frame) whose stiffness and mass matrix are the
-    provider's derivative ``dd`` (``section_analysis_derivative``, engine frame), re-signed.
+    provider's derivative ``dd`` (``section_analysis_derivative``, in the beam axes:
+    ``from_provider``), re-signed.
 
     Elements whose stiffness and mass are linear in the section's matrices (the Timoshenko,
     Benscoter and GBT families) form their own derivatives from it (``element_derivatives``).

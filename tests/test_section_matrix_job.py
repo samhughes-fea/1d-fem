@@ -26,6 +26,7 @@ from onedfem.pre_processing.parsing.section_matrix_parser import (  # noqa: E402
 pytest.importorskip("anisotropic_section_model.section_analysis")
 from anisotropic_section_model import axes  # noqa: E402
 from anisotropic_section_model.section_analysis import SectionAnalysis  # noqa: E402
+from onedfem.sections import from_provider  # noqa: E402
 
 N_EL, LENGTH = 6, 3.0
 CF = common.Material(135e9, 10e9, 5e9, 0.3, 5e9, 3.8e9, 1550.0)
@@ -48,7 +49,7 @@ def teardown_module(module):
 def _tables(frame="engine"):
     an = common.build_analysis(SECTION)
     sa = SectionAnalysis.from_thin_walled(an)
-    K, M = an.stiffness, sa.mass_matrix()
+    K, M = an.stiffness, from_provider(sa).mass_matrix()      # the solver's and 1d-fem's beam axes
     if frame in ("public", "beamdyn"):
         K = axes.from_engine(K)            # frame B, BeamDyn's blade frame
         props = an.mass_properties

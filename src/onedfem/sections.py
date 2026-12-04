@@ -16,22 +16,26 @@ section package itself (``tests/test_repo_boundaries.py``). Install the default 
 
 Axes and order
 --------------
-A provider works in 1d-fem's beam axes: beam axis ``x``, section axes ``(y, z)``,
-strains ``[eps, kappa_y, kappa_z, gamma_xy, gamma_xz, phi]`` and forces
-``[N, M_y, M_z, V_y, V_z, T]``, right-handed (contract 2.0: the provider's *engine*
-frame, ``SectionAnalysis.frame == "engine"``). ``docs/conventions.md`` gives the
-reordering to BeamDyn.
+A provider hands out its sections in the geometry kernel's blade frame B (contract 3.0,
+``SectionAnalysis.frame == "B"``): beam axis Z, strains ``[gamma_X, gamma_Y, eps, kappa_X,
+kappa_Y, kappa_Z]`` and forces ``[F_X, F_Y, N, M_X, M_Y, M_Z]``. 1d-fem's beam axes are
+B reflected: beam axis ``x = Z``, section axes ``(y, z) = (Y, X)``, strains ``[eps, kappa_y,
+kappa_z, gamma_xy, gamma_xz, phi]`` and forces ``[N, M_y, M_z, V_y, V_z, T]``, right-handed
+(``frame == "engine"``). ``from_provider`` and ``to_provider`` convert every field, each by
+a signed permutation (``B_FROM_BEAM`` on the strains and forces), so the round trip is exact.
+1d-fem converts a section once, where it reads it; the provider's station modifiers
+(``with_pretwist``, ``with_taper``) and its GBT alignment take sections in B.
+``docs/conventions.md`` gives the reordering to BeamDyn.
 
 Element signs
 -------------
 1d-fem's beam ``B`` matrices have ``kappa_y = -theta_y'``, so its elements read each
 section with the sign of ``kappa_y`` flipped (``ELEMENT_SIGN``). That is 1d-fem's choice,
-not the section's, so it is applied here and nowhere else: ``to_element_section`` re-signs
-every signed field of a provider's section once, when an element takes it, and marks the
-copy ``frame == "element"``. Station modifiers of the provider (``with_pretwist``,
-``with_taper``) work on engine-frame sections: ``section_job`` applies tapers and aligns
-GBT bases before any element sees a section, and ``element_pretwist`` re-signs back and
-forth around ``with_pretwist`` (the flip is its own inverse, so this is exact).
+not the section's, so it is applied here and nowhere else: ``to_element_section`` converts a
+provider's section to the beam axes and re-signs every signed field once, when an element
+takes it, and marks the copy ``frame == "element"``. ``section_job`` applies tapers and
+aligns GBT bases before any element sees a section, and ``element_pretwist`` goes back to B
+around ``with_pretwist`` (both maps are exact).
 
 Contract version
 ----------------
@@ -41,7 +45,7 @@ level; anisotropic-section-model from 0.5.0). The first time a provider is used 
 number must match and its minor must be at least ``SECTION_API[1]``, or
 ``SectionProviderError`` is raised; a provider that declares no version is taken as 1.0
 with a warning. The contract itself, and the split between the two packages, are in
-anisotropic-section-model's ``docs/package_boundary.md``.
+anisotropic-section-model's ``docs/d/D10_package_boundary.md``.
 
 What a provider must have
 -------------------------
@@ -66,7 +70,7 @@ import numpy as np
 DEFAULT_SECTION_PROVIDER = "anisotropic_section_model"
 
 #: the section-provider contract this 1d-fem needs: (major, minor)
-SECTION_API = (2, 3)
+SECTION_API = (3, 0)
 
 #: 1d-fem's element sign on the right-handed strains (``kappa_y = -theta_y'``)
 ELEMENT_SIGN = np.diag([1.0, -1.0, 1.0, 1.0, 1.0, 1.0])
@@ -76,8 +80,8 @@ ENGINE_FRAME, ELEMENT_FRAME = "engine", "element"
 #: module (relative to the provider) -> names 1d-fem uses from it
 PROVIDER_MODULES: Dict[str, Tuple[str, ...]] = {
     "section_analysis": ("SectionAnalysis",),
-    "axes": ("from_swapped", "to_engine"),
-    "ply_failure": ("CRITERIA", "PlyStrength", "exposures", "ply_stress_from_wall"),
+    "axes": ("from_swapped",),
+    "ply_failure": ("CRITERIA", "DEFAULT_GRADIENT_CRITERIA", "PlyStrength", "exposures", "ply_stress_from_wall"),
     "section_strength": ("SectionStrength",),
     "gbt_alignment": ("align_gbt_pair", "gbt_signature", "mass_transform"),
     "thin_walled.laminate": ("DEFAULT_SHEAR_CORRECTION", "Ply", "PlyMaterial", "WallLaminate"),
@@ -194,6 +198,153 @@ def check_section_provider(provider: Union[str, ModuleType, None] = None) -> Lis
     return missing
 
 
+# ---------------------------------------------------------------------- provider frame
+# A provider hands out its sections in the blade frame B (contract 3.0): beam axis Z, strains
+# [gamma_X, gamma_Y, eps, kappa_X, kappa_Y, kappa_Z]. 1d-fem's beam axes are B reflected
+# (x = Z, y = Y, z = X), so each map below is a signed permutation and the conversion is exact.
+def _signed(rows) -> np.ndarray:
+    """``rows[i] = (j, s)``: entry ``i`` of the result is ``s`` times entry ``j``."""
+    Q = np.zeros((len(rows), len(rows)))
+    for i, (j, s) in enumerate(rows):
+        Q[i, j] = s
+    return Q
+
+
+def _blockdiag(A: np.ndarray, n: int) -> np.ndarray:
+    """``A`` and an ``n x n`` identity on the diagonal."""
+    k = A.shape[0]
+    out = np.eye(k + n)
+    out[:k, :k] = A
+    return out
+
+
+#: strains and forces, B from 1d-fem's beam axes: [gX, gY, eps, kX, kY, kZ] = [g_xz, g_xy, eps, -k_z, -k_y, -phi]
+B_FROM_BEAM = _signed([(4, 1), (3, 1), (0, 1), (2, -1), (1, -1), (5, -1)])
+_T4 = _signed([(0, 1), (2, -1), (1, -1), (3, -1)])                     # classical [eps, kX, kY, kZ]
+_D6 = _signed([(2, 1), (1, 1), (0, 1), (5, -1), (4, -1), (3, -1)])     # displacements and rotations
+_W2 = -np.eye(2)                                                       # Benscoter [d, psi']
+_C2 = _signed([(1, 1), (0, 1)])                                        # third-order [chi_X, chi_Y]
+_G7 = _signed([(0, 1), (2, 1), (1, 1), (3, 1), (5, 1), (4, 1), (6, 1)])  # second-order rows
+_Q3 = _signed([(1, 1), (0, 1), (2, -1)])                               # GBT in-plane [u_X, u_Y, th_Z]
+_K2 = _signed([(1, -1), (0, -1)])                                      # Brazier (kappa_X, kappa_Y)
+#: B keys of a provider's mass, section-constant and mass-derivative dictionaries -> 1d-fem's
+_KEYS_FROM_B = {"X_m": "z_m", "Y_m": "y_m", "I_XX": "I_zz", "I_YY": "I_yy", "I_XY": "I_yz",
+                "mX": "mz", "mY": "my", "XX": "zz", "YY": "yy", "XY": "yz"}
+_CONSTANTS_FROM_B = {"I_XX": "I_z", "I_YY": "I_y"}
+B_FRAME = "B"
+
+
+def _mat(A, L: np.ndarray, R: Optional[np.ndarray] = None, to_b: bool = False):
+    """``L^T A R`` (beam axes from B) or ``L A R^T`` (B from beam axes); ``None`` stays ``None``."""
+    if A is None:
+        return None
+    R = L if R is None else R
+    A = np.asarray(A, dtype=np.float64)
+    return L @ A @ R.T if to_b else L.T @ A @ R
+
+
+def _with(X: np.ndarray) -> np.ndarray:
+    """``B_FROM_BEAM`` and ``X`` (two extra strains) on the diagonal."""
+    out = np.zeros((8, 8))
+    out[:6, :6], out[6:, 6:] = B_FROM_BEAM, X
+    return out
+
+
+def _gbt(n: int) -> np.ndarray:
+    return _blockdiag(B_FROM_BEAM, n - 6)
+
+
+def _gbt_geometric(G, to_b: bool):
+    if G is None:
+        return None
+    Q = _blockdiag(_Q3, G[0].shape[0] - 3)
+    T = _gbt(G[0].shape[2])
+    Q, T = (Q, T) if to_b else (Q.T, T.T)
+    return tuple(np.einsum("ai,bj,ije,fe->abf", Q, Q, np.asarray(X, dtype=np.float64), T) for X in G)
+
+
+def _gbt_brazier(Bz, to_b: bool):
+    if Bz is None:
+        return None
+    Tb, Qb = (np.asarray(x, dtype=np.float64) for x in Bz)
+    K2, T = (_K2, _gbt(Tb.shape[2])) if to_b else (_K2.T, _gbt(Tb.shape[2]).T)
+    return np.einsum("ab,mbe,fe->maf", K2, Tb, T), np.einsum("ab,mnbc,dc->mnad", K2, Qb, K2)
+
+
+def _points(P, n: int):
+    return None if P is None else np.asarray(P, dtype=np.float64)[:, [1, 0, 2][:n]]
+
+
+def _centre(c):
+    return None if c is None else (float(c[1]), float(c[0]))
+
+
+#: field -> its map ``(value, to_b) -> value``, for sections and section derivatives
+_FIELDS = {
+    "stiffness": lambda A, b: _mat(A, B_FROM_BEAM, to_b=b),
+    "flexibility": lambda A, b: _mat(A, B_FROM_BEAM, to_b=b),
+    "classical_stiffness": lambda A, b: _mat(A, _T4, to_b=b),
+    "shear_centre": lambda c, b: _centre(c),
+    "tension_centre": lambda c, b: _centre(c),
+    "mass_matrix": lambda A, b: _mat(A, _D6, to_b=b),
+    "benscoter_stiffness": lambda A, b: _mat(A, _with(_W2), to_b=b),
+    "third_order_stiffness": lambda A, b: _mat(A, _with(_C2), to_b=b),
+    "third_order_rate": lambda A, b: _mat(A, _C2, B_FROM_BEAM, to_b=b),
+    "geometric_terms": lambda A, b: _mat(A, _G7, B_FROM_BEAM, to_b=b),
+    "benscoter_geometric_terms": lambda A, b: _mat(A, _G7, _W2, to_b=b),
+    "third_order_geometric_terms": lambda A, b: _mat(A, _G7, _C2, to_b=b),
+    "axial_points": lambda P, b: _points(P, 3),
+    "axial_positions": lambda P, b: _points(P, 2),
+    "gbt_stiffness": lambda A, b: None if A is None else _mat(A, _gbt(np.shape(A)[0]), to_b=b),
+    "gbt_mass": lambda A, b: None if A is None else _mat(A, _blockdiag(_D6, np.shape(A)[0] - 6), to_b=b),
+    "gbt_geometric": _gbt_geometric,
+    "gbt_brazier": _gbt_brazier,
+    "beam_strains": lambda P, b: None if P is None else tuple(_mat(x, B_FROM_BEAM, to_b=b) for x in P),
+    "warping_fields": lambda W, b: None if W is None else tuple(
+        _mat(x, np.eye(np.shape(x)[0]), B_FROM_BEAM, to_b=b) for x in W),
+}
+
+
+def _keys(d, table: Dict[str, str], to_b: bool):
+    if d is None:
+        return None
+    m = {v: k for k, v in table.items()} if to_b else table
+    return {m.get(k, k): v for k, v in dict(d).items()}
+
+
+def _convert(obj, to_b: bool):
+    """A provider dataclass (section or section derivative) between B and the beam axes."""
+    names = {f.name for f in dataclasses.fields(obj)}
+    kw = {k: fn(getattr(obj, k), to_b) for k, fn in _FIELDS.items() if k in names}
+    if "mass" in names:
+        kw["mass"] = _keys(obj.mass, _KEYS_FROM_B, to_b)
+    if "section_constants" in names:
+        kw["section_constants"] = _keys(obj.section_constants, _CONSTANTS_FROM_B, to_b)
+    kw["frame"] = B_FRAME if to_b else ENGINE_FRAME
+    return dataclasses.replace(obj, **kw)
+
+
+def from_provider(obj):
+    """A provider's section (or ``section_analysis_derivative``) in 1d-fem's beam axes,
+    ``frame == "engine"``. ``None``, and an object already in the beam axes, are returned as
+    they are."""
+    if obj is None or getattr(obj, "frame", B_FRAME) != B_FRAME:
+        return obj
+    return _convert(obj, False)
+
+
+def to_provider(obj):
+    """Inverse of ``from_provider`` (an element-frame section is first re-signed back)."""
+    if obj is None:
+        return None
+    frame = getattr(obj, "frame", B_FRAME)
+    if frame == B_FRAME:
+        return obj
+    if frame == ELEMENT_FRAME:
+        obj = _resign(obj, ENGINE_FRAME)
+    return _convert(obj, True)
+
+
 # ---------------------------------------------------------------------- element signs
 def _resign(sa, frame: str):
     """``sa`` with the sign of ``kappa_y`` flipped in every signed field, marked ``frame``."""
@@ -234,18 +385,19 @@ _element_copies: "Dict[int, Tuple[weakref.ref, object]]" = {}
 
 
 def to_element_section(sa):
-    """The provider's section ``sa`` as 1d-fem's elements read it (``ELEMENT_SIGN`` applied).
+    """The provider's section ``sa`` as 1d-fem's elements read it: from frame B to the beam axes
+    (``from_provider``), then ``ELEMENT_SIGN`` applied.
 
     A section already in the element frame is returned as it is; ``None`` stays ``None``.
     One copy is made per provider section, so elements sharing a section share its copy.
     """
-    if sa is None or getattr(sa, "frame", ENGINE_FRAME) == ELEMENT_FRAME:
+    if sa is None or getattr(sa, "frame", B_FRAME) == ELEMENT_FRAME:
         return sa
     key = id(sa)
     hit = _element_copies.get(key)
     if hit is not None and hit[0]() is sa:
         return hit[1]
-    out = _resign(sa, ELEMENT_FRAME)
+    out = _resign(from_provider(sa), ELEMENT_FRAME)
     try:
         ref = weakref.ref(sa, lambda _r, k=key: _element_copies.pop(k, None))
     except TypeError:                     # not weak-referenceable: no sharing
@@ -255,22 +407,33 @@ def to_element_section(sa):
 
 
 def to_engine_section(sa):
-    """Inverse of ``to_element_section``: an element's section back in the provider's frame."""
-    if sa is None or getattr(sa, "frame", ENGINE_FRAME) != ELEMENT_FRAME:
-        return sa
-    return _resign(sa, ENGINE_FRAME)
+    """An element's section in 1d-fem's beam axes, unsigned (``frame == "engine"``)."""
+    if sa is None:
+        return None
+    frame = getattr(sa, "frame", B_FRAME)
+    if frame == ELEMENT_FRAME:
+        return _resign(sa, ENGINE_FRAME)
+    return from_provider(sa)
 
 
 def element_pretwist(sa, rate: float):
-    """``with_pretwist(rate)`` of an element-frame section, in the element frame."""
+    """``with_pretwist`` of a section at ``rate`` (rad/m about 1d-fem's beam axis x), in the
+    section's own frame.
+
+    The provider's ``with_pretwist`` takes a section in B and a rate about +Z, which is
+    ``-rate``; the round trip through B is exact."""
     if not rate:
         return sa
-    if getattr(sa, "frame", ENGINE_FRAME) != ELEMENT_FRAME:
-        return sa.with_pretwist(rate)
-    return _resign(to_engine_section(sa).with_pretwist(rate), ELEMENT_FRAME)
+    frame = getattr(sa, "frame", B_FRAME)
+    out = to_provider(sa).with_pretwist(-rate)
+    if frame == ELEMENT_FRAME:
+        return _resign(from_provider(out), ELEMENT_FRAME)
+    return out if frame == B_FRAME else from_provider(out)
 
 
 __all__ = [
+    "B_FRAME",
+    "B_FROM_BEAM",
     "DEFAULT_SECTION_PROVIDER",
     "ELEMENT_FRAME",
     "ELEMENT_SIGN",
@@ -281,10 +444,12 @@ __all__ = [
     "check_api_version",
     "check_section_provider",
     "element_pretwist",
+    "from_provider",
     "section_import",
     "section_module",
     "section_provider",
     "set_section_provider",
+    "to_provider",
     "to_element_section",
     "to_engine_section",
 ]

@@ -23,6 +23,7 @@ import pytest
 from anisotropic_section_model.section_analysis import SectionAnalysis
 
 from onedfem import sections
+from onedfem.sections import from_provider
 from onedfem.pre_processing.element_library.isotropic_section import (
     _cached,
     isotropic_section,
@@ -80,8 +81,9 @@ def _truss():
 
 
 def _reference(kappa=SEC["kappa"]):
-    return SectionAnalysis.from_isotropic(E=E, G=G, A=SEC["A"], I_y=SEC["I_y"], I_z=SEC["I_z"],
-                                          J_t=SEC["J_t"], kappa=kappa, rho=RHO)
+    """The provider's section in 1d-fem's beam axes (the provider hands it out in B)."""
+    return from_provider(SectionAnalysis.from_isotropic(E=E, G=G, A=SEC["A"], I_YY=SEC["I_y"], I_XX=SEC["I_z"],
+                                                        J_t=SEC["J_t"], kappa=kappa, rho=RHO))
 
 
 def test_beam_elements_take_D_from_the_provider(tmp_path):

@@ -10,7 +10,7 @@ import tempfile
 import numpy as np
 import pytest
 
-from onedfem.sections import to_element_section
+from onedfem.sections import from_provider, to_element_section
 
 from onedfem.pre_processing.element_library.dof_layout import mesh_dof_per_node, row_extra_dofs
 from onedfem.pre_processing.element_library.element_factory import ElementFactory
@@ -135,7 +135,7 @@ def test_rectangle_web_gives_reddy_section_term():
 
 def test_isotropic_section_analysis_third_order_terms():
     A, Iy, Iz = 0.02, 6e-5, 1.5e-5
-    sa = SectionAnalysis.from_isotropic(E=E, G=G, A=A, I_y=Iy, I_z=Iz, J_t=1e-5)
+    sa = from_provider(SectionAnalysis.from_isotropic(E=E, G=G, A=A, I_YY=Iy, I_XX=Iz, J_t=1e-5))
     K8 = sa.third_order_stiffness
     np.testing.assert_allclose(K8[:6, :6], sa.stiffness)
     assert K8[6, 6] == pytest.approx(E * Iz / 84) and K8[7, 7] == pytest.approx(E * Iy / 84)
