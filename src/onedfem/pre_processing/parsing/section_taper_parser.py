@@ -9,6 +9,9 @@ File layout (comments start with ``#``)::
     [Section_Taper_Laminate]
     [element_id] [laminate_id] [C_eps_y] [C_eps_z] [C_ky_y] [C_ky_z] [C_kz_y] [C_kz_z] [Q_yy] [Q_yz] [Q_zz]
     0  2  0.4  0.0  ...
+    [Section_Taper_Ply_Rate]
+    [element_id] [laminate_id] [ply] [kind] [C_eps_y] [C_eps_z] [C_ky_y] [C_ky_z] [C_kz_y] [C_kz_z] [Q_yy] [Q_yz] [Q_zz]
+    0  3  1  angle  1.1e4  0.0  ...
     [Section_Taper_2D]
     [element_id] [section_start] [section_end] [distance]
     1  11  12  0.02
@@ -20,6 +23,13 @@ strains ``(gamma_xy, gamma_xz)`` and ``Q`` adds to the shear block
 The optional ``[Section_Taper_Laminate]`` block splits each element's coupling by laminate,
 per unit axial wall stiffness (``SectionTaper.parts``): layup sensitivities of a tapered
 beam need it.
+
+The optional ``[Section_Taper_Ply_Rate]`` block gives the coupling's derivative per unit ply
+angle (degree) or thickness (metre) of each ply of a 2D section's mesh, ``kind`` ``angle`` or
+``thickness`` (``SectionTaper.ply_rates``, section contract 3.2). A blade cut's thin-walled
+taper is split by wall stack, not by the mesh's layers, so a tapered 2D blade section
+(``blade_beam_job(kind="2d")``, which writes this block) needs it for layup sensitivities.
+A ply not listed has a zero rate.
 
 The optional ``[Section_Taper_2D]`` block gives an element the taper coupling of a section
 meshed in 2D instead: ``section_start`` and ``section_end`` are two 2D sections of the job
@@ -43,9 +53,13 @@ SECTION_TAPER_SUBHEADER = ["[element_id]", "[c_eps_y]", "[c_eps_z]", "[c_ky_y]",
                            "[c_kz_z]", "[q_yy]", "[q_yz]", "[q_zz]"]
 SECTION_TAPER_LAMINATE_HEADER = "[section_taper_laminate]"
 SECTION_TAPER_LAMINATE_SUBHEADER = SECTION_TAPER_SUBHEADER[:1] + ["[laminate_id]"] + SECTION_TAPER_SUBHEADER[1:]
+SECTION_TAPER_PLY_RATE_HEADER = "[section_taper_ply_rate]"
+SECTION_TAPER_PLY_RATE_SUBHEADER = (SECTION_TAPER_SUBHEADER[:1] + ["[laminate_id]", "[ply]", "[kind]"]
+                                    + SECTION_TAPER_SUBHEADER[1:])
 SECTION_TAPER_2D_HEADER = "[section_taper_2d]"
 SECTION_TAPER_2D_SUBHEADER = ["[element_id]", "[section_start]", "[section_end]", "[distance]"]
-_HEADERS = [SECTION_TAPER_HEADER, SECTION_TAPER_LAMINATE_HEADER, SECTION_TAPER_2D_HEADER]
+_HEADERS = [SECTION_TAPER_HEADER, SECTION_TAPER_LAMINATE_HEADER, SECTION_TAPER_PLY_RATE_HEADER,
+            SECTION_TAPER_2D_HEADER]
 
 
 def parse_section_taper_file(filepath: str) -> Dict[int, "SectionTaper"]:
@@ -59,8 +73,10 @@ def parse_section_taper_file(filepath: str) -> Dict[int, "SectionTaper"]:
     if SECTION_TAPER_HEADER not in blocks and SECTION_TAPER_2D_HEADER not in blocks:
         raise ValueError(f"Missing [Section_Taper] (or [Section_Taper_2D]) block in {filepath}")
     if SECTION_TAPER_HEADER not in blocks:
-        if SECTION_TAPER_LAMINATE_HEADER in blocks:
-            raise ValueError("[Section_Taper_Laminate] splits [Section_Taper] rows; the file has no [Section_Taper] block")
+        for h, name in ((SECTION_TAPER_LAMINATE_HEADER, "[Section_Taper_Laminate]"),
+                        (SECTION_TAPER_PLY_RATE_HEADER, "[Section_Taper_Ply_Rate]")):
+            if h in blocks:
+                raise ValueError(f"{name} belongs to [Section_Taper] rows; the file has no [Section_Taper] block")
         return {}
     sub, rows = blocks[SECTION_TAPER_HEADER]
     if not tokens_match(sub, SECTION_TAPER_SUBHEADER):
@@ -96,6 +112,33 @@ def parse_section_taper_file(filepath: str) -> Dict[int, "SectionTaper"]:
                 raise ValueError(f"[Section_Taper_Laminate] names element {eid}, which has no [Section_Taper] row")
             parts.setdefault(eid, {})[lid] = np.array([float(v) for v in tok[2:]])
         out = {e: dataclasses.replace(t, parts=parts.get(e)) for e, t in out.items()}
+    if SECTION_TAPER_PLY_RATE_HEADER in blocks:
+        import dataclasses
+
+        import numpy as np
+
+        sub, rows = blocks[SECTION_TAPER_PLY_RATE_HEADER]
+        if not tokens_match(sub, SECTION_TAPER_PLY_RATE_SUBHEADER):
+            raise ValueError(f"[Section_Taper_Ply_Rate] sub-header must be: {' '.join(SECTION_TAPER_PLY_RATE_SUBHEADER)}")
+        rates: Dict[int, Dict[Tuple[int, int, str], np.ndarray]] = {}
+        for ln in rows:
+            tok = ln.split()
+            if len(tok) != 13:
+                raise ValueError(f"Malformed [Section_Taper_Ply_Rate] row (expected 13 columns): {ln!r}")
+            eid, lid, ply = to_int(tok[0], "element_id", ln), to_int(tok[1], "laminate_id", ln), to_int(tok[2], "ply", ln)
+            kind = tok[3].lower()
+            if kind not in ("angle", "thickness"):
+                raise ValueError(f"[Section_Taper_Ply_Rate] kind must be angle or thickness: {ln!r}")
+            if eid not in out:
+                raise ValueError(f"[Section_Taper_Ply_Rate] names element {eid}, which has no [Section_Taper] row")
+            key = (lid, ply, kind)
+            if key in rates.get(eid, {}):
+                raise ValueError(f"[Section_Taper_Ply_Rate] element {eid} gives {key} twice")
+            try:
+                rates.setdefault(eid, {})[key] = np.array([float(v) for v in tok[4:]])
+            except ValueError as exc:
+                raise ValueError(f"Non-numeric value in [Section_Taper_Ply_Rate] row: {ln!r}") from exc
+        out = {e: dataclasses.replace(t, ply_rates=rates[e]) if e in rates else t for e, t in out.items()}
     return out
 
 
@@ -144,6 +187,12 @@ def format_section_taper_file(tapers: Dict[int, "SectionTaper"],
         for eid in sorted(tapers):
             for lid, row in sorted((tapers[eid].parts or {}).items()):
                 lines.append(f"{int(eid)} {int(lid)} " + " ".join(repr(float(v)) for v in row))
+    if any(getattr(t, "ply_rates", None) for t in tapers.values()):
+        lines += ["[Section_Taper_Ply_Rate]",
+                  " ".join(SECTION_TAPER_PLY_RATE_SUBHEADER).replace("[c_", "[C_").replace("[q_", "[Q_")]
+        for eid in sorted(tapers):
+            for (lid, ply, kind), row in sorted((getattr(tapers[eid], "ply_rates", None) or {}).items()):
+                lines.append(f"{int(eid)} {int(lid)} {int(ply)} {kind} " + " ".join(repr(float(v)) for v in row))
     if tapers_2d:
         lines += ["[Section_Taper_2D]", " ".join(SECTION_TAPER_2D_SUBHEADER)]
         lines += [f"{int(e)} {int(a)} {int(b)} {float(d)!r}" for e, (a, b, d) in sorted(tapers_2d.items())]

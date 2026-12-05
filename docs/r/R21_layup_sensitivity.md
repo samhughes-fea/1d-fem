@@ -194,7 +194,11 @@ also carry a thin-walled taper split by laminate (`[Section_Taper]` with
 `[Section_Taper_Laminate]`): its derivative is again \(\partial A_l\,G_l\), with
 \(\partial A_l\) from the laminate of the mesh's ply tags (`laminate.txt`), which the
 provider gives as `solid_section_derivative(laminates=)` (section contract 3.1). The split
-must use the mesh's laminate ids; a blade cut's taper, split by wall stack, is refused.
+must use the mesh's laminate ids. A blade cut's taper is split by wall stack \(s\) (a cap on a
+skin), not by the mesh's layers, so its rows carry the rate of each mesh ply \(p\),
+\(\sum_s \partial A_s/\partial p\,G_s\) over the stacks holding it
+(`[Section_Taper_Ply_Rate]`, the provider's `section_taper_from_geometry(ply_laminates=)`,
+contract 3.2), which the provider takes as the taper's derivative.
 
 The products are formed element by element (\(\lambda_e^T \partial K_e U_e\)), so no
 global derivative matrix is assembled.
@@ -266,11 +270,11 @@ reaches a target twist per unit flap deflection.
   (not in buckling) and tapered elements are included (a tapered one needs
   `[Section_Taper_Laminate]`, or on a 2D section its taper from two 2D meshes,
   `[Section_Taper_2D]`; a 2D section's split must use the laminates of its ply tags, from
-  `laminate.txt`). GBT elements need one thin-walled section along the beam
+  `laminate.txt`, or carry its ply rates, `[Section_Taper_Ply_Rate]`, as 2D blade jobs do). GBT elements need one thin-walled section along the beam
   and straight elements without precurvature, pretwist or wall loads. Other element types
   (third-order, corotational), ply thicknesses of `section_mesh_2d.txt` sections without node
   velocities, 2D sections whose taper is given as numbers alone (`[Section_Taper]` without
-  `[Section_Taper_Laminate]`) or split by wall stack (as `blade_beam_job(kind="2d")` writes), 2D meshes without ply tags
+  `[Section_Taper_Laminate]`) or split by other laminates than the mesh's without ply rates, 2D meshes without ply tags
   (blade cuts from `section_mesh_from_cut`), nonlinear prestress, second-order static and
   rotating (centrifugal) jobs are refused.
 - Wall mid-lines are held fixed: a thickness change grows the stack about its mid-surface.

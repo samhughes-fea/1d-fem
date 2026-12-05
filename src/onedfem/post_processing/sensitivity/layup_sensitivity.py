@@ -87,8 +87,11 @@ def _supported(capability: str = "layup_sensitivity") -> List[str]:
 
 
 def _solid_taper(taper) -> bool:
-    """Whether ``taper`` is a 2D section's coupling that keeps its two meshes (``[Section_Taper_2D]``)."""
-    return taper is not None and getattr(taper, "source", None) is not None
+    """Whether ``taper`` is differentiated by the provider for a 2D section: a coupling that keeps
+    its two meshes (``[Section_Taper_2D]``), or one with its rates in the mesh's ply numbering
+    (``[Section_Taper_Ply_Rate]``, a blade cut's; contract 3.2)."""
+    return taper is not None and (getattr(taper, "source", None) is not None
+                                  or getattr(taper, "ply_rates", None) is not None)
 
 
 def _check_element(el, taper=None) -> None:
@@ -360,7 +363,8 @@ def layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter],
         dKe, dMe, dGe = [], [], []
         dDe: List[Optional[np.ndarray]] = []      # d stiffness per element, frame B (strength responses)
         for el, tw, taper in zip(elements, thin_walled, tapers):
-            taper = taper if _solid_taper(taper) else None   # thin-walled: by taper_parts
+            # 2D: by the provider (two meshes, or ply rates); thin-walled: by taper_parts
+            taper = taper if _solid_taper(taper) and _is_solid(tw) else None
             if tw is None:
                 dKe.append(np.zeros((el._n_dof, el._n_dof)))
                 dMe.append(np.zeros((el._n_dof, el._n_dof)))
@@ -503,7 +507,7 @@ def _check_thickness_velocities(sections, p: LayupParameter, tapers=()) -> None:
         return
     tag = (p.laminate_id, p.ply)
     for taper in tapers:
-        if not _solid_taper(taper):
+        if taper is None or getattr(taper, "source", None) is None:
             continue
         for m in taper.source[:2]:
             if m.velocities is None and any(t is not None and tuple(t) == tag for t in (m.plies or ())):

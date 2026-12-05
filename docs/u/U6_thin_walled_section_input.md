@@ -168,8 +168,23 @@ short step apart.
 
 Every listed element must have a section. The optional `[Section_Taper_Laminate]` block
 splits each row by laminate per unit axial wall stiffness (`C = sum_l A_l C_l`, the same for
-`Q`); layup sensitivities of tapered elements on thin-walled sections need it.
-`blade_beam_job(..., taper=True)` (the default) writes both blocks from the loft.
+`Q`); layup sensitivities of tapered elements on thin-walled sections need it, and so do
+2D sections meshed from walls with the same laminates (`[Section_Mesh_2D]`, with
+`laminate.txt`). `blade_beam_job(..., taper=True)` (the default) writes both blocks from the loft.
+
+A blade cut's taper is split by wall stack (a cap on a skin is one stack), while its 2D mesh
+tags plies by layer, so for a 2D blade section the rows also carry the coupling's rate per
+ply of the mesh (section contract 3.2), which `blade_beam_job(kind="2d")` writes:
+
+```
+[Section_Taper_Ply_Rate]
+[element_id] [laminate_id] [ply] [kind] [C_eps_y] [C_eps_z] [C_ky_y] [C_ky_z] [C_kz_y] [C_kz_z] [Q_yy] [Q_yz] [Q_zz]
+0 1 0 angle 2.1e3 ...
+0 1 0 thickness -4.5e9 ...
+```
+
+`ply` counts from 0, `kind` is `angle` (per degree) or `thickness` (per metre), and a ply
+not listed has a zero rate.
 
 An element on a section meshed in 2D can take its coupling from two 2D meshes instead:
 

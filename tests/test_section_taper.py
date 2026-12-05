@@ -111,6 +111,27 @@ def test_section_taper_file_round_trip(tmp_path):
     assert np.allclose(back[3].matrix(), tp.matrix(), rtol=1e-15)
 
 
+def test_section_taper_ply_rate_round_trip(tmp_path):
+    """``[Section_Taper_Ply_Rate]`` keeps ``SectionTaper.ply_rates`` (section contract 3.2)."""
+    import dataclasses
+
+    from onedfem.pre_processing.parsing.section_taper_parser import format_section_taper_file, parse_section_taper_file
+
+    tp = section_taper(box(0.3, 0.2), box(0.28, 0.19), LAM, 0.1)
+    rates = {(3, 1, "angle"): np.arange(9.0) * 1.5e3, (1, 0, "thickness"): -np.arange(9.0) * 2e9}
+    tp = dataclasses.replace(tp, ply_rates=rates)
+    path = tmp_path / "section_taper.txt"
+    path.write_text(format_section_taper_file({3: tp, 4: section_taper(box(0.3, 0.2), box(0.28, 0.19), LAM, 0.1)}))
+    back = parse_section_taper_file(str(path))
+    assert set(back[3].ply_rates) == set(rates) and back[4].ply_rates is None
+    for k, v in rates.items():
+        np.testing.assert_array_equal(back[3].ply_rates[k], v)
+    text = path.read_text().replace(" angle ", " twist ")
+    path.write_text(text)
+    with pytest.raises(ValueError, match="angle or thickness"):
+        parse_section_taper_file(str(path))
+
+
 def test_attach_applies_the_taper(tmp_path):
     from onedfem.pre_processing.parsing.laminate_parser import format_laminate_file
     from onedfem.pre_processing.parsing.section_geometry_parser import format_section_geometry
