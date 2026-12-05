@@ -4,9 +4,9 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
-- Tests: `tests/test_import_boundary.py` (was `test_repo_boundaries.py`) also checks the layers inside the package: `paths`, `sections`, `stage_log` < `pre_processing` < `processing` < `post_processing` < `simulation_runner` < `workflow_orchestrator`, `interfaces`, imports pointing down only. Four upward imports that exist today are listed and may only go (the three blade-adapter aliases, and `processing` reading `post_processing.stations.axis_point`). plybook, bem and rotor-dynamics join the tools library code may not import.
-- Tests: a public-API snapshot. `tests/golden/api.json` holds every public name and signature of the modules the API reference lists, `tests/test_api_snapshot.py` fails when one is removed or changed without a deprecation, and `python scripts/snapshots.py --update` rewrites it after a deliberate change.
-- A typing table in D4 (which subpackage is at which mypy level, and what is next). Subpackages that already passed a higher level are now checked at it, so they cannot slip back: the root, `interfaces`, `paths` and `stage_log` at level 3, `post_processing` and `simulation_runner` at level 2.
+- Tests: `tests/test_import_boundary.py` (was `test_repo_boundaries.py`) also checks the layers inside the package: `paths`, `sections`, `stage_log` < `pre_processing` < `processing` < `post_processing` < `simulation_runner` < `workflow_orchestrator`, `interfaces`, imports pointing down only. Four upward imports that exist today are listed and may only go (the three blade-adapter aliases, and `processing` reading `post_processing.stations.axis_point`). plybook, bem and rotor-dynamics join the tools library code may not import (#149).
+- Tests: a public-API snapshot. `tests/golden/api.json` holds every public name and signature of the modules the API reference lists, `tests/test_api_snapshot.py` fails when one is removed or changed without a deprecation, and `python scripts/snapshots.py --update` rewrites it after a deliberate change (#149).
+- A typing table in D4 (which subpackage is at which mypy level, and what is next). Subpackages that already passed a higher level are now checked at it, so they cannot slip back: the root, `interfaces`, `paths` and `stage_log` at level 3, `post_processing` and `simulation_runner` at level 2 (#149).
 
 ## [0.7.0] - 2026-12-05
 
