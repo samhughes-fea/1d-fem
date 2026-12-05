@@ -70,6 +70,7 @@ def test_tangent_is_the_derivative_of_the_internal_force():
     assert np.abs(J - K).max() < 1e-5 * np.abs(K).max()
 
 
+@pytest.mark.slow
 def test_slender_cantilever_matches_the_linear_element(tmp_path):
     L = 2.0
     row = [L, 0, 0, 0, 0, 1.0, 0, 0, 0]

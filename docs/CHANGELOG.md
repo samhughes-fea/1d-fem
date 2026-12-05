@@ -4,6 +4,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+- CI: tests run on the shared test workflow (`tests.yml` replaces `pytest.yml`): lint and type check, the suite on 3.11 and 3.12, the wheel alone and the examples, with one required check, `tests / result`. A pull request runs the tests not marked `slow`; `main`, the nightly run and the `full-ci` label run everything. Nine more long test functions (73 to 305 s on CI) are marked `slow`. `tests/conftest.py` sets `FEM_FORMULATION_CACHE_STRICT_SHAPE=1`, so local runs check the cache as CI does. `requirements/lint.txt` pins NumPy for mypy (#133).
 - Labels follow the shared standard's single source: the `area:` labels come from this repository's scopes in the guidelines' `repos.yml`, so `.github/labels.yml` is removed; `label-sync` also runs weekly and deletes labels made by hand; the PR check asks for exactly one type label; the gap form sets `consumer-gap` (#132).
 ### Added
 

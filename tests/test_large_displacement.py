@@ -201,6 +201,7 @@ def test_lateral_torsional_stability_loss_with_prebuckling_deflection(etype):
     assert m_cr == pytest.approx(ref, rel=1e-2)
 
 
+@pytest.mark.slow
 def test_large_twist_example_through_the_nonlinear_runner(tmp_path):
     import importlib.util
     import os

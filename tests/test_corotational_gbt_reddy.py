@@ -176,6 +176,7 @@ def test_prebent_swept_corotational_gbt_job_small_load_is_the_linear_gbt(tmp_pat
     assert np.abs(cr[:, beam] - lin[:, beam]).max() < 1e-3 * np.abs(lin).max()
 
 
+@pytest.mark.slow
 def test_corotational_gbt_job_large_deflection_follows_the_timoshenko_beam(tmp_path):
     """At a tip deflection of ~14 % of the span the corotational GBT box shortens its
     deflection relative to its linear solution as the corotational Timoshenko beam does."""

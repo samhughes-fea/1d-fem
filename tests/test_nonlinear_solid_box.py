@@ -41,6 +41,7 @@ def test_linear_solid_matches_the_beam(ref):
     assert ref["linear"]["tip"][0][2] == pytest.approx(0.2 * BOX_L, rel=2e-3)
 
 
+@pytest.mark.slow
 def test_corotational_beam_follows_the_solid(tmp_path, ref):
     """At 2 P (35 % of the span) the tip deflection is within 1.3 %, the twist within 2 %,
     and the tip shortening within 1 % of the deflection."""
