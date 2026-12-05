@@ -342,9 +342,9 @@ def layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter],
 
                 if strength is None:
                     raise ValueError("strength responses need ply_strength.txt (the plies' strengths)")
-                if any(t is not None for t in tapers):
-                    raise NotImplementedError("strength responses on tapered elements: the forces of a tapered "
-                                              "section are not D psi")
+                # tapered elements: the ply check recovers its forces with the section's own
+                # (prismatic) stiffness, F = D psi, so the same split holds; the taper enters
+                # through the displacements (dK carries its derivative)
                 checks, gauss_xi = strength
                 ks = strength_adjoint(r, elements, thin_walled, checks, gauss_xi, U, n)
                 mu = np.zeros(n)

@@ -54,7 +54,25 @@ def _section(param=None, h=0.0):
                               materials={1: CFRP}, laminates=lams)
 
 
-def _run(tmp_path, name, propped, param=None, h=0.0):
+def _taper_file(param=None, h=0.0) -> str:
+    """``section_taper.txt``: the box's depth growing by 40 % per metre and its width shrinking
+    by 20 % per metre (a strong taper, so the coupling shows), cut either side of the section, split by laminate."""
+    from onedfem.pre_processing.parsing.section_taper_parser import format_section_taper_file
+    from anisotropic_section_model.thin_walled import MidlineGeometry, MidlineWall
+    from anisotropic_section_model.thin_walled.taper import section_taper
+
+    sec = _section(param, h)
+    an = common.build_analysis(sec)
+
+    def cut(s):
+        pts = {k: (y * (1 - 0.20 * s), z * (1 + 0.40 * s)) for k, (y, z) in sec.points.items()}
+        return MidlineGeometry(pts, [MidlineWall(*w) for w in sec.walls])
+
+    t = section_taper(cut(-0.01), cut(0.01), an.laminates, 0.02)
+    return format_section_taper_file({e: t for e in range(N_EL)})
+
+
+def _run(tmp_path, name, propped, param=None, h=0.0, taper=False):
     from onedfem.workflow_orchestrator.run_job import process_job
 
     spec = common.CantileverSpec(L, N_EL, "LinearTimoshenkoBeamElement3D", _section(param, h), TIP)
@@ -66,6 +84,9 @@ def _run(tmp_path, name, propped, param=None, h=0.0):
             f.write(f"90 {N_EL} UY 0.0 displacement\n91 {N_EL} UZ 0.0 displacement\n")
     with open(os.path.join(job, "ply_strength.txt"), "w", encoding="utf-8") as f:
         f.write(format_ply_strength_file({1: STRENGTH}))
+    if taper:
+        with open(os.path.join(job, "section_taper.txt"), "w", encoding="utf-8") as f:
+            f.write(_taper_file(param, h))
     with open(os.path.join(job, "layup_sensitivity.txt"), "w", encoding="utf-8") as f:
         f.write(format_layup_sensitivity_file(PARAMS, RESPONSES))
     res = common.results_dir(os.path.join(str(tmp_path), "results", name))
@@ -101,6 +122,25 @@ def test_strength_sensitivities_match_rebuilt_jobs(tmp_path, propped):
             fd = (float(plus[key]["response_value"]) - float(minus[key]["response_value"])) / (2.0 * h)
             d = float(base[key]["derivative"])
             assert J > 0.0
+            assert d == pytest.approx(fd, rel=2e-4, abs=1e-6 * J / (1.0 if p.kind == "angle" else 1e-3)), key
+
+
+@pytest.mark.slow
+def test_strength_sensitivities_of_a_tapered_beam_match_rebuilt_jobs(tmp_path):
+    """Tapered elements (Resal coupling split by laminate) on the propped cantilever: the
+    ply check recovers forces as ``D psi`` with the section's own stiffness, and the taper
+    moves the displacements, which the adjoint carries."""
+    base = _run(tmp_path, "base", True, taper=True)
+    steps = {"angle": 1e-2, "thickness": 1e-7}
+    for p in PARAMS:
+        h = steps[p.kind]
+        plus = _run(tmp_path, "plus", True, p, h, taper=True)
+        minus = _run(tmp_path, "minus", True, p, -h, taper=True)
+        for r in RESPONSES:
+            key = (p.label, r.label)
+            J = float(base[key]["response_value"])
+            fd = (float(plus[key]["response_value"]) - float(minus[key]["response_value"])) / (2.0 * h)
+            d = float(base[key]["derivative"])
             assert d == pytest.approx(fd, rel=2e-4, abs=1e-6 * J / (1.0 if p.kind == "angle" else 1e-3)), key
 
 
