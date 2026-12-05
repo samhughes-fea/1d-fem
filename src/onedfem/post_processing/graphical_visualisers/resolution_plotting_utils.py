@@ -24,6 +24,9 @@ See docs/d/internal/plans/b2_shape_function_coefficients_eb_implementation_plan.
 
 from typing import List, Optional, Tuple, Dict, Any, Union, Literal
 import numpy as np
+from onedfem._extras import require_plot
+
+require_plot()
 import matplotlib.pyplot as plt
 import matplotlib.axes
 import importlib
