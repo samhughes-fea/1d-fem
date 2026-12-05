@@ -95,11 +95,13 @@ from the thin-walled and 2D ones). A job of table sections alone needs neither
 ```
 
 - `frame`: `engine` (1d-fem's beam axes, right-handed strains
-  `[eps, kappa_y, kappa_z, gamma_xy, gamma_xz, phi]`), `public` (the swapped order,
+  `[eps, kappa_y, kappa_z, gamma_xy, gamma_xz, phi]`), `swapped` (the swapped order,
   beam axis z, x to the trailing edge, y to the suction side: anisotropic-section-model's public
   frame before 0.11) or `beamdyn` (BeamDyn's blade frame, as a BeamDyn blade file has it, which
   is anisotropic-section-model's frame B from 0.11); see [SECTION_STIFFNESS_ORDER.md](U10_section_stiffness_order.md).
-  One frame per section.
+  One frame per section. `public`, the old name of `swapped`, is deprecated: it is still read
+  as `swapped` with a `DeprecationWarning`, and will be refused from 1d-fem 0.8.0, because
+  anisotropic-section-model's public frame is B from 0.11. The same holds in `section_forces.txt`.
 - Both matrices are about the beam axis through the element nodes. The mass must be a
   rigid-section mass (mass, its centre, the second moments); its rows may be left out for
   static analyses.

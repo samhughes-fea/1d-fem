@@ -20,9 +20,10 @@ File layout (comments start with ``#``)::
 - ``frame`` is the frame the six forces are written in, as in ``section_matrix.txt``:
 
   - ``engine``: 1d-fem's ``[N, M_y, M_z, V_y, V_z, T]``, beam axis x, right-handed;
-  - ``public``: ``[F_x, F_y, N, M_x, M_y, M_z]`` in the swapped order (x towards the
+  - ``swapped``: ``[F_x, F_y, N, M_x, M_y, M_z]`` in the swapped order (x towards the
     trailing edge, y towards the suction side, beam axis z), anisotropic-section-model's
-    public frame before 0.11;
+    public frame before 0.11 (``public``, its old name, is deprecated and read as
+    ``swapped`` with a ``DeprecationWarning``);
   - ``beamdyn``: the same order in BeamDyn's blade frame, which is anisotropic-section-model's
     frame B from 0.11 (X flapwise towards the suction side, Y edgewise towards the trailing edge).
 
@@ -41,12 +42,12 @@ from typing import List, Tuple
 import numpy as np
 
 from onedfem.pre_processing.parsing.laminate_parser import preprocess_lines, split_blocks, to_int, tokens_match
+from onedfem.pre_processing.parsing.section_matrix_parser import DEPRECATED_FRAMES, FRAMES, frame_name
 
 SECTION_FORCES_FILE = "section_forces.txt"
 SECTION_FORCES_HEADER = "[section_forces]"
 SECTION_FORCES_SUBHEADER = ["[load_case]", "[element_id]", "[x]", "[frame]", "[f1]", "[f2]", "[f3]", "[f4]", "[f5]",
                             "[f6]"]
-FRAMES = ("engine", "public", "beamdyn")
 
 #: one row: (load_case, element_id, x, frame, forces (6,))
 SectionForceRow = Tuple[str, int, float, str, np.ndarray]
@@ -62,11 +63,15 @@ def parse_section_forces_file(filepath: str) -> List[SectionForceRow]:
         raise ValueError(f"[Section_Forces] sub-header must be: {' '.join(SECTION_FORCES_SUBHEADER)}")
     out: List[SectionForceRow] = []
     seen = set()
+    deprecated = set()
     for ln in rows:
         tok = ln.split()
         if len(tok) != 10:
             raise ValueError(f"Malformed [Section_Forces] row (expected 10 columns): {ln!r}")
         case, eid, frame = tok[0], to_int(tok[1], "element_id", ln), tok[3].lower()
+        if frame in DEPRECATED_FRAMES:
+            deprecated.add(frame)
+            frame = DEPRECATED_FRAMES[frame]
         if frame not in FRAMES:
             raise ValueError(f"[Section_Forces] frame must be one of {FRAMES}: {ln!r}")
         try:
@@ -80,6 +85,8 @@ def parse_section_forces_file(filepath: str) -> List[SectionForceRow]:
         out.append((case, eid, x, frame, f))
     if not out:
         raise ValueError(f"[Section_Forces] in {filepath} has no rows")
+    for old in sorted(deprecated):
+        frame_name(old, f"[Section_Forces] in {filepath}")
     return out
 
 
@@ -89,14 +96,13 @@ def to_b_forces(forces, frame: str) -> np.ndarray:
     from onedfem.sections import B_FROM_BEAM
 
     f = np.asarray(forces, dtype=np.float64)
+    frame = frame_name(frame, "to_b_forces")
     if frame == "engine":
         return B_FROM_BEAM @ f
-    if frame == "public":
+    if frame == "swapped":
         from onedfem.sections import section_module
 
         return section_module("axes").from_swapped(f)     # the swapped order to B
-    if frame != "beamdyn":
-        raise ValueError(f"frame must be one of {FRAMES}, got {frame!r}")
     return f.copy()
 
 
@@ -111,5 +117,6 @@ def format_section_forces_file(rows) -> str:
     """The text of ``section_forces.txt`` for rows ``(load_case, element_id, x, frame, forces)``."""
     lines = ["[Section_Forces]", " ".join(SECTION_FORCES_SUBHEADER)]
     for case, eid, x, frame, f in rows:
+        frame = frame_name(frame, "format_section_forces_file")
         lines.append(f"{case} {eid} {x:.17g} {frame} " + " ".join(f"{v:.17g}" for v in np.asarray(f, float)))
     return "\n".join(lines) + "\n"

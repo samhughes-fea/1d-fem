@@ -50,12 +50,12 @@ def _tables(frame="engine"):
     an = common.build_analysis(SECTION)
     sa = SectionAnalysis.from_thin_walled(an)
     K, M = an.stiffness, from_provider(sa).mass_matrix()      # the solver's and 1d-fem's beam axes
-    if frame in ("public", "beamdyn"):
+    if frame in ("swapped", "beamdyn"):
         K = axes.from_engine(K)            # frame B, BeamDyn's blade frame
         props = an.mass_properties
         M = axes.mass_matrix(props)
         M[5, 5] = props["I_p"]
-        if frame == "public":              # the swapped order
+        if frame == "swapped":              # the swapped order
             K, M = axes.to_swapped(K), axes.to_swapped(M)
     return K, M
 
@@ -121,7 +121,7 @@ def test_malformed_files_are_refused(tmp_path):
         parse_section_matrix_file(str(p))
 
 
-@pytest.mark.parametrize("frame", ["engine", "public", "beamdyn"])
+@pytest.mark.parametrize("frame", ["engine", "swapped", "beamdyn"])
 def test_table_section_gives_the_thin_walled_static_response(frame):
     ref = _run("static_tw", "static")
     tab = _run(f"static_{frame}", "static", table=frame)
@@ -139,3 +139,29 @@ def test_twisted_elements_keep_the_tables_as_given():
     """Pretwist adds no helical-fibre coupling to a table: the tables are complete."""
     a = _run("static_tab_twist", "static", table="engine", precurvature=(0.05, 0.0, 0.0))
     assert np.all(np.isfinite(a))
+
+
+def test_public_frame_is_the_deprecated_name_of_swapped(tmp_path):
+    """``public`` still reads as ``swapped`` (the same section), with a ``DeprecationWarning``;
+    the writer writes ``swapped``."""
+    from onedfem.pre_processing.parsing.section_matrix_parser import format_section_matrix_file, frame_name
+
+    K, M = _tables("swapped")
+    new = tmp_path / "swapped.txt"
+    new.write_text(format_section_matrix_file({1: ("swapped", K, M)}), encoding="utf-8")
+    old = tmp_path / "public.txt"
+    old.write_text(new.read_text(encoding="utf-8").replace(" swapped ", " public "), encoding="utf-8")
+    assert " public " in old.read_text(encoding="utf-8")
+    with pytest.warns(DeprecationWarning, match="'public' is deprecated"):
+        got = parse_section_matrix_file(str(old))
+    ref = parse_section_matrix_file(str(new))
+    assert got[1][0] == ref[1][0] == "swapped"
+    np.testing.assert_array_equal(got[1][1], ref[1][1])
+    np.testing.assert_array_equal(got[1][2], ref[1][2])
+    with pytest.warns(DeprecationWarning):
+        text = format_section_matrix_file({1: ("public", K, M)})
+    assert " public " not in text and " swapped " in text
+    with pytest.warns(DeprecationWarning):
+        assert frame_name("PUBLIC") == "swapped"
+    with pytest.raises(ValueError, match="frame must be one of"):
+        frame_name("blade")
