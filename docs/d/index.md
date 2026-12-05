@@ -23,7 +23,7 @@ D links to those standards rather than restating them.
 
 Also here: the [scope](/SCOPE.md), [contributing](/CONTRIBUTING.md), the
 [decision records](/docs/decisions/0001-precurvature-on-frame-types-only.md) and the
-[changelog](/docs/CHANGELOG.md). Plans, reviews and investigation reports are kept in
+[changelog](/CHANGELOG.md). Plans, reviews and investigation reports are kept in
 the repository under `docs/d/internal/`, outside the site.
 
 ```{toctree}
@@ -57,5 +57,5 @@ D12_tracker
 /SCOPE
 /CONTRIBUTING
 /docs/decisions/0001-precurvature-on-frame-types-only
-/docs/CHANGELOG
+/CHANGELOG
 ```

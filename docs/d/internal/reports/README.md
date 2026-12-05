@@ -10,3 +10,4 @@ This directory holds historical investigation summaries and formulation analysis
 - **TIMOSHENKO_LEVINSON_ISSUES_FOUND.md**, **verify_timoshenko_levinson_formulations.md** — Timoshenko/Levinson verification
 - **TIP_DEFLECTION_INVESTIGATION_SUMMARY.md** — Tip deflection investigations
 - **VERIFICATION_SUMMARY.md** — Overall verification summary
+- **RESULTS_HIERARCHY_*.md**, **RESULTS_DIRECTORY_COHERENCE_ANALYSIS.md**, **TERTIARY_RESULTS_PHILOSOPHY.md** — Layout of a job's `results/` tree (primary, secondary, tertiary); moved here from `results/` when run outputs stopped being tracked

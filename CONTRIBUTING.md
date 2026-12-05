@@ -3,7 +3,7 @@
 The rules are in [AGENTS.md](AGENTS.md) and the shared standard in
 [development guidelines](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards): work through a
 pull request with a Conventional Commit title, one concern per pull request, and a
-line in [docs/CHANGELOG.md](docs/CHANGELOG.md) under `## [Unreleased]` ending with
+line in [CHANGELOG.md](CHANGELOG.md) under `## [Unreleased]` ending with
 the PR number.
 
 ## Checks

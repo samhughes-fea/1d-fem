@@ -16,7 +16,7 @@ input, `EX` examples, `PK` packaging and releases.
 Defects found and fixed before this log was started (the Timoshenko and Levinson shear
 forces, the tip-deflection investigation, the shape-function fix) are described in the
 investigation reports kept under `docs/d/internal/reports/` and in the
-[changelog](../CHANGELOG.md).
+[changelog](../../CHANGELOG.md).
 
 ## Packaging (PK)
 

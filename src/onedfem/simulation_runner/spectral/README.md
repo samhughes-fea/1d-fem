@@ -9,7 +9,7 @@
 | **`VibrationBucklingBackend`** | **`onedfem.simulation_runner.spectral.vibration_buckling_backend`** (also re-exported from **`simulation_runner.spectral`**) |
 | **`log_spectral_diagnostics`**, **`log_spectral_constrained_dofs`** | **`onedfem.simulation_runner.spectral.spectral_diagnostics`** |
 
-Do not import removed **`simulation_runner.modal`** shims; they are gone ([CHANGELOG](../../../../docs/CHANGELOG.md)).
+Do not import removed **`simulation_runner.modal`** shims; they are gone ([CHANGELOG](../../../../CHANGELOG.md)).
 
 ## Pipeline (vibration)
 
