@@ -39,6 +39,12 @@ for each rule, is in the [development guidelines](https://github.com/samhughes-f
     the fix, and moves the entry to **Fixed** with its verification and PR; the
     `conventional / bug-log` check fails a `bug` pull request that leaves the
     bug log unchanged ([documentation](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/documentation.md#bug-and-feature-logs)).
+15. **Open an issue first.** Every pull request answers an issue: open it (with
+    the issue form) before the work if none exists, and put `Closes #N`, or
+    `Refs #N` for part of the work, in the pull request body. The
+    `conventional / issue` check fails a body that links no issue; only
+    Dependabot's and the sync's pull requests are exempt
+    ([workflow](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/workflow.md#1-issue)).
 <!-- guidelines:end -->
 
 Read this before changing the repository. It applies to people and to coding
@@ -50,19 +56,19 @@ own conventions; [CONTRIBUTING.md](CONTRIBUTING.md) lists the checks.
 
 These are this repository's own rules, numbered on from the shared ones above.
 
-15. **Along the span only.** Section properties come from the section provider
+16. **Along the span only.** Section properties come from the section provider
     (`onedfem.sections`, anisotropic-section-model by default) and laminates from
     laminate-constitutive-model; 1d-fem does not compute a cross-section's
     stiffness itself.
-16. **Imports point down.** 1d-fem may import ASM, LCM and (optionally) the
+17. **Imports point down.** 1d-fem may import ASM, LCM and (optionally) the
     geometry kernel; none of them imports 1d-fem.
-17. **The section contract** (`SECTION_API`) is agreed with ASM; a change to it is
+18. **The section contract** (`SECTION_API`) is agreed with ASM; a change to it is
     a new contract version in both repositories.
-18. **Axis and strain order.** 1d-fem keeps its own axis and strain order
+19. **Axis and strain order.** 1d-fem keeps its own axis and strain order
     internally ([NODAL_DOF_LAYOUT](docs/u/U9_nodal_dof_layout.md),
     [SECTION_STIFFNESS_ORDER](docs/u/U10_section_stiffness_order.md)) and
     converts at its boundaries, for example to BeamDyn order.
-19. **Weak-form assembly.** Element matrices follow
+20. **Weak-form assembly.** Element matrices follow
     [API_STANDARDS](docs/d/D2_api_standards.md) and their docstrings
     [FORMULATION_DOCSTRING_STANDARDS](docs/d/D3_formulation_docstrings.md).
 
