@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0298",
+  "module": "src/onedfem/post_processing/graphical_visualisers/figure_style.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          {
+            "id": "onedfem.post_processing.graphical_visualisers.figure_style.use",
+            "summary_source": "docstring"
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/figure_style.py, max_tokens=8000)",
+    "bundle_hash": "sha256:1e3074831d6ad44724e7fca0a0829a07d006ebcb37d13b4eb72d3eedca8c7a16",
+    "tokens": 2016,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

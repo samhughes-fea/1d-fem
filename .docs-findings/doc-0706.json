@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0706",
+  "module": "src/onedfem/post_processing/sensitivity",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/post_processing/sensitivity)",
+      "result": {
+        "cohesion": 0.167,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/post_processing/sensitivity/layup_sensitivity.py",
+            "b": "src/onedfem/post_processing/sensitivity/strength_sensitivity.py",
+            "jaccard": 0.16666666666666666
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/sensitivity, max_tokens=8000)",
+    "bundle_hash": "sha256:e2330e5e91a3fb71ec402e07b96ef614057dee50f79438c5ee5020c59bd9faa1",
+    "tokens": 4645
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0385",
+  "module": "src/onedfem/processing/static/results/compute_primary/element_formulation_processor.py",
+  "domain": "documentation",
+  "subclass": "name_content_mismatch",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "import_vs_path(module)",
+      "result": {
+        "directory": "src/onedfem/processing/static/results/compute_primary",
+        "siblings_shared": 0,
+        "depends_with": "src/onedfem/simulation_runner/static",
+        "modules": [
+          "onedfem.simulation_runner.static.linear_static_simulation",
+          "onedfem.simulation_runner.static.nonlinear_static_simulation"
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/results/compute_primary/element_formulation_processor.py, max_tokens=8000)",
+    "bundle_hash": "sha256:84446df2953dbf8e02b207ad1cfc2beb90e58e2bc674b63186dca2dd25304deb",
+    "tokens": 935,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

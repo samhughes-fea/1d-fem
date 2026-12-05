@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0241",
+  "module": "src/onedfem/processing/transient/assembly.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.transient.assembly.assemble_global_force_vector"
+        ],
+        "coverage": 0.209,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/transient/assembly.py, max_tokens=8000)",
+    "bundle_hash": "sha256:e57385c7a77886a5abef7f3b4f008ff23a261c4a4220aa0586a03913260ac245",
+    "tokens": 1399,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

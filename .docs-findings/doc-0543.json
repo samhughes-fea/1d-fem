@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0543",
+  "module": "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/pre_processing/parsing/test_layup_sensitivity_parser.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py, max_tokens=8000)",
+    "bundle_hash": "sha256:d44f76dbc2ab938089432b9196beb92955b8ef8814537d61721ec3f6c5288c46",
+    "tokens": 1561,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

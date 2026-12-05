@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0078",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/utilities/shape_functions.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.shape_functions.ShapeFunctionOperator.build_shape_function_coefficients_b2",
+          "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.shape_functions.ShapeFunctionOperator.d2ξ_dx2",
+          "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.shape_functions.ShapeFunctionOperator.dof_interpretation",
+          "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.shape_functions.ShapeFunctionOperator.dξ_dx",
+          "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.shape_functions.ShapeFunctionOperator.physical_coordinate_form"
+        ],
+        "coverage": 0.209,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/utilities/shape_functions.py, max_tokens=8000)",
+    "bundle_hash": "sha256:478e811b43032f393872f4664f555bbe2054ba25cf64cfb1c1f48fefb799229f",
+    "tokens": 1335,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

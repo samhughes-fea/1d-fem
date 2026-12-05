@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0018",
+  "module": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/mohrs_circle_3d/mohrs_circle_3d_visualisation.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.mohrs_circle_3d.mohrs_circle_3d_visualisation",
+          "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.mohrs_circle_3d.mohrs_circle_3d_visualisation.VisualiseMohrsCircle3D",
+          "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.mohrs_circle_3d.mohrs_circle_3d_visualisation.VisualiseMohrsCircle3D.process_all"
+        ],
+        "coverage": 0.209,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/mohrs_circle_3d/mohrs_circle_3d_visualisation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:fdee61ecf231db14062258b76621416b2be8176f25080f709118933acd7b118e",
+    "tokens": 1408,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

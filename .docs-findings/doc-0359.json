@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0359",
+  "module": "src/onedfem/simulation_runner/transient/dynamic_simulation.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          {
+            "id": "onedfem.simulation_runner.transient.dynamic_simulation.TransientSimulationRunner.run",
+            "summary_source": "docstring"
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/simulation_runner/transient/dynamic_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:6e51f6ba6d4f545875d55e80991e8d35375beafdf2b98f881c8a1c21cf2e8ec3",
+    "tokens": 5333,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

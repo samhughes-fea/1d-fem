@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0354",
+  "module": "src/onedfem/simulation_runner/eigen/eigen_simulation.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          {
+            "id": "onedfem.simulation_runner.eigen.eigen_simulation.EigenSimulationRunner.run",
+            "summary_source": "docstring"
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/simulation_runner/eigen/eigen_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:eff884131d0d8eef4e44fea9c8f8302cf7c95ecc20f93db1a56fb6554a4a1b7d",
+    "tokens": 884,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0369",
+  "module": "src/onedfem/pre_processing/element_library/isotropic_section.py",
+  "domain": "documentation",
+  "subclass": "name_content_mismatch",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "import_vs_path(module)",
+      "result": {
+        "directory": "src/onedfem/pre_processing/element_library",
+        "siblings_shared": 0,
+        "depends_with": "src/onedfem",
+        "modules": [
+          "onedfem.sections"
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/isotropic_section.py, max_tokens=8000)",
+    "bundle_hash": "sha256:f8677557f800415710869dfc1581e7d78f5d4cdf11bf2bd22626eb32cda3ae4c",
+    "tokens": 1222,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

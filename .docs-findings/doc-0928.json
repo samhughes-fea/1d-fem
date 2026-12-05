@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0928",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/third_order_beam.py",
+  "domain": "documentation",
+  "subclass": "deep_nesting",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path depth",
+      "result": {
+        "depth": 7,
+        "max": 5
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/tosdt/third_order_beam.py, max_tokens=8000)",
+    "bundle_hash": "sha256:38cffaa33438192d1616a14d79135e1c004c1d3a80597d77c8a1684fe86c0700",
+    "tokens": 4360,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

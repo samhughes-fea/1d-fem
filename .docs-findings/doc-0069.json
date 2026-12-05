@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0069",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/shape_functions.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.linear.beam.tosdt.utilities.shape_functions.ShapeFunctionOperator.field_interpolation",
+          "onedfem.pre_processing.element_library.linear.beam.tosdt.utilities.shape_functions.hermite_x"
+        ],
+        "coverage": 0.209,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/shape_functions.py, max_tokens=8000)",
+    "bundle_hash": "sha256:df7eb02ccfa8880598730f5822947b75ab5378ad2fa60ec180f077c0cafc0733",
+    "tokens": 1852,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

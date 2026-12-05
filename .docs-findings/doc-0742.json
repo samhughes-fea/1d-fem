@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0742",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "utilities",
+        "dependency_components": [
+          [
+            "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/B_matrix.py",
+            "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/shape_functions.py"
+          ],
+          [
+            "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/D_matrix.py"
+          ],
+          [
+            "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/interpolate_loads.py"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities, max_tokens=8000)",
+    "bundle_hash": "sha256:ff73f2ab100def02d18c073122a05b457d2ce0e0b78b2758decb6cdc7d0e9bb0",
+    "tokens": 3493
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

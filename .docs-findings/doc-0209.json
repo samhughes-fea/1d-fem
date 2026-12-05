@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0209",
+  "module": "src/onedfem/processing/static/results/compute_primary/compute_residual.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.static.results.compute_primary.compute_residual",
+          "onedfem.processing.static.results.compute_primary.compute_residual.ComputeResidual",
+          "onedfem.processing.static.results.compute_primary.compute_residual.ComputeResidual.compute"
+        ],
+        "coverage": 0.209,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/results/compute_primary/compute_residual.py, max_tokens=8000)",
+    "bundle_hash": "sha256:cf051dc1f7c5501f92a0b79b8e6a880e8d1e90b0c28699ac3fb8ab62fdab5eab",
+    "tokens": 657,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

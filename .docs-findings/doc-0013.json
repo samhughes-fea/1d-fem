@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0013",
+  "module": "src/onedfem/post_processing/graphical_visualisers/resolution_plotting_utils.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.post_processing.graphical_visualisers.resolution_plotting_utils",
+          "onedfem.post_processing.graphical_visualisers.resolution_plotting_utils.create_shape_function_operator",
+          "onedfem.post_processing.graphical_visualisers.resolution_plotting_utils.get_element_length",
+          "onedfem.post_processing.graphical_visualisers.resolution_plotting_utils.get_element_type",
+          "onedfem.post_processing.graphical_visualisers.resolution_plotting_utils.get_gauss_point_physical_coords",
+          "onedfem.post_processing.graphical_visualisers.resolution_plotting_utils.interpolate_field_nodal_to_continuous",
+          "onedfem.post_processing.graphical_visualisers.resolution_plotting_utils.natural_to_physical_coords",
+          "onedfem.post_processing.graphical_visualisers.resolution_plotting_utils.plot_elemental_points",
+          "onedfem.post_processing.graphical_visualisers.resolution_plotting_utils.plot_gauss_points",
+          "onedfem.post_processing.graphical_visualisers.resolution_plotting_utils.plot_interpolated_field",
+          "onedfem.post_processing.graphical_visualisers.resolution_plotting_utils.plot_nodal_points"
+        ],
+        "coverage": 0.209,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/resolution_plotting_utils.py, max_tokens=8000)",
+    "bundle_hash": "sha256:c09c14e3a1a3ef9913936027dbf1cd61b039ca8c183fb92befd1fb5da063d896",
+    "tokens": 6637,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

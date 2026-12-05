@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0185",
+  "module": "src/onedfem/processing/harmonic/operations/assemble_harmonic_load_vector.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.harmonic.operations.assemble_harmonic_load_vector",
+          "onedfem.processing.harmonic.operations.assemble_harmonic_load_vector.AssembleHarmonicLoadVector",
+          "onedfem.processing.harmonic.operations.assemble_harmonic_load_vector.AssembleHarmonicLoadVector.run"
+        ],
+        "coverage": 0.209,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/harmonic/operations/assemble_harmonic_load_vector.py, max_tokens=8000)",
+    "bundle_hash": "sha256:f727f32e1ea5b6eedc2908d425cb7840a2591ed3ff4d602da4ba6df5dc811942",
+    "tokens": 1029,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

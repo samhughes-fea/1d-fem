@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0725",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/fosdt",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/linear/beam/fosdt)",
+      "result": {
+        "cohesion": 0.111,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/benscoter",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/gbt",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/benscoter",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko",
+            "jaccard": 0.3333333333333333
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/gbt",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/fosdt, max_tokens=8000)",
+    "bundle_hash": "sha256:af96477a0ceb54fb159bc85ac5d0b07f3c52128849487ed0691992ea49b50d24",
+    "tokens": 6000
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

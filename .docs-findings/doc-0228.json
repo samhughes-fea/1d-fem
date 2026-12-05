@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0228",
+  "module": "src/onedfem/processing/static/results/containers/gaussian_results.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.static.results.containers.gaussian_results",
+          "onedfem.processing.static.results.containers.gaussian_results.GaussianResults"
+        ],
+        "coverage": 0.209,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/results/containers/gaussian_results.py, max_tokens=8000)",
+    "bundle_hash": "sha256:30d645382b47836664ad6b784f344001c4fffeb4ae16dc839faf73c7e3d14988",
+    "tokens": 1227,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0156",
+  "module": "src/onedfem/pre_processing/parsing/precurvature_parser.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.parsing.precurvature_parser",
+          "onedfem.pre_processing.parsing.precurvature_parser.element_reference_strain_voigt",
+          "onedfem.pre_processing.parsing.precurvature_parser.parse_precurvature",
+          "onedfem.pre_processing.parsing.precurvature_parser.reference_strain_voigt",
+          "onedfem.pre_processing.parsing.precurvature_parser.voigt_standard_beam_to_third_order_beam"
+        ],
+        "coverage": 0.209,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/parsing/precurvature_parser.py, max_tokens=8000)",
+    "bundle_hash": "sha256:41c5054705672ac2590996dabd978936e2bc0a8f3ea2cf2db7fffe3a81ba15fc",
+    "tokens": 1077,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

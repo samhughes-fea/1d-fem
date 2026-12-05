@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0949",
+  "module": "src/onedfem/pre_processing/element_library/linear/truss/utilities/B_matrix.py",
+  "domain": "documentation",
+  "subclass": "deep_nesting",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path depth",
+      "result": {
+        "depth": 7,
+        "max": 5
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/truss/utilities/B_matrix.py, max_tokens=8000)",
+    "bundle_hash": "sha256:eafa27b925d561d65b0c1c62b654f283d2c2ffd060feb430d36d1a65f054e84e",
+    "tokens": 1289,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

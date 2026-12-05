@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0931",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/__init__.py",
+  "domain": "documentation",
+  "subclass": "deep_nesting",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path depth",
+      "result": {
+        "depth": 8,
+        "max": 5
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/__init__.py, max_tokens=8000)",
+    "bundle_hash": "sha256:c6cdbcccb4cad6d6fa0226273d75b5f9a11a0beced4701ddae5c238d2f8134a3",
+    "tokens": 816,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

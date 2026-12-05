@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0183",
+  "module": "src/onedfem/processing/harmonic/frequency_response.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.harmonic.frequency_response",
+          "onedfem.processing.harmonic.frequency_response.dynamic_matrix_csc_signature",
+          "onedfem.processing.harmonic.frequency_response.frequency_grid_hz",
+          "onedfem.processing.harmonic.frequency_response.geometric_mean_reference_omega_rad",
+          "onedfem.processing.harmonic.frequency_response.harmonic_damping_matrix",
+          "onedfem.processing.harmonic.frequency_response.mass_proportional_damping",
+          "onedfem.processing.harmonic.frequency_response.rayleigh_damping",
+          "onedfem.processing.harmonic.frequency_response.solve_one_frequency",
+          "onedfem.processing.harmonic.frequency_response.solve_one_frequency_partitioned"
+        ],
+        "coverage": 0.209,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/harmonic/frequency_response.py, max_tokens=8000)",
+    "bundle_hash": "sha256:ecfa4e2d5e3200060108778a2ae3ff72c51dc2227939c0ec3a8e58ff8d3e639b",
+    "tokens": 2578,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-1036",
+  "module": "src/onedfem/processing/static/results/compute_tertiary/principal_stress.py",
+  "domain": "documentation",
+  "subclass": "deep_nesting",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path depth",
+      "result": {
+        "depth": 6,
+        "max": 5
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/results/compute_tertiary/principal_stress.py, max_tokens=8000)",
+    "bundle_hash": "sha256:aa7cea897ccbd8cbca26456594a0fb39cf91c58a7ca2bb7d7ca263845a6ddf75",
+    "tokens": 1393,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

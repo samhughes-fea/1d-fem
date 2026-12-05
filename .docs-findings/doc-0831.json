@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0831",
+  "module": "src/onedfem/processing/common",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/processing/common)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/processing/common/harmonic_complex_post.py",
+            "b": "src/onedfem/processing/common/nonlinear_buckling_continuation.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/common/harmonic_complex_post.py",
+            "b": "src/onedfem/processing/common/nonlinear_equilibrium.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/common/harmonic_complex_post.py",
+            "b": "src/onedfem/processing/common/primary_artifact_manifest.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/common/harmonic_complex_post.py",
+            "b": "src/onedfem/processing/common/stage_logging.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/common/nonlinear_buckling_continuation.py",
+            "b": "src/onedfem/processing/common/nonlinear_equilibrium.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/common/nonlinear_buckling_continuation.py",
+            "b": "src/onedfem/processing/common/primary_artifact_manifest.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/common/nonlinear_buckling_continuation.py",
+            "b": "src/onedfem/processing/common/stage_logging.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/common/nonlinear_equilibrium.py",
+            "b": "src/onedfem/processing/common/primary_artifact_manifest.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/common/nonlinear_equilibrium.py",
+            "b": "src/onedfem/processing/common/stage_logging.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/common/primary_artifact_manifest.py",
+            "b": "src/onedfem/processing/common/stage_logging.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/common, max_tokens=8000)",
+    "bundle_hash": "sha256:fb6bf09bc320596f0aa87ce3ed3d96518bebae854738885a84a7fc4f03a4a3ac",
+    "tokens": 5774
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0174",
+  "module": "src/onedfem/processing/common/primary_artifact_manifest.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.common.primary_artifact_manifest",
+          "onedfem.processing.common.primary_artifact_manifest.write_primary_artifact_manifest"
+        ],
+        "coverage": 0.209,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/common/primary_artifact_manifest.py, max_tokens=8000)",
+    "bundle_hash": "sha256:2416e669b4d4a63058a3005e5dc5da8e4a789e9f52c6b185e5280f76417e95c3",
+    "tokens": 994,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

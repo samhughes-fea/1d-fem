@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0085",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/total_lagrangian/nonlinear_euler_bernoulli_3D.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.total_lagrangian.nonlinear_euler_bernoulli_3D.NonlinearEulerBernoulliBeamElement3D.internal_force_vector",
+          "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.total_lagrangian.nonlinear_euler_bernoulli_3D.NonlinearEulerBernoulliBeamElement3D.strain_at_gauss_points",
+          "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.total_lagrangian.nonlinear_euler_bernoulli_3D.NonlinearEulerBernoulliBeamElement3D.tangent_stiffness_matrix"
+        ],
+        "coverage": 0.209,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/total_lagrangian/nonlinear_euler_bernoulli_3D.py, max_tokens=8000)",
+    "bundle_hash": "sha256:452f01cc5a5bd382c0324d762ef134922e3f47681459fa471a8a37aab0f2524f",
+    "tokens": 2529,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0849",
+  "module": "src/onedfem/processing/static/operations",
+  "domain": "documentation",
+  "subclass": "flat_namespace",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "units and dependency components of the directory",
+      "result": {
+        "files": 7,
+        "dependency_components": 7,
+        "units": [
+          "src/onedfem/processing/static/operations/assembly.py",
+          "src/onedfem/processing/static/operations/condensation.py",
+          "src/onedfem/processing/static/operations/disassembly.py",
+          "src/onedfem/processing/static/operations/modification.py",
+          "src/onedfem/processing/static/operations/preparation.py",
+          "src/onedfem/processing/static/operations/reconstruction.py",
+          "src/onedfem/processing/static/operations/solver.py"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/operations, max_tokens=8000)",
+    "bundle_hash": "sha256:3de72afdcccad35f7f43631a81aac8215a7c90d1c74acde07c668f73e0bbbc4b",
+    "tokens": 6901
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

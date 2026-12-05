@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0202",
+  "module": "src/onedfem/processing/static/operations/disassembly.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.static.operations.disassembly",
+          "onedfem.processing.static.operations.disassembly.DisassembleGlobalSystem",
+          "onedfem.processing.static.operations.disassembly.DisassembleGlobalSystem.disassemble"
+        ],
+        "coverage": 0.209,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/operations/disassembly.py, max_tokens=8000)",
+    "bundle_hash": "sha256:a7e25a53934563d8731c7fe1e8e23434931d80df6de646f8f6550142fed2c410",
+    "tokens": 1315,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

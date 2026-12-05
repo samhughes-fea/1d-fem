@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0239",
+  "module": "src/onedfem/processing/static/results/save_secondary_container.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.static.results.save_secondary_container",
+          "onedfem.processing.static.results.save_secondary_container.SaveSecondaryResults",
+          "onedfem.processing.static.results.save_secondary_container.SaveSecondaryResults.save_all",
+          "onedfem.processing.static.results.save_secondary_container.SaveSecondaryResultsSummary",
+          "onedfem.processing.static.results.save_secondary_container.SaveSecondaryResultsSummary.save"
+        ],
+        "coverage": 0.209,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/results/save_secondary_container.py, max_tokens=8000)",
+    "bundle_hash": "sha256:14efab08e301ac7ca296a613147451e92bb7f2db7271389996b8d37b7bfc4fb4",
+    "tokens": 1856,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

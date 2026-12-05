@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0666",
+  "module": "src/onedfem/interfaces/blade",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/interfaces/blade)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/interfaces/blade/blade_beam_job.py",
+            "b": "src/onedfem/interfaces/blade/solid_sections.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/interfaces/blade/blade_beam_job.py",
+            "b": "src/onedfem/interfaces/blade/thin_walled_sections.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/interfaces/blade/solid_sections.py",
+            "b": "src/onedfem/interfaces/blade/thin_walled_sections.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/interfaces/blade, max_tokens=8000)",
+    "bundle_hash": "sha256:cafed9e67570b69441eaa715adab2e02582a43501a0ea24606940a63d4de804f",
+    "tokens": 2497
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

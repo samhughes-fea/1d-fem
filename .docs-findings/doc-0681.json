@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0681",
+  "module": "src/onedfem/post_processing/graphical_visualisers/primary_visualisers/load",
+  "domain": "documentation",
+  "subclass": "orphan_directory",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "orphans().modules covering the directory",
+      "result": {
+        "modules": [
+          "onedfem.post_processing.graphical_visualisers.primary_visualisers.load.load_visualisation"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/primary_visualisers/load, max_tokens=8000)",
+    "bundle_hash": "sha256:ad86b6c7520164a8155905f87f6ca03b0c37467394b9c0211d81f5caa015cdd5",
+    "tokens": 1455
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-1053",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/linear_timoshenko_3D.py",
+  "domain": "documentation",
+  "subclass": "context_fragmentation",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/linear_timoshenko_3D.py) files",
+      "result": {
+        "files": [
+          "src/onedfem/pre_processing/element_library/beam_load_interpolation.py",
+          "src/onedfem/pre_processing/element_library/beam_warping.py",
+          "src/onedfem/pre_processing/element_library/element_1D_base.py",
+          "src/onedfem/pre_processing/element_library/linear/__init__.py",
+          "src/onedfem/pre_processing/element_library/linear/beam/fosdt/benscoter/linear_benscoter_3D.py",
+          "src/onedfem/pre_processing/element_library/linear/beam/fosdt/gbt/linear_gbt_3D.py",
+          "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/__init__.py",
+          "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/linear_timoshenko_3D.py",
+          "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/B_matrix.py",
+          "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/D_matrix.py",
+          "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/interpolate_loads.py",
+          "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/k0_timoshenko.py",
+          "src/onedfem/pre_processing/element_library/linear/beam/second_order.py",
+          "src/onedfem/pre_processing/element_library/linear/beam/tosdt/third_order_beam.py",
+          "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/corotational_section.py",
+          "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/nonlinear_timoshenko_3D.py",
+          "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/updated_lagrangian_timoshenko_3D.py",
+          "src/onedfem/pre_processing/element_library/shape_function_registry.py"
+        ],
+        "limit": 12,
+        "fan_in": 8,
+        "fan_out": 9
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    },
+    "measurement": {
+      "metric": "files",
+      "value": 18,
+      "unit": "files",
+      "threshold": 12
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/linear_timoshenko_3D.py, max_tokens=8000)",
+    "bundle_hash": "sha256:0ad65df06c54f6dc7bc08533843f85583a8a3bca021b7a36e3ceb64bc6ed5be5",
+    "tokens": 6181,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

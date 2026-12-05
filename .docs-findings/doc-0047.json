@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0047",
+  "module": "src/onedfem/pre_processing/element_library/linear/bar/linear_bar_3D.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.linear.bar.linear_bar_3D.LinearBarElement3D",
+          "onedfem.pre_processing.element_library.linear.bar.linear_bar_3D.LinearBarElement3D.A",
+          "onedfem.pre_processing.element_library.linear.bar.linear_bar_3D.LinearBarElement3D.E",
+          "onedfem.pre_processing.element_library.linear.bar.linear_bar_3D.LinearBarElement3D.G",
+          "onedfem.pre_processing.element_library.linear.bar.linear_bar_3D.LinearBarElement3D.J_t",
+          "onedfem.pre_processing.element_library.linear.bar.linear_bar_3D.LinearBarElement3D.element_force_vector",
+          "onedfem.pre_processing.element_library.linear.bar.linear_bar_3D.LinearBarElement3D.element_mass_matrix",
+          "onedfem.pre_processing.element_library.linear.bar.linear_bar_3D.LinearBarElement3D.element_stiffness_matrix",
+          "onedfem.pre_processing.element_library.linear.bar.linear_bar_3D.LinearBarElement3D.integration_points",
+          "onedfem.pre_processing.element_library.linear.bar.linear_bar_3D.LinearBarElement3D.jacobian_determinant",
+          "onedfem.pre_processing.element_library.linear.bar.linear_bar_3D.LinearBarElement3D.rho"
+        ],
+        "coverage": 0.209,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/bar/linear_bar_3D.py, max_tokens=8000)",
+    "bundle_hash": "sha256:30a9e5559058e25a688e9ec6c5dcd18e47486791abb24cac171562b680d81ecd",
+    "tokens": 2770,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0357",
+  "module": "src/onedfem/simulation_runner/static/linear_static_simulation.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          {
+            "id": "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.run",
+            "summary_source": "docstring"
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/simulation_runner/static/linear_static_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:2fd59513e1aeb8606c1bfb1f555d358eb5b4abd6b4351dbb86758c5e80c8e75b",
+    "tokens": 7632,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

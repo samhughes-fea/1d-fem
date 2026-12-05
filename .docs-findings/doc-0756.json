@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0756",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/nonlinear)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/tosdt",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/tosdt",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/tosdt",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear, max_tokens=8000)",
+    "bundle_hash": "sha256:5022716c0d4e8046c8a608b7e9876be6fc824bc45b4f4ed73f0815dd371e31fd",
+    "tokens": 6578
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

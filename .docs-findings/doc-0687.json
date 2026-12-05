@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0687",
+  "module": "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/post_processing/graphical_visualisers/secondary_visualisers)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers/energy_density",
+            "b": "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers/strain",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers/energy_density",
+            "b": "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers/stress",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers/strain",
+            "b": "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers/stress",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/secondary_visualisers, max_tokens=8000)",
+    "bundle_hash": "sha256:98b82cc7c46374003f16a6b0e4b424f3546ab045837270562762808cc2ab9225",
+    "tokens": 6495
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

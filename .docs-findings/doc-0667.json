@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0667",
+  "module": "src/onedfem/post_processing/failure",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "failure",
+        "dependency_components": [
+          [
+            "src/onedfem/post_processing/failure/ply_failure.py"
+          ],
+          [
+            "src/onedfem/post_processing/failure/section_force_checks.py"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/failure, max_tokens=8000)",
+    "bundle_hash": "sha256:fcb7794126abf59bb7dcd5403b122319b6e81a22043ff5629068a1a893377c4b",
+    "tokens": 2049
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

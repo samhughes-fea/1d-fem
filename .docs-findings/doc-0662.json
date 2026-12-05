@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0662",
+  "module": "src/onedfem/processing/eigen/__init__.py",
+  "domain": "documentation",
+  "subclass": "boundary_leak",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "hierarchy_conformance() where leak",
+      "result": [
+        {
+          "from": "onedfem.processing.eigen",
+          "to": "onedfem.processing.eigen.assembly",
+          "distance": 0,
+          "up": 0,
+          "down": 0,
+          "leak": true,
+          "symbol": "onedfem.processing.eigen.assembly._compute_local_global_dof_map"
+        },
+        {
+          "from": "onedfem.processing.eigen",
+          "to": "onedfem.processing.eigen.assembly",
+          "distance": 0,
+          "up": 0,
+          "down": 0,
+          "leak": true,
+          "symbol": "onedfem.processing.eigen.assembly._scatter_element_matrix"
+        }
+      ],
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/eigen/__init__.py, max_tokens=8000)",
+    "bundle_hash": "sha256:b18d03d0970f1e67a3a49d9dbc8603f20da1f35e8e323f6d2c5242ae0e6deca8",
+    "tokens": 503,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0861",
+  "module": "src/onedfem/processing/transient",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "transient",
+        "dependency_components": [
+          [
+            "src/onedfem/processing/transient/operations",
+            "src/onedfem/processing/transient/assembly.py",
+            "src/onedfem/processing/transient/boundary_conditions.py",
+            "src/onedfem/processing/transient/time_integration.py"
+          ],
+          [
+            "src/onedfem/processing/transient/diagnostics"
+          ],
+          [
+            "src/onedfem/processing/transient/nonlinear_assembly.py"
+          ],
+          [
+            "src/onedfem/processing/transient/nonlinear_time_integration.py"
+          ],
+          [
+            "src/onedfem/processing/transient/primary_summary.py"
+          ],
+          [
+            "src/onedfem/processing/transient/transient_forcing.py"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/transient, max_tokens=8000)",
+    "bundle_hash": "sha256:717be43c40ea9fbf50ee0ea1ddc1e4cc7b1e0b69c56b1f699464c49c8ba55a2d",
+    "tokens": 5208
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

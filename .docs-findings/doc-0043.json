@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0043",
+  "module": "src/onedfem/pre_processing/element_library/element_frame.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.element_frame",
+          "onedfem.pre_processing.element_library.element_frame.ArcGeometry",
+          "onedfem.pre_processing.element_library.element_frame.ArcGeometry.R0",
+          "onedfem.pre_processing.element_library.element_frame.ArcGeometry.R1",
+          "onedfem.pre_processing.element_library.element_frame.ArcGeometry.frame_at",
+          "onedfem.pre_processing.element_library.element_frame.ArcGeometry.position",
+          "onedfem.pre_processing.element_library.element_frame.ArcGeometry.sub_chord",
+          "onedfem.pre_processing.element_library.element_frame.ArcGeometry.sub_frames",
+          "onedfem.pre_processing.element_library.element_frame.arc_geometry",
+          "onedfem.pre_processing.element_library.element_frame.node_dof_rotation",
+          "onedfem.pre_processing.element_library.element_frame.rotation_exp",
+          "onedfem.pre_processing.element_library.element_frame.straight_frame"
+        ],
+        "coverage": 0.209,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/element_frame.py, max_tokens=8000)",
+    "bundle_hash": "sha256:f4d7274ec154e27604e076356158a5fce0d9308296cea9b03e752f2527117260",
+    "tokens": 2836,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

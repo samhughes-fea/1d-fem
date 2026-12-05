@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0769",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/corotational_3D.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/corotational_section.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/corotational_3D.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/corotational_section.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational, max_tokens=8000)",
+    "bundle_hash": "sha256:aeeb1d741ca6ee45a8d96ccccfaa6820af519a7d685f5b4395a1461cebf08415",
+    "tokens": 7254
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

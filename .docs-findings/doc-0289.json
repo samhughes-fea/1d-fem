@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0289",
+  "module": "src/onedfem/processing/common",
+  "domain": "documentation",
+  "subclass": "generic_bucket",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path_lint(banned names)",
+      "result": {
+        "name": "common",
+        "banned": [
+          "common"
+        ],
+        "summary_source": "docstring"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/common, max_tokens=8000)",
+    "bundle_hash": "sha256:fb6bf09bc320596f0aa87ce3ed3d96518bebae854738885a84a7fc4f03a4a3ac",
+    "tokens": 5774
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

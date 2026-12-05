@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0223",
+  "module": "src/onedfem/processing/static/results/compute_tertiary/section_force.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.static.results.compute_tertiary.section_force",
+          "onedfem.processing.static.results.compute_tertiary.section_force.ComputeNodalSectionForce",
+          "onedfem.processing.static.results.compute_tertiary.section_force.ComputeNodalSectionForce.compute",
+          "onedfem.processing.static.results.compute_tertiary.section_force.ComputeSectionForce",
+          "onedfem.processing.static.results.compute_tertiary.section_force.ComputeSectionForce.compute"
+        ],
+        "coverage": 0.209,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/results/compute_tertiary/section_force.py, max_tokens=8000)",
+    "bundle_hash": "sha256:d28cfc8379b3d05ac8d9016e1d4551ecebd5bbba3feace601ddf0062ecccc6c0",
+    "tokens": 1394,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

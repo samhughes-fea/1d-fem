@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0203",
+  "module": "src/onedfem/processing/static/operations/modification.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.static.operations.modification",
+          "onedfem.processing.static.operations.modification.ModifyGlobalSystem",
+          "onedfem.processing.static.operations.modification.ModifyGlobalSystem.apply_boundary_conditions"
+        ],
+        "coverage": 0.209,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/operations/modification.py, max_tokens=8000)",
+    "bundle_hash": "sha256:55ece08f369b2437a28616abc17e543d684a7b13507a1a833f2f83fcb524aea4",
+    "tokens": 2168,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0906",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/benscoter/utilities/B_matrix.py",
+  "domain": "documentation",
+  "subclass": "deep_nesting",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path depth",
+      "result": {
+        "depth": 9,
+        "max": 5
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/fosdt/benscoter/utilities/B_matrix.py, max_tokens=8000)",
+    "bundle_hash": "sha256:173b5820766fffba94a173ae8b0afe62bf1a3fbdaeede25994b18ef7017535ae",
+    "tokens": 1476,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0639",
+  "module": "src/onedfem/processing/transient/operations/assemble_transient_global.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/processing/transient/operations/test_assemble_transient_global.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/transient/operations/assemble_transient_global.py, max_tokens=8000)",
+    "bundle_hash": "sha256:6320a275848e8901c6d04230243ab91eb8b2485db4bb7957caafc609cd9d6151",
+    "tokens": 1071,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

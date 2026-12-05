@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0338",
+  "module": "src/onedfem/processing/spectral/operations/buckling_stages.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          {
+            "id": "onedfem.processing.spectral.operations.buckling_stages.AssembleBucklingGeometricStiffness.run",
+            "summary_source": "derived"
+          },
+          {
+            "id": "onedfem.processing.spectral.operations.buckling_stages.ModifyBucklingGlobalMatrices.run",
+            "summary_source": "derived"
+          },
+          {
+            "id": "onedfem.processing.spectral.operations.buckling_stages.SolveLinearBucklingEigenpairs.run",
+            "summary_source": "derived"
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/spectral/operations/buckling_stages.py, max_tokens=8000)",
+    "bundle_hash": "sha256:737494c0b91bd62b78ffd547cf4c989321f15e0bdb58f2a40613be964d018532",
+    "tokens": 2097,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

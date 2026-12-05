@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0136",
+  "module": "src/onedfem/pre_processing/load_library/schemes/generate_load_for_tidal_benchmark.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.load_library.schemes.generate_load_for_tidal_benchmark",
+          "onedfem.pre_processing.load_library.schemes.generate_load_for_tidal_benchmark.denormalize_loads",
+          "onedfem.pre_processing.load_library.schemes.generate_load_for_tidal_benchmark.extract_tsrx_name",
+          "onedfem.pre_processing.load_library.schemes.generate_load_for_tidal_benchmark.generate_load_profile",
+          "onedfem.pre_processing.load_library.schemes.generate_load_for_tidal_benchmark.map_load_components",
+          "onedfem.pre_processing.load_library.schemes.generate_load_for_tidal_benchmark.process_dat_file",
+          "onedfem.pre_processing.load_library.schemes.generate_load_for_tidal_benchmark.read_load_data",
+          "onedfem.pre_processing.load_library.schemes.generate_load_for_tidal_benchmark.setup_logging",
+          "onedfem.pre_processing.load_library.schemes.generate_load_for_tidal_benchmark.shift_load_profile"
+        ],
+        "coverage": 0.209,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/load_library/schemes/generate_load_for_tidal_benchmark.py, max_tokens=8000)",
+    "bundle_hash": "sha256:5149d378949e90c013ebd56e95a7908db42fc8f4baf6097605f5bf9269441db4",
+    "tokens": 1428,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

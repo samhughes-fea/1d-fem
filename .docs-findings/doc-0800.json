@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0800",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/utilities",
+  "domain": "documentation",
+  "subclass": "orphan_directory",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "orphans().directories",
+      "result": {
+        "modules": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/tosdt/utilities, max_tokens=8000)",
+    "bundle_hash": "sha256:79bcf99e83679164b879ad9e5bce0b4bff420e743ba794c80c076ab5e14d1142",
+    "tokens": 960
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

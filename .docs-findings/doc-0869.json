@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0869",
+  "module": "src/onedfem/simulation_runner",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/simulation_runner)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/simulation_runner/buckling",
+            "b": "src/onedfem/simulation_runner/eigen",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/simulation_runner/buckling",
+            "b": "src/onedfem/simulation_runner/harmonic",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/simulation_runner/buckling",
+            "b": "src/onedfem/simulation_runner/spectral",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/simulation_runner/buckling",
+            "b": "src/onedfem/simulation_runner/static",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/simulation_runner/buckling",
+            "b": "src/onedfem/simulation_runner/transient",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/simulation_runner/eigen",
+            "b": "src/onedfem/simulation_runner/harmonic",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/simulation_runner/eigen",
+            "b": "src/onedfem/simulation_runner/spectral",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/simulation_runner/eigen",
+            "b": "src/onedfem/simulation_runner/static",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/simulation_runner/eigen",
+            "b": "src/onedfem/simulation_runner/transient",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/simulation_runner/harmonic",
+            "b": "src/onedfem/simulation_runner/spectral",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/simulation_runner/harmonic",
+            "b": "src/onedfem/simulation_runner/static",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/simulation_runner/harmonic",
+            "b": "src/onedfem/simulation_runner/transient",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/simulation_runner/spectral",
+            "b": "src/onedfem/simulation_runner/static",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/simulation_runner/spectral",
+            "b": "src/onedfem/simulation_runner/transient",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/simulation_runner/static",
+            "b": "src/onedfem/simulation_runner/transient",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/simulation_runner, max_tokens=8000)",
+    "bundle_hash": "sha256:b9f37c687b8dcc48baaee91324fb4dd5c9f4f5d5583d7414374e80f86f7834cd",
+    "tokens": 6404
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

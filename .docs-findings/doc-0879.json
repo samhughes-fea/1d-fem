@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0879",
+  "module": "src/onedfem/workflow_orchestrator",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "workflow_orchestrator",
+        "dependency_components": [
+          [
+            "src/onedfem/workflow_orchestrator/review_job_logs.py"
+          ],
+          [
+            "src/onedfem/workflow_orchestrator/run_job.py",
+            "src/onedfem/workflow_orchestrator/run_manifest.py"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/workflow_orchestrator, max_tokens=8000)",
+    "bundle_hash": "sha256:43aaab663a68bfb266ac17a1ba61c2fbec63dc768b156d666ac4e14ad62ab0b7",
+    "tokens": 4999
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

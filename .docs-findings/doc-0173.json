@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0173",
+  "module": "src/onedfem/processing/common/nonlinear_equilibrium.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.common.nonlinear_equilibrium",
+          "onedfem.processing.common.nonlinear_equilibrium.ArcLengthCorrectorResult",
+          "onedfem.processing.common.nonlinear_equilibrium.NonlinearEquilibriumIterationRecord",
+          "onedfem.processing.common.nonlinear_equilibrium.NonlinearEquilibriumResult",
+          "onedfem.processing.common.nonlinear_equilibrium.arc_length_predictor_corrector_step",
+          "onedfem.processing.common.nonlinear_equilibrium.newton_condensed_residual_converged",
+          "onedfem.processing.common.nonlinear_equilibrium.solve_arc_length_corrector",
+          "onedfem.processing.common.nonlinear_equilibrium.solve_newton_equilibrium"
+        ],
+        "coverage": 0.209,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/common/nonlinear_equilibrium.py, max_tokens=8000)",
+    "bundle_hash": "sha256:cb117a807a6890b178dcfa282871c6b81384c504fea9b96879de7d19330b70e1",
+    "tokens": 2000,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

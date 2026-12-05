@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0386",
+  "module": "src/onedfem/processing/static/results/compute_secondary/nodal_result_projector.py",
+  "domain": "documentation",
+  "subclass": "name_content_mismatch",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "import_vs_path(module)",
+      "result": {
+        "directory": "src/onedfem/processing/static/results/compute_secondary",
+        "siblings_shared": 0,
+        "depends_with": "src/onedfem/processing/static/results/containers",
+        "modules": [
+          "onedfem.processing.static.results.containers"
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/results/compute_secondary/nodal_result_projector.py, max_tokens=8000)",
+    "bundle_hash": "sha256:a9498b36a81a7af91d0de5c37d3acf9fac8f5343fe24e9b300e1af939fce79ac",
+    "tokens": 1534,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

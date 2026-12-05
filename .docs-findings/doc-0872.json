@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0872",
+  "module": "src/onedfem/simulation_runner/spectral",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "spectral",
+        "dependency_components": [
+          [
+            "src/onedfem/simulation_runner/spectral/spectral_diagnostics.py"
+          ],
+          [
+            "src/onedfem/simulation_runner/spectral/vibration_buckling_backend.py"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/simulation_runner/spectral, max_tokens=8000)",
+    "bundle_hash": "sha256:12e00058ee4e6767627479d5c25b91d3686377e54f94aa170f5e27063746ee8c",
+    "tokens": 7988
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

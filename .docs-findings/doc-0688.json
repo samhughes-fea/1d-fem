@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0688",
+  "module": "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers/strain",
+  "domain": "documentation",
+  "subclass": "orphan_directory",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "orphans().modules covering the directory",
+      "result": {
+        "modules": [
+          "onedfem.post_processing.graphical_visualisers.secondary_visualisers.strain.strain_visualisation"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/secondary_visualisers/strain, max_tokens=8000)",
+    "bundle_hash": "sha256:b2b21f5a40e77f0ee52a36aeab7c6f70d9b04efc674431a97c6f7d2e0ce62c02",
+    "tokens": 3098
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

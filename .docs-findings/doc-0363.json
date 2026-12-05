@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0363",
+  "module": "src/onedfem/paths.py",
+  "domain": "documentation",
+  "subclass": "name_content_mismatch",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "import_vs_path(module)",
+      "result": {
+        "directory": "src/onedfem",
+        "siblings_shared": 0,
+        "depends_with": "src/onedfem/workflow_orchestrator",
+        "modules": [
+          "onedfem.workflow_orchestrator.review_job_logs",
+          "onedfem.workflow_orchestrator.run_job"
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/paths.py, max_tokens=8000)",
+    "bundle_hash": "sha256:344c3e8f58b7d00862f50f98b59d5920f28087723174faa99b3935626123241b",
+    "tokens": 464,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

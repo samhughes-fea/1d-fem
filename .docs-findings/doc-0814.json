@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0814",
+  "module": "src/onedfem/pre_processing/mesh_library/schemes",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/mesh_library/schemes)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/schemes/ALM_collocation_points.py",
+            "b": "src/onedfem/pre_processing/mesh_library/schemes/mesh_generator.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/mesh_library/schemes, max_tokens=8000)",
+    "bundle_hash": "sha256:1a3097c4b0aa5ca02cd23caf6af60a214bf2ad8450a1215a80a13c22141f4f2c",
+    "tokens": 2111
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

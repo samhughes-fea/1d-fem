@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0767",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "large_rotations",
+        "dependency_components": [
+          [
+            "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational",
+            "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/gebt_unshearable"
+          ],
+          [
+            "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/geometrically_exact_shear_deformable_beam"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/large_rotations, max_tokens=8000)",
+    "bundle_hash": "sha256:8d80ede6421ddc789991abd87715c0df65a79c746aaa8537a5ad5152752c35bd",
+    "tokens": 5323
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

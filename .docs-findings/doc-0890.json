@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0890",
+  "module": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/principal_stress/principal_stress_visualisation.py",
+  "domain": "documentation",
+  "subclass": "deep_nesting",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path depth",
+      "result": {
+        "depth": 6,
+        "max": 5
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/principal_stress/principal_stress_visualisation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:2db0813b5bd217f5d46cb27bd379b20bb44cc0425ff1312966d6920383e441c8",
+    "tokens": 3173,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}
