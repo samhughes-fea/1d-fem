@@ -23,4 +23,4 @@ the pull request where the changelog records one.
 | FD-014 | Documentation site: the U, R, V and D manuals and the generated API reference | – | – | #121 | Unreleased |
 | FD-015 | Strip-heave added mass per element at the plate's mid-chord, normal to its chord (B section components) | – | – | – | Unreleased |
 
-Earlier features, in 0.1.0 and 0.2.0, are in the [changelog](../CHANGELOG.md).
+Earlier features, in 0.1.0 and 0.2.0, are in the [changelog](../../CHANGELOG.md).

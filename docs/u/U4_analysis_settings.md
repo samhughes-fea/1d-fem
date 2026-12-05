@@ -35,11 +35,11 @@ See [`src/onedfem/simulation_runner/harmonic/README.md`](../../src/onedfem/simul
 
 ## Processing packages (§2 assembly)
 
-Canonical global **K** / **M** assembly and penalty boundary conditions for eigen, linear buckling prestress-style matrices, and harmonic analysis live under **`processing.eigen`** (`assembly`, `boundary_conditions`). Legacy **`onedfem.processing.modal.*`** submodule shims have been removed; import from **`processing.eigen`** (see [**CHANGELOG.md**](../CHANGELOG.md) **Removed**).
+Canonical global **K** / **M** assembly and penalty boundary conditions for eigen, linear buckling prestress-style matrices, and harmonic analysis live under **`processing.eigen`** (`assembly`, `boundary_conditions`). Legacy **`onedfem.processing.modal.*`** submodule shims have been removed; import from **`processing.eigen`** (see [**CHANGELOG.md**](../../CHANGELOG.md) **Removed**).
 
 ## Legacy `[Type] modal` / `[Modal]` parsing timeline
 
-The parser still accepts legacy **`[Modal]`** blocks and **`[Type] modal`** (normalized to **`eigen`** / **`buckling`**) and emits **warnings** by default (`FEM_SILENCE_LEGACY_SIMULATION_SETTINGS_WARNINGS=1` silences them). **Removal of this compatibility path is not scheduled before v0.5.0.** When a removal release is planned, [**CHANGELOG.md**](../CHANGELOG.md) and this document will record the migration expectation (canonical **`[Eigen]`** / **`[Buckling]`** and **`[Type]`** lines) and any change to the silence flag.
+The parser still accepts legacy **`[Modal]`** blocks and **`[Type] modal`** (normalized to **`eigen`** / **`buckling`**) and emits **warnings** by default (`FEM_SILENCE_LEGACY_SIMULATION_SETTINGS_WARNINGS=1` silences them). **Removal of this compatibility path is not scheduled before v0.5.0.** When a removal release is planned, [**CHANGELOG.md**](../../CHANGELOG.md) and this document will record the migration expectation (canonical **`[Eigen]`** / **`[Buckling]`** and **`[Type]`** lines) and any change to the silence flag.
 
 Set **`FEM_LEGACY_MODAL_ERROR=1`** (**`true`** / **`yes`** / **`on`**) to **raise** `ValueError` on legacy **`[Modal]`** or **`[Type] modal`** input (CI stricter than warnings-only).
 
@@ -49,7 +49,7 @@ Set **`FEM_LEGACY_MODAL_ERROR=1`** (**`true`** / **`yes`** / **`on`**) to **rais
 
 - **Job-file legacy “modal”:** **`[Type] modal`** and **`[Modal]`** sections — deprecated; canonical **`eigen`** / **`buckling`** + **`[Eigen]`** / **`[Buckling]`**.
 - **`processing.modal`:** placeholder package only — no **`onedfem.processing.modal.assembly`** etc.; use **`processing.eigen`** and **`processing.buckling`**.
-- **`src/onedfem/simulation_runner/spectral/`:** shared **`VibrationBucklingBackend`** for **`EigenSimulationRunner`** / **`LinearBucklingSimulationRunner`** — not the removed **`ModalSimulationRunner`** façade. The **`simulation_runner.modal`** Python shim is **removed**; import from **`simulation_runner.spectral`** ([CHANGELOG](../CHANGELOG.md)).
+- **`src/onedfem/simulation_runner/spectral/`:** shared **`VibrationBucklingBackend`** for **`EigenSimulationRunner`** / **`LinearBucklingSimulationRunner`** — not the removed **`ModalSimulationRunner`** façade. The **`simulation_runner.modal`** Python shim is **removed**; import from **`simulation_runner.spectral`** ([CHANGELOG](../../CHANGELOG.md)).
 - **Results keys / folders named “modal”:** e.g. **`run_secondary_tertiary_modal`**, **`primary_results/modal_results/`** — legacy **naming** retained for **on-disk stability** (eigen/buckling primary `.txt`, harmonic **`harmonic_modal_basis_dir`**, manifests). Prefer **`run_secondary_tertiary_eigen`** / **`run_secondary_tertiary_buckling`** in new job prose ([**`RESULTS_DESIGN.md`**](../../src/onedfem/processing/static/results/RESULTS_DESIGN.md)). Renaming the results folder would be a **semver-major** migration (not done here).
 
 ## Deferred / follow-up (not parsed today)

@@ -5,14 +5,10 @@ __pycache__/
 *.so
 .Python
 
-# Results: many reference trees under results/ are tracked; do not use a blanket ignore.
-# Ephemeral local pytest/run_job outputs (timestamp+pid); use `git add -f` if one must be committed.
-results/test_*/
-results/pytest_*/
-results/job_smoke_*_20*/
-results/job_test_*/
-results/_dbg/
-results/dbg_*/
+# Run outputs: everything run_job writes under results/ is local and regenerable from
+# jobs/ (a tool repository holds no results of its own runs; reference numbers live in
+# tests/golden/, validation/ and verification/).
+results/
 
 # Validation: do not ignore; allow tracking Abaqus generated scripts and result CSVs
 #post_processing/validation_visualisers/abaqus/generated/
@@ -38,7 +34,6 @@ validation/abaqus_results/*/
 
 # Local validation result trees and generated plot outputs
 results/validation/
-results/job_benchmark_*_20*/
 validation/deformation/deformation_plots/*.png
 validation/section_forces/section_forces_plots/*.png
 
