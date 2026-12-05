@@ -11,7 +11,7 @@ plugs in as it is; another package with the same modules and names can replace i
     set_section_provider("my_sections")        # a package name, or the module itself
 
 The provider is imported the first time 1d-fem needs a section, so 1d-fem imports no
-section package itself (``tests/test_repo_boundaries.py``). Install the default with
+section package itself (``tests/test_import_boundary.py``). Install the default with
 ``pip install "onedfem[sections]"``.
 
 Axes and order
