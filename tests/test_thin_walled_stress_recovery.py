@@ -305,6 +305,7 @@ def test_process_job_writes_wall_stresses(tmp_path):
     assert float(r["N_xs"]) == pytest.approx(exact.resultants[2], rel=1e-5, abs=1e-9 * abs(exact.resultants[0]))
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("example", ["box_spar", "three_cell_blade"])
 def test_thin_walled_examples_run(example, tmp_path):
     """The worked examples run end to end on a coarse mesh and pass their own checks."""
