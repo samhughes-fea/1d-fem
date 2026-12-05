@@ -37,7 +37,11 @@ on PyPI yet; install it from GitHub:
 ```bash
 pip install "onedfem @ git+https://github.com/samhughes-fea/1d-fem"            # with its section provider
 pip install "onedfem[geometry] @ git+https://github.com/samhughes-fea/1d-fem"  # and blade geometry
+pip install "onedfem[plot] @ git+https://github.com/samhughes-fea/1d-fem"      # and figures (matplotlib)
 ```
+
+The solvers need no plotting library. The visualisers need matplotlib, which comes with the
+`plot` extra; without it they stop with a message naming the extra.
 
 or, to run the examples, validation and tests, from a clone:
 

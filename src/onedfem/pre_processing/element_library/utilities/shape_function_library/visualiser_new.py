@@ -1,4 +1,7 @@
 import numpy as np
+from onedfem._extras import require_plot
+
+require_plot()
 import matplotlib.pyplot as plt
 import logging
 from labellines import labelLines
