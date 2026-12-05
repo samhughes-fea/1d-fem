@@ -37,7 +37,7 @@ B, H, L, N_EL = 0.6, 0.3, 6.0, 4
 TIP = [2e3, 3e3, 20e3, 500.0, 200.0, -300.0]
 PARAMS = [LayupParameter(1, 2, "angle"), LayupParameter(1, 2, "thickness"), LayupParameter(2, 1, "angle")]
 RESPONSES = [Response("strength", None, "tsai_wu", rho=20.0), Response("strength", None, "exposure", rho=50.0),
-             Response("strength", 1, "max_stress", rho=30.0)]
+             Response("strength", 1, "max_stress", rho=30.0), Response("strength", None, "exposure_all", rho=50.0)]
 
 
 def _section(param=None, h=0.0):
@@ -81,7 +81,7 @@ def test_strength_rows_round_trip(tmp_path):
     p.write_text(format_layup_sensitivity_file(PARAMS, RESPONSES), encoding="utf-8")
     assert parse_layup_sensitivity_file(str(p)) == (PARAMS, RESPONSES)
     with pytest.raises(ValueError, match="aggregates one of"):
-        Response("strength", None, "puck", rho=10.0)
+        Response("strength", None, "fibre", rho=10.0)
     with pytest.raises(ValueError, match="positive KS"):
         Response("strength", None, "tsai_wu", rho=0.0)
 
