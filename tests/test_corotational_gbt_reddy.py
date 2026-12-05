@@ -154,6 +154,7 @@ def _box_job(tmp_path, etype, load, nonlinear, increments=8, curvature=None):
     return U.reshape(spec.n_el + 1, -1)
 
 
+@pytest.mark.slow
 def test_corotational_gbt_job_small_load_is_the_linear_gbt(tmp_path):
     load = [0.0, 0.0, 12.0, 0.0, 0.0, 0.0]
     lin = _box_job(tmp_path, "LinearGBTBeamElement3D", load, False)
@@ -165,6 +166,7 @@ def test_corotational_gbt_job_small_load_is_the_linear_gbt(tmp_path):
     assert np.abs(cr[:, -4:]).max() < 1e-2 * np.abs(lin).max()
 
 
+@pytest.mark.slow
 def test_prebent_swept_corotational_gbt_job_small_load_is_the_linear_gbt(tmp_path):
     """Prebend, presweep and pretwist from precurvature.txt: the curved corotational GBT box
     at small load is the curved linear GBT box."""
