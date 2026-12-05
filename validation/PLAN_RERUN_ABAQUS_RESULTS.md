@@ -61,8 +61,10 @@ python validation/run_all_abaqus_jobs.py --jobs job_0000_n8 job_0001_n8 job_0002
 After the Abaqus run, you can audit result directories and solver performance (file presence, completion status, run time, .msg counts):
 
 ```bash
-python validation/abaqus/review_abaqus_results.py --expected
+python validation/abaqus/review_abaqus_results.py --write-provenance --expected
 ```
+
+`--write-provenance` records each job's Abaqus version, status, time and message counts in `provenance.json`, which is committed with the CSVs; the Abaqus files themselves are not.
 
 This writes `output/abaqus_results_review.csv` and `output/abaqus_performance_summary.md`. Use `--expected` to list jobs that exist under `jobs/` but have no `abaqus_results/` dir. Comparison outputs (deformation, section forces, GCI) are under `deformation/deformation_plots/`, `section_forces/section_forces_plots/`, and `grid_convergence_study/gci_tables/`.
 
@@ -90,7 +92,8 @@ For each run job, confirm under `validation/abaqus_results/job_XXXX_nN/`:
 - `section_forces.csv` (when ODB has section forces)
 - `rotation_source.txt`
 - `run_log.txt`
-- Optional: `job_XXXX_nN_abaqus.inp`, `.odb`, `.sta`, `.msg`
+- `provenance.json` (written by `review_abaqus_results.py --write-provenance`)
+- Local only, never committed: `job_XXXX_nN_abaqus.inp`, `.odb`, `.sta`, `.msg`
 
 ## Manual alternative (without run_all_abaqus_jobs.py)
 

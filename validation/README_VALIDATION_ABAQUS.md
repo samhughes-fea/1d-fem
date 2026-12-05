@@ -16,7 +16,7 @@ This package **validates** the in-house FEM solver by running the same problem i
 ## Layout
 
 - **abaqus/**: Input translation (job dir → Abaqus Python script), run wrapper, ODB → CSV extraction.
-- **abaqus_results/**: Abaqus output per job (`job_XXXX_nX/`): the two CSVs are **U_global.csv**, then **section_forces.csv**; plus `rotation_source.txt` (contents **ODB** when rotation is read from the ODB and sign-flipped to match FEM, or **none** when rotation is not in the ODB and is written as zero), and optionally the run’s `.inp`, `.odb`, `.sta` (status), and `.msg` (messages) copied into the job dir so each result directory is self-contained and debuggable. Not committed (gitignore).
+- **abaqus_results/**: Abaqus output per job (`job_XXXX_nX/`): the two CSVs are **U_global.csv**, then **section_forces.csv**; plus `rotation_source.txt` (contents **ODB** when rotation is read from the ODB and sign-flipped to match FEM, or **none** when rotation is not in the ODB and is written as zero), and `provenance.json` (Abaqus version, run date, status, total time, `.msg` error and warning counts, and the SHA-256 of the generated CAE script). The CSVs, `rotation_source.txt`, `run_log.txt` and `provenance.json` are committed as recorded reference numbers; the run's own `.inp`, `.odb`, `.sta` and `.msg`, copied into the job dir for debugging, are never committed (gitignore), following the shared standard's [recorded reference numbers](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/verification_and_validation/local.md#recorded-reference-numbers).
 - **deformation/**: FEM vs Abaqus u_y and θ_z profile comparison. **Key outputs:** FEM n128 vs **Abaqus n500** (converged reference), one plot per base job. Writes to **deformation/deformation_plots/**.
 - **section_forces/**: Section forces comparison (SFD/BMD: Vy, Mz). **Key outputs:** FEM n128 vs **Abaqus n500** (converged reference), one plot per base job. Writes to **section_forces/section_forces_plots/**.
 - **grid_convergence_study/**: Convergence across meshes (GCI/Richardson, largest-mesh review, LaTeX table). Uses 3-grid GCI (n32, 64, 128) and **Abaqus n500** as reference; convergence behaviour across the 6 meshes (n4–n128) lives here. Writes to **grid_convergence_study/gci_tables/**.
@@ -124,8 +124,11 @@ To confirm the full pipeline on your machine:
 To audit result directories and solver performance (completion status, run time, .msg warnings/errors), run:
 
 ```bash
+python validation/abaqus/review_abaqus_results.py --write-provenance   # after a run: write provenance.json from .sta and .msg
 python validation/abaqus/review_abaqus_results.py
 ```
+
+Where a job's `.sta` and `.msg` are absent (a clean checkout), the review reads its status, time and message counts from `provenance.json`.
 
 Options: `--expected` to compare against all jobs under `jobs/` and list jobs with no result dir; `--output <path>` for the CSV report; `--md <path>` for the Markdown summary; `--no-log-errors` to skip the errors/inconsistencies log. Default outputs: `validation_visualisers/output/abaqus_results_review.csv`, `validation_visualisers/output/abaqus_performance_summary.md`, and `validation_visualisers/output/abaqus_results_errors_and_inconsistencies.log` (run_log and .msg error/warning lines plus inconsistencies such as missing files, bad U_global header, or rotation_source vs ODB UR mismatch). The report covers file presence (U_global.csv, section_forces.csv, .inp, .odb, .sta, .msg, etc.), status from `.sta` (COMPLETED/ABORTED), total time from `.sta`, and error/warning counts from `.msg`. Validation performance (FEM vs Abaqus agreement) is produced by the comparison scripts; see `deformation/deformation_plots/`, `section_forces/section_forces_plots/`, and `grid_convergence_study/gci_tables/` for those results.
 
