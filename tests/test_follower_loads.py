@@ -49,6 +49,7 @@ def _example():
     return mod
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("follower", [True, False])
 def test_cantilever_matches_the_elastica(tmp_path, follower):
     """Tip force P L^2 / EI = 3 staying normal to the tip (follower) or vertical (dead), 40
