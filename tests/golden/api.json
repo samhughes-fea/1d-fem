@@ -1,0 +1,2601 @@
+{
+ "onedfem.interfaces.blade.blade_beam_job.BladeBeamJob": {
+  "kind": "class",
+  "members": {
+   "n_elements": "",
+   "node_at": "(self, z: 'float') -> 'int'"
+  },
+  "signature": "(job_dir: 'str', kind: 'str', z: 'np.ndarray', nodes: 'np.ndarray', z_cut: 'np.ndarray', twist: 'np.ndarray', pretwist: 'np.ndarray', sections: 'Dict[int, object]', element_type: 'str', loads: 'Dict[int, np.ndarray]' = <factory>, tapers: 'Dict[int, object]' = <factory>) -> None"
+ },
+ "onedfem.interfaces.blade.blade_beam_job.NONLINEAR_SETTINGS": {
+  "kind": "str",
+  "signature": ""
+ },
+ "onedfem.interfaces.blade.blade_beam_job.b_to_job": {
+  "kind": "function",
+  "signature": "(v: 'Sequence[float]') -> 'np.ndarray'"
+ },
+ "onedfem.interfaces.blade.blade_beam_job.blade_beam_job": {
+  "kind": "function",
+  "signature": "(job_dir: 'str', geometry, laminates: 'Mapping[str, object]', n_elements: 'Optional[int]' = None, kind: 'str' = 'thin_walled', *, z_nodes: 'Optional[Sequence[float]]' = None, library: 'Optional[Mapping[int, object]]' = None, element_type: 'str' = 'LinearTimoshenkoBeamElement3D', pretwist: 'bool' = True, taper: 'bool' = True, n_sub: 'int' = 1, mesh_options: 'Optional[Mapping[str, object]]' = None, loads: 'Optional[Mapping[float, Sequence[float]]]' = None, line_loads: 'Optional[Mapping[float, Sequence[float]]]' = None, thickness_tol: 'float' = 0.01, settings: 'Optional[str]' = None, gbt_modes: 'int' = 0) -> 'BladeBeamJob'"
+ },
+ "onedfem.interfaces.blade.blade_beam_job.blade_to_job": {
+  "kind": "function",
+  "signature": "(v: 'Sequence[float]') -> 'np.ndarray'"
+ },
+ "onedfem.interfaces.blade.blade_beam_job.job_to_b": {
+  "kind": "function",
+  "signature": "(v: 'Sequence[float]') -> 'np.ndarray'"
+ },
+ "onedfem.interfaces.blade.blade_beam_job.job_to_blade": {
+  "kind": "function",
+  "signature": "(v: 'Sequence[float]') -> 'np.ndarray'"
+ },
+ "onedfem.interfaces.blade.solid_sections.section_mesh_from_cut": {
+  "kind": "function",
+  "signature": "(cut, laminates: 'Mapping[str, Any]', library: 'Optional[Mapping[int, Any]]' = None, element_size: 'Optional[float]' = None, rows_per_ply: 'int' = 1, thickness_tol: 'float' = 0.01, origin: 'str' = 'pitch_axis', materials: 'Optional[Mapping[object, SolidMaterial]]' = None, section_id: 'Optional[int]' = None, velocities: 'bool' = True) -> 'SectionMesh'"
+ },
+ "onedfem.interfaces.blade.solid_sections.write_section_mesh_2d": {
+  "kind": "function",
+  "signature": "(path: 'str', meshes: 'Mapping[int, SectionMesh]') -> 'None'"
+ },
+ "onedfem.interfaces.blade.thin_walled_sections.GeometrySection": {
+  "kind": "class",
+  "members": {
+   "analysis": "(self, hoop: 'str' = 'free', n_sub: 'int' = 1)"
+  },
+  "signature": "(section: 'MidlineGeometry', laminates: 'Dict[int, WallLaminate]', wall_names: 'Dict[int, str]', wall_layers: 'Dict[int, Tuple[str, ...]]', stack_names: 'Dict[int, str]', origin: 'Tuple[float, float]', z: 'float') -> None"
+ },
+ "onedfem.interfaces.blade.thin_walled_sections.laminate_lookup": {
+  "kind": "function",
+  "signature": "(wall, laminates: 'LaminateMap', library: 'Optional[Mapping[int, WallLaminate]]' = None) -> 'WallLaminate'"
+ },
+ "onedfem.interfaces.blade.thin_walled_sections.section_taper_from_geometry": {
+  "kind": "function",
+  "signature": "(geometry, z: 'float', laminates, step: 'float', library: 'Optional[Mapping[int, WallLaminate]]' = None, thickness_tol: 'float' = 0.01, ply_laminates: 'Optional[Mapping[int, WallLaminate]]' = None) -> 'SectionTaper'"
+ },
+ "onedfem.interfaces.blade.thin_walled_sections.thin_walled_from_cut": {
+  "kind": "function",
+  "signature": "(cut, laminates: 'LaminateMap', library: 'Optional[Mapping[int, WallLaminate]]' = None, thickness_tol: 'float' = 0.01, origin: 'str' = 'pitch_axis', section_id: 'int' = 0) -> 'GeometrySection'"
+ },
+ "onedfem.post_processing.failure.ply_failure.write_ply_failure": {
+  "kind": "function",
+  "signature": "(job_dir: 'str', job_results_dir: 'str', elements: 'Sequence', element_objects: 'Sequence', U_global, thin_walled: 'Optional[Sequence]' = None, solid: 'Optional[Sequence]' = None, strengths: 'Optional[Mapping[int, PlyStrength]]' = None, points_per_wall: 'Optional[int]' = None) -> 'Optional[str]'"
+ },
+ "onedfem.post_processing.failure.section_force_checks.section_strength_checks": {
+  "kind": "function",
+  "signature": "(job_dir: 'str', element_ids: 'Sequence[int]', thin_walled: 'Optional[Sequence]', solid: 'Optional[Sequence]', strengths: 'Mapping[int, object]', points_per_wall: 'Optional[int]' = None) -> 'Dict[int, tuple]'"
+ },
+ "onedfem.post_processing.failure.section_force_checks.write_section_force_checks": {
+  "kind": "function",
+  "signature": "(job_dir: 'str', job_results_dir: 'str', elements: 'Sequence', thin_walled: 'Optional[Sequence]', solid: 'Optional[Sequence]', strengths: 'Optional[Mapping[int, object]]' = None, points_per_wall: 'Optional[int]' = None) -> 'Optional[str]'"
+ },
+ "onedfem.post_processing.failure.section_force_checks.write_section_force_sensitivity": {
+  "kind": "function",
+  "signature": "(job_dir: 'str', job_results_dir: 'str', elements: 'Sequence', thin_walled: 'Optional[Sequence]', solid: 'Optional[Sequence]', strengths: 'Optional[Mapping[int, object]]' = None, points_per_wall: 'Optional[int]' = None) -> 'Optional[str]'"
+ },
+ "onedfem.post_processing.graphical_visualisers.beam_field_sampling.beam_curve": {
+  "kind": "function",
+  "signature": "(x_nodes: 'Sequence[float]', U: 'npt.ArrayLike', component: 'int', element_type: 'str', n_per_element: 'int' = 11) -> 'Tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]'"
+ },
+ "onedfem.post_processing.graphical_visualisers.beam_field_sampling.interpolation_kind": {
+  "kind": "function",
+  "signature": "(element_type: 'str') -> 'str'"
+ },
+ "onedfem.post_processing.graphical_visualisers.figure_style.MATERIAL_COLOURS": {
+  "kind": "dict",
+  "signature": ""
+ },
+ "onedfem.post_processing.graphical_visualisers.figure_style.MODEL_COLOURS": {
+  "kind": "dict",
+  "signature": ""
+ },
+ "onedfem.post_processing.graphical_visualisers.figure_style.analytic": {
+  "kind": "function",
+  "signature": "(ax, x, y, label: 'Optional[str]' = 'analytic', color: 'str' = '#1b1f24', **kw)"
+ },
+ "onedfem.post_processing.graphical_visualisers.figure_style.colour": {
+  "kind": "function",
+  "signature": "(name: 'str', i: 'int' = 0) -> 'str'"
+ },
+ "onedfem.post_processing.graphical_visualisers.figure_style.field": {
+  "kind": "function",
+  "signature": "(ax, x: 'npt.ArrayLike', y: 'npt.ArrayLike', color: 'str' = '#1b1f24', label: 'Optional[str]' = None, **kw)"
+ },
+ "onedfem.post_processing.graphical_visualisers.figure_style.gauss": {
+  "kind": "function",
+  "signature": "(ax, x, y, color: 'str' = '#1b1f24', label: 'Optional[str]' = None, **kw)"
+ },
+ "onedfem.post_processing.graphical_visualisers.figure_style.marks_legend": {
+  "kind": "function",
+  "signature": "(ax, kinds: 'Iterable[str]', loc: 'str' = 'lower right', labels: 'Optional[dict]' = None, **kw)"
+ },
+ "onedfem.post_processing.graphical_visualisers.figure_style.nodal": {
+  "kind": "function",
+  "signature": "(ax, x, y, color: 'str' = '#1b1f24', label: 'Optional[str]' = None, **kw)"
+ },
+ "onedfem.post_processing.graphical_visualisers.figure_style.panel_title": {
+  "kind": "function",
+  "signature": "(ax, title: 'str', note: 'Optional[str]' = None) -> 'None'"
+ },
+ "onedfem.post_processing.graphical_visualisers.figure_style.projected": {
+  "kind": "function",
+  "signature": "(ax, x, y, color: 'str' = '#1b1f24', label: 'Optional[str]' = None, **kw)"
+ },
+ "onedfem.post_processing.graphical_visualisers.figure_style.reference": {
+  "kind": "function",
+  "signature": "(ax, x, y, label: 'Optional[str]' = 'reference', color: 'str' = '#1b1f24', **kw)"
+ },
+ "onedfem.post_processing.graphical_visualisers.figure_style.save": {
+  "kind": "function",
+  "signature": "(fig, path: 'str') -> 'None'"
+ },
+ "onedfem.post_processing.graphical_visualisers.figure_style.solves": {
+  "kind": "function",
+  "signature": "(ax, x, y, color: 'str' = '#1b1f24', label: 'Optional[str]' = None, marker: 'str' = 'o', **kw)"
+ },
+ "onedfem.post_processing.graphical_visualisers.figure_style.use": {
+  "kind": "function",
+  "signature": "() -> 'None'"
+ },
+ "onedfem.post_processing.graphical_visualisers.thin_walled_drawing.contour_field": {
+  "kind": "function",
+  "signature": "(ax, analysis, value_at: 'ValueAt', scale: 'float', per_element: 'int' = 9, pos_colour: 'str' = '#d4570b', neg_colour: 'str' = '#0b6fb0', alpha: 'float' = 0.35, mark_gauss: 'bool' = True, walls: 'Optional[Iterable[int]]' = None, zorder: 'float' = 3.0)"
+ },
+ "onedfem.post_processing.graphical_visualisers.thin_walled_drawing.draw_section": {
+  "kind": "function",
+  "signature": "(ax, analysis, materials: 'Sequence[Tuple[str, object]]' = (), nodes: 'bool' = True, angle_shading: 'bool' = True, edge: 'bool' = True, walls: 'Optional[Iterable[int]]' = None, legend: 'bool' = True, zorder: 'float' = 2.0, ply_lines: 'bool' = False)"
+ },
+ "onedfem.post_processing.graphical_visualisers.thin_walled_drawing.gauss_s": {
+  "kind": "function",
+  "signature": "(analysis, wall_id: 'int') -> 'Array'"
+ },
+ "onedfem.post_processing.graphical_visualisers.thin_walled_drawing.unrolled_field": {
+  "kind": "function",
+  "signature": "(ax, analysis, value_at: 'ValueAt', wall_order: 'Sequence[int]', color: 'str' = '#1b1f24', label: 'Optional[str]' = None, per_element: 'int' = 9, mark_gauss: 'bool' = True, wall_labels: 'Optional[Dict[int, str]]' = None, shade: 'bool' = True, groups: 'Optional[Dict[str, Sequence[int]]]' = None) -> 'Array'"
+ },
+ "onedfem.post_processing.graphical_visualisers.thin_walled_drawing.wall_samples": {
+  "kind": "function",
+  "signature": "(analysis, wall_id: 'int', per_element: 'int' = 9) -> 'List[Array]'"
+ },
+ "onedfem.post_processing.limit_states.BladeVibrationModes": {
+  "kind": "class",
+  "members": {},
+  "signature": "(frequencies_hz: 'np.ndarray', mode_shapes: 'np.ndarray') -> None"
+ },
+ "onedfem.post_processing.limit_states.BucklingResult": {
+  "kind": "class",
+  "members": {},
+  "signature": "(load_factors: 'np.ndarray', mode_shapes: 'np.ndarray') -> None"
+ },
+ "onedfem.post_processing.limit_states.DeflectionProfile": {
+  "kind": "class",
+  "members": {},
+  "signature": "(s: 'np.ndarray', position: 'np.ndarray', displacement: 'np.ndarray') -> None"
+ },
+ "onedfem.post_processing.limit_states.ExtremeFibreProfile": {
+  "kind": "class",
+  "members": {},
+  "signature": "(s: 'np.ndarray', position: 'np.ndarray', y: 'np.ndarray', z: 'np.ndarray', strain: 'np.ndarray', stress: 'np.ndarray', extreme_strain: 'np.ndarray', extreme_stress: 'np.ndarray') -> None"
+ },
+ "onedfem.post_processing.limit_states.blade_vibration_modes": {
+  "kind": "function",
+  "signature": "(solved: 'Union[object, tuple]') -> 'BladeVibrationModes'"
+ },
+ "onedfem.post_processing.limit_states.buckling_result": {
+  "kind": "function",
+  "signature": "(solved: 'Union[object, tuple]') -> 'BucklingResult'"
+ },
+ "onedfem.post_processing.limit_states.deflection_profile": {
+  "kind": "function",
+  "signature": "(coordinates, U, element_type: 'str', *, n_per_element: 'int' = 11) -> 'DeflectionProfile'"
+ },
+ "onedfem.post_processing.limit_states.extreme_fibre_profile": {
+  "kind": "function",
+  "signature": "(elements, U_global, outer_profile, *, xi: 'float' = 0.0) -> 'ExtremeFibreProfile'"
+ },
+ "onedfem.post_processing.sensitivity.layup_sensitivity.LAYUP_SENSITIVITY_COLUMNS": {
+  "kind": "tuple",
+  "signature": ""
+ },
+ "onedfem.post_processing.sensitivity.layup_sensitivity.element_derivatives": {
+  "kind": "function",
+  "signature": "(el, d_section, mass: 'bool' = False, taper=None) -> 'Tuple[np.ndarray, Optional[np.ndarray]]'"
+ },
+ "onedfem.post_processing.sensitivity.layup_sensitivity.layup_sensitivities": {
+  "kind": "function",
+  "signature": "(elements, thin_walled, params: 'Sequence[LayupParameter]', *, K, U=None, F=None, fixed_dofs=(), M=None, frequencies_hz=None, mode_shapes=None, responses: 'Sequence[Response]' = (), dof_index=None, load_factors=None, prestress=None, laminates=None, tapers=None, strength=None) -> 'List[dict]'"
+ },
+ "onedfem.post_processing.sensitivity.layup_sensitivity.write_layup_sensitivity": {
+  "kind": "function",
+  "signature": "(job_dir: 'str', job_results_dir: 'str', element_dictionary, elements, runner, solver_type: 'str', element_objects=None) -> 'Optional[str]'"
+ },
+ "onedfem.post_processing.sensitivity.strength_sensitivity.StrengthAdjoint": {
+  "kind": "class",
+  "members": {
+   "direct": "(self, param, dD: 'Callable[[int], Optional[np.ndarray]]') -> 'float'"
+  },
+  "signature": "(J: 'float', load: 'np.ndarray', points: 'List[_Point]', near_tie: 'float' = 0.0, _dS: 'Dict[Tuple[int, object], np.ndarray]' = <factory>) -> None"
+ },
+ "onedfem.post_processing.sensitivity.strength_sensitivity.strength_adjoint": {
+  "kind": "function",
+  "signature": "(response, elements: 'Sequence', sections: 'Sequence', checks: 'Dict[int, Any]', gauss_xi: 'Sequence[Sequence[float]]', U: 'np.ndarray', n_dof: 'int') -> 'StrengthAdjoint'"
+ },
+ "onedfem.post_processing.solid.element_recovery.element_section_state": {
+  "kind": "function",
+  "signature": "(element, U_e: 'npt.ArrayLike', xi: 'float', analysis) -> 'Tuple[Optional[np.ndarray], Optional[np.ndarray]]'"
+ },
+ "onedfem.post_processing.solid.element_recovery.element_section_stresses": {
+  "kind": "function",
+  "signature": "(element, U_e: 'npt.ArrayLike', xi: 'float', analysis) -> 'List'"
+ },
+ "onedfem.post_processing.solid.gauss_projection.GAUSS_1D": {
+  "kind": "ndarray",
+  "signature": ""
+ },
+ "onedfem.post_processing.solid.gauss_projection.element_line": {
+  "kind": "function",
+  "signature": "(gauss_values: 'npt.ArrayLike', xi: 'float' = 0.0, n: 'int' = 21) -> 'Tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]'"
+ },
+ "onedfem.post_processing.solid.gauss_projection.element_patches": {
+  "kind": "function",
+  "signature": "(nodes: 'npt.ArrayLike', connectivity: 'Sequence[int]', gauss_values: 'npt.ArrayLike', n_sub: 'int' = 4) -> 'Tuple[List[npt.NDArray[np.float64]], npt.NDArray[np.float64]]'"
+ },
+ "onedfem.post_processing.solid.gauss_projection.gauss_lagrange_q8": {
+  "kind": "function",
+  "signature": "(xi: 'float', eta: 'float') -> 'npt.NDArray[np.float64]'"
+ },
+ "onedfem.post_processing.solid.gauss_projection.project_q8": {
+  "kind": "function",
+  "signature": "(gauss_values: 'npt.ArrayLike', xi: 'float', eta: 'float') -> 'npt.NDArray[np.float64]'"
+ },
+ "onedfem.post_processing.solid.section_stresses.element_interface_rows": {
+  "kind": "function",
+  "signature": "(element, U_e, analysis, xi: 'float' = 0.0, mode='') -> 'List[list]'"
+ },
+ "onedfem.post_processing.solid.section_stresses.element_section_rows": {
+  "kind": "function",
+  "signature": "(element, U_e, analysis, xi: 'float' = 0.0, mode='') -> 'List[list]'"
+ },
+ "onedfem.post_processing.solid.section_stresses.write_section_stresses": {
+  "kind": "function",
+  "signature": "(job_results_dir: 'str', elements: 'Sequence', analyses: 'Sequence', U_global, stations: 'Optional[Sequence]' = None, modes: 'Optional[np.ndarray]' = None) -> 'str'"
+ },
+ "onedfem.post_processing.thin_walled.element_recovery.element_wall_field": {
+  "kind": "function",
+  "signature": "(element, U_e: 'npt.ArrayLike', xi: 'float', analysis, wall_id: 'int') -> 'Tuple[KeptField, str]'"
+ },
+ "onedfem.post_processing.thin_walled.element_recovery.element_wall_stress": {
+  "kind": "function",
+  "signature": "(element, U_e: 'npt.ArrayLike', xi: 'float', analysis, wall_id: 'int', s: 'float', points_per_ply: 'int' = 3) -> 'WallPointStress'"
+ },
+ "onedfem.post_processing.thin_walled.wall_stresses.element_wall_rows": {
+  "kind": "function",
+  "signature": "(element, U_e, analysis, points_per_wall: 'int' = 5, xi: 'float' = 0.0, mode='', wall_points: 'Optional[Sequence]' = None) -> 'List[list]'"
+ },
+ "onedfem.post_processing.thin_walled.wall_stresses.write_wall_stresses": {
+  "kind": "function",
+  "signature": "(job_results_dir: 'str', elements: 'Sequence', analyses: 'Sequence', U_global: 'np.ndarray', points_per_wall: 'Optional[int]' = None, stations: 'Optional[Sequence]' = None, modes: 'Optional[np.ndarray]' = None, wall_points: 'Optional[Sequence]' = None) -> 'str'"
+ },
+ "onedfem.pre_processing.element_library.Element1DBase": {
+  "kind": "class",
+  "members": {
+   "I_p": "",
+   "assemble_global_dof_indices": "(self) -> numpy.ndarray",
+   "element_force_vector": "(self) -> onedfem.pre_processing.element_library.gauss_point_data.ForceObject",
+   "element_mass_matrix": "(self)",
+   "element_stiffness_matrix": "(self) -> onedfem.pre_processing.element_library.gauss_point_data.ElementObject",
+   "flush_logs": "(self, category: Optional[str] = None)",
+   "has_thin_walled_section": "",
+   "isotropic_section_analysis": "",
+   "log_matrix": "(self, category: str, matrix: numpy.ndarray, metadata: Optional[Dict] = None)",
+   "log_text": "(self, category: str, message: str)",
+   "section_analysis": "",
+   "set_logging_directory": "(self, job_results_dir: str) -> None"
+  },
+  "signature": "(*, element_id: int, element_dictionary: Dict[str, Any], grid_dictionary: Dict[str, Any], material_dictionary: Dict[str, Any], section_dictionary: Dict[str, Any], point_load_array: numpy.ndarray, distributed_load_array: numpy.ndarray, job_results_dir: str, dof_per_node: int = 6)"
+ },
+ "onedfem.pre_processing.element_library.ElementFactory": {
+  "kind": "class",
+  "members": {
+   "capability": "(cls, type_name: str, name: str, default: Any = None, own: bool = False) -> Any",
+   "create_elements_batch": "(self, *, element_ids: numpy.ndarray, element_dictionary: Dict[str, Any], grid_dictionary: Dict[str, Any], material_dictionary: Dict[str, Any], section_dictionary: Dict[str, Any], point_load_array: numpy.ndarray, distributed_load_array: numpy.ndarray, precurvature_per_element: Optional[numpy.ndarray] = None, simulation_settings: Optional[Dict[str, Any]] = None, enable_parallel: bool = False, num_processes: Optional[int] = None) -> List[ForwardRef('Element1DBase')]",
+   "element_class": "(cls, type_name: str)",
+   "types_with": "(cls, name: str, value: Any = True, own: bool = False) -> List[str]"
+  },
+  "signature": "(job_results_dir: str) -> None"
+ },
+ "onedfem.pre_processing.element_library.LinearBarElement3D": {
+  "kind": "class",
+  "members": {
+   "A": "",
+   "E": "",
+   "G": "",
+   "J_t": "",
+   "element_force_vector": "(self)",
+   "element_mass_matrix": "(self)",
+   "element_stiffness_matrix": "(self)",
+   "integration_points": "",
+   "jacobian_determinant": "",
+   "rho": ""
+  },
+  "signature": "(*, element_id: int, element_dictionary: dict, grid_dictionary: dict, section_dictionary: dict, material_dictionary: dict, point_load_array: numpy.ndarray, distributed_load_array: numpy.ndarray, job_results_dir: str, quadrature_order: Optional[int] = None)"
+ },
+ "onedfem.pre_processing.element_library.LinearEulerBernoulliBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "A": "",
+   "B_matrix": "(self, dN_d\u03be: numpy.ndarray, d2N_d\u03be2: numpy.ndarray) -> numpy.ndarray",
+   "D_matrix": "(self) -> numpy.ndarray",
+   "E": "",
+   "G": "",
+   "Gamma": "",
+   "I_y": "",
+   "I_z": "",
+   "J_t": "",
+   "element_force_vector": "(self)",
+   "element_mass_matrix": "(self)",
+   "element_stiffness_matrix": "(self)",
+   "integration_points": "",
+   "jacobian_determinant": "",
+   "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "shape_functions": "(self, xi: numpy.ndarray) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]"
+  },
+  "signature": "(*, element_id: int, element_dictionary: dict, grid_dictionary: dict, section_dictionary: dict, material_dictionary: dict, point_load_array: numpy.ndarray, distributed_load_array: numpy.ndarray, job_results_dir: str, quadrature_order: Optional[int] = None)"
+ },
+ "onedfem.pre_processing.element_library.LinearLevinsonBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.LinearTimoshenkoBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "A": "",
+   "B_matrix": "(self, dN_d\u03be: numpy.ndarray, d2N_d\u03be2: numpy.ndarray, N: Optional[numpy.ndarray] = None) -> numpy.ndarray",
+   "D_matrix": "(self) -> numpy.ndarray",
+   "E": "",
+   "G": "",
+   "Gamma": "",
+   "I_y": "",
+   "I_z": "",
+   "J_t": "",
+   "element_force_vector": "(self)",
+   "element_mass_matrix": "(self)",
+   "element_stiffness_matrix": "(self)",
+   "integration_points": "",
+   "jacobian_determinant": "",
+   "kappa": "",
+   "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "recovery_B": "(self, xi: float) -> numpy.ndarray",
+   "shape_functions": "(self, xi: numpy.ndarray) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]",
+   "y_sc": "",
+   "z_sc": ""
+  },
+  "signature": "(*, element_id: int, element_dictionary: dict, grid_dictionary: dict, section_dictionary: dict, material_dictionary: dict, point_load_array: numpy.ndarray, distributed_load_array: numpy.ndarray, job_results_dir: str, quadrature_order: int = 3)"
+ },
+ "onedfem.pre_processing.element_library.LinearTrussElement3D": {
+  "kind": "class",
+  "members": {
+   "A": "",
+   "E": "",
+   "G": "",
+   "I_y": "",
+   "I_z": "",
+   "J_t": "",
+   "element_force_vector": "(self)",
+   "element_mass_matrix": "(self)",
+   "element_stiffness_matrix": "(self)",
+   "integration_points": "",
+   "jacobian_determinant": "",
+   "kappa": ""
+  },
+  "signature": "(*, element_id: int, element_dictionary: dict, grid_dictionary: dict, section_dictionary: dict, material_dictionary: dict, point_load_array: numpy.ndarray, distributed_load_array: numpy.ndarray, job_results_dir: str, quadrature_order: Optional[int] = None)"
+ },
+ "onedfem.pre_processing.element_library.added_mass.AddedMass": {
+  "kind": "class",
+  "members": {
+   "formula": "",
+   "heave_and_offset_local": "(self) -> 'Tuple[np.ndarray, np.ndarray]'",
+   "mass_per_length": "",
+   "source": ""
+  },
+  "signature": "(rho_fluid: 'float', chord: 'float', heave_local_axis: 'str' = 'z', model: 'str' = 'strip_heave', midchord: 'Tuple[float, float]' = (0.0, 0.0), chord_direction: 'Optional[Tuple[float, float]]' = None) -> None"
+ },
+ "onedfem.pre_processing.element_library.added_mass.AddedMassGaussPointData": {
+  "kind": "class",
+  "members": {},
+  "signature": "(xi: 'float', weight: 'float', jacobian: 'float', direction: 'npt.NDArray[np.float64]', Phi_heave: 'npt.NDArray[np.float64]', mass_per_length: 'float', offset: 'npt.NDArray[np.float64]' = <factory>) -> None"
+ },
+ "onedfem.pre_processing.element_library.added_mass.AddedMassObject": {
+  "kind": "class",
+  "members": {},
+  "signature": "(element_id: 'int', model: 'AddedMass', M_a: 'npt.NDArray[np.float64]', gauss_data: 'List[AddedMassGaussPointData]' = <factory>) -> None"
+ },
+ "onedfem.pre_processing.element_library.added_mass.STRIP_HEAVE_FORMULA": {
+  "kind": "str",
+  "signature": ""
+ },
+ "onedfem.pre_processing.element_library.added_mass.STRIP_HEAVE_SOURCE": {
+  "kind": "str",
+  "signature": ""
+ },
+ "onedfem.pre_processing.element_library.added_mass.added_mass_from_settings": {
+  "kind": "function",
+  "signature": "(simulation_settings: 'Dict[str, Any]') -> 'Optional[AddedMass]'"
+ },
+ "onedfem.pre_processing.element_library.added_mass.added_mass_per_element": {
+  "kind": "function",
+  "signature": "(simulation_settings: 'Dict[str, Any]', n_elements: 'int') -> 'Optional[List[AddedMass]]'"
+ },
+ "onedfem.pre_processing.element_library.added_mass.element_added_mass": {
+  "kind": "function",
+  "signature": "(element, p0: 'npt.ArrayLike', p1: 'npt.ArrayLike', model: 'AddedMass', R0: 'Optional[np.ndarray]' = None, R1: 'Optional[np.ndarray]' = None, n_dof: 'Optional[int]' = None, n_gauss: 'int' = 4) -> 'AddedMassObject'"
+ },
+ "onedfem.pre_processing.element_library.added_mass.strip_heave_added_mass_per_length": {
+  "kind": "function",
+  "signature": "(rho_fluid: 'float', chord: 'float') -> 'float'"
+ },
+ "onedfem.pre_processing.element_library.beam_load_interpolation.beam_field_interpolation": {
+  "kind": "function",
+  "signature": "(xi: 'float', L: 'float', bending: 'str' = 'hermite') -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.beam_load_interpolation.distributed_load_vector": {
+  "kind": "function",
+  "signature": "(xi_g, w_g, q_g, L: 'float', bending: 'str' = 'hermite') -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.beam_load_interpolation.point_load_vector": {
+  "kind": "function",
+  "signature": "(xi: 'float', L: 'float', load6, bending: 'str' = 'hermite') -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.element_frame.ArcGeometry": {
+  "kind": "class",
+  "members": {
+   "R0": "",
+   "R1": "",
+   "frame_at": "(self, s: 'float') -> 'np.ndarray'",
+   "position": "(self, s: 'float', p_mid: 'np.ndarray') -> 'np.ndarray'",
+   "sub_chord": "(self, m: 'int') -> 'float'",
+   "sub_frames": "(self, m: 'int') -> 'list'"
+  },
+  "signature": "(R_mid: 'np.ndarray', curvature: 'np.ndarray', length: 'float', chord: 'float') -> None"
+ },
+ "onedfem.pre_processing.element_library.element_frame.arc_geometry": {
+  "kind": "function",
+  "signature": "(p0: 'npt.ArrayLike', p1: 'npt.ArrayLike', curvature: 'npt.ArrayLike', twist_deg: 'float' = 0.0) -> 'ArcGeometry'"
+ },
+ "onedfem.pre_processing.element_library.element_frame.node_dof_rotation": {
+  "kind": "function",
+  "signature": "(R0: 'np.ndarray', R1: 'np.ndarray', n_dof: 'int', blocks: 'Optional[list]' = None, pairs: 'Optional[list]' = None) -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.element_frame.rotation_exp": {
+  "kind": "function",
+  "signature": "(a: 'npt.ArrayLike') -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.element_frame.straight_frame": {
+  "kind": "function",
+  "signature": "(p0: 'npt.ArrayLike', p1: 'npt.ArrayLike', twist_deg: 'float' = 0.0) -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.framed_element.DEFAULT_SUB_ELEMENTS": {
+  "kind": "int",
+  "signature": ""
+ },
+ "onedfem.pre_processing.element_library.framed_element.FRAMED_KERNELS": {
+  "kind": "tuple",
+  "signature": ""
+ },
+ "onedfem.pre_processing.element_library.framed_element.chain": {
+  "kind": "function",
+  "signature": "(element) -> '_Chain'"
+ },
+ "onedfem.pre_processing.element_library.framed_element.frame_kernel": {
+  "kind": "function",
+  "signature": "(name: 'str', fn)"
+ },
+ "onedfem.pre_processing.element_library.framed_element.local_state": {
+  "kind": "function",
+  "signature": "(element, U_e, xi: 'float')"
+ },
+ "onedfem.pre_processing.element_library.framed_element.setup_frame": {
+  "kind": "function",
+  "signature": "(element, element_dictionary, grid_dictionary, idx: 'int', ctor_kwargs: 'Dict[str, Any]') -> 'None'"
+ },
+ "onedfem.pre_processing.element_library.isotropic_section.isotropic_mass": {
+  "kind": "function",
+  "signature": "(section) -> 'Dict[str, float]'"
+ },
+ "onedfem.pre_processing.element_library.isotropic_section.isotropic_section": {
+  "kind": "function",
+  "signature": "(*, E: 'float', G: 'float', A: 'float', I_y: 'float' = 0.0, I_z: 'float' = 0.0, J_t: 'float' = 0.0, kappa: 'float' = 0.8333333333333334, I_x: 'Optional[float]' = None, y_sc: 'float' = 0.0, z_sc: 'float' = 0.0, Gamma: 'float' = 0.0, rho: 'float' = 0.0)"
+ },
+ "onedfem.pre_processing.element_library.isotropic_section.isotropic_section_of": {
+  "kind": "function",
+  "signature": "(element)"
+ },
+ "onedfem.pre_processing.element_library.isotropic_section.isotropic_stiffness": {
+  "kind": "function",
+  "signature": "(**constants) -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.isotropic_section.nodal_mass_diagonal": {
+  "kind": "function",
+  "signature": "(section, n_dof: 'int' = 12) -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.linear.LinearBarElement3D": {
+  "kind": "class",
+  "members": {
+   "A": "",
+   "E": "",
+   "G": "",
+   "J_t": "",
+   "element_force_vector": "(self)",
+   "element_mass_matrix": "(self)",
+   "element_stiffness_matrix": "(self)",
+   "integration_points": "",
+   "jacobian_determinant": "",
+   "rho": ""
+  },
+  "signature": "(*, element_id: int, element_dictionary: dict, grid_dictionary: dict, section_dictionary: dict, material_dictionary: dict, point_load_array: numpy.ndarray, distributed_load_array: numpy.ndarray, job_results_dir: str, quadrature_order: Optional[int] = None)"
+ },
+ "onedfem.pre_processing.element_library.linear.LinearBenscoterBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "D_matrix": "(self) -> 'np.ndarray'",
+   "element_mass_matrix": "(self)",
+   "element_stiffness_matrix": "(self)",
+   "recovery_B": "(self, xi: 'float') -> 'np.ndarray'"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.linear.LinearEulerBernoulliBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "A": "",
+   "B_matrix": "(self, dN_d\u03be: numpy.ndarray, d2N_d\u03be2: numpy.ndarray) -> numpy.ndarray",
+   "D_matrix": "(self) -> numpy.ndarray",
+   "E": "",
+   "G": "",
+   "Gamma": "",
+   "I_y": "",
+   "I_z": "",
+   "J_t": "",
+   "element_force_vector": "(self)",
+   "element_mass_matrix": "(self)",
+   "element_stiffness_matrix": "(self)",
+   "integration_points": "",
+   "jacobian_determinant": "",
+   "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "shape_functions": "(self, xi: numpy.ndarray) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]"
+  },
+  "signature": "(*, element_id: int, element_dictionary: dict, grid_dictionary: dict, section_dictionary: dict, material_dictionary: dict, point_load_array: numpy.ndarray, distributed_load_array: numpy.ndarray, job_results_dir: str, quadrature_order: Optional[int] = None)"
+ },
+ "onedfem.pre_processing.element_library.linear.LinearGBTBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "D_matrix": "(self) -> 'np.ndarray'",
+   "element_mass_matrix": "(self)",
+   "element_stiffness_matrix": "(self)",
+   "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "section_geometric_terms": "(self, U_e: 'np.ndarray', xi: 'float' = 0.0) -> 'np.ndarray'"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.linear.LinearLevinsonBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.linear.LinearReddyBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.linear.LinearTimoshenkoBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "A": "",
+   "B_matrix": "(self, dN_d\u03be: numpy.ndarray, d2N_d\u03be2: numpy.ndarray, N: Optional[numpy.ndarray] = None) -> numpy.ndarray",
+   "D_matrix": "(self) -> numpy.ndarray",
+   "E": "",
+   "G": "",
+   "Gamma": "",
+   "I_y": "",
+   "I_z": "",
+   "J_t": "",
+   "element_force_vector": "(self)",
+   "element_mass_matrix": "(self)",
+   "element_stiffness_matrix": "(self)",
+   "integration_points": "",
+   "jacobian_determinant": "",
+   "kappa": "",
+   "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "recovery_B": "(self, xi: float) -> numpy.ndarray",
+   "shape_functions": "(self, xi: numpy.ndarray) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]",
+   "y_sc": "",
+   "z_sc": ""
+  },
+  "signature": "(*, element_id: int, element_dictionary: dict, grid_dictionary: dict, section_dictionary: dict, material_dictionary: dict, point_load_array: numpy.ndarray, distributed_load_array: numpy.ndarray, job_results_dir: str, quadrature_order: int = 3)"
+ },
+ "onedfem.pre_processing.element_library.linear.LinearTrussElement3D": {
+  "kind": "class",
+  "members": {
+   "A": "",
+   "E": "",
+   "G": "",
+   "I_y": "",
+   "I_z": "",
+   "J_t": "",
+   "element_force_vector": "(self)",
+   "element_mass_matrix": "(self)",
+   "element_stiffness_matrix": "(self)",
+   "integration_points": "",
+   "jacobian_determinant": "",
+   "kappa": ""
+  },
+  "signature": "(*, element_id: int, element_dictionary: dict, grid_dictionary: dict, section_dictionary: dict, material_dictionary: dict, point_load_array: numpy.ndarray, distributed_load_array: numpy.ndarray, job_results_dir: str, quadrature_order: Optional[int] = None)"
+ },
+ "onedfem.pre_processing.element_library.linear.bar.LinearBarElement3D": {
+  "kind": "class",
+  "members": {
+   "A": "",
+   "E": "",
+   "G": "",
+   "J_t": "",
+   "element_force_vector": "(self)",
+   "element_mass_matrix": "(self)",
+   "element_stiffness_matrix": "(self)",
+   "integration_points": "",
+   "jacobian_determinant": "",
+   "rho": ""
+  },
+  "signature": "(*, element_id: int, element_dictionary: dict, grid_dictionary: dict, section_dictionary: dict, material_dictionary: dict, point_load_array: numpy.ndarray, distributed_load_array: numpy.ndarray, job_results_dir: str, quadrature_order: Optional[int] = None)"
+ },
+ "onedfem.pre_processing.element_library.linear.bar.linear_bar_3D.LinearBarElement3D": {
+  "kind": "class",
+  "members": {
+   "A": "",
+   "E": "",
+   "G": "",
+   "J_t": "",
+   "element_force_vector": "(self)",
+   "element_mass_matrix": "(self)",
+   "element_stiffness_matrix": "(self)",
+   "integration_points": "",
+   "jacobian_determinant": "",
+   "rho": ""
+  },
+  "signature": "(*, element_id: int, element_dictionary: dict, grid_dictionary: dict, section_dictionary: dict, material_dictionary: dict, point_load_array: numpy.ndarray, distributed_load_array: numpy.ndarray, job_results_dir: str, quadrature_order: Optional[int] = None)"
+ },
+ "onedfem.pre_processing.element_library.linear.bar.utilities.LoadInterpolationOperator": {
+  "kind": "class",
+  "members": {
+   "interpolate": "(self, x_phys: numpy.ndarray) -> numpy.ndarray"
+  },
+  "signature": "(distributed_loads_array: numpy.ndarray, boundary_mode: str = 'error', interpolation_order: str = 'linear', n_gauss_points: int = 3) -> None"
+ },
+ "onedfem.pre_processing.element_library.linear.bar.utilities.MaterialStiffnessOperator": {
+  "kind": "class",
+  "members": {
+   "assembly_form": "(self) -> numpy.ndarray",
+   "compute_stress_resultants": "(self, strain: numpy.ndarray) -> numpy.ndarray",
+   "energy_density_components": "(self, strain: numpy.ndarray) -> Dict[str, float]",
+   "postprocessing_form": "(self) -> numpy.ndarray"
+  },
+  "signature": "(youngs_modulus: float, shear_modulus: float, cross_section_area: float, torsion_constant: float) -> None"
+ },
+ "onedfem.pre_processing.element_library.linear.bar.utilities.ShapeFunctionOperator": {
+  "kind": "class",
+  "members": {
+   "d2\u03be_dx2": "",
+   "d\u03be_dx": "",
+   "natural_coordinate_form": "(self, \u03be: numpy.ndarray) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]",
+   "physical_coordinate_form": "(self, \u03be: numpy.ndarray) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]"
+  },
+  "signature": "(element_length: float) -> None"
+ },
+ "onedfem.pre_processing.element_library.linear.bar.utilities.StrainDisplacementOperator": {
+  "kind": "class",
+  "members": {
+   "d\u03be_dx": "",
+   "jacobian": "",
+   "natural_coordinate_form": "(self, dN_d\u03be: numpy.ndarray) -> numpy.ndarray",
+   "physical_coordinate_form": "(self, dN_d\u03be: numpy.ndarray) -> numpy.ndarray",
+   "verify_coordinate_transforms": "(self, tol: float = 1e-12) -> Tuple[bool, str]"
+  },
+  "signature": "(element_length: float, axial: numpy.ndarray) -> None"
+ },
+ "onedfem.pre_processing.element_library.linear.bar.utilities.build_L_matrix_4x12": {
+  "kind": "function",
+  "signature": "(axial: numpy.ndarray) -> numpy.ndarray"
+ },
+ "onedfem.pre_processing.element_library.linear.bar.utilities.direction_cosines": {
+  "kind": "function",
+  "signature": "(node_coords: numpy.ndarray) -> numpy.ndarray"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.fosdt.benscoter.LinearBenscoterBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "D_matrix": "(self) -> 'np.ndarray'",
+   "element_mass_matrix": "(self)",
+   "element_stiffness_matrix": "(self)",
+   "recovery_B": "(self, xi: 'float') -> 'np.ndarray'"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.fosdt.benscoter.utilities.MaterialStiffnessOperator": {
+  "kind": "class",
+  "members": {
+   "assembly_form": "(self) -> 'np.ndarray'",
+   "postprocess_form": "(self) -> 'np.ndarray'"
+  },
+  "signature": "(D: 'np.ndarray') -> None"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.fosdt.benscoter.utilities.StrainDisplacementOperator": {
+  "kind": "class",
+  "members": {
+   "physical_coordinate_form": "(self, dN_d\u03be: 'np.ndarray', d2N_d\u03be2: 'np.ndarray', N: 'np.ndarray', xi=None) -> 'np.ndarray'"
+  },
+  "signature": "(element_length: 'float', n_dof: 'int', psi_cols: 'tuple', parent: 'TimoshenkoStrainDisplacementOperator') -> None"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.LinearGBTBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "D_matrix": "(self) -> 'np.ndarray'",
+   "element_mass_matrix": "(self)",
+   "element_stiffness_matrix": "(self)",
+   "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "section_geometric_terms": "(self, U_e: 'np.ndarray', xi: 'float' = 0.0) -> 'np.ndarray'"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.MaterialStiffnessOperator": {
+  "kind": "class",
+  "members": {
+   "assembly_form": "(self) -> 'np.ndarray'",
+   "mass_form": "(self) -> 'np.ndarray | None'"
+  },
+  "signature": "(D: 'np.ndarray', M: 'np.ndarray | None' = None) -> None"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.StrainDisplacementOperator": {
+  "kind": "class",
+  "members": {
+   "at": "(self, xi_g: 'float', shear_block: 'int') -> 'tuple[np.ndarray, np.ndarray, np.ndarray]'",
+   "raw_at": "(self, xi_g: 'float') -> 'tuple[np.ndarray, np.ndarray, np.ndarray]'",
+   "reduced_projection": "(self, xi: 'float', shear_block: 'int') -> 'np.ndarray'"
+  },
+  "signature": "(element_length: 'float', n_dof: 'int', n_modes: 'int', n_warping: 'int', parent: 'TimoshenkoStrainDisplacementOperator', warping_cols: 'Callable[[int], tuple]', mode_cols: 'Callable[[int], tuple]', reduced_rows: 'np.ndarray', natural_shape: 'Callable[[np.ndarray], tuple]') -> None"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.gbt_modes_of_row": {
+  "kind": "function",
+  "signature": "(element_dictionary: 'dict', idx: 'int', key: 'str' = 'gbt_modes') -> 'int'"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.hermite_x": {
+  "kind": "function",
+  "signature": "(xi: 'float', L: 'float')"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.LinearTimoshenkoBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "A": "",
+   "B_matrix": "(self, dN_d\u03be: numpy.ndarray, d2N_d\u03be2: numpy.ndarray, N: Optional[numpy.ndarray] = None) -> numpy.ndarray",
+   "D_matrix": "(self) -> numpy.ndarray",
+   "E": "",
+   "G": "",
+   "Gamma": "",
+   "I_y": "",
+   "I_z": "",
+   "J_t": "",
+   "element_force_vector": "(self)",
+   "element_mass_matrix": "(self)",
+   "element_stiffness_matrix": "(self)",
+   "integration_points": "",
+   "jacobian_determinant": "",
+   "kappa": "",
+   "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "recovery_B": "(self, xi: float) -> numpy.ndarray",
+   "shape_functions": "(self, xi: numpy.ndarray) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]",
+   "y_sc": "",
+   "z_sc": ""
+  },
+  "signature": "(*, element_id: int, element_dictionary: dict, grid_dictionary: dict, section_dictionary: dict, material_dictionary: dict, point_load_array: numpy.ndarray, distributed_load_array: numpy.ndarray, job_results_dir: str, quadrature_order: int = 3)"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "A": "",
+   "B_matrix": "(self, dN_d\u03be: numpy.ndarray, d2N_d\u03be2: numpy.ndarray, N: Optional[numpy.ndarray] = None) -> numpy.ndarray",
+   "D_matrix": "(self) -> numpy.ndarray",
+   "E": "",
+   "G": "",
+   "Gamma": "",
+   "I_y": "",
+   "I_z": "",
+   "J_t": "",
+   "element_force_vector": "(self)",
+   "element_mass_matrix": "(self)",
+   "element_stiffness_matrix": "(self)",
+   "integration_points": "",
+   "jacobian_determinant": "",
+   "kappa": "",
+   "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "recovery_B": "(self, xi: float) -> numpy.ndarray",
+   "shape_functions": "(self, xi: numpy.ndarray) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]",
+   "y_sc": "",
+   "z_sc": ""
+  },
+  "signature": "(*, element_id: int, element_dictionary: dict, grid_dictionary: dict, section_dictionary: dict, material_dictionary: dict, point_load_array: numpy.ndarray, distributed_load_array: numpy.ndarray, job_results_dir: str, quadrature_order: int = 3)"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.reduced_rows_projection": {
+  "kind": "function",
+  "signature": "(B_at: Callable[[float], numpy.ndarray], xi: float, rows: Sequence[int], n_keep: int, n_quad: int) -> numpy.ndarray"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.second_order.GeometricStiffnessMixin": {
+  "kind": "class",
+  "members": {
+   "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "section_geometric_terms": "(self, U_e: 'np.ndarray', xi: 'float' = 0.0) -> 'np.ndarray'"
+  },
+  "signature": "()"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.second_order.geometric_section_matrix": {
+  "kind": "function",
+  "signature": "(c: 'np.ndarray') -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.tosdt.levinson.LinearLevinsonBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.tosdt.reddy.LinearReddyBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.tosdt.utilities.LoadInterpolationOperator": {
+  "kind": "class",
+  "members": {
+   "interpolate": "(self, x_phys: numpy.ndarray) -> numpy.ndarray"
+  },
+  "signature": "(distributed_loads_array: numpy.ndarray, boundary_mode: str = 'error', interpolation_order: str = 'linear', n_gauss_points: int = 3) -> None"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.tosdt.utilities.MaterialStiffnessOperator": {
+  "kind": "class",
+  "members": {
+   "assembly_form": "(self) -> 'np.ndarray'",
+   "timoshenko_block": "(self) -> 'np.ndarray'"
+  },
+  "signature": "(D: 'np.ndarray') -> None"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.tosdt.utilities.ShapeFunctionOperator": {
+  "kind": "class",
+  "members": {
+   "field_interpolation": "(self, xi: 'float', element_signs: 'bool' = True) -> 'np.ndarray'"
+  },
+  "signature": "(element_length: 'float') -> None"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.tosdt.utilities.StrainDisplacementOperator": {
+  "kind": "class",
+  "members": {
+   "at": "(self, xi: 'float') -> 'np.ndarray'"
+  },
+  "signature": "(element_length: 'float', rate: 'np.ndarray') -> None"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.tosdt.utilities.hermite_x": {
+  "kind": "function",
+  "signature": "(xi: 'float', L: 'float')"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.tosdt.utilities.interpolate_loads.LoadInterpolationOperator": {
+  "kind": "class",
+  "members": {
+   "interpolate": "(self, x_phys: numpy.ndarray) -> numpy.ndarray"
+  },
+  "signature": "(distributed_loads_array: numpy.ndarray, boundary_mode: str = 'error', interpolation_order: str = 'linear', n_gauss_points: int = 3) -> None"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.LinearEulerBernoulliBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "A": "",
+   "B_matrix": "(self, dN_d\u03be: numpy.ndarray, d2N_d\u03be2: numpy.ndarray) -> numpy.ndarray",
+   "D_matrix": "(self) -> numpy.ndarray",
+   "E": "",
+   "G": "",
+   "Gamma": "",
+   "I_y": "",
+   "I_z": "",
+   "J_t": "",
+   "element_force_vector": "(self)",
+   "element_mass_matrix": "(self)",
+   "element_stiffness_matrix": "(self)",
+   "integration_points": "",
+   "jacobian_determinant": "",
+   "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "shape_functions": "(self, xi: numpy.ndarray) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]"
+  },
+  "signature": "(*, element_id: int, element_dictionary: dict, grid_dictionary: dict, section_dictionary: dict, material_dictionary: dict, point_load_array: numpy.ndarray, distributed_load_array: numpy.ndarray, job_results_dir: str, quadrature_order: Optional[int] = None)"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.linear_euler_bernoulli_3D.LinearEulerBernoulliBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "A": "",
+   "B_matrix": "(self, dN_d\u03be: numpy.ndarray, d2N_d\u03be2: numpy.ndarray) -> numpy.ndarray",
+   "D_matrix": "(self) -> numpy.ndarray",
+   "E": "",
+   "G": "",
+   "Gamma": "",
+   "I_y": "",
+   "I_z": "",
+   "J_t": "",
+   "element_force_vector": "(self)",
+   "element_mass_matrix": "(self)",
+   "element_stiffness_matrix": "(self)",
+   "integration_points": "",
+   "jacobian_determinant": "",
+   "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "shape_functions": "(self, xi: numpy.ndarray) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]"
+  },
+  "signature": "(*, element_id: int, element_dictionary: dict, grid_dictionary: dict, section_dictionary: dict, material_dictionary: dict, point_load_array: numpy.ndarray, distributed_load_array: numpy.ndarray, job_results_dir: str, quadrature_order: Optional[int] = None)"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.N_DOF": {
+  "kind": "int",
+  "signature": ""
+ },
+ "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.N_STANDARD_DOF": {
+  "kind": "int",
+  "signature": ""
+ },
+ "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.N_STRAIN": {
+  "kind": "int",
+  "signature": ""
+ },
+ "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.N_WARPING_DOF": {
+  "kind": "int",
+  "signature": ""
+ },
+ "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.WarpingMaterialStiffnessOperator": {
+  "kind": "class",
+  "members": {
+   "assembly_form": "(self) -> 'np.ndarray'"
+  },
+  "signature": "(base_material_operator: 'MaterialStiffnessOperator', youngs_modulus: 'float', warping_gamma: 'float') -> None"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.WarpingStrainDisplacementOperator": {
+  "kind": "class",
+  "members": {
+   "physical_coordinate_form": "(self, dN_d\u03be: 'np.ndarray', d2N_d\u03be2: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "(element_length: 'float', base_strain_operator: 'StrainDisplacementOperator') -> None"
+ },
+ "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.extend_natural_shape_to_warping": {
+  "kind": "function",
+  "signature": "(N12: numpy.ndarray, xi: float) -> numpy.ndarray"
+ },
+ "onedfem.pre_processing.element_library.linear.truss.LinearTrussElement3D": {
+  "kind": "class",
+  "members": {
+   "A": "",
+   "E": "",
+   "G": "",
+   "I_y": "",
+   "I_z": "",
+   "J_t": "",
+   "element_force_vector": "(self)",
+   "element_mass_matrix": "(self)",
+   "element_stiffness_matrix": "(self)",
+   "integration_points": "",
+   "jacobian_determinant": "",
+   "kappa": ""
+  },
+  "signature": "(*, element_id: int, element_dictionary: dict, grid_dictionary: dict, section_dictionary: dict, material_dictionary: dict, point_load_array: numpy.ndarray, distributed_load_array: numpy.ndarray, job_results_dir: str, quadrature_order: Optional[int] = None)"
+ },
+ "onedfem.pre_processing.element_library.linear.truss.linear_truss_3D.LinearTrussElement3D": {
+  "kind": "class",
+  "members": {
+   "A": "",
+   "E": "",
+   "G": "",
+   "I_y": "",
+   "I_z": "",
+   "J_t": "",
+   "element_force_vector": "(self)",
+   "element_mass_matrix": "(self)",
+   "element_stiffness_matrix": "(self)",
+   "integration_points": "",
+   "jacobian_determinant": "",
+   "kappa": ""
+  },
+  "signature": "(*, element_id: int, element_dictionary: dict, grid_dictionary: dict, section_dictionary: dict, material_dictionary: dict, point_load_array: numpy.ndarray, distributed_load_array: numpy.ndarray, job_results_dir: str, quadrature_order: Optional[int] = None)"
+ },
+ "onedfem.pre_processing.element_library.linear.truss.utilities.LoadInterpolationOperator": {
+  "kind": "class",
+  "members": {
+   "interpolate": "(self, x_phys: numpy.ndarray) -> numpy.ndarray"
+  },
+  "signature": "(distributed_loads_array: numpy.ndarray, boundary_mode: str = 'error', interpolation_order: str = 'linear', n_gauss_points: int = 3) -> None"
+ },
+ "onedfem.pre_processing.element_library.linear.truss.utilities.MaterialStiffnessOperator": {
+  "kind": "class",
+  "members": {
+   "assembly_form": "(self) -> numpy.ndarray",
+   "compute_stress_resultants": "(self, strain: numpy.ndarray) -> numpy.ndarray",
+   "energy_density_components": "(self, strain: numpy.ndarray) -> Dict[str, float]",
+   "postprocessing_form": "(self) -> numpy.ndarray"
+  },
+  "signature": "(youngs_modulus: float, shear_modulus: float, cross_section_area: float, torsion_constant: float, shear_correction_factor: float = 0.8333333333333334) -> None"
+ },
+ "onedfem.pre_processing.element_library.linear.truss.utilities.ShapeFunctionOperator": {
+  "kind": "class",
+  "members": {
+   "d2\u03be_dx2": "",
+   "d\u03be_dx": "",
+   "natural_coordinate_form": "(self, \u03be: numpy.ndarray) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]",
+   "physical_coordinate_form": "(self, \u03be: numpy.ndarray) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]"
+  },
+  "signature": "(element_length: float) -> None"
+ },
+ "onedfem.pre_processing.element_library.linear.truss.utilities.StrainDisplacementOperator": {
+  "kind": "class",
+  "members": {
+   "d\u03be_dx": "",
+   "jacobian": "",
+   "natural_coordinate_form": "(self, dN_d\u03be: numpy.ndarray) -> numpy.ndarray",
+   "physical_coordinate_form": "(self, dN_d\u03be: numpy.ndarray) -> numpy.ndarray",
+   "verify_coordinate_transforms": "(self, tol: float = 1e-12) -> Tuple[bool, str]"
+  },
+  "signature": "(element_length: float, axial: numpy.ndarray, transverse: numpy.ndarray) -> None"
+ },
+ "onedfem.pre_processing.element_library.linear.truss.utilities.build_L_matrix_6x12": {
+  "kind": "function",
+  "signature": "(axial: numpy.ndarray, transverse: numpy.ndarray) -> numpy.ndarray"
+ },
+ "onedfem.pre_processing.element_library.linear.truss.utilities.direction_cosines_and_transverse": {
+  "kind": "function",
+  "signature": "(node_coords: numpy.ndarray) -> tuple[numpy.ndarray, numpy.ndarray]"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.CorotationalBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "A": "",
+   "E": "",
+   "G": "",
+   "I_y": "",
+   "I_z": "",
+   "J_t": "",
+   "element_force_vector": "(self) -> 'ForceObject'",
+   "element_mass_matrix": "(self) -> 'MassObject'",
+   "element_stiffness_matrix": "(self) -> 'ElementObject'",
+   "internal_force_vector": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "kappa": "",
+   "tangent_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "y_sc": "",
+   "z_sc": ""
+  },
+  "signature": "(*, element_id: 'int', element_dictionary: 'dict', grid_dictionary: 'dict', section_dictionary: 'dict', material_dictionary: 'dict', point_load_array: 'np.ndarray', distributed_load_array: 'np.ndarray', job_results_dir: 'str', quadrature_order: 'int | None' = None, kernel: 'str' = 'timoshenko', tangent_stiffness_mode: \"Literal['finite_difference', 'elastic_material']\" = 'finite_difference')"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.CorotationalBenscoterBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.CorotationalEulerBernoulliBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.CorotationalGBTBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.CorotationalLevinsonBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.CorotationalReddyBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.CorotationalTimoshenkoBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.GEBTUnshearableBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "internal_force_vector": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "tangent_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.GeometricallyExactShearDeformableBeam3D": {
+  "kind": "class",
+  "members": {
+   "internal_force_vector": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "tangent_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "(*, element_id: 'int', element_dictionary: 'dict', grid_dictionary: 'dict', section_dictionary: 'dict', material_dictionary: 'dict', point_load_array: 'np.ndarray', distributed_load_array: 'np.ndarray', job_results_dir: 'str', quadrature_order: 'int | None' = 3, gesdb_tl_fallback: 'bool' = False, gesdb_kernel: 'str' = 'tl_locked')"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.NonlinearEulerBernoulliBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "internal_force_vector": "(self, U_e: numpy.ndarray) -> numpy.ndarray",
+   "strain_at_gauss_points": "(self, U_e: numpy.ndarray) -> List[numpy.ndarray]",
+   "tangent_stiffness_matrix": "(self, U_e: numpy.ndarray) -> numpy.ndarray"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.NonlinearLevinsonBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.NonlinearReddyBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.NonlinearTimoshenkoBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "dxi_dx": "",
+   "internal_force_vector": "(self, U_e: numpy.ndarray) -> numpy.ndarray",
+   "strain_at_gauss_points": "(self, U_e: numpy.ndarray) -> List[numpy.ndarray]",
+   "tangent_stiffness_matrix": "(self, U_e: numpy.ndarray) -> numpy.ndarray"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.UpdatedLagrangianEulerBernoulliBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "update_reference_configuration": "(self, U_e: 'np.ndarray') -> 'None'"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.UpdatedLagrangianLevinsonBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.UpdatedLagrangianReddyBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.UpdatedLagrangianTimoshenkoBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "update_reference_configuration": "(self, U_e: 'np.ndarray') -> 'None'"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.NonlinearEulerBernoulliBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "internal_force_vector": "(self, U_e: numpy.ndarray) -> numpy.ndarray",
+   "strain_at_gauss_points": "(self, U_e: numpy.ndarray) -> List[numpy.ndarray]",
+   "tangent_stiffness_matrix": "(self, U_e: numpy.ndarray) -> numpy.ndarray"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.UpdatedLagrangianEulerBernoulliBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "update_reference_configuration": "(self, U_e: 'np.ndarray') -> 'None'"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.total_lagrangian.NonlinearEulerBernoulliBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "internal_force_vector": "(self, U_e: numpy.ndarray) -> numpy.ndarray",
+   "strain_at_gauss_points": "(self, U_e: numpy.ndarray) -> List[numpy.ndarray]",
+   "tangent_stiffness_matrix": "(self, U_e: numpy.ndarray) -> numpy.ndarray"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.total_lagrangian.utilities.GeometricStiffnessOperator": {
+  "kind": "class",
+  "members": {
+   "assemble_K_sigma": "(self, N_gp: 'np.ndarray', M_y_gp: 'np.ndarray', M_z_gp: 'np.ndarray', weights: 'np.ndarray', dN_dx: 'np.ndarray', jacobian: 'float') -> 'np.ndarray'"
+  },
+  "signature": "(element_length: 'float') -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.total_lagrangian.utilities.GreenLagrangeStrainOperator": {
+  "kind": "class",
+  "members": {
+   "linearized_strain_displacement": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, N: numpy.ndarray | None = None) -> numpy.ndarray",
+   "nonlinear_strain_displacement_gradient": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, u_e: numpy.ndarray) -> numpy.ndarray",
+   "strain_linear_part": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, u_e: numpy.ndarray) -> numpy.ndarray",
+   "strain_nonlinear_part": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, u_e: numpy.ndarray) -> numpy.ndarray"
+  },
+  "signature": "(element_length: float, include_shear: bool = False) -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.total_lagrangian.utilities.StressResultantOperator": {
+  "kind": "class",
+  "members": {
+   "section_forces_from_strain": "(self, E: numpy.ndarray, D: numpy.ndarray) -> Tuple[float, float, float]"
+  },
+  "signature": "() -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.UpdatedLagrangianEulerBernoulliBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "update_reference_configuration": "(self, U_e: 'np.ndarray') -> 'None'"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities.ConfigurationUpdateOperator": {
+  "kind": "class",
+  "members": {
+   "apply_translations": "(self, node_coords: 'np.ndarray', U_e: 'np.ndarray') -> 'np.ndarray'",
+   "chord_length": "(self, node_coords: 'np.ndarray') -> 'float'"
+  },
+  "signature": "() -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities.CurrentChordFrameOperator": {
+  "kind": "class",
+  "members": {
+   "dof_map": "(self, node_coords: 'np.ndarray', n_dof: 'int') -> 'np.ndarray'",
+   "pad_sigma": "(self, K_mat: 'np.ndarray', K_sigma: 'np.ndarray') -> 'np.ndarray'",
+   "rotation": "(self, node_coords: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "() -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities.CurrentConfigurationStrainOperator": {
+  "kind": "class",
+  "members": {
+   "strain": "(self, B: 'np.ndarray', U_e: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "() -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities.GeometricStiffnessOperator": {
+  "kind": "class",
+  "members": {
+   "assemble_K_sigma": "(self, N_gp: 'np.ndarray', M_y_gp: 'np.ndarray', M_z_gp: 'np.ndarray', weights: 'np.ndarray', dN_dx: 'np.ndarray', jacobian: 'float') -> 'np.ndarray'"
+  },
+  "signature": "(element_length: 'float') -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities.StressResultantOperator": {
+  "kind": "class",
+  "members": {
+   "from_strain": "(self, D: 'np.ndarray', eps: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "() -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities.UpdatedLagrangianChordMixin": {
+  "kind": "class",
+  "members": {
+   "internal_force_vector": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "tangent_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "()"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities.geometric_stiffness.GeometricStiffnessOperator": {
+  "kind": "class",
+  "members": {
+   "assemble_K_sigma": "(self, N_gp: 'np.ndarray', M_y_gp: 'np.ndarray', M_z_gp: 'np.ndarray', weights: 'np.ndarray', dN_dx: 'np.ndarray', jacobian: 'float') -> 'np.ndarray'"
+  },
+  "signature": "(element_length: 'float') -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.CorotationalBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "A": "",
+   "E": "",
+   "G": "",
+   "I_y": "",
+   "I_z": "",
+   "J_t": "",
+   "element_force_vector": "(self) -> 'ForceObject'",
+   "element_mass_matrix": "(self) -> 'MassObject'",
+   "element_stiffness_matrix": "(self) -> 'ElementObject'",
+   "internal_force_vector": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "kappa": "",
+   "tangent_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "y_sc": "",
+   "z_sc": ""
+  },
+  "signature": "(*, element_id: 'int', element_dictionary: 'dict', grid_dictionary: 'dict', section_dictionary: 'dict', material_dictionary: 'dict', point_load_array: 'np.ndarray', distributed_load_array: 'np.ndarray', job_results_dir: 'str', quadrature_order: 'int | None' = None, kernel: 'str' = 'timoshenko', tangent_stiffness_mode: \"Literal['finite_difference', 'elastic_material']\" = 'finite_difference')"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.GEBTUnshearableBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "internal_force_vector": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "tangent_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.GeometricallyExactShearDeformableBeam3D": {
+  "kind": "class",
+  "members": {
+   "internal_force_vector": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "tangent_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "(*, element_id: 'int', element_dictionary: 'dict', grid_dictionary: 'dict', section_dictionary: 'dict', material_dictionary: 'dict', point_load_array: 'np.ndarray', distributed_load_array: 'np.ndarray', job_results_dir: 'str', quadrature_order: 'int | None' = 3, gesdb_tl_fallback: 'bool' = False, gesdb_kernel: 'str' = 'tl_locked')"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.CorotationalBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "A": "",
+   "E": "",
+   "G": "",
+   "I_y": "",
+   "I_z": "",
+   "J_t": "",
+   "element_force_vector": "(self) -> 'ForceObject'",
+   "element_mass_matrix": "(self) -> 'MassObject'",
+   "element_stiffness_matrix": "(self) -> 'ElementObject'",
+   "internal_force_vector": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "kappa": "",
+   "tangent_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "y_sc": "",
+   "z_sc": ""
+  },
+  "signature": "(*, element_id: 'int', element_dictionary: 'dict', grid_dictionary: 'dict', section_dictionary: 'dict', material_dictionary: 'dict', point_load_array: 'np.ndarray', distributed_load_array: 'np.ndarray', job_results_dir: 'str', quadrature_order: 'int | None' = None, kernel: 'str' = 'timoshenko', tangent_stiffness_mode: \"Literal['finite_difference', 'elastic_material']\" = 'finite_difference')"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.CorotationalBenscoterBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.CorotationalEulerBernoulliBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.CorotationalGBTBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.CorotationalLevinsonBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.CorotationalReddyBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.CorotationalTimoshenkoBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section.CorotationalBenscoterBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section.CorotationalEulerBernoulliBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section.CorotationalGBTBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section.CorotationalLevinsonBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section.CorotationalMixin": {
+  "kind": "class",
+  "members": {
+   "internal_force_vector": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "local_deformation": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "tangent_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section.CorotationalReddyBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section.CorotationalTimoshenkoBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section.brazier_energy_derivatives": {
+  "kind": "function",
+  "signature": "(T: 'np.ndarray', Q: 'np.ndarray', z: 'np.ndarray') -> 'Tuple[np.ndarray, np.ndarray]'"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.K_local": {
+  "kind": "function",
+  "signature": "(elem, L: 'float') -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.battini_p_batch": {
+  "kind": "function",
+  "signature": "(U: 'np.ndarray', X1: 'np.ndarray', X2: 'np.ndarray', E0: 'np.ndarray', l0: 'float', extras_fn: 'Callable[[np.ndarray, np.ndarray], np.ndarray]', element_id: 'int') -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.block_twelve": {
+  "kind": "function",
+  "signature": "(R: 'np.ndarray') -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.cubic_quartic_force_and_tangent": {
+  "kind": "function",
+  "signature": "(p: 'np.ndarray', K_core: 'np.ndarray', C: 'np.ndarray', axial_pts: 'Optional[np.ndarray]', G_gauss: 'Sequence[np.ndarray]', gauss_w: 'Iterable[float]', l0: 'float', f_E0: 'Optional[np.ndarray]' = None, K_sigma0: 'Optional[np.ndarray]' = None) -> 'Tuple[np.ndarray, np.ndarray]'"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.exp_batch": {
+  "kind": "function",
+  "signature": "(th: 'np.ndarray') -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.log_batch": {
+  "kind": "function",
+  "signature": "(R: 'np.ndarray') -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.orthogonal_basis_from_chord": {
+  "kind": "function",
+  "signature": "(d: 'np.ndarray') -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.reference_frame": {
+  "kind": "function",
+  "signature": "(d: 'np.ndarray') -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.rotation_exp": {
+  "kind": "function",
+  "signature": "(theta: 'np.ndarray') -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.rotation_log": {
+  "kind": "function",
+  "signature": "(R: 'np.ndarray') -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.skew": {
+  "kind": "function",
+  "signature": "(a: 'np.ndarray') -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.vector_norm": {
+  "kind": "function",
+  "signature": "(a: 'np.ndarray') -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.gebt_unshearable.GEBTUnshearableBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "internal_force_vector": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "tangent_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.gebt_unshearable.utilities.hessian_contraction": {
+  "kind": "function",
+  "signature": "(U_e: 'np.ndarray', f: 'np.ndarray', X1, X2, E0, l0, eid) -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.gebt_unshearable.utilities.jacobian_p": {
+  "kind": "function",
+  "signature": "(U_e: 'np.ndarray', X1, X2, E0, l0, eid) -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.gebt_unshearable.utilities.local_force": {
+  "kind": "function",
+  "signature": "(p: 'np.ndarray', K_core: 'np.ndarray', f_E0: 'np.ndarray') -> 'Tuple[np.ndarray, np.ndarray]'"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.gebt_unshearable.utilities.local_p": {
+  "kind": "function",
+  "signature": "(U: 'np.ndarray', X1: 'np.ndarray', X2: 'np.ndarray', E0: 'np.ndarray', l0: 'float', eid: 'int') -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.geometrically_exact_shear_deformable_beam.GeometricallyExactShearDeformableBeam3D": {
+  "kind": "class",
+  "members": {
+   "internal_force_vector": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+   "tangent_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "(*, element_id: 'int', element_dictionary: 'dict', grid_dictionary: 'dict', section_dictionary: 'dict', material_dictionary: 'dict', point_load_array: 'np.ndarray', distributed_load_array: 'np.ndarray', job_results_dir: 'str', quadrature_order: 'int | None' = 3, gesdb_tl_fallback: 'bool' = False, gesdb_kernel: 'str' = 'tl_locked')"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.geometrically_exact_shear_deformable_beam.utilities.native_internal_force": {
+  "kind": "function",
+  "signature": "(elem, U_e: 'np.ndarray') -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.geometrically_exact_shear_deformable_beam.utilities.native_tangent_stiffness": {
+  "kind": "function",
+  "signature": "(elem, U_e: 'np.ndarray') -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.timoshenko.NonlinearTimoshenkoBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "dxi_dx": "",
+   "internal_force_vector": "(self, U_e: numpy.ndarray) -> numpy.ndarray",
+   "strain_at_gauss_points": "(self, U_e: numpy.ndarray) -> List[numpy.ndarray]",
+   "tangent_stiffness_matrix": "(self, U_e: numpy.ndarray) -> numpy.ndarray"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.timoshenko.UpdatedLagrangianTimoshenkoBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "update_reference_configuration": "(self, U_e: 'np.ndarray') -> 'None'"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.timoshenko.total_lagrangian.NonlinearTimoshenkoBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "dxi_dx": "",
+   "internal_force_vector": "(self, U_e: numpy.ndarray) -> numpy.ndarray",
+   "strain_at_gauss_points": "(self, U_e: numpy.ndarray) -> List[numpy.ndarray]",
+   "tangent_stiffness_matrix": "(self, U_e: numpy.ndarray) -> numpy.ndarray"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.timoshenko.total_lagrangian.utilities.GeometricStiffnessOperator": {
+  "kind": "class",
+  "members": {
+   "assemble_K_sigma": "(self, N_gp: 'np.ndarray', M_y_gp: 'np.ndarray', M_z_gp: 'np.ndarray', weights: 'np.ndarray', dN_dx: 'np.ndarray', jacobian: 'float') -> 'np.ndarray'"
+  },
+  "signature": "(element_length: 'float') -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.timoshenko.total_lagrangian.utilities.GreenLagrangeStrainOperator": {
+  "kind": "class",
+  "members": {
+   "linearized_strain_displacement": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, N: numpy.ndarray | None = None) -> numpy.ndarray",
+   "nonlinear_strain_displacement_gradient": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, u_e: numpy.ndarray, N: numpy.ndarray | None = None) -> numpy.ndarray",
+   "strain_linear_part": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, u_e: numpy.ndarray) -> numpy.ndarray",
+   "strain_nonlinear_part": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, u_e: numpy.ndarray, N: numpy.ndarray | None = None) -> numpy.ndarray"
+  },
+  "signature": "(element_length: float, include_shear: bool = False) -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.timoshenko.total_lagrangian.utilities.StressResultantOperator": {
+  "kind": "class",
+  "members": {
+   "section_forces_from_strain": "(self, E: numpy.ndarray, D: numpy.ndarray) -> Tuple[float, float, float]"
+  },
+  "signature": "() -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.timoshenko.total_lagrangian.utilities.geometric_stiffness.GeometricStiffnessOperator": {
+  "kind": "class",
+  "members": {
+   "assemble_K_sigma": "(self, N_gp: 'np.ndarray', M_y_gp: 'np.ndarray', M_z_gp: 'np.ndarray', weights: 'np.ndarray', dN_dx: 'np.ndarray', jacobian: 'float') -> 'np.ndarray'"
+  },
+  "signature": "(element_length: 'float') -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.timoshenko.updated_lagrangian.UpdatedLagrangianTimoshenkoBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "update_reference_configuration": "(self, U_e: 'np.ndarray') -> 'None'"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.timoshenko.updated_lagrangian.utilities.ConfigurationUpdateOperator": {
+  "kind": "class",
+  "members": {
+   "apply_translations": "(self, node_coords: 'np.ndarray', U_e: 'np.ndarray') -> 'np.ndarray'",
+   "chord_length": "(self, node_coords: 'np.ndarray') -> 'float'"
+  },
+  "signature": "() -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.timoshenko.updated_lagrangian.utilities.CurrentConfigurationStrainOperator": {
+  "kind": "class",
+  "members": {
+   "strain": "(self, B: 'np.ndarray', U_e: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "() -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.timoshenko.updated_lagrangian.utilities.GeometricStiffnessOperator": {
+  "kind": "class",
+  "members": {
+   "assemble_K_sigma": "(self, N_gp: 'np.ndarray', M_y_gp: 'np.ndarray', M_z_gp: 'np.ndarray', weights: 'np.ndarray', dN_dx: 'np.ndarray', jacobian: 'float') -> 'np.ndarray'"
+  },
+  "signature": "(element_length: 'float') -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.timoshenko.updated_lagrangian.utilities.StressResultantOperator": {
+  "kind": "class",
+  "members": {
+   "from_strain": "(self, D: 'np.ndarray', eps: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "() -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.timoshenko.updated_lagrangian.utilities.config_update.ConfigurationUpdateOperator": {
+  "kind": "class",
+  "members": {
+   "apply_translations": "(self, node_coords: 'np.ndarray', U_e: 'np.ndarray') -> 'np.ndarray'",
+   "chord_length": "(self, node_coords: 'np.ndarray') -> 'float'"
+  },
+  "signature": "() -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.timoshenko.updated_lagrangian.utilities.current_strain.CurrentConfigurationStrainOperator": {
+  "kind": "class",
+  "members": {
+   "strain": "(self, B: 'np.ndarray', U_e: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "() -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.timoshenko.updated_lagrangian.utilities.geometric_stiffness.GeometricStiffnessOperator": {
+  "kind": "class",
+  "members": {
+   "assemble_K_sigma": "(self, N_gp: 'np.ndarray', M_y_gp: 'np.ndarray', M_z_gp: 'np.ndarray', weights: 'np.ndarray', dN_dx: 'np.ndarray', jacobian: 'float') -> 'np.ndarray'"
+  },
+  "signature": "(element_length: 'float') -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.timoshenko.updated_lagrangian.utilities.stress_resultant.StressResultantOperator": {
+  "kind": "class",
+  "members": {
+   "from_strain": "(self, D: 'np.ndarray', eps: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "() -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.tosdt.NonlinearLevinsonBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.tosdt.NonlinearReddyBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.tosdt.UpdatedLagrangianLevinsonBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.tosdt.UpdatedLagrangianReddyBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.tosdt.levinson.NonlinearLevinsonBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.tosdt.levinson.updated_lagrangian.UpdatedLagrangianLevinsonBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.tosdt.levinson.utilities.GeometricStiffnessOperator": {
+  "kind": "class",
+  "members": {
+   "assemble_K_sigma": "(self, N_gp: 'np.ndarray', M_y_gp: 'np.ndarray', M_z_gp: 'np.ndarray', weights: 'np.ndarray', dN_dx: 'np.ndarray', jacobian: 'float') -> 'np.ndarray'"
+  },
+  "signature": "(element_length: 'float') -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.tosdt.levinson.utilities.GreenLagrangeStrainOperator": {
+  "kind": "class",
+  "members": {
+   "linearized_strain_displacement": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, N: numpy.ndarray | None = None) -> numpy.ndarray",
+   "nonlinear_strain_displacement_gradient": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, u_e: numpy.ndarray, N: numpy.ndarray | None = None) -> numpy.ndarray",
+   "strain_linear_part": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, u_e: numpy.ndarray) -> numpy.ndarray",
+   "strain_nonlinear_part": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, u_e: numpy.ndarray, N: numpy.ndarray | None = None) -> numpy.ndarray"
+  },
+  "signature": "(element_length: float, include_shear: bool = False) -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.tosdt.levinson.utilities.StressResultantOperator": {
+  "kind": "class",
+  "members": {
+   "section_forces_from_strain": "(self, E: numpy.ndarray, D: numpy.ndarray) -> Tuple[float, float, float]"
+  },
+  "signature": "() -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.tosdt.reddy.NonlinearReddyBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.tosdt.reddy.updated_lagrangian.UpdatedLagrangianReddyBeamElement3D": {
+  "kind": "class",
+  "members": {},
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.tosdt.reddy.utilities.GeometricStiffnessOperator": {
+  "kind": "class",
+  "members": {
+   "assemble_K_sigma": "(self, N_gp: 'np.ndarray', M_y_gp: 'np.ndarray', M_z_gp: 'np.ndarray', weights: 'np.ndarray', dN_dx: 'np.ndarray', jacobian: 'float') -> 'np.ndarray'"
+  },
+  "signature": "(element_length: 'float') -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.tosdt.reddy.utilities.GreenLagrangeStrainOperator": {
+  "kind": "class",
+  "members": {
+   "linearized_strain_displacement": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, N: numpy.ndarray | None = None) -> numpy.ndarray",
+   "nonlinear_strain_displacement_gradient": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, u_e: numpy.ndarray, N: numpy.ndarray | None = None) -> numpy.ndarray",
+   "strain_linear_part": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, u_e: numpy.ndarray) -> numpy.ndarray",
+   "strain_nonlinear_part": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, u_e: numpy.ndarray, N: numpy.ndarray | None = None) -> numpy.ndarray"
+  },
+  "signature": "(element_length: float, include_shear: bool = False) -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.tosdt.reddy.utilities.StressResultantOperator": {
+  "kind": "class",
+  "members": {
+   "section_forces_from_strain": "(self, E: numpy.ndarray, D: numpy.ndarray) -> Tuple[float, float, float]"
+  },
+  "signature": "() -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.tosdt.utilities.GeometricStiffnessOperator": {
+  "kind": "class",
+  "members": {
+   "assemble_K_sigma": "(self, N_gp: 'np.ndarray', M_y_gp: 'np.ndarray', M_z_gp: 'np.ndarray', weights: 'np.ndarray', dN_dx: 'np.ndarray', jacobian: 'float') -> 'np.ndarray'"
+  },
+  "signature": "(element_length: 'float') -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.tosdt.utilities.GreenLagrangeStrainOperator": {
+  "kind": "class",
+  "members": {
+   "linearized_strain_displacement": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, N: numpy.ndarray | None = None) -> numpy.ndarray",
+   "nonlinear_strain_displacement_gradient": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, u_e: numpy.ndarray, N: numpy.ndarray | None = None) -> numpy.ndarray",
+   "strain_linear_part": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, u_e: numpy.ndarray) -> numpy.ndarray",
+   "strain_nonlinear_part": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, u_e: numpy.ndarray, N: numpy.ndarray | None = None) -> numpy.ndarray"
+  },
+  "signature": "(element_length: float, include_shear: bool = False) -> None"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.tosdt.utilities.StressResultantOperator": {
+  "kind": "class",
+  "members": {
+   "section_forces_from_strain": "(self, E: numpy.ndarray, D: numpy.ndarray) -> Tuple[float, float, float]"
+  },
+  "signature": "() -> None"
+ },
+ "onedfem.pre_processing.element_library.rotating_frame.RotatingFrameGaussPointData": {
+  "kind": "class",
+  "members": {},
+  "signature": "(xi: 'float', weight: 'float', jacobian: 'float', positions: 'npt.NDArray[np.float64]', offsets: 'npt.NDArray[np.float64]', masses: 'npt.NDArray[np.float64]', Phi: 'npt.NDArray[np.float64]', Theta: 'npt.NDArray[np.float64]', forces: 'npt.NDArray[np.float64]') -> None"
+ },
+ "onedfem.pre_processing.element_library.rotating_frame.RotatingFrameObject": {
+  "kind": "class",
+  "members": {},
+  "signature": "(element_id: 'int', rotation: 'Rotation', f_c: 'npt.NDArray[np.float64]', K_soft: 'npt.NDArray[np.float64]', K_rot: 'npt.NDArray[np.float64]', G: 'npt.NDArray[np.float64]', gauss_data: 'List[RotatingFrameGaussPointData]' = <factory>) -> None"
+ },
+ "onedfem.pre_processing.element_library.rotating_frame.Rotation": {
+  "kind": "class",
+  "members": {
+   "W": "",
+   "vector": "",
+   "with_omega": "(self, omega: 'float') -> \"'Rotation'\""
+  },
+  "signature": "(omega: 'float', axis: 'Tuple[float, float, float]' = (0.0, 0.0, 1.0), origin: 'Tuple[float, float, float]' = (0.0, 0.0, 0.0)) -> None"
+ },
+ "onedfem.pre_processing.element_library.rotating_frame.element_rotating_frame": {
+  "kind": "function",
+  "signature": "(element, p0: 'npt.ArrayLike', p1: 'npt.ArrayLike', rotation: 'Rotation', R0: 'Optional[np.ndarray]' = None, R1: 'Optional[np.ndarray]' = None, n_dof: 'Optional[int]' = None, n_gauss: 'int' = 4) -> 'RotatingFrameObject'"
+ },
+ "onedfem.pre_processing.element_library.rotating_frame.rotation_from_settings": {
+  "kind": "function",
+  "signature": "(simulation_settings: 'Dict[str, Any]') -> 'Optional[Rotation]'"
+ },
+ "onedfem.pre_processing.element_library.rotating_frame.section_point_masses": {
+  "kind": "function",
+  "signature": "(mass: 'Dict[str, float]') -> 'Tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]'"
+ },
+ "onedfem.pre_processing.element_library.utilities.GeometricStiffnessOperator": {
+  "kind": "class",
+  "members": {
+   "assemble_K_sigma": "(self, N_gp: 'np.ndarray', M_y_gp: 'np.ndarray', M_z_gp: 'np.ndarray', weights: 'np.ndarray', dN_dx: 'np.ndarray', jacobian: 'float') -> 'np.ndarray'"
+  },
+  "signature": "(element_length: 'float') -> None"
+ },
+ "onedfem.pre_processing.element_library.utilities.GreenLagrangeStrainOperator": {
+  "kind": "class",
+  "members": {
+   "linearized_strain_displacement": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, N: numpy.ndarray | None = None) -> numpy.ndarray",
+   "strain_linear_part": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, u_e: numpy.ndarray) -> numpy.ndarray",
+   "strain_nonlinear_part": "(self, dN_dx: numpy.ndarray, u_e: numpy.ndarray) -> numpy.ndarray"
+  },
+  "signature": "(element_length: float, include_shear: bool = False) -> None"
+ },
+ "onedfem.pre_processing.element_library.utilities.StressResultantOperator": {
+  "kind": "class",
+  "members": {
+   "section_forces_from_strain": "(self, E: numpy.ndarray, D: numpy.ndarray) -> Tuple[float, float, float]"
+  },
+  "signature": "() -> None"
+ },
+ "onedfem.pre_processing.element_library.utilities.compute_jacobian_determinant": {
+  "kind": "function",
+  "signature": "(jacobian_matrix)"
+ },
+ "onedfem.pre_processing.element_library.utilities.compute_jacobian_matrix": {
+  "kind": "function",
+  "signature": "(shape_function_derivatives, node_coordinates)"
+ },
+ "onedfem.pre_processing.element_library.utilities.expand_force_vector": {
+  "kind": "function",
+  "signature": "(reduced_Fe, full_size=12, dof_map_binary=None)"
+ },
+ "onedfem.pre_processing.element_library.utilities.expand_stiffness_matrix": {
+  "kind": "function",
+  "signature": "(reduced_Ke, full_size=12, dof_map_binary=None)"
+ },
+ "onedfem.pre_processing.element_library.utilities.general_jacobian_and_determinant": {
+  "kind": "function",
+  "signature": "(shape_function_derivatives, node_coordinates)"
+ },
+ "onedfem.pre_processing.element_library.utilities.get_gauss_points": {
+  "kind": "function",
+  "signature": "(n, dim=1)"
+ },
+ "onedfem.pre_processing.element_library.utilities.integrate_matrix": {
+  "kind": "function",
+  "signature": "(n_gauss, integrand_func, jacobian_func, dim=1)"
+ },
+ "onedfem.pre_processing.element_library.utilities.integrate_vector": {
+  "kind": "function",
+  "signature": "(n_gauss, integrand_func, jacobian_func, dim=1)"
+ },
+ "onedfem.pre_processing.parsing.distributed_load_parser.parse_distributed_load": {
+  "kind": "function",
+  "signature": "(file_path)"
+ },
+ "onedfem.pre_processing.parsing.element_parser.ElementParser": {
+  "kind": "class",
+  "members": {
+   "parse": "(self) -> Dict[str, Dict[str, NDArray]]"
+  },
+  "signature": "(filepath: str, job_results_dir: str) -> None"
+ },
+ "onedfem.pre_processing.parsing.element_section_parser.parse_element_section_file": {
+  "kind": "function",
+  "signature": "(filepath: 'str') -> 'Dict[int, int]'"
+ },
+ "onedfem.pre_processing.parsing.element_section_parser.parse_element_section_modes": {
+  "kind": "function",
+  "signature": "(filepath: 'str') -> 'Dict[int, Tuple[int, int, int]]'"
+ },
+ "onedfem.pre_processing.parsing.grid_parser.GridParser": {
+  "kind": "class",
+  "members": {
+   "parse": "(self) -> Dict[str, Dict[str, NDArray]]"
+  },
+  "signature": "(filepath: str, job_results_dir: str) -> None"
+ },
+ "onedfem.pre_processing.parsing.laminate_parser.format_laminate_file": {
+  "kind": "function",
+  "signature": "(laminates: 'Dict[int, WallLaminate]') -> 'str'"
+ },
+ "onedfem.pre_processing.parsing.laminate_parser.parse_laminate_file": {
+  "kind": "function",
+  "signature": "(filepath: 'str') -> 'Dict[int, WallLaminate]'"
+ },
+ "onedfem.pre_processing.parsing.laminate_parser.parse_laminate_offsets": {
+  "kind": "function",
+  "signature": "(sub: 'str', rows: 'Sequence[str]') -> 'Dict[int, float]'"
+ },
+ "onedfem.pre_processing.parsing.laminate_parser.parse_laminates": {
+  "kind": "function",
+  "signature": "(sub: 'str', rows: 'Sequence[str]', materials: 'Dict[int, PlyMaterial]', offsets: 'Dict[int, float] | None' = None) -> 'Dict[int, WallLaminate]'"
+ },
+ "onedfem.pre_processing.parsing.laminate_parser.parse_ply_material_file": {
+  "kind": "function",
+  "signature": "(filepath: 'str') -> 'Dict[int, PlyMaterial]'"
+ },
+ "onedfem.pre_processing.parsing.laminate_parser.parse_ply_materials": {
+  "kind": "function",
+  "signature": "(sub: 'str', rows: 'Sequence[str]') -> 'Dict[int, PlyMaterial]'"
+ },
+ "onedfem.pre_processing.parsing.laminate_parser.preprocess_lines": {
+  "kind": "function",
+  "signature": "(filepath: 'str') -> 'List[str]'"
+ },
+ "onedfem.pre_processing.parsing.laminate_parser.split_blocks": {
+  "kind": "function",
+  "signature": "(lines: 'Sequence[str]', headers: 'Sequence[str]') -> 'Dict[str, Tuple[str, List[str]]]'"
+ },
+ "onedfem.pre_processing.parsing.laminate_parser.to_float": {
+  "kind": "function",
+  "signature": "(tok: 'str', what: 'str', line: 'str') -> 'float'"
+ },
+ "onedfem.pre_processing.parsing.laminate_parser.to_int": {
+  "kind": "function",
+  "signature": "(tok: 'str', what: 'str', line: 'str') -> 'int'"
+ },
+ "onedfem.pre_processing.parsing.laminate_parser.tokens_match": {
+  "kind": "function",
+  "signature": "(line: 'str', expected: 'Sequence[str]') -> 'bool'"
+ },
+ "onedfem.pre_processing.parsing.layup_sensitivity_parser.Response": {
+  "kind": "class",
+  "members": {
+   "label": ""
+  },
+  "signature": "(type: 'str', node_id: 'Optional[int]' = None, dof: 'Optional[str]' = None, mode: 'Optional[int]' = None, rho: 'Optional[float]' = None) -> None"
+ },
+ "onedfem.pre_processing.parsing.layup_sensitivity_parser.format_layup_sensitivity_file": {
+  "kind": "function",
+  "signature": "(params: 'Sequence[LayupParameter]', responses: 'Sequence[Response]') -> 'str'"
+ },
+ "onedfem.pre_processing.parsing.layup_sensitivity_parser.parse_layup_sensitivity_file": {
+  "kind": "function",
+  "signature": "(path: 'str') -> 'Tuple[List[LayupParameter], List[Response]]'"
+ },
+ "onedfem.pre_processing.parsing.material_parser.MaterialParser": {
+  "kind": "class",
+  "members": {
+   "parse": "(self) -> Dict[str, Dict[str, NDArray]]"
+  },
+  "signature": "(filepath: str, job_results_dir: str) -> None"
+ },
+ "onedfem.pre_processing.parsing.ply_strength_parser.format_ply_strength_file": {
+  "kind": "function",
+  "signature": "(strengths: 'Mapping[int, PlyStrength]') -> 'str'"
+ },
+ "onedfem.pre_processing.parsing.ply_strength_parser.parse_ply_strength_file": {
+  "kind": "function",
+  "signature": "(path: 'str') -> 'Dict[int, PlyStrength]'"
+ },
+ "onedfem.pre_processing.parsing.point_load_parser.parse_point_load": {
+  "kind": "function",
+  "signature": "(file_path)"
+ },
+ "onedfem.pre_processing.parsing.precurvature_parser.element_reference_strain_voigt": {
+  "kind": "function",
+  "signature": "(element_dictionary: 'Dict[str, Any]', element_id: 'int') -> 'npt.NDArray[np.float64]'"
+ },
+ "onedfem.pre_processing.parsing.precurvature_parser.parse_precurvature": {
+  "kind": "function",
+  "signature": "(file_path: 'Optional[str]', element_ids: 'npt.NDArray[np.int64]', with_winkler: 'bool' = False)"
+ },
+ "onedfem.pre_processing.parsing.precurvature_parser.reference_strain_voigt": {
+  "kind": "function",
+  "signature": "(k_xyz: 'npt.NDArray[np.float64]') -> 'npt.NDArray[np.float64]'"
+ },
+ "onedfem.pre_processing.parsing.precurvature_parser.voigt_standard_beam_to_third_order_beam": {
+  "kind": "function",
+  "signature": "(E_standard: 'npt.NDArray[np.float64]') -> 'npt.NDArray[np.float64]'"
+ },
+ "onedfem.pre_processing.parsing.prescribed_displacement_parser.parse_prescribed_displacement": {
+  "kind": "function",
+  "signature": "(file_path, dof_per_node: int = 6)"
+ },
+ "onedfem.pre_processing.parsing.region_laminate_parser.format_region_laminate": {
+  "kind": "function",
+  "signature": "(mapping: 'Dict[str, int]') -> 'str'"
+ },
+ "onedfem.pre_processing.parsing.region_laminate_parser.parse_region_laminate_file": {
+  "kind": "function",
+  "signature": "(filepath: 'str', laminate_ids: 'Optional[Iterable[int]]' = None) -> 'Dict[str, int]'"
+ },
+ "onedfem.pre_processing.parsing.section_forces_parser.format_section_forces_file": {
+  "kind": "function",
+  "signature": "(rows) -> 'str'"
+ },
+ "onedfem.pre_processing.parsing.section_forces_parser.parse_section_forces_file": {
+  "kind": "function",
+  "signature": "(filepath: 'str') -> 'List[SectionForceRow]'"
+ },
+ "onedfem.pre_processing.parsing.section_forces_parser.to_b_forces": {
+  "kind": "function",
+  "signature": "(forces, frame: 'str') -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.parsing.section_forces_parser.to_engine_forces": {
+  "kind": "function",
+  "signature": "(forces, frame: 'str') -> 'np.ndarray'"
+ },
+ "onedfem.pre_processing.parsing.section_geometry_parser.format_section_geometry": {
+  "kind": "function",
+  "signature": "(sections: 'Dict[int, MidlineGeometry]', n_sub: 'Optional[Dict[int, int]]' = None, mesh_2d: 'Optional[Dict[int, Tuple[int, int]]]' = None) -> 'str'"
+ },
+ "onedfem.pre_processing.parsing.section_geometry_parser.parse_section_geometry_file": {
+  "kind": "function",
+  "signature": "(filepath: 'str', laminate_ids: 'Optional[Iterable[int]]' = None) -> 'Dict[int, MidlineGeometry]'"
+ },
+ "onedfem.pre_processing.parsing.section_geometry_parser.parse_section_mesh": {
+  "kind": "function",
+  "signature": "(filepath: 'str') -> 'Dict[int, int]'"
+ },
+ "onedfem.pre_processing.parsing.section_geometry_parser.parse_section_mesh_2d_block": {
+  "kind": "function",
+  "signature": "(filepath: 'str') -> 'Dict[int, Tuple[int, int]]'"
+ },
+ "onedfem.pre_processing.parsing.section_matrix_parser.format_section_matrix_file": {
+  "kind": "function",
+  "signature": "(sections: 'Dict[int, Tuple[str, np.ndarray, Optional[np.ndarray]]]') -> 'str'"
+ },
+ "onedfem.pre_processing.parsing.section_matrix_parser.frame_name": {
+  "kind": "function",
+  "signature": "(frame: 'str', where: 'str' = 'section file') -> 'str'"
+ },
+ "onedfem.pre_processing.parsing.section_matrix_parser.parse_section_matrix_file": {
+  "kind": "function",
+  "signature": "(filepath: 'str') -> 'Dict[int, Tuple[str, np.ndarray, Optional[np.ndarray]]]'"
+ },
+ "onedfem.pre_processing.parsing.section_matrix_parser.section_matrix_analyses": {
+  "kind": "function",
+  "signature": "(filepath: 'str') -> 'Dict[int, object]'"
+ },
+ "onedfem.pre_processing.parsing.section_parser.SectionParser": {
+  "kind": "class",
+  "members": {
+   "parse": "(self) -> Dict[str, Dict[str, NDArray]]"
+  },
+  "signature": "(filepath: str, job_results_dir: str) -> None"
+ },
+ "onedfem.pre_processing.parsing.section_taper_parser.format_section_taper_file": {
+  "kind": "function",
+  "signature": "(tapers: \"Dict[int, 'SectionTaper']\", tapers_2d: 'Optional[Dict[int, Tuple[int, int, float]]]' = None) -> 'str'"
+ },
+ "onedfem.pre_processing.parsing.section_taper_parser.parse_section_taper_2d": {
+  "kind": "function",
+  "signature": "(filepath: 'str') -> 'Dict[int, Tuple[int, int, float]]'"
+ },
+ "onedfem.pre_processing.parsing.section_taper_parser.parse_section_taper_file": {
+  "kind": "function",
+  "signature": "(filepath: 'str') -> \"Dict[int, 'SectionTaper']\""
+ },
+ "onedfem.pre_processing.parsing.simulation_settings_parser.parse_simulation_settings": {
+  "kind": "function",
+  "signature": "(file_path)"
+ },
+ "onedfem.pre_processing.parsing.simulation_settings_resolution.effective_buckling_config": {
+  "kind": "function",
+  "signature": "(settings: 'Dict[str, Any]') -> 'Dict[str, Any]'"
+ },
+ "onedfem.pre_processing.parsing.simulation_settings_resolution.effective_eigen_config": {
+  "kind": "function",
+  "signature": "(settings: 'Dict[str, Any]') -> 'Dict[str, Any]'"
+ },
+ "onedfem.pre_processing.parsing.simulation_settings_resolution.effective_transient_config": {
+  "kind": "function",
+  "signature": "(settings: 'Dict[str, Any]') -> 'Dict[str, Any]'"
+ },
+ "onedfem.pre_processing.parsing.simulation_settings_resolution.finalize_simulation_settings": {
+  "kind": "function",
+  "signature": "(settings: 'Dict[str, Any]', *, type_line_explicit: 'bool') -> 'None'"
+ },
+ "onedfem.pre_processing.parsing.wall_load_parser.parse_wall_load_file": {
+  "kind": "function",
+  "signature": "(filepath: 'str') -> 'Dict[int, Dict[int, Tuple[float, float, float]]]'"
+ },
+ "onedfem.processing.buckling.apply_buckling_boundary_conditions": {
+  "kind": "function",
+  "signature": "(K_global: 'csr_matrix', Kg_global: 'csr_matrix', prescribed_displacements: 'Optional[dict]' = None, fixed_dofs: 'Optional[Sequence[int]]' = None) -> 'Tuple[csr_matrix, csr_matrix, np.ndarray]'"
+ },
+ "onedfem.processing.buckling.assemble_global_geometric_stiffness": {
+  "kind": "function",
+  "signature": "(elements: 'List[Any]', U_global: 'np.ndarray', total_dof: 'int') -> 'csr_matrix'"
+ },
+ "onedfem.processing.buckling.p_delta.PDeltaResult": {
+  "kind": "class",
+  "members": {},
+  "signature": "(U: 'np.ndarray', converged: 'bool', iterations: 'int', history: 'List[float]' = <factory>) -> None"
+ },
+ "onedfem.processing.buckling.p_delta.solve_p_delta": {
+  "kind": "function",
+  "signature": "(K, F: 'np.ndarray', elements: 'Sequence[Any]', fixed_dofs: 'Sequence[int]', *, tolerance: 'float' = 1e-08, max_iterations: 'int' = 50, U0: 'Optional[np.ndarray]' = None, solver: 'Optional[Callable[[Any, np.ndarray], np.ndarray]]' = None) -> 'PDeltaResult'"
+ },
+ "onedfem.processing.buckling.solve_linear_buckling_eigenpairs": {
+  "kind": "function",
+  "signature": "(K_mod: 'csr_matrix', Kg_mod: 'csr_matrix', num_modes: 'int', constrained_dofs: 'Optional[np.ndarray]' = None) -> 'Tuple[np.ndarray, np.ndarray]'"
+ },
+ "onedfem.processing.common.init_stage_logger": {
+  "kind": "function",
+  "signature": "(class_name: 'str', job_results_dir: 'Optional[Union[str, Path]]') -> 'logging.Logger'"
+ },
+ "onedfem.processing.eigen.PENALTY": {
+  "kind": "float",
+  "signature": ""
+ },
+ "onedfem.processing.eigen._compute_local_global_dof_map": {
+  "kind": "function",
+  "signature": "(elements: List, total_dof: int) -> List[numpy.ndarray]"
+ },
+ "onedfem.processing.eigen._scatter_element_matrix": {
+  "kind": "function",
+  "signature": "(mat: Union[numpy.ndarray, scipy.sparse._coo.coo_matrix], dof_map: numpy.ndarray) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]"
+ },
+ "onedfem.processing.eigen.added_mass.add_labelled_added_mass": {
+  "kind": "function",
+  "signature": "(M: 'sp.spmatrix', *, elements: 'Sequence', coordinates: 'npt.ArrayLike', connectivity: 'Sequence', simulation_settings: 'Dict[str, Any]', total_dof: 'int', results_dir: 'Optional[str]' = None) -> 'Tuple[sp.csr_matrix, Optional[List[AddedMassObject]]]'"
+ },
+ "onedfem.processing.eigen.added_mass.assemble_added_mass": {
+  "kind": "function",
+  "signature": "(elements: 'Sequence', coordinates: 'npt.ArrayLike', connectivity: 'Sequence', model: 'Union[AddedMass, Sequence[AddedMass]]', total_dof: 'int') -> 'Tuple[sp.csr_matrix, List[AddedMassObject]]'"
+ },
+ "onedfem.processing.eigen.added_mass.mesh_arrays": {
+  "kind": "function",
+  "signature": "(settings: 'Dict[str, Any]')"
+ },
+ "onedfem.processing.eigen.added_mass.write_added_mass_gauss": {
+  "kind": "function",
+  "signature": "(objs: 'Sequence[AddedMassObject]', out_dir: 'str') -> 'str'"
+ },
+ "onedfem.processing.eigen.apply_boundary_conditions": {
+  "kind": "function",
+  "signature": "(K_global: scipy.sparse._csr.csr_matrix, M_global: scipy.sparse._csr.csr_matrix, fixed_dofs: Union[Sequence[int], numpy.ndarray, NoneType] = None, prescribed_displacements: Optional[dict] = None) -> Tuple[scipy.sparse._csr.csr_matrix, scipy.sparse._csr.csr_matrix, numpy.ndarray]"
+ },
+ "onedfem.processing.eigen.assemble_global_matrices": {
+  "kind": "function",
+  "signature": "(elements: List, element_stiffness_matrices: Optional[List] = None, element_mass_matrices: Optional[List] = None, total_dof: Optional[int] = None, job_results_dir: Optional[str] = None) -> Tuple[scipy.sparse._csr.csr_matrix, scipy.sparse._csr.csr_matrix, List[numpy.ndarray]]"
+ },
+ "onedfem.processing.eigen.metrics.global_uz_unit_pattern": {
+  "kind": "function",
+  "signature": "(total_dof: 'int', dof_per_node: 'int') -> 'np.ndarray'"
+ },
+ "onedfem.processing.eigen.metrics.modal_effective_mass_fraction_z": {
+  "kind": "function",
+  "signature": "(M_mod: 'csr_matrix', mode_shapes: 'np.ndarray', *, dof_per_node: 'int') -> 'np.ndarray | None'"
+ },
+ "onedfem.processing.eigen.rotating_frame.RotatingFrameResult": {
+  "kind": "class",
+  "members": {},
+  "signature": "(rotation: 'Rotation', frequencies_hz: 'npt.NDArray[np.float64]', modes: 'npt.NDArray[np.complex128]', U_centrifugal: 'npt.NDArray[np.float64]', f_centrifugal: 'npt.NDArray[np.float64]', element_objects: 'List[RotatingFrameObject]' = <factory>) -> None"
+ },
+ "onedfem.processing.eigen.rotating_frame.assemble_rotating_frame": {
+  "kind": "function",
+  "signature": "(elements: 'Sequence', coordinates: 'npt.ArrayLike', connectivity: 'Sequence', rotation: 'Rotation', total_dof: 'int')"
+ },
+ "onedfem.processing.eigen.rotating_frame.campbell": {
+  "kind": "function",
+  "signature": "(elements, coordinates, connectivity, K, M, bc_dofs, rotation: 'Rotation', omegas: 'Sequence[float]', num_modes: 'int', gyroscopic: 'bool' = True, prestress: 'bool' = True) -> 'npt.NDArray[np.float64]'"
+ },
+ "onedfem.processing.eigen.rotating_frame.rotating_frame_vibration": {
+  "kind": "function",
+  "signature": "(elements: 'Sequence', coordinates, connectivity, K: 'sp.spmatrix', M: 'sp.spmatrix', bc_dofs, rotation: 'Rotation', num_modes: 'int', gyroscopic: 'bool' = True, prestress: 'bool' = True) -> 'RotatingFrameResult'"
+ },
+ "onedfem.processing.harmonic.frequency_grid_hz": {
+  "kind": "function",
+  "signature": "(f_min_hz: 'float', f_max_hz: 'float', n_points: 'int') -> 'np.ndarray'"
+ },
+ "onedfem.processing.harmonic.harmonic_damping_matrix": {
+  "kind": "function",
+  "signature": "(M_mod: 'csr_matrix', K_mod: 'csr_matrix', zeta: 'float', omega_ref_rad: 'float', rayleigh_alpha: 'float', rayleigh_beta: 'float') -> 'csr_matrix'"
+ },
+ "onedfem.processing.harmonic.harmonic_displacement_modal_superposition": {
+  "kind": "function",
+  "signature": "(omega_natural_rad: 'np.ndarray', mode_shapes: 'np.ndarray', F: 'np.ndarray', frequencies_hz: 'np.ndarray', zeta: 'float', *, zeta_per_mode: 'Optional[np.ndarray]' = None) -> 'np.ndarray'"
+ },
+ "onedfem.processing.harmonic.mass_proportional_damping": {
+  "kind": "function",
+  "signature": "(M_mod: 'csr_matrix', zeta: 'float', omega_ref_rad: 'float') -> 'csr_matrix'"
+ },
+ "onedfem.processing.harmonic.operations.AssembleHarmonicLoadVector": {
+  "kind": "class",
+  "members": {
+   "run": "(self) -> 'np.ndarray'"
+  },
+  "signature": "(elements: 'List', element_stiffness_matrices: 'List', element_force_vectors: 'List', total_dof: 'int', job_results_dir: 'Optional[Union[str, Path]]' = None)"
+ },
+ "onedfem.processing.harmonic.operations.AssembleHarmonicStructuralMatrices": {
+  "kind": "class",
+  "members": {
+   "run": "(self) -> 'tuple[csr_matrix, csr_matrix, list]'"
+  },
+  "signature": "(elements: 'List', element_stiffness_matrices: 'List', element_mass_matrices: 'List', total_dof: 'int', job_results_dir: 'Optional[Union[str, Path]]' = None)"
+ },
+ "onedfem.processing.harmonic.operations.BuildHarmonicDampingMatrix": {
+  "kind": "class",
+  "members": {
+   "run": "(self, M_mod: 'csr_matrix', K_mod: 'csr_matrix', zeta: 'float', omega_ref: 'float', rayleigh_alpha: 'float', rayleigh_beta: 'float') -> 'csr_matrix'"
+  },
+  "signature": "(job_results_dir: 'Optional[Union[str, Path]]' = None)"
+ },
+ "onedfem.processing.harmonic.operations.HarmonicSweepConfig": {
+  "kind": "class",
+  "members": {},
+  "signature": "(use_modal: 'bool', num_modal: 'int', basis_dir: 'Optional[str]', basis_job: 'Optional[str]', zeta: 'float', use_parallel: 'bool', mp_ref: 'str', rayleigh_alpha: 'float', rayleigh_beta: 'float', lin_solver: 'str', zpf: 'Optional[np.ndarray]', ft_tab: 'Any', zt_tab: 'Any') -> None"
+ },
+ "onedfem.processing.harmonic.operations.ModifyHarmonicStructuralMatrices": {
+  "kind": "class",
+  "members": {
+   "run": "(self, K_global: 'csr_matrix', M_global: 'csr_matrix', F_global: 'np.ndarray') -> 'Tuple[csr_matrix, csr_matrix, np.ndarray, np.ndarray]'"
+  },
+  "signature": "(prescribed_displacements: 'Optional[dict]' = None, job_results_dir: 'Optional[Union[str, Path]]' = None, fixed_dofs: 'Optional[Sequence[int]]' = None)"
+ },
+ "onedfem.processing.harmonic.operations.SolveHarmonicFrequencySweep": {
+  "kind": "class",
+  "members": {
+   "run": "(self, K_mod: 'csr_matrix', M_mod: 'csr_matrix', C_mod: 'csr_matrix', F_use: 'np.ndarray', freqs_hz: 'np.ndarray', u_template: 'Optional[np.ndarray]', dof_unknown: 'Optional[np.ndarray]', cfg: 'HarmonicSweepConfig') -> 'np.ndarray'"
+  },
+  "signature": "(job_results_dir: 'Optional[Union[str, Path]]' = None, resolve_job_path: 'Optional[Callable[[str], str]]' = None)"
+ },
+ "onedfem.processing.harmonic.operations._logging.init_stage_logger": {
+  "kind": "function",
+  "signature": "(class_name: 'str', job_results_dir: 'Optional[Union[str, Path]]') -> 'logging.Logger'"
+ },
+ "onedfem.processing.harmonic.rayleigh_damping": {
+  "kind": "function",
+  "signature": "(M_mod: 'csr_matrix', K_mod: 'csr_matrix', alpha: 'float', beta: 'float') -> 'csr_matrix'"
+ },
+ "onedfem.processing.harmonic.solve_one_frequency": {
+  "kind": "function",
+  "signature": "(K_mod: 'csr_matrix', M_mod: 'csr_matrix', C_mod: 'csr_matrix', F_mod: 'np.ndarray', omega_rad: 'float', *, linear_solver: 'str' = 'spsolve', sparsity_signature_cache: 'Optional[list]' = None, splu_csc_workspace: 'Optional[dict]' = None) -> 'np.ndarray'"
+ },
+ "onedfem.processing.harmonic.sweep_displacements": {
+  "kind": "function",
+  "signature": "(K_mod: 'csr_matrix', M_mod: 'csr_matrix', C_mod: 'csr_matrix', F_mod: 'np.ndarray', frequencies_hz: 'np.ndarray', *, u_prescribed: 'Optional[np.ndarray]' = None, dof_unknown: 'Optional[np.ndarray]' = None, parallel: 'bool' = False, max_workers: 'Optional[int]' = None, mp_damping_reference: 'str' = 'geometric_mean', zeta_mp: 'float' = 0.0, rayleigh_alpha_mp: 'float' = 0.0, rayleigh_beta_mp: 'float' = 0.0, linear_solver: 'str' = 'spsolve', zeta_per_frequency: 'Optional[np.ndarray]' = None, geometric_omega_ref_rad: 'Optional[float]' = None) -> 'np.ndarray'"
+ },
+ "onedfem.processing.harmonic.undamped_natural_modes": {
+  "kind": "function",
+  "signature": "(K_mod: 'csr_matrix', M_mod: 'csr_matrix', num_modes: 'int', *, dense_threshold: 'int' = 512) -> 'tuple[np.ndarray, np.ndarray]'"
+ },
+ "onedfem.processing.spectral.log_spectral_constrained_dofs": {
+  "kind": "function",
+  "signature": "(bc_dofs, total_dof: int | None = None, job_results_dir=None)"
+ },
+ "onedfem.processing.spectral.log_spectral_diagnostics": {
+  "kind": "function",
+  "signature": "(K, M, job_results_dir=None)"
+ },
+ "onedfem.processing.spectral.operations.AssembleBucklingGeometricStiffness": {
+  "kind": "class",
+  "members": {
+   "run": "(self) -> 'csr_matrix'"
+  },
+  "signature": "(elements: 'List', U_global: 'np.ndarray', total_dof: 'int', job_results_dir: 'Optional[Union[str, Path]]' = None)"
+ },
+ "onedfem.processing.spectral.operations.AssembleSpectralGlobalSystem": {
+  "kind": "class",
+  "members": {
+   "run": "(self) -> 'tuple[csr_matrix, csr_matrix, list]'"
+  },
+  "signature": "(elements: 'List', element_stiffness_matrices: 'List', element_mass_matrices: 'List', total_dof: 'int', job_results_dir: 'Optional[Union[str, Path]]' = None)"
+ },
+ "onedfem.processing.spectral.operations.ModifyBucklingGlobalMatrices": {
+  "kind": "class",
+  "members": {
+   "run": "(self, K_global: 'csr_matrix', Kg_global: 'csr_matrix') -> 'Tuple[csr_matrix, csr_matrix, np.ndarray]'"
+  },
+  "signature": "(job_results_dir: 'Optional[Union[str, Path]]' = None, prescribed_displacements: 'Optional[dict]' = None, fixed_dofs: 'Optional[Sequence[int]]' = None)"
+ },
+ "onedfem.processing.spectral.operations.ModifySpectralGlobalSystem": {
+  "kind": "class",
+  "members": {
+   "run": "(self, K_global: 'csr_matrix', M_global: 'csr_matrix') -> 'Tuple[csr_matrix, csr_matrix, np.ndarray]'"
+  },
+  "signature": "(job_results_dir: 'Optional[Union[str, Path]]' = None, fixed_dofs: 'Optional[Sequence[int]]' = None, prescribed_displacements: 'Optional[dict]' = None)"
+ },
+ "onedfem.processing.spectral.operations.PrepareSpectralLocalMatrices": {
+  "kind": "class",
+  "members": {
+   "run": "(self) -> 'tuple[List[coo_matrix], List[coo_matrix]]'"
+  },
+  "signature": "(element_stiffness_matrices: 'Optional[Sequence]' = None, element_mass_matrices: 'Optional[Sequence]' = None, job_results_dir: 'Optional[Union[str, Path]]' = None)"
+ },
+ "onedfem.processing.spectral.operations.SolveGeneralizedEigenproblem": {
+  "kind": "class",
+  "members": {
+   "run": "(self, K_mod: 'csr_matrix', M_mod: 'csr_matrix') -> 'Tuple[np.ndarray, np.ndarray, np.ndarray]'"
+  },
+  "signature": "(num_modes: 'int', context: 'str' = 'eigen vibration', dense_threshold: 'int' = 512, job_results_dir: 'Optional[Union[str, Path]]' = None)"
+ },
+ "onedfem.processing.spectral.operations.SolveLinearBucklingEigenpairs": {
+  "kind": "class",
+  "members": {
+   "run": "(self, K_mod: 'csr_matrix', Kg_mod: 'csr_matrix', constrained_dofs: 'np.ndarray') -> 'Tuple[np.ndarray, np.ndarray]'"
+  },
+  "signature": "(num_modes: 'int', job_results_dir: 'Optional[Union[str, Path]]' = None)"
+ },
+ "onedfem.processing.static.AssembleGlobalSystem": {
+  "kind": "class",
+  "members": {
+   "assemble": "(self) -> Tuple[scipy.sparse._csr.csr_matrix, numpy.ndarray, list[numpy.ndarray]]"
+  },
+  "signature": "(elements: List[object], element_stiffness_matrices: Optional[List[scipy.sparse._coo.coo_matrix]] = None, element_force_vectors: Optional[List[numpy.ndarray]] = None, total_dof: Optional[int] = None, job_results_dir: Optional[str] = None, symmetry_tol: float = 1e-08)"
+ },
+ "onedfem.processing.static.CondenseModifiedSystem": {
+  "kind": "class",
+  "members": {
+   "apply_condensation": "(self)"
+  },
+  "signature": "(K_mod: scipy.sparse._csr.csr_matrix, F_mod: numpy.ndarray, fixed_dofs: Union[Sequence[int], numpy.ndarray], local_global_dof_map: list[numpy.ndarray], job_results_dir: Optional[str] = None, base_tol: float = 1e-12)"
+ },
+ "onedfem.processing.static.DisassembleGlobalSystem": {
+  "kind": "class",
+  "members": {
+   "disassemble": "(self, F_e: Optional[Sequence[numpy.ndarray]] = None) -> Tuple[List[numpy.ndarray], List[numpy.ndarray], List[numpy.ndarray]]"
+  },
+  "signature": "(*, U_global: numpy.ndarray, R_global: numpy.ndarray, R_residual: numpy.ndarray, local_global_dof_map: Sequence[numpy.ndarray], job_results_dir: str | pathlib.Path | None = None, F_e: Optional[Sequence[numpy.ndarray]] = None) -> None"
+ },
+ "onedfem.processing.static.ModifyGlobalSystem": {
+  "kind": "class",
+  "members": {
+   "apply_boundary_conditions": "(self) -> Tuple[scipy.sparse._csr.csr_matrix, numpy.ndarray, numpy.ndarray]"
+  },
+  "signature": "(K_global: scipy.sparse._csr.csr_matrix, F_global: numpy.ndarray, local_global_dof_map: Sequence[numpy.ndarray], job_results_dir: Optional[str] = None, fixed_dofs: Union[Sequence[int], numpy.ndarray, NoneType] = None, prescribed_displacements: Optional[dict] = None)"
+ },
+ "onedfem.processing.static.PrepareLocalSystem": {
+  "kind": "class",
+  "members": {
+   "validate_and_format": "(self) -> Tuple[List[scipy.sparse._coo.coo_matrix], List[numpy.ndarray]]"
+  },
+  "signature": "(Ke_raw: Union[List[Union[numpy.ndarray, scipy.sparse._coo.coo_matrix]], numpy.ndarray], Fe_raw: Union[List[Union[numpy.ndarray, list]], numpy.ndarray], job_results_dir: Union[str, pathlib.Path, NoneType] = None)"
+ },
+ "onedfem.processing.static.ReconstructGlobalSystem": {
+  "kind": "class",
+  "members": {
+   "get_displacement": "(self, dof: int) -> float",
+   "reconstruct": "(self) -> numpy.ndarray",
+   "solution": ""
+  },
+  "signature": "(active_dofs: numpy.ndarray, U_cond: numpy.ndarray, total_dofs: int, job_results_dir: pathlib.Path, *, local_global_dof_map: Sequence[numpy.ndarray], fixed_dofs: Optional[numpy.ndarray] = None, inactive_dofs: Optional[numpy.ndarray] = None)"
+ },
+ "onedfem.processing.static.SolveCondensedSystem": {
+  "kind": "class",
+  "members": {
+   "solve": "(self, *, load_increment_index: 'int | None' = None, newton_iter: 'int | None' = None, load_factor: 'float | None' = None) -> 'np.ndarray | None'"
+  },
+  "signature": "(K_cond: 'sp.spmatrix', F_cond: 'np.ndarray', solver_name: 'str', job_results_dir: 'str', *, preconditioner: 'str | None' = 'auto', max_mem_gb: 'float' = 10.0, tolerance: 'float' = 1e-06, max_iterations: 'int' = 1000, restart: 'int' = 20, ilu_drop_tol: 'float' = 1e-06, ilu_fill_factor: 'float' = 1.0, disable_scaling: 'bool' = False)"
+ },
+ "onedfem.processing.static.follower_loads.FOLLOWER_LOAD_FILE": {
+  "kind": "str",
+  "signature": ""
+ },
+ "onedfem.processing.static.follower_loads.FollowerLoads": {
+  "kind": "class",
+  "members": {
+   "forces": "(self, U: 'npt.ArrayLike') -> 'npt.NDArray[np.float64]'",
+   "stiffness": "(self, U: 'npt.ArrayLike', h: 'float' = 1e-07) -> 'sp.csr_matrix'"
+  },
+  "signature": "(rows: 'npt.ArrayLike', coordinates: 'npt.ArrayLike', dof_per_node: 'int', total_dof: 'int')"
+ },
+ "onedfem.processing.static.follower_loads.parse_follower_load": {
+  "kind": "function",
+  "signature": "(path: 'str') -> 'npt.NDArray[np.float64]'"
+ },
+ "onedfem.processing.transient.apply_boundary_conditions": {
+  "kind": "function",
+  "signature": "(K_global: scipy.sparse._csr.csr_matrix, M_global: scipy.sparse._csr.csr_matrix, C_global: Optional[scipy.sparse._csr.csr_matrix] = None, fixed_dofs: Union[Sequence[int], numpy.ndarray, NoneType] = None, prescribed_displacements: Optional[dict] = None) -> Tuple[scipy.sparse._csr.csr_matrix, scipy.sparse._csr.csr_matrix, Optional[scipy.sparse._csr.csr_matrix], numpy.ndarray]"
+ },
+ "onedfem.processing.transient.assemble_global_system": {
+  "kind": "function",
+  "signature": "(elements: List, element_stiffness_matrices: Optional[List] = None, element_mass_matrices: Optional[List] = None, element_damping_matrices: Optional[List] = None, total_dof: Optional[int] = None, job_results_dir: Optional[str] = None) -> Tuple[scipy.sparse._csr.csr_matrix, scipy.sparse._csr.csr_matrix, Optional[scipy.sparse._csr.csr_matrix], List[numpy.ndarray]]"
+ },
+ "onedfem.processing.transient.newmark_integrate": {
+  "kind": "function",
+  "signature": "(K: scipy.sparse._csr.csr_matrix, M: scipy.sparse._csr.csr_matrix, C: Optional[scipy.sparse._csr.csr_matrix], u0: numpy.ndarray, v0: numpy.ndarray, t_grid: numpy.ndarray, F_func: Callable[[float], numpy.ndarray], beta: float = 0.25, gamma: float = 0.5) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]"
+ },
+ "onedfem.processing.transient.nonlinear_assembly.InternalStateAssembler": {
+  "kind": "class",
+  "members": {
+   "any_nonlinear": "",
+   "update_reference_configurations": "(self, U: 'np.ndarray') -> 'None'"
+  },
+  "signature": "(elements: 'Sequence[Any]', element_stiffness_matrices: 'Sequence[Any]', total_dof: 'int')"
+ },
+ "onedfem.processing.transient.nonlinear_assembly.is_geometrically_nonlinear": {
+  "kind": "function",
+  "signature": "(element: 'Any') -> 'bool'"
+ },
+ "onedfem.processing.transient.nonlinear_time_integration.NonlinearTransientResult": {
+  "kind": "class",
+  "members": {},
+  "signature": "(U: 'np.ndarray', V: 'np.ndarray', A: 'np.ndarray', t_grid: 'np.ndarray', newton_iterations: 'np.ndarray', residual_norms: 'np.ndarray', energy: 'np.ndarray', converged: 'bool', steps_completed: 'int', energy_columns: 'Tuple[str, ...]' = ('kinetic', 'internal_work', 'damping_work', 'external_work', 'balance'), messages: 'List[str]' = <factory>) -> None"
+ },
+ "onedfem.processing.transient.nonlinear_time_integration.hht_parameters": {
+  "kind": "function",
+  "signature": "(alpha: 'float') -> 'Tuple[float, float, float]'"
+ },
+ "onedfem.processing.transient.nonlinear_time_integration.integrate_nonlinear_transient": {
+  "kind": "function",
+  "signature": "(*, M: 'spmatrix', C: 'Optional[spmatrix]', internal_state: 'InternalState', external_force: 'Callable[[float], np.ndarray]', t_grid: 'np.ndarray', fixed_dofs: 'np.ndarray', u0: 'Optional[np.ndarray]' = None, v0: 'Optional[np.ndarray]' = None, follower_state: 'Optional[FollowerState]' = None, alpha: 'float' = 0.0, beta: 'Optional[float]' = None, gamma: 'Optional[float]' = None, tolerance: 'float' = 1e-08, relative_tolerance: 'float' = 1e-06, tolerance_delta_u: 'float' = 1e-10, max_iterations: 'int' = 30, after_step: 'Optional[Callable[[int, np.ndarray], None]]' = None) -> 'NonlinearTransientResult'"
+ },
+ "onedfem.processing.transient.operations.AssembleTransientGlobalSystem": {
+  "kind": "class",
+  "members": {
+   "run": "(self) -> 'tuple[csr_matrix, csr_matrix, Optional[csr_matrix], list]'"
+  },
+  "signature": "(elements: 'List', element_stiffness_matrices, element_mass_matrices, total_dof: 'int', job_results_dir: 'Optional[Union[str, Path]]' = None, element_damping_matrices=None)"
+ },
+ "onedfem.processing.transient.operations.IntegrateTransientSystem": {
+  "kind": "class",
+  "members": {
+   "run": "(self, K_mod: 'csr_matrix', M_mod: 'csr_matrix', C_mod: 'Optional[csr_matrix]', u0: 'np.ndarray', v0: 'np.ndarray') -> 'tuple[np.ndarray, np.ndarray, np.ndarray]'"
+  },
+  "signature": "(t_grid: 'np.ndarray', force_func: 'Callable[[float], np.ndarray]', job_results_dir: 'Optional[Union[str, Path]]' = None)"
+ },
+ "onedfem.processing.transient.operations.ModifyTransientGlobalSystem": {
+  "kind": "class",
+  "members": {
+   "run": "(self, K_global: 'csr_matrix', M_global: 'csr_matrix', C_global: 'Optional[csr_matrix]') -> 'Tuple[csr_matrix, csr_matrix, Optional[csr_matrix], np.ndarray]'"
+  },
+  "signature": "(fixed_dofs: 'Optional[Sequence[int]]' = None, prescribed_displacements: 'Optional[dict]' = None, job_results_dir: 'Optional[Union[str, Path]]' = None)"
+ },
+ "onedfem.processing.transient.operations._logging.init_stage_logger": {
+  "kind": "function",
+  "signature": "(class_name: 'str', job_results_dir: 'Optional[Union[str, Path]]') -> 'logging.Logger'"
+ },
+ "onedfem.sections.B_FRAME": {
+  "kind": "str",
+  "signature": ""
+ },
+ "onedfem.sections.B_FROM_BEAM": {
+  "kind": "ndarray",
+  "signature": ""
+ },
+ "onedfem.sections.DEFAULT_SECTION_PROVIDER": {
+  "kind": "str",
+  "signature": ""
+ },
+ "onedfem.sections.ELEMENT_FRAME": {
+  "kind": "str",
+  "signature": ""
+ },
+ "onedfem.sections.ELEMENT_SIGN": {
+  "kind": "ndarray",
+  "signature": ""
+ },
+ "onedfem.sections.ENGINE_FRAME": {
+  "kind": "str",
+  "signature": ""
+ },
+ "onedfem.sections.PROVIDER_MODULES": {
+  "kind": "dict",
+  "signature": ""
+ },
+ "onedfem.sections.SECTION_API": {
+  "kind": "tuple",
+  "signature": ""
+ },
+ "onedfem.sections.SectionProviderError": {
+  "kind": "class",
+  "members": {},
+  "signature": ""
+ },
+ "onedfem.sections.check_api_version": {
+  "kind": "function",
+  "signature": "(module: 'ModuleType') -> 'Tuple[int, int]'"
+ },
+ "onedfem.sections.check_section_provider": {
+  "kind": "function",
+  "signature": "(provider: 'Union[str, ModuleType, None]' = None) -> 'List[str]'"
+ },
+ "onedfem.sections.element_pretwist": {
+  "kind": "function",
+  "signature": "(sa, rate: 'float')"
+ },
+ "onedfem.sections.from_provider": {
+  "kind": "function",
+  "signature": "(obj)"
+ },
+ "onedfem.sections.section_import": {
+  "kind": "function",
+  "signature": "(name: 'str', *names: 'str')"
+ },
+ "onedfem.sections.section_module": {
+  "kind": "function",
+  "signature": "(name: 'str') -> 'ModuleType'"
+ },
+ "onedfem.sections.section_provider": {
+  "kind": "function",
+  "signature": "() -> 'ModuleType'"
+ },
+ "onedfem.sections.set_section_provider": {
+  "kind": "function",
+  "signature": "(provider: 'Union[str, ModuleType, None]') -> 'None'"
+ },
+ "onedfem.sections.to_element_section": {
+  "kind": "function",
+  "signature": "(sa)"
+ },
+ "onedfem.sections.to_engine_section": {
+  "kind": "function",
+  "signature": "(sa)"
+ },
+ "onedfem.sections.to_provider": {
+  "kind": "function",
+  "signature": "(obj)"
+ },
+ "onedfem.simulation_runner.buckling.BucklingSimulationRunner": {
+  "kind": "class",
+  "members": {},
+  "signature": "(*args, **kwargs)"
+ },
+ "onedfem.simulation_runner.buckling.LinearBucklingSimulationRunner": {
+  "kind": "class",
+  "members": {
+   "run": "(self)"
+  },
+  "signature": "(settings, job_name)"
+ },
+ "onedfem.simulation_runner.buckling.NonlinearBucklingSimulationRunner": {
+  "kind": "class",
+  "members": {
+   "run": "(self) -> 'None'"
+  },
+  "signature": "(settings: 'dict', job_name: 'str')"
+ },
+ "onedfem.simulation_runner.eigen.EigenSimulationRunner": {
+  "kind": "class",
+  "members": {
+   "run": "(self)"
+  },
+  "signature": "(settings, job_name)"
+ },
+ "onedfem.simulation_runner.harmonic.HarmonicSimulationRunner": {
+  "kind": "class",
+  "members": {
+   "assemble_harmonic_load_vector": "(self, el_flat, Ke_list, Fe_flat, total_dof: 'int', force_assembly_dir: 'str')",
+   "assemble_harmonic_structural_matrices": "(self, el_flat, Ke_list, Me_list, total_dof: 'int', modal_assembly_dir: 'str')",
+   "build_harmonic_complex_load_vector": "(self, F_mod, load_phase_rad: 'float') -> 'np.ndarray'",
+   "build_harmonic_damping_matrix": "(self, M_mod, K_mod, zeta: 'float', omega_ref: 'float', ra: 'float', rb: 'float')",
+   "collect_harmonic_assembly_inputs": "(self)",
+   "log_harmonic_structural_diagnostics": "(self, K_mod, M_mod, C_mod, F_mod, bc_dofs) -> 'None'",
+   "modify_harmonic_structural_matrices": "(self, K_global, M_global, F_global, total_dof: 'int')",
+   "prepare_harmonic_job_tree": "(self) -> 'None'",
+   "run": "(self) -> 'None'",
+   "run_harmonic_post_processing_if_enabled": "(self, U: 'np.ndarray') -> 'None'",
+   "save_harmonic_primary_results": "(self, freqs_hz: 'np.ndarray', U: 'np.ndarray') -> 'str'",
+   "solve_harmonic_frequency_sweep": "(self, K_mod, M_mod, C_mod, F_use: 'np.ndarray', freqs_hz: 'np.ndarray', u_template, dof_unknown, sweep_cfg: 'HarmonicSweepConfig') -> 'np.ndarray'",
+   "write_harmonic_primary_artifact_manifest": "(self) -> 'None'"
+  },
+  "signature": "(settings: 'dict', job_name: 'str')"
+ },
+ "onedfem.simulation_runner.spectral.VibrationBucklingBackend": {
+  "kind": "class",
+  "members": {
+   "assemble_spectral_global_system": "(self, job_results_dir: 'str', ke_list, me_list)",
+   "finalize_buckling_optional_post": "(self, mode_shapes: 'np.ndarray') -> 'None'",
+   "finalize_vibration_secondary_or_post": "(self, frequencies, mode_shapes, M_mod) -> 'None'",
+   "modify_spectral_global_system": "(self, K_global, M_global, job_results_dir: 'str')",
+   "prepare_spectral_local_matrices": "(self, job_results_dir: 'str')",
+   "save_buckling_primary_results": "(self, load_factors: 'np.ndarray', mode_shapes: 'np.ndarray') -> 'None'",
+   "save_vibration_primary_results": "(self, frequencies, mode_shapes) -> 'None'",
+   "setup_simulation": "(self)",
+   "solve_buckling_linearized_problem": "(self, K_global, job_results_dir: 'str', num_modes: 'int', buck_cfg: 'dict', monitor: 'RuntimeMonitorTelemetry | None' = None) -> 'tuple[np.ndarray, np.ndarray]'",
+   "solve_modal_vibration": "(self, K_mod, M_mod, num_modes, job_results_dir, *, dense_threshold=512)",
+   "solve_vibration_eigenpairs": "(self, K_mod, M_mod, num_modes: 'int', job_results_dir: 'str', *, dense_threshold: 'int' = 512)"
+  },
+  "signature": "(settings, job_name)"
+ },
+ "onedfem.simulation_runner.spectral.log_spectral_constrained_dofs": {
+  "kind": "function",
+  "signature": "(bc_dofs, total_dof: int | None = None, job_results_dir=None)"
+ },
+ "onedfem.simulation_runner.spectral.log_spectral_diagnostics": {
+  "kind": "function",
+  "signature": "(K, M, job_results_dir=None)"
+ },
+ "onedfem.simulation_runner.spectral.spectral_diagnostics.log_spectral_constrained_dofs": {
+  "kind": "function",
+  "signature": "(bc_dofs, total_dof: int | None = None, job_results_dir=None)"
+ },
+ "onedfem.simulation_runner.spectral.spectral_diagnostics.log_spectral_diagnostics": {
+  "kind": "function",
+  "signature": "(K, M, job_results_dir=None)"
+ },
+ "onedfem.simulation_runner.transient.TransientSimulationRunner": {
+  "kind": "class",
+  "members": {
+   "apply_rayleigh_damping_if_needed": "(self, K_global: 'csr_matrix', M_global: 'csr_matrix', C_global: 'Any', dyn_config: 'dict') -> 'Any'",
+   "assemble_dynamic_global_system": "(self, total_dof: 'int') -> 'tuple[csr_matrix, csr_matrix, Any, Any]'",
+   "integrate_nonlinear_transient_system": "(self, K_global: 'csr_matrix', M_global: 'csr_matrix', C_global: 'Any', t_grid: 'np.ndarray', F_func: 'Callable[[float], np.ndarray]', dyn_config: 'dict', end_time: 'float') -> 'tuple[np.ndarray, np.ndarray, np.ndarray]'",
+   "integrate_transient_system": "(self, K_mod: 'csr_matrix', M_mod: 'csr_matrix', C_mod: 'Any', t_grid: 'np.ndarray', F_func: 'Callable[[float], np.ndarray]') -> 'tuple[np.ndarray, np.ndarray, np.ndarray]'",
+   "modify_dynamic_global_system": "(self, K_global: 'csr_matrix', M_global: 'csr_matrix', C_global: 'Any') -> 'tuple[csr_matrix, csr_matrix, Any, np.ndarray]'",
+   "nonlinear_requested": "(dyn_config: 'dict') -> 'bool'",
+   "run": "(self)",
+   "run_dynamic_post_processing_if_enabled": "(self, U: 'np.ndarray') -> 'None'",
+   "save_nonlinear_transient_results": "(self) -> 'None'",
+   "save_transient_primary_results": "(self, t_grid: 'np.ndarray', U: 'np.ndarray', V: 'np.ndarray', A: 'np.ndarray') -> 'None'",
+   "setup_simulation": "(self)",
+   "write_transient_primary_artifact_manifest": "(self) -> 'None'"
+  },
+  "signature": "(settings: 'dict', job_name: 'str')"
+ },
+ "onedfem.workflow_orchestrator.run_job.configure_child_logging": {
+  "kind": "function",
+  "signature": "(job_results_dir)"
+ },
+ "onedfem.workflow_orchestrator.run_job.configure_logging": {
+  "kind": "function",
+  "signature": "(log_file_path)"
+ },
+ "onedfem.workflow_orchestrator.run_job.get_machine_specs": {
+  "kind": "function",
+  "signature": "()"
+ },
+ "onedfem.workflow_orchestrator.run_job.main": {
+  "kind": "function",
+  "signature": "()"
+ },
+ "onedfem.workflow_orchestrator.run_job.process_job": {
+  "kind": "function",
+  "signature": "(job_dir, job_results_dir, job_times, job_start_end_times, force_serial=False, max_processes_per_job=None)"
+ },
+ "onedfem.workflow_orchestrator.run_job.setup_job_results_directory": {
+  "kind": "function",
+  "signature": "(case_name: str) -> str"
+ },
+ "onedfem.workflow_orchestrator.run_job.track_usage": {
+  "kind": "function",
+  "signature": "()"
+ }
+}
