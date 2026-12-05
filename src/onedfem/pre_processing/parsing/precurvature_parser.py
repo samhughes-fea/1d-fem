@@ -33,19 +33,27 @@ def parse_precurvature(
         [element_id] [k_x0] [k_y0] [k_z0]
         1  0.0  0.0  0.0
 
-    An optional fifth column ``[winkler]`` (1 or 0, default 1) turns the curvature correction
-    of a curved element's section (``section_curvature.with_curvature``) on or off per element.
-    With ``with_winkler=True`` the result is ``(curvatures, winkler)``, ``winkler`` a boolean
-    array in the same row order.
+    An optional fifth column ``[winkler]`` (default 1) sets how a curved or twisted element's
+    section takes the element's twist and curvature, per element:
+
+    - ``0``: not at all;
+    - ``1``: the station modifiers, ``with_pretwist`` and the Winkler correction
+      (``section_curvature.with_curvature``);
+    - ``2``: a section meshed in 2D is solved again on the curved, twisted beam by the
+      provider (``SolidSectionAnalysis(initial_curvature=)``, contract 3.3), its warping
+      included; any other section takes the modifiers, as ``1``.
+
+    With ``with_winkler=True`` the result is ``(curvatures, winkler)``, ``winkler`` an integer
+    array of those values in the same row order.
 
     Lines starting with ``#`` and blank lines are ignored. Inline ``#`` comments are stripped.
     """
     n_e = int(element_ids.size)
     out = np.zeros((n_e, 3), dtype=np.float64)
-    winkler = np.ones(n_e, dtype=bool)
+    winkler = np.ones(n_e, dtype=np.int64)
     if not file_path or not os.path.isfile(file_path):
         return (out, winkler) if with_winkler else out
-    id_to_winkler: Dict[int, bool] = {}
+    id_to_winkler: Dict[int, int] = {}
 
     id_to_row: Dict[int, npt.NDArray[np.float64]] = {}
     in_section = False
@@ -72,9 +80,9 @@ def parse_precurvature(
                 header_skipped = True
 
             if len(parts) == 5:
-                if parts[4] not in ("0", "1"):
-                    raise ValueError(f"precurvature.txt line {line_no}: [winkler] is 1 or 0, got {parts[4]!r}")
-                id_to_winkler[int(parts[0])] = parts[4] == "1"
+                if parts[4] not in ("0", "1", "2"):
+                    raise ValueError(f"precurvature.txt line {line_no}: [winkler] is 0, 1 or 2, got {parts[4]!r}")
+                id_to_winkler[int(parts[0])] = int(parts[4])
                 parts = parts[:4]
             if len(parts) != 4:
                 logger.warning(
@@ -100,7 +108,7 @@ def parse_precurvature(
             missing.append(int(eid))
             continue
         out[i, :] = row
-        winkler[i] = id_to_winkler.get(int(eid), True)
+        winkler[i] = id_to_winkler.get(int(eid), 1)
 
     if missing:
         logger.info(

@@ -10,6 +10,11 @@ All notable changes to this project are documented in this file. The format foll
 - Tests: the eleven longest tests left in the pull request fast lane (20 to 88 s each on CI, from its `--durations` table) are marked `slow`, so a pull request waits less; `main` and the nightly run still run them (#135).
 - CI: tests run on the shared test workflow (`tests.yml` replaces `pytest.yml`): lint and type check, the suite on 3.11 and 3.12, the wheel alone and the examples, with one required check, `tests / result`. A pull request runs the tests not marked `slow`; `main`, the nightly run and the `full-ci` label run everything. Nine more long test functions (73 to 305 s on CI) are marked `slow`. `tests/conftest.py` sets `FEM_FORMULATION_CACHE_STRICT_SHAPE=1`, so local runs check the cache as CI does. `requirements/lint.txt` pins NumPy for mypy (#133).
 - Labels follow the shared standard's single source: the `area:` labels come from this repository's scopes in the guidelines' `repos.yml`, so `.github/labels.yml` is removed; `label-sync` also runs weekly and deletes labels made by hand; the PR check asks for exactly one type label; the gap form sets `consumer-gap` (#132).
+
+### Added
+
+- **2D sections solved on the curved and twisted beam.** The `[winkler]` column of `precurvature.txt` takes `2`: a 2D section (`section_mesh_2d.txt`) is then solved again by the section provider with the element's twist rate and curvatures as its initial curvature (`onedfem.sections.element_solved_section`, contract 3.3, new in the API snapshot), in place of the first-order modifiers. At small rates the two agree to first order (`tests/test_solved_section_curvature.py`). Thin flat walls on a curved or twisted beam soften much more than the modifiers say (von Kármán's pipe bend, Bleich's curved flange), so mode 2 is opt-in and modes 0 and 1 do not change. GBT sections and layup sensitivities refuse mode 2; stresses still come from the straight analysis. `SECTION_API` is `(3, 3)` and the pin moves to anisotropic-section-model v0.15.0 (#152).
+
 ## [0.7.0] - 2026-12-05
 
 ### Added

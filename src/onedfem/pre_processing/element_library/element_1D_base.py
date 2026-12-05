@@ -9,7 +9,7 @@ from onedfem.pre_processing.element_library.base_logger_operator import BaseLogg
 from onedfem.pre_processing.element_library.gauss_point_data import ElementObject, ForceObject
 from onedfem.pre_processing.element_library.section_curvature import with_curvature
 from onedfem.pre_processing.parsing.precurvature_parser import element_reference_strain_voigt
-from onedfem.sections import element_pretwist, to_element_section
+from onedfem.sections import element_pretwist, element_solved_section, to_element_section
 
 # Configure module-level logger
 logger = logging.getLogger(__name__)
@@ -214,6 +214,13 @@ class Element1DBase(ABC):
         curv = element_dictionary.get("section_curvature")
         self._section_curvature = (0.0, 0.0) if curv is None else \
             tuple(float(v) for v in np.asarray(curv, dtype=np.float64)[idx])
+        mode = element_dictionary.get("section_curvature_mode")
+        self._section_curvature_mode = 1 if mode is None else int(np.asarray(mode)[idx])
+        # a 2D section's solver and taper, to solve it again on the curved, twisted beam (mode 2)
+        solid = element_dictionary.get("solid_analysis_per_element")
+        self._solid_analysis = None if solid is None else solid[idx]
+        tapers = element_dictionary.get("section_taper_per_element")
+        self._section_taper = None if tapers is None else tapers[idx]
 
         # Thin-walled anisotropic section assigned through element_section.txt (None if absent).
         per_element = element_dictionary.get("section_analysis_per_element")
@@ -255,7 +262,17 @@ class Element1DBase(ABC):
             return base
         cached = self.__dict__.get("_pretwisted_section_analysis")
         if cached is None:
-            cached = with_curvature(element_pretwist(base, k), ky, kz)
+            solid = getattr(self, "_solid_analysis", None)
+            if getattr(self, "_section_curvature_mode", 1) == 2 and solid is not None \
+                    and getattr(base, "source", None) == "solid":
+                if getattr(base, "gbt_stiffness", None) is not None:
+                    raise ValueError(
+                        f"element {self.element_id}: precurvature.txt [winkler] 2 solves a 2D section again "
+                        "on the curved beam, which the provider does not do for GBT sections yet; use 1")
+                cached = element_solved_section(solid, k, ky, kz, taper=getattr(self, "_section_taper", None),
+                                                section_id=getattr(base, "section_id", None))
+            else:
+                cached = with_curvature(element_pretwist(base, k), ky, kz)
             self._pretwisted_section_analysis = cached
         return cached
 
