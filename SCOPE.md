@@ -1,5 +1,9 @@
 # Scope
 
+**Type: tool** ([repository types](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/repo-types.md)),
+layer 6 of the suite: it imports laminate-constitutive-model and
+anisotropic-section-model, and implicit-geometry-kernel through the optional
+`geometry` extra.
 **Type: tool** ([repository types](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/repo-types.md)), layer 6 of the suite.
 
 `1d-fem` (the `onedfem` package) answers *what does the beam do?*: beam finite

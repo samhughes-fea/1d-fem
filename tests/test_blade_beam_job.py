@@ -246,6 +246,7 @@ def test_line_load_on_a_bent_blade(tmp_path):
         blade_beam_job(str(tmp_path / "short"), geometry(straight), LAMS, 4, line_loads={0.0: [0] * 6, 3.0: [0] * 6})
 
 
+@pytest.mark.slow
 def test_two_d_sections(tmp_path):
     """``kind="2d"`` writes layered 2D section meshes; the stiffness is the thin-walled one's within 1.5 %."""
     from anisotropic_section_model.solid.mesh import parse_section_mesh_2d
@@ -276,6 +277,7 @@ def _sensitivities(job, tmp_path, tag):
         return {(r["parameter"], r["response"]): r for r in csv.DictReader(f)}
 
 
+@pytest.mark.slow
 def test_two_d_blade_cut_takes_ply_thickness_sensitivities(tmp_path):
     """A blade cut written to ``section_mesh_2d.txt`` (provider 0.8.0) carries its ply tags and
     node velocities, so ``layup_sensitivity.txt`` takes thicknesses of its skin, web and cap
@@ -318,6 +320,57 @@ def test_two_d_blade_cut_takes_ply_thickness_sensitivities(tmp_path):
         values.append(float(_sensitivities(d, tmp_path, f"moved_{sign}")[prm.label, "compliance"]["response_value"]))
     fd = (values[0] - values[1]) / (2 * h)
     assert float(base[prm.label, "compliance"]["derivative"]) == pytest.approx(fd, rel=1e-4)
+
+
+@pytest.mark.slow
+def test_tapered_two_d_blade_takes_layup_sensitivities(tmp_path):
+    """A tapered blade meshed in 2D (``kind="2d"``): its thin-walled taper is split by wall
+    stack, and ``[Section_Taper_Ply_Rate]`` (section contract 3.2) gives the coupling's rate
+    per ply of the mesh. Static compliance and tip deflection for a ply angle and a ply
+    thickness of the skin (in the skin-only and the skin-and-cap stacks) match central differences of whole jobs re-built with the ply
+    changed (re-meshed, re-tapered): the angle to 1e-4; the thickness to 1e-3, since a re-built
+    mesh re-places the ties of its butt joints, which the derivative (of the mesh moved at its
+    velocities) does not see (of order 1e-4; ``test_two_d_blade_cut_takes_ply_thickness_sensitivities``
+    checks thicknesses against moved meshes)."""
+    from onedfem.pre_processing.parsing.layup_sensitivity_parser import Response, format_layup_sensitivity_file
+    from onedfem.pre_processing.parsing.section_taper_parser import parse_section_taper_file
+    from anisotropic_section_model.thin_walled.layup_sensitivity import LayupParameter
+
+    def library(change=None):
+        out = {1: LAMS["skin"], 2: LAMS["web"], 3: LAMS["cap"]}
+        if change is not None:
+            prm, h = change
+            plies = list(out[prm.laminate_id].plies)
+            p = plies[prm.ply]
+            plies[prm.ply] = (Ply(p.material, p.angle_deg + h, p.thickness) if prm.kind == "angle"
+                              else Ply(p.material, p.angle_deg, p.thickness + h))
+            out[prm.laminate_id] = WallLaminate(plies)
+        return out
+
+    params = [LayupParameter(1, 1, "angle"), LayupParameter(1, 0, "thickness")]
+    responses = [Response("compliance"), Response("displacement", 2, "UZ")]
+    geo = geometry([Station(0.0, 1.2, AF, pitch_axis=0.3), Station(2.0, 0.8, AF, pitch_axis=0.3)])
+
+    def run_job(tag, change=None):
+        job = blade_beam_job(str(tmp_path / tag), geo, {"skin": 1, "web": 2, "cap": 3}, 2, kind="2d",
+                             library=library(change), pretwist=False, mesh_options={"element_size": 0.06},
+                             loads={2.0: [0.0, 2e3, 5e3, 1e3, 0.0, 0.0]})
+        with open(os.path.join(job.job_dir, "layup_sensitivity.txt"), "w", encoding="utf-8") as f:
+            f.write(format_layup_sensitivity_file(params, responses))
+        return job, _sensitivities(job.job_dir, tmp_path, tag)
+
+    job, base = run_job("base")
+    tapers = parse_section_taper_file(os.path.join(job.job_dir, "section_taper.txt"))
+    assert all(t.ply_rates for t in tapers.values())
+    for prm in params:
+        h = 1e-2 if prm.kind == "angle" else 1e-7
+        plus = run_job("plus", (prm, h))[1]
+        minus = run_job("minus", (prm, -h))[1]
+        for r in responses:
+            key = (prm.label, r.label)
+            fd = (float(plus[key]["response_value"]) - float(minus[key]["response_value"])) / (2 * h)
+            rel = 1e-4 if prm.kind == "angle" else 1e-3
+            assert float(base[key]["derivative"]) == pytest.approx(fd, rel=rel, abs=1e-9), key
 
 
 def test_gbt_blade_job_files(tmp_path):

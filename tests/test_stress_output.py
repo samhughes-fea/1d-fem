@@ -180,6 +180,7 @@ def test_wall_points_block_is_checked(tmp_path):
     assert read_stress_stations(str(tmp_path)) is None     # only the block: element mid-points
 
 
+@pytest.mark.slow
 def test_corotational_job_writes_the_linear_stresses_at_small_load(tmp_path):
     load = [0, 30.0, -80.0, 5.0, 0, 0]
     nl = ("[Simulation]\n[Type]\nstatic_nonlinear\n\n[Newton]\ntolerance = 1e-6\nrelative_tolerance = 1e-9\n"

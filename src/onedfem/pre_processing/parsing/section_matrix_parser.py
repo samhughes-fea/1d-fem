@@ -21,8 +21,10 @@ File layout (comments start with ``#``), six rows of each matrix per section::
 - ``engine``: 1d-fem's beam axes (beam axis x, right-handed strains
   ``[eps, kappa_y, kappa_z, gamma_xy, gamma_xz, phi]``, mass on ``[u_x, u_y, u_z, theta_x,
   theta_y, theta_z]``);
-- ``public``: the swapped order (beam axis z, x towards the trailing edge, y towards the
-  suction side), anisotropic-section-model's public frame before 0.11;
+- ``swapped``: the swapped order (beam axis z, x towards the trailing edge, y towards the
+  suction side), anisotropic-section-model's public frame before 0.11. ``public`` is its
+  old name, deprecated: it is read as ``swapped`` with a ``DeprecationWarning``, because
+  anisotropic-section-model's public frame is B from 0.11;
 - ``beamdyn``: BeamDyn's blade frame, as in a BeamDyn blade file (X towards the suction side,
   Y towards the trailing edge), which is anisotropic-section-model's frame B from 0.11.
 
@@ -33,11 +35,13 @@ and the tables are taken as complete: pretwisted and curved elements keep them a
 
 Public API
 ----------
-SECTION_MATRIX_FILE, parse_section_matrix_file, format_section_matrix_file, section_matrix_analyses.
+SECTION_MATRIX_FILE, FRAMES, frame_name, parse_section_matrix_file, format_section_matrix_file,
+section_matrix_analyses.
 """
 
 from __future__ import annotations
 
+import warnings
 from typing import Dict, Optional, Tuple
 
 import numpy as np
@@ -48,8 +52,25 @@ SECTION_MATRIX_FILE = "section_matrix.txt"
 SECTION_MATRIX_HEADER = "[section_matrix]"
 SECTION_MATRIX_SUBHEADER = ["[section_id]", "[frame]", "[matrix]", "[row]", "[c1]", "[c2]", "[c3]", "[c4]", "[c5]",
                             "[c6]"]
-FRAMES = ("engine", "public", "beamdyn")
+FRAMES = ("engine", "swapped", "beamdyn")
+#: deprecated frame names and the frame each one means
+DEPRECATED_FRAMES = {"public": "swapped"}
 MATRICES = ("stiffness", "mass")
+
+
+def frame_name(frame: str, where: str = "section file") -> str:
+    """``frame`` (any case) as one of ``FRAMES``; a deprecated name is mapped, with a
+    ``DeprecationWarning``. Raises ``ValueError`` for an unknown name."""
+    f = str(frame).lower()
+    if f in DEPRECATED_FRAMES:
+        new = DEPRECATED_FRAMES[f]
+        warnings.warn(f"{where}: frame {f!r} is deprecated and will be removed; it means the swapped order, "
+                      f"write {new!r} (or 'beamdyn' for the blade frame B, anisotropic-section-model's public "
+                      "frame from 0.11)", DeprecationWarning, stacklevel=3)
+        return new
+    if f not in FRAMES:
+        raise ValueError(f"frame must be one of {FRAMES}, got {frame!r}")
+    return f
 
 
 def parse_section_matrix_file(filepath: str) -> Dict[int, Tuple[str, np.ndarray, Optional[np.ndarray]]]:
@@ -61,6 +82,7 @@ def parse_section_matrix_file(filepath: str) -> Dict[int, Tuple[str, np.ndarray,
     if not tokens_match(sub, SECTION_MATRIX_SUBHEADER):
         raise ValueError(f"[Section_Matrix] sub-header must be: {' '.join(SECTION_MATRIX_SUBHEADER)}")
     frames: Dict[int, str] = {}
+    deprecated = set()
     data: Dict[Tuple[int, str], Dict[int, np.ndarray]] = {}
     for ln in rows:
         tok = ln.split()
@@ -68,6 +90,9 @@ def parse_section_matrix_file(filepath: str) -> Dict[int, Tuple[str, np.ndarray,
             raise ValueError(f"Malformed [Section_Matrix] row (expected 10 columns): {ln!r}")
         sid = to_int(tok[0], "section_id", ln)
         frame, matrix = tok[1].lower(), tok[2].lower()
+        if frame in DEPRECATED_FRAMES:
+            deprecated.add(frame)
+            frame = DEPRECATED_FRAMES[frame]
         if frame not in FRAMES:
             raise ValueError(f"[Section_Matrix] frame must be one of {FRAMES}: {ln!r}")
         if matrix not in MATRICES:
@@ -85,6 +110,8 @@ def parse_section_matrix_file(filepath: str) -> Dict[int, Tuple[str, np.ndarray,
         if r in rows_of:
             raise ValueError(f"[Section_Matrix] section {sid} {matrix} row {r} is given twice")
         rows_of[r] = values
+    for old in sorted(deprecated):
+        frame_name(old, f"[Section_Matrix] in {filepath}")
     out: Dict[int, Tuple[str, np.ndarray, Optional[np.ndarray]]] = {}
     for sid, frame in frames.items():
         mats = []
@@ -106,6 +133,7 @@ def format_section_matrix_file(sections: Dict[int, Tuple[str, np.ndarray, Option
     """The text of ``section_matrix.txt`` for ``{section_id: (frame, stiffness, mass or None)}``."""
     lines = ["[Section_Matrix]", " ".join(SECTION_MATRIX_SUBHEADER)]
     for sid, (frame, K, M) in sorted(sections.items()):
+        frame = frame_name(frame, "format_section_matrix_file")
         for name, A in (("stiffness", K), ("mass", M)):
             if A is None:
                 continue
@@ -131,7 +159,8 @@ def section_matrix_analyses(filepath: str) -> Dict[int, object]:
             K = B_FROM_BEAM @ K @ B_FROM_BEAM.T
             M = None if M is None else D6 @ M @ D6.T
             frame = "beamdyn"
-        if frame == "public":   # the swapped order, the provider's public frame before 0.11, to B
+        frame = frame_name(frame, "section_matrix_analyses")
+        if frame == "swapped":   # the provider's public frame before 0.11, to B
             axes = section_module("axes")
             K = axes.from_swapped(K)
             M = None if M is None else axes.from_swapped(M)

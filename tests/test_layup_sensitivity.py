@@ -320,6 +320,27 @@ def test_tapered_2d_job_sensitivities_match_central_differences(kind):
             assert float(row["derivative"]) == pytest.approx(fd, rel=2e-5), (label, resp)
 
 
+@pytest.mark.slow
+@pytest.mark.parametrize("kind", ["static", "eigen", "buckling"])
+def test_2d_section_with_a_split_taper_job_sensitivities_match_central_differences(kind):
+    """The box meshed in 2D from its walls ([Section_Mesh_2D]) with the thin-walled taper split
+    by laminate ([Section_Taper] + [Section_Taper_Laminate], as blade jobs write for 2D
+    sections): the taper's derivative is ``dA_l`` of each laminate times its share (section
+    contract 3.1), and the re-solved jobs re-compute both the mesh and the split taper."""
+    tag = f"split_2d_{kind}"
+    base = _run(tag, _spec(mitred=True), kind, taper=True, two_d="geometry")
+    assert len(base) == len(JOB_PARAMS) * len(RESPONSES[kind])
+    for prm in JOB_PARAMS:
+        h = 1e-2 if prm.kind == "angle" else 1e-8
+        rp = _run(f"{tag}_p", _spec((prm, h), mitred=True), kind, taper=True, two_d="geometry")
+        rm = _run(f"{tag}_m", _spec((prm, -h), mitred=True), kind, taper=True, two_d="geometry")
+        for (label, resp), row in base.items():
+            if label != prm.label:
+                continue
+            fd = (float(rp[label, resp]["response_value"]) - float(rm[label, resp]["response_value"])) / (2 * h)
+            assert float(row["derivative"]) == pytest.approx(fd, rel=2e-5), (label, resp)
+
+
 def test_taper_split_by_laminate_sums_to_the_coupling(tmp_path):
     from onedfem.pre_processing.parsing.section_taper_parser import parse_section_taper_file
     from anisotropic_section_model.thin_walled.wall_stiffness import beam_wall_stiffness
@@ -591,7 +612,31 @@ def test_tapered_2d_sections_need_their_taper_from_two_meshes():
     class FromMeshes:
         source = ("start", "end", 0.02)
 
+    class Unsplit:
+        tapered, source, taper_parts = True, "solid", None
+
+    unsplit = LinearTimoshenkoBeamElement3D()
+    unsplit._assigned_section_analysis = Unsplit
     for taper in (None, Numbers()):
         with pytest.raises(NotImplementedError, match="Section_Taper_2D"):
-            _check_element(LinearTimoshenkoBeamElement3D(), taper)
+            _check_element(unsplit, taper)
+        _check_element(LinearTimoshenkoBeamElement3D(), taper)     # split by laminate (contract 3.1)
     _check_element(LinearTimoshenkoBeamElement3D(), FromMeshes())
+
+
+def test_split_taper_of_a_2d_section_must_use_its_mesh_laminates():
+    """A blade cut's taper is split by wall stack, not by the mesh's ply laminates: refused."""
+    from types import SimpleNamespace
+
+    from onedfem.post_processing.sensitivity.layup_sensitivity import _check_split_taper_2d
+
+    el = SimpleNamespace(element_id=4, _assigned_section_analysis=SimpleNamespace(
+        tapered=True, source="solid", taper_parts={1: None, 2: None}))
+    an = SimpleNamespace(mesh=SimpleNamespace(plies=[(1, 0), (2, 1), None]))
+    lams = {1: object(), 2: object()}
+    _check_split_taper_2d(el, an, None, lams)
+    with pytest.raises(NotImplementedError, match="need laminate.txt"):
+        _check_split_taper_2d(el, an, None, None)
+    el._assigned_section_analysis.taper_parts = {1: None, 5: None}
+    with pytest.raises(NotImplementedError, match="split by laminates"):
+        _check_split_taper_2d(el, an, None, {**lams, 5: object()})
