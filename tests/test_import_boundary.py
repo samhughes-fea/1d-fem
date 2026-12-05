@@ -8,15 +8,18 @@ section provider at run time (``onedfem.sections``). bem and rotor-dynamics are 
 imported either: rotor-dynamics is in a higher layer of the suite (``layer`` in the
 guidelines' repos.yml) and takes 1d-fem's modes as arrays.
 
-Inside the package, the top-level subpackages form down-only layers, in the order a
-job runs through them; a subpackage imports only subpackages in a lower layer:
+Inside the package, the top-level subpackages form down-only layers (drawn in
+ARCHITECTURE.md); a subpackage imports only subpackages in a lower layer:
 
     5  workflow_orchestrator, interfaces
     4  simulation_runner
-    3  post_processing
-    2  processing
+    3  processing
+    2  post_processing
     1  pre_processing
     0  paths, sections, stage_log
+
+``post_processing`` sits below ``processing``: it reads result files and needs only
+the job's input, while ``processing`` uses its station geometry (``stations``).
 
 ``interfaces`` holds adapters from other repositories' data; the core never imports
 it. Every import is checked, including ones inside functions, except the ones listed
@@ -36,8 +39,8 @@ SIBLINGS = ("implicit_geometry_kernel", "laminate_constitutive_model", "plybook"
 LAYERS = {
     "paths": 0, "sections": 0, "stage_log": 0,
     "pre_processing": 1,
-    "processing": 2,
-    "post_processing": 3,
+    "post_processing": 2,
+    "processing": 3,
     "simulation_runner": 4,
     "workflow_orchestrator": 5, "interfaces": 5,
 }
@@ -48,9 +51,6 @@ KNOWN_UPWARD = {
     ("pre_processing.mesh_library.blade_beam_job", "interfaces"),
     ("pre_processing.section_integration.solid.from_geometry", "interfaces"),
     ("pre_processing.section_integration.thin_walled.from_geometry", "interfaces"),
-    # post_processing.stations.axis_point, the beam axis at a natural coordinate, is element
-    # geometry; it belongs below processing.
-    ("processing.static.results.compute_secondary.secondary_results_orchestrator", "post_processing"),
 }
 
 
