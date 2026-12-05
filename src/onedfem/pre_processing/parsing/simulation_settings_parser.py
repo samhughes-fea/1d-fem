@@ -171,6 +171,16 @@ def _get_defaults():
             "heave_local_axis": "z",    # local y or z (section-normal heave)
             "midchord": None,           # (X, Y) m in B from the beam axis; None is (0, 0)
             "chord_direction": None,    # (X, Y) in B, leading to trailing edge; heave is its normal
+            "rotary_inertia": False,    # plate pitch added inertia rho pi (c/2)^4 / 8 about mid-chord
+        },
+        # Weight and buoyancy as a static prestress for eigen jobs. Off while gravity
+        # is unset. See pre_processing/element_library/hydrostatic.py.
+        "hydrostatic": {
+            "gravity": None,            # (gx, gy, gz) m/s^2, global
+            "weight": True,             # the section's own weight
+            "rho_fluid": None,          # kg/m^3; buoyancy needs it and area
+            "area": None,               # m^2 displaced (outer surface) area
+            "centre": None,             # (X, Y) m in B from the beam axis; None is (0, 0)
         },
     }
 
@@ -240,7 +250,8 @@ def parse_simulation_settings(file_path):
     dict
         Dictionary with keys including ``type``, ``solver``, ``condensation``, ``parallel``,
         ``modal``, ``dynamic``, ``static``, ``eigen``, ``transient``, ``harmonic``, ``buckling``,
-        ``newton``, ``nonlinear``, ``post_processing``, ``rotation``, ``added_mass``.
+        ``newton``, ``nonlinear``, ``post_processing``, ``rotation``, ``added_mass``,
+        ``hydrostatic``.
         All sections have defaults if not specified.
 
     Raises
@@ -289,6 +300,7 @@ def parse_simulation_settings(file_path):
         "buckling": defaults["buckling"].copy(),
         "rotation": defaults["rotation"].copy(),
         "added_mass": defaults["added_mass"].copy(),
+        "hydrostatic": defaults["hydrostatic"].copy(),
         "_modal_section_in_input": False,
         "_dynamic_section_in_input": False,
     }
@@ -347,6 +359,8 @@ def parse_simulation_settings(file_path):
                     current_section = "rotation"
                 elif section_name.replace(" ", "").replace("_", "") == "addedmass":
                     current_section = "added_mass"
+                elif section_name == "hydrostatic":
+                    current_section = "hydrostatic"
                 else:
                     current_section = None
                 continue
@@ -731,6 +745,8 @@ def parse_simulation_settings(file_path):
                         am[key] = _convert_value(value, float)
                     elif key == "heave_local_axis":
                         am[key] = str(value).strip().lower()
+                    elif key == "rotary_inertia":
+                        am[key] = str(value).strip().lower()
                     elif key in ("midchord", "chord_direction"):
                         pair = [float(t) for t in re.split(r"[,\s]+", value.strip()) if t]
                         if len(pair) != 2:
@@ -738,6 +754,24 @@ def parse_simulation_settings(file_path):
                         am[key] = tuple(pair)
                     else:
                         raise ValueError(f"[AddedMass] unknown key {key!r}")
+
+            elif current_section == "hydrostatic":
+                key, value = _parse_key_value(line)
+                if key and value:
+                    hs = simulation_settings["hydrostatic"]
+                    numbers = [t for t in re.split(r"[,\s]+", value.strip()) if t]
+                    if key in ("gravity", "centre"):
+                        width = 3 if key == "gravity" else 2
+                        if len(numbers) != width:
+                            raise ValueError(
+                                f"[Hydrostatic] {key} takes {width} numbers; got {value!r}")
+                        hs[key] = tuple(float(t) for t in numbers)
+                    elif key in ("rho_fluid", "area"):
+                        hs[key] = _convert_value(value, float)
+                    elif key == "weight":
+                        hs[key] = str(value).strip().lower()
+                    else:
+                        raise ValueError(f"[Hydrostatic] unknown key {key!r}")
 
     # Validate parallel config
     try:
