@@ -2442,6 +2442,10 @@
   "kind": "function",
   "signature": "(sa, rate: 'float')"
  },
+ "onedfem.sections.element_solved_section": {
+  "kind": "function",
+  "signature": "(solid, rate: 'float', k_y: 'float', k_z: 'float', taper=None, section_id=None)"
+ },
  "onedfem.sections.from_provider": {
   "kind": "function",
   "signature": "(obj)"
