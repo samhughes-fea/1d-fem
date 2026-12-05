@@ -107,13 +107,42 @@ def _check_element(el, taper=None) -> None:
                                       "thin-walled sections")
     if sa is None or not getattr(sa, "tapered", False) or _solid_taper(taper):
         return
-    if getattr(sa, "source", "") == "solid":
+    if getattr(sa, "source", "") == "solid" and getattr(sa, "taper_parts", None) is None:
         raise NotImplementedError(f"element {el.element_id}: layup sensitivities of a tapered 2D section need its "
-                                  "taper from two 2D meshes ([Section_Taper_2D] in section_taper.txt); a "
-                                  "[Section_Taper] row gives only its numbers, whose derivative is unknown")
+                                  "taper from two 2D meshes ([Section_Taper_2D] in section_taper.txt) or split by "
+                                  "laminate ([Section_Taper_Laminate]); a [Section_Taper] row alone gives only its "
+                                  "numbers, whose derivative is unknown")
     if getattr(sa, "taper_parts", None) is None:
         raise NotImplementedError(f"element {el.element_id}: layup sensitivities of a tapered element need its "
                                   "taper split by laminate ([Section_Taper_Laminate] in section_taper.txt)")
+
+
+def _split_taper_2d(el, an, taper) -> bool:
+    """Whether element ``el`` has a 2D section ``an`` tapered by a coupling split by laminate
+    (``[Section_Taper_Laminate]``), not one from two meshes."""
+    sa = getattr(el, "_assigned_section_analysis", None)
+    return (an is not None and _is_solid(an) and getattr(sa, "tapered", False) and not _solid_taper(taper)
+            and getattr(sa, "taper_parts", None) is not None)
+
+
+def _check_split_taper_2d(el, an, taper, laminates) -> None:
+    """A 2D section tapered by a split coupling needs the laminates of its ply tags, and the
+    split's laminate ids must be theirs: the taper's derivative is ``dA_l`` of the tagged
+    laminate ``l`` times its share."""
+    if not _split_taper_2d(el, an, taper):
+        return
+    parts = set(el._assigned_section_analysis.taper_parts)
+    tags = {int(t[0]) for t in (an.mesh.plies or ()) if t is not None}
+    if laminates is None:
+        raise NotImplementedError(f"element {el.element_id}: layup sensitivities of a 2D section tapered by "
+                                  "[Section_Taper_Laminate] need laminate.txt, the laminates of its ply tags")
+    missing = sorted((parts | tags) - set(laminates))
+    if missing or not parts <= tags:
+        raise NotImplementedError(f"element {el.element_id}: the taper of its 2D section is split by laminates "
+                                  f"{sorted(parts)}, but its mesh tags plies of laminates {sorted(tags)} "
+                                  f"(laminate.txt has {sorted(laminates)}); the split must use the mesh's "
+                                  "laminates (a blade cut's taper is split by wall stack: give its taper from "
+                                  "two 2D meshes, [Section_Taper_2D])")
 
 
 def _curved(el) -> bool:
@@ -248,6 +277,8 @@ def layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter],
         _check_thickness_velocities(thin_walled, p, tapers)
     for el, taper in zip(elements, tapers):
         _check_element(el, taper)
+    for el, tw, taper in zip(elements, thin_walled, tapers):
+        _check_split_taper_2d(el, tw, taper, laminates)
         if buckling and (not _buckling_ok(el) or _curved(el)):
             raise NotImplementedError(f"buckling-load sensitivities need straight {', '.join(_supported('layup_buckling_sensitivity'))} elements; "
                                       f"element {el.element_id} is {type(el).__name__}"
@@ -341,7 +372,8 @@ def layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter],
             sa = el.section_analysis
             key = (id(tw), p, bens, (sa.gbt_modes, sa.gbt_shear_modes) if gbt else None, id(taper))
             if key not in cache:
-                d = _section_derivative(tw, p, benscoter=bens, geometric=buckling, taper=taper)
+                d = _section_derivative(tw, p, benscoter=bens, geometric=buckling, taper=taper,
+                                        laminates=laminates if _split_taper_2d(el, tw, taper) else None)
                 if gbt:
                     d = dataclasses.replace(d, **_gbt_derivative(modes_cache, tw, d, sa))
                 cache[key] = d
@@ -444,13 +476,17 @@ def _is_solid(an) -> bool:
     return hasattr(an, "mesh")
 
 
-def _section_derivative(an, p: LayupParameter, benscoter: bool, geometric: bool, taper=None):
+def _section_derivative(an, p: LayupParameter, benscoter: bool, geometric: bool, taper=None, laminates=None):
     """``section_derivative`` of a thin-walled section, ``solid_section_derivative`` of a 2D one,
-    with the derivative of ``taper`` (a ``SectionTaper``) when given."""
+    with the derivative of ``taper`` (a ``SectionTaper``) when given. ``laminates`` gives a 2D
+    section the laminates of its ply tags, for a taper split by laminate (contract 3.1)."""
     section_derivative = section_import("thin_walled.layup_sensitivity", "section_derivative")
     if _is_solid(an):
         solid_section_derivative = section_import("solid.layup_sensitivity", "solid_section_derivative")
 
+        if laminates is not None:
+            return solid_section_derivative(an, p, benscoter=benscoter, geometric=geometric, taper=taper,
+                                            laminates=laminates)
         return solid_section_derivative(an, p, benscoter=benscoter, geometric=geometric, taper=taper)
     return section_derivative(an, p, benscoter=benscoter, geometric=geometric, taper=taper)
 
@@ -561,7 +597,7 @@ def write_layup_sensitivity(job_dir: str, job_results_dir: str, element_dictiona
     names = dof_names(dpn)
     laminates = None
     lam_path = os.path.join(job_dir, "laminate.txt")
-    if solid is not None and any(p.kind == "thickness" for p in params) and os.path.exists(lam_path):
+    if solid is not None and os.path.exists(lam_path):   # thickness values; tapers split by laminate
         from onedfem.pre_processing.parsing.laminate_parser import parse_laminate_file
 
         laminates = parse_laminate_file(lam_path)
