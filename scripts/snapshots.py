@@ -47,6 +47,8 @@ def _signature(obj) -> str:
         return ""
     # A default that is an object prints its address, which changes per run.
     text = re.sub(r" at 0x[0-9a-fA-F]+>", ">", text)
+    # Python 3.13 prints pathlib.Path as pathlib._local.Path; print it as 3.11 and 3.12 do.
+    text = text.replace("pathlib._local.", "pathlib.")
     # NumPy before 2.5 prints an evaluated NDArray annotation in full; print it as 2.5 does.
     text = re.sub(r"numpy\.ndarray\[tuple\[(?:typing\.)?Any, \.\.\.\], numpy\.dtype\[~_ScalarT\]\]", "NDArray", text)
     return re.sub(r"numpy\.ndarray\[tuple\[(?:typing\.)?Any, \.\.\.\], numpy\.dtype\[([\w.]+)\]\]", r"NDArray[\1]", text)
