@@ -591,6 +591,11 @@ def write_layup_sensitivity(job_dir: str, job_results_dir: str, element_dictiona
         raise NotImplementedError("layup sensitivities with wall loads on GBT elements: their generalised load "
                                   "moves with the cross-section modes and is not differentiated")
     solid = element_dictionary.get("solid_analysis_per_element")
+    modes = element_dictionary.get("winkler_curvature")
+    if solid is not None and modes is not None and any(
+            s is not None and int(m) == 2 for s, m in zip(solid, np.asarray(modes))):
+        raise NotImplementedError("layup sensitivities of 2D sections solved on the curved beam "
+                                  "([winkler] 2) are not available: use [winkler] 1")
     tapers = element_dictionary.get("section_taper_per_element")
     strength = None
     if any(r.type == "strength" for r in responses):
