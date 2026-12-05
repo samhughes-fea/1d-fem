@@ -496,6 +496,7 @@ def test_p_delta_past_buckling_is_an_unstable_state():
 # --------------------------------------------------------------------- #
 # Example (runs the buckling and static job runners end to end)
 # --------------------------------------------------------------------- #
+@pytest.mark.slow
 def test_channel_buckling_example(tmp_path):
     spec = importlib.util.spec_from_file_location(
         "channel_buckling_run",
