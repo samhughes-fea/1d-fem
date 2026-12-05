@@ -11,6 +11,6 @@ document them.
 | [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel) | Blade and section geometry (airfoils, lofts, `section_at(z)`) | Optional (`onedfem[geometry]`); read duck typed, never imported by `src/onedfem` |
 | [shell-fem](https://github.com/samhughes-fea/shell-fem) | Shell and solid models of the blade | Reference results in examples and validation only |
 
-`tests/test_repo_boundaries.py` fails if library code imports any of them. The section
+`tests/test_import_boundary.py` fails if library code imports any of them. The section
 contract between 1d-fem and its provider is `onedfem.sections.SECTION_API`; see
 [Section stiffness order](/docs/u/U10_section_stiffness_order.md) for the frames.
