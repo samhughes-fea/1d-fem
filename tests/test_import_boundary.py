@@ -1,0 +1,146 @@
+"""1d-fem's import boundaries, across the suite and inside the package.
+
+Across the suite: library code imports no other tool. implicit-geometry-kernel,
+laminate-constitutive-model, plybook, shell-fem and anisotropic-section-model may
+appear in examples, validation and tests (as optional references), never in
+``src/onedfem``; blade geometry is accepted duck typed and sections come from the
+section provider at run time (``onedfem.sections``). bem and rotor-dynamics are not
+imported either: rotor-dynamics is in a higher layer of the suite (``layer`` in the
+guidelines' repos.yml) and takes 1d-fem's modes as arrays.
+
+Inside the package, the top-level subpackages form down-only layers (drawn in
+ARCHITECTURE.md); a subpackage imports only subpackages in a lower layer:
+
+    5  workflow_orchestrator, interfaces
+    4  simulation_runner
+    3  processing
+    2  post_processing
+    1  pre_processing
+    0  paths, sections, stage_log
+
+``post_processing`` sits below ``processing``: it reads result files and needs only
+the job's input, while ``processing`` uses its station geometry (``stations``).
+
+``interfaces`` holds adapters from other repositories' data; the core never imports
+it. Every import is checked, including ones inside functions, except the ones listed
+in ``KNOWN_UPWARD``, which are to go.
+"""
+
+import ast
+import functools
+import importlib
+import warnings
+from pathlib import Path
+
+PACKAGE = "onedfem"
+SRC = Path(__file__).resolve().parents[1] / "src" / PACKAGE
+SIBLINGS = ("implicit_geometry_kernel", "laminate_constitutive_model", "plybook", "shell_fem", "anisotropic_section_model",
+            "bem", "rotor_dynamics", "composite_laminate_model", "laminate_fem", "laminate_modelling_package")
+LAYERS = {
+    "paths": 0, "sections": 0, "stage_log": 0,
+    "pre_processing": 1,
+    "post_processing": 2,
+    "processing": 3,
+    "simulation_runner": 4,
+    "workflow_orchestrator": 5, "interfaces": 5,
+}
+# (importing module, subpackage it reaches up to): upward imports that exist today. The list only shrinks.
+KNOWN_UPWARD = {
+    # The old module paths of the blade adapters, kept as aliases of onedfem.interfaces.blade
+    # until they are removed after their deprecation release.
+    ("pre_processing.mesh_library.blade_beam_job", "interfaces"),
+    ("pre_processing.section_integration.solid.from_geometry", "interfaces"),
+    ("pre_processing.section_integration.thin_walled.from_geometry", "interfaces"),
+}
+
+
+def _module_name(path: Path) -> str:
+    rel = path.relative_to(SRC).with_suffix("")
+    parts = rel.parts[:-1] if rel.name == "__init__" else rel.parts
+    return ".".join(parts)
+
+
+@functools.cache
+def _parse(path: Path) -> ast.Module:
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", SyntaxWarning)  # invalid escapes in a few strings; not this test's concern
+        return ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
+
+
+def _imports(path: Path):
+    """(imported module, line) for every import in ``path``, relative imports resolved."""
+    own = _module_name(path).split(".") if _module_name(path) else []
+    package = own if path.name == "__init__.py" else own[:-1]
+    for node in ast.walk(_parse(path)):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                yield alias.name, node.lineno
+        elif isinstance(node, ast.ImportFrom):
+            if node.level == 0:
+                if node.module:
+                    yield node.module, node.lineno
+                continue
+            base = [PACKAGE, *package[: len(package) - (node.level - 1)]]
+            if node.module:
+                yield ".".join([*base, node.module]), node.lineno
+            else:
+                for alias in node.names:
+                    yield ".".join([*base, alias.name]), node.lineno
+
+
+def _library_files():
+    return sorted(SRC.rglob("*.py"))
+
+
+def test_library_imports_no_sibling_repository():
+    offending = [f"{path.relative_to(SRC)}:{line} {name}"
+                 for path in _library_files() for name, line in _imports(path)
+                 if name.split(".")[0] in SIBLINGS]
+    assert not offending, "library code imports a sibling repository:\n" + "\n".join(offending)
+
+
+def test_every_top_level_module_has_a_layer():
+    """A new subpackage or top-level module gets a layer here, and in the diagram above."""
+    top = {p.stem if p.is_file() else p.name for p in SRC.iterdir()
+           if (p.suffix == ".py" and p.stem != "__init__") or (p.is_dir() and any(p.rglob("*.py")))}
+    assert top == set(LAYERS)
+
+
+def _upward_imports():
+    for path in _library_files():
+        importer = _module_name(path)
+        if "." not in importer and importer not in LAYERS:
+            continue  # the package root
+        own = LAYERS[importer.split(".")[0]]
+        for name, line in _imports(path):
+            parts = name.split(".")
+            if parts[0] != PACKAGE or len(parts) < 2 or parts[1] == importer.split(".")[0]:
+                continue
+            if LAYERS.get(parts[1], own + 1) >= own:
+                yield importer, parts[1], name, line
+
+
+def test_subpackages_import_down_only():
+    found = [f"{importer}:{line} imports {name}" for importer, target, name, line in _upward_imports()
+             if (importer, target) not in KNOWN_UPWARD]
+    assert found == []
+
+
+def test_known_upward_imports_still_exist():
+    """When one is removed, take it off ``KNOWN_UPWARD`` so it cannot come back."""
+    assert {(importer, target) for importer, target, _, _ in _upward_imports()} == KNOWN_UPWARD
+
+
+def test_blade_adapters_live_in_interfaces():
+    """Blade adapters sit in ``onedfem.interfaces.blade``; the old module names still import them."""
+    moved = {"onedfem.pre_processing.mesh_library.blade_beam_job": "onedfem.interfaces.blade.blade_beam_job",
+             "onedfem.pre_processing.section_integration.thin_walled.from_geometry":
+                 "onedfem.interfaces.blade.thin_walled_sections",
+             "onedfem.pre_processing.section_integration.solid.from_geometry":
+                 "onedfem.interfaces.blade.solid_sections"}
+    for old, new in moved.items():
+        assert importlib.import_module(old) is importlib.import_module(new)
+    core = [p for p in SRC.rglob("*.py") if "interfaces" not in p.relative_to(SRC).parts]
+    users = [str(p.relative_to(SRC)) for p in core if "onedfem.interfaces" in p.read_text(encoding="utf-8-sig")
+             and p.stem not in ("blade_beam_job", "from_geometry")]
+    assert not users, f"core modules import the interfaces: {users}"

@@ -351,7 +351,7 @@ def test_full_pipeline_with_real_files(...):
 
 ## 10. Running tests
 
-- **Local development:** Run `pytest` at minimum before pushing.
+- **Local development:** Run `pytest` at minimum before pushing, and `python scripts/snapshots.py` after changing a public name (section 12).
 - **Single top-level `tests/`:** From repo root, `pytest` (with root `testpaths = tests`).
 - **Multi-package (per-package `tests/`):**
   - From repo root, run one package: `pytest pkg_fatigue/tests` or `pytest pkg_utilities/tests`.
@@ -373,6 +373,49 @@ Reviewers should ensure:
 - [ ] Fixtures are used appropriately; no unnecessary global state.
 - [ ] Parametrization is used instead of loops where appropriate.
 - [ ] Slow or integration tests are clearly marked.
+
+---
+
+## 12. Public-API snapshot
+
+`tests/golden/api.json` lists every public name with its call signature and its
+public methods' signatures: for each module the [API reference](../u/index.md) lists
+(`PAGES` in `scripts/build_api_reference.py`), its `__all__`, or else the public
+classes and functions it defines. `tests/test_api_snapshot.py` compares the package
+with it. Adding a name or an optional parameter after the existing ones passes;
+removing or changing one fails until it has been deprecated for a release
+([API stability](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/api-stability.md)).
+A new public name, or a module newly listed in the API reference, goes into the
+snapshot in the pull request that adds it. After a deliberate change, run
+`python scripts/snapshots.py --update`, label the pull request `golden-change` and say
+why in `docs/CHANGELOG.md`.
+
+## 13. Typing
+
+mypy checks the whole package in the `lint` job, at the levels of the shared
+[typing standard](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/typing.md),
+set in `pyproject.toml`. A subpackage moves up in the pull request that makes it pass,
+and never moves down.
+
+| Level | mypy settings | Subpackages |
+|-------|---------------|-------------|
+| 3, strict | `disallow_untyped_defs`, `disallow_incomplete_defs`, `check_untyped_defs` | the package root, `interfaces`, `paths`, `stage_log` |
+| 2, checked bodies | `check_untyped_defs`, `warn_unused_ignores` | `post_processing`, `simulation_runner` |
+| 1, default | annotated functions only | `pre_processing`, `processing`, `sections`, `workflow_orchestrator` |
+
+Forty-nine modules, listed as the baseline in `pyproject.toml`, are not checked yet; a
+module leaves the baseline in the pull request that makes it pass at its subpackage's
+level.
+
+### Next
+
+1. `processing` to level 2: four errors, in `static/results/save_primary_container.py`
+   and `save_tertiary_container.py`.
+2. `sections` to level 2 (one error), then `pre_processing` (22, half of them in the
+   shape-function visualisers) and `workflow_orchestrator` (19, all in `run_job.py`).
+3. Empty the baseline: next the `processing` modules (mixin selves, Optional checks)
+   and the visualisers.
+4. `simulation_runner` to level 3 (three unannotated signatures).
 
 ---
 
