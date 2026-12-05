@@ -56,8 +56,9 @@ Documentation = "https://samhughes-fea.github.io/1d-fem/"
 
 [tool.ruff]
 line-length = 120
-# sandbox/ holds unmaintained scratch scripts
-extend-exclude = ["sandbox"]
+# sandbox/ holds unmaintained scratch scripts; validation/abaqus/generated/ holds the
+# Abaqus CAE scripts the validation writes (run by Abaqus's own Python, committed as inputs)
+extend-exclude = ["sandbox", "validation/abaqus/generated"]
 
 [tool.ruff.lint]
 # syntax errors and pyflakes; the public API is re-exported from __init__.py

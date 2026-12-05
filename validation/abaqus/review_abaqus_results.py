@@ -5,8 +5,16 @@ Review abaqus_results directories: file completeness and Abaqus run performance.
 Scans validation/abaqus_results/, checks expected files
 per job dir, parses .sta (completion status, total time) and .msg (error/warning counts),
 writes a CSV report, optional Markdown summary, and an errors/inconsistencies log.
+
+Abaqus's own files (.inp, .odb, .sta, .msg) are not committed: the repository keeps
+only the numbers (U_global.csv and the other CSVs) and, per job, ``provenance.json``
+with the Abaqus version, run date, status, time, message counts and the SHA-256 of the
+generated CAE script (the shared standard's recorded reference numbers). After a run,
+``--write-provenance`` writes it from the .sta and .msg; the review then reads it when
+those files are absent.
 Run from project root:
 
+  python validation/abaqus/review_abaqus_results.py --write-provenance
   python validation/abaqus/review_abaqus_results.py
   python validation/abaqus/review_abaqus_results.py --expected --output output/abaqus_results_review.csv
   python validation/abaqus/review_abaqus_results.py --no-log-errors
@@ -15,6 +23,8 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
+import json
 import re
 import sys
 from datetime import datetime
@@ -27,6 +37,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from validation.abaqus.config import (
+    ABAQUS_GENERATED_DIR,
     ABAQUS_RESULTS_DIR,
     JOBS_DIR,
 )
@@ -113,6 +124,58 @@ def _parse_msg(msg_path: Path) -> tuple[int, int]:
     errors = sum(1 for line in text.splitlines() if "ERROR" in line.upper())
     warnings = sum(1 for line in text.splitlines() if "WARNING" in line.upper())
     return (errors, warnings)
+
+
+PROVENANCE_FILE = "provenance.json"
+_MSG_HEADER = re.compile(r"Abaqus\s+(\S+)\s+Date\s+(\S+)")
+
+
+def _msg_version(msg_path: Path) -> tuple[str, str]:
+    """Abaqus version and run date from the .msg header ("Abaqus 2021   Date 27-Feb-2026"), or ("", "")."""
+    if not msg_path.is_file():
+        return ("", "")
+    match = _MSG_HEADER.search(msg_path.read_text(encoding="utf-8", errors="replace"))
+    return (match.group(1), match.group(2)) if match else ("", "")
+
+
+def provenance_from_program_files(job_dir: Path, job_name: str) -> dict[str, object]:
+    """The provenance of one job, read from its .sta and .msg and its generated CAE script."""
+    base = f"{job_name}_abaqus"
+    status, total_time_sec = _parse_sta(job_dir / f"{base}.sta")
+    msg_errors, msg_warnings = _parse_msg(job_dir / f"{base}.msg")
+    version, run_date = _msg_version(job_dir / f"{base}.msg")
+    script = ABAQUS_GENERATED_DIR / f"run_{job_name}.py"
+    return {
+        "program": "Abaqus",
+        "version": version,
+        "run_date": run_date,
+        "status": status,
+        "total_time_sec": total_time_sec,
+        "msg_errors": msg_errors,
+        "msg_warnings": msg_warnings,
+        "input_script": script.relative_to(PROJECT_ROOT).as_posix() if script.is_file() else "",
+        "input_sha256": hashlib.sha256(script.read_bytes()).hexdigest() if script.is_file() else "",
+        "command": "python validation/abaqus/run_abaqus_cae.py",
+    }
+
+
+def read_provenance(job_dir: Path) -> dict[str, object] | None:
+    """The job's committed provenance.json, or None."""
+    path = job_dir / PROVENANCE_FILE
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+
+def write_provenance(job_names: list[str] | None = None) -> int:
+    """Write provenance.json for every job whose .sta is present. Return how many were written."""
+    written = 0
+    for job_name in job_names if job_names is not None else discover_result_jobs():
+        job_dir = ABAQUS_RESULTS_DIR / job_name
+        if not (job_dir / f"{job_name}_abaqus.sta").is_file():
+            continue
+        record = provenance_from_program_files(job_dir, job_name)
+        (job_dir / PROVENANCE_FILE).write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+        written += 1
+    return written
 
 
 def _collect_errors_and_inconsistencies(
@@ -254,6 +317,14 @@ def run_review(
             status, total_time_sec = _parse_sta(job_dir / f"{base}.sta")
         if has_msg:
             msg_errors, msg_warnings = _parse_msg(job_dir / f"{base}.msg")
+        provenance = read_provenance(job_dir)
+        if provenance is not None and not has_sta:
+            status = str(provenance.get("status", "UNKNOWN"))
+            recorded_time = provenance.get("total_time_sec")
+            total_time_sec = float(recorded_time) if isinstance(recorded_time, (int, float)) else None
+        if provenance is not None and not has_msg:
+            msg_errors = int(provenance.get("msg_errors", 0))  # type: ignore[call-overload]
+            msg_warnings = int(provenance.get("msg_warnings", 0))  # type: ignore[call-overload]
 
         rows.append({
             "job_name": job_name,
@@ -379,11 +450,18 @@ def main() -> int:
         help="Include expected job list from jobs/ and report missing result dirs.",
     )
     parser.add_argument(
+        "--write-provenance",
+        action="store_true",
+        help="Write provenance.json in each job dir from its .sta and .msg before reviewing.",
+    )
+    parser.add_argument(
         "--no-log-errors",
         action="store_true",
         help="Do not write the errors/inconsistencies log file.",
     )
     args = parser.parse_args()
+    if args.write_provenance:
+        print(f"wrote provenance.json for {write_provenance()} jobs")
 
     output_csv = args.output if args.output is not None else DEFAULT_OUTPUT_CSV
     if not output_csv.is_absolute():

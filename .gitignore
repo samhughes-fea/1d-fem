@@ -32,9 +32,10 @@ abaqus*.rec
 *_abaqus.prt
 *_abaqus.sta
 
-# Local validation-generated wrappers and extracted raw reference results
-validation/abaqus/generated/run_*.py
-validation/abaqus_results/*/
+# Abaqus validation: the generated CAE scripts (run_*.py), the extracted numbers (CSVs)
+# and each job's provenance.json are committed as recorded reference numbers; Abaqus's
+# own files (*_abaqus.*, above) never are. Anything else a run leaves in a job dir:
+validation/abaqus_results/*/*.tmp
 
 # Local validation result trees and generated plot outputs
 results/validation/

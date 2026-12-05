@@ -295,10 +295,25 @@ def test_gitignore_mentions_local_abaqus_and_validation_hygiene_patterns() -> No
     text = p.read_text(encoding="utf-8")
     assert "abaqus.rpy*" in text
     assert "abaqus*.rec" in text
-    assert "*_abaqus.odb" in text
-    assert "validation/abaqus/generated/run_*.py" in text
-    assert "validation/abaqus_results/*/" in text
+    for pattern in ("*_abaqus.odb", "*_abaqus.msg", "*_abaqus.sta", "*_abaqus.inp"):
+        assert pattern in text  # Abaqus's own files are never committed
     assert "results/validation/" in text
+
+
+def test_abaqus_results_keep_numbers_and_provenance_only() -> None:
+    """Recorded reference numbers: CSVs and provenance.json per job, no Abaqus program files."""
+    import json
+    import subprocess
+
+    tracked = subprocess.run(["git", "ls-files", "validation/abaqus_results"], cwd=PROJECT_ROOT,
+                             capture_output=True, text=True, check=True).stdout.split()
+    if not tracked:
+        pytest.skip("not a git checkout")
+    assert not [f for f in tracked if f.rsplit(".", 1)[-1] in {"odb", "msg", "sta", "inp", "dat", "prt", "com"}]
+    jobs = {f.split("/")[2] for f in tracked if f.split("/")[2].startswith("job_")}
+    for job in jobs:
+        record = json.loads((PROJECT_ROOT / "validation" / "abaqus_results" / job / "provenance.json").read_text())
+        assert record["program"] == "Abaqus" and record["version"] and record["status"] == "COMPLETED"
 
 
 def test_section_forces_comparison_runs():
