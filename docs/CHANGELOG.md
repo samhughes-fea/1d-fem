@@ -8,7 +8,7 @@ All notable changes to this project are documented in this file. The format foll
 - Labels follow the shared standard's single source: the `area:` labels come from this repository's scopes in the guidelines' `repos.yml`, so `.github/labels.yml` is removed; `label-sync` also runs weekly and deletes labels made by hand; the PR check asks for exactly one type label; the gap form sets `consumer-gap` (#132).
 ### Deprecated
 
-- **The `public` frame of `section_matrix.txt` and `section_forces.txt` is now `swapped`.** It names the swapped order (beam axis z, x to the trailing edge), which was anisotropic-section-model's public frame before 0.11. Since 0.11 ASM's public frame is B (`beamdyn` here), so the old name meant two different frames. `public` is still read as `swapped`, with a `DeprecationWarning` naming the replacements, by the parsers, `to_b_forces`, `section_matrix_analyses` and the two writers, which now write `swapped`. It will be refused from 0.8.0. Results do not change (`onedfem.pre_processing.parsing.section_matrix_parser.frame_name`, U6, U10).
+- **The `public` frame of `section_matrix.txt` and `section_forces.txt` is now `swapped`.** It names the swapped order (beam axis z, x to the trailing edge), which was anisotropic-section-model's public frame before 0.11. Since 0.11 ASM's public frame is B (`beamdyn` here), so the old name meant two different frames. `public` is still read as `swapped`, with a `DeprecationWarning` naming the replacements, by the parsers, `to_b_forces`, `section_matrix_analyses` and the two writers, which now write `swapped`. It will be refused from 0.8.0. Results do not change (`onedfem.pre_processing.parsing.section_matrix_parser.frame_name`, U6, U10) (#139).
 
 ### Added
 
