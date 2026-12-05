@@ -6,6 +6,7 @@ import os
 import pytest
 
 pytest.importorskip("implicit_geometry_kernel")
+pytestmark = pytest.mark.private_data
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 

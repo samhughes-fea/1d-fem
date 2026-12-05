@@ -67,7 +67,10 @@ difference is second order in the axis slope.
 
 ``kind="thin_walled"`` writes ``laminate.txt`` and ``section_geometry.txt``
 (``thin_walled_from_cut``); ``kind="2d"`` writes ``section_mesh_2d.txt``
-(``section_mesh_from_cut``, a conforming layered mesh). Both write
+(``section_mesh_from_cut``, a conforming layered mesh), with ``laminate.txt`` (the laminates
+of its ply tags) where every cut numbers them alike, as a ``library`` makes them. A 2D
+section's taper also carries its rates per ply of the mesh (``[Section_Taper_Ply_Rate]``),
+so tapered 2D blades take layup sensitivities. Both write
 ``element_section.txt``, section ``e + 1`` for element ``e``.
 
 Loads are nodal point loads (``loads``) and line loads per length of the axis
@@ -363,6 +366,14 @@ def blade_beam_job(
             sections[e + 1] = section_mesh_from_cut(cut, laminates, library, thickness_tol=thickness_tol,
                                                     materials=shared, section_id=e + 1, **opts)
         write_section_mesh_2d(os.path.join(job_dir, "section_mesh_2d.txt"), sections)
+        # the laminates of the meshes' ply tags, where every cut numbers them alike: the ply
+        # thicknesses reported beside layup sensitivities
+        by_id: Dict[int, object] = {}
+        if all(by_id.setdefault(int(lid), lam) is lam
+               for m in sections.values() for lid, lam in (getattr(m, "laminates", None) or {}).items()) and by_id:
+            from onedfem.pre_processing.parsing.laminate_parser import format_laminate_file
+
+            write("laminate.txt", format_laminate_file(by_id))
 
     write("grid.txt", "[Grid]\n[node_id] [x] [y] [z]\n"
           + "".join(f"{i} {x!r} {y!r} {zz!r}\n" for i, (x, y, zz) in enumerate(nodes.tolist())))
@@ -389,8 +400,10 @@ def blade_beam_job(
         section_taper_from_geometry = section_import("thin_walled.taper", "section_taper_from_geometry")
 
         for e, zc in enumerate(z_cut):
+            # a 2D section's taper also carries its rates in the mesh's ply numbering (contract 3.2)
+            plies = {"ply_laminates": sections[e + 1].laminates} if kind == "2d" else {}
             tapers[e] = section_taper_from_geometry(geometry, float(zc), laminates, 1e-3 * float(L[e]), library,
-                                                    thickness_tol=thickness_tol)
+                                                    thickness_tol=thickness_tol, **plies)
         write("section_taper.txt", format_section_taper_file(tapers))
     job = BladeBeamJob(job_dir, kind, z, nodes, z_cut, twist, k_x0, sections, element_type, tapers=tapers)
     rows = []
