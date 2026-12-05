@@ -246,6 +246,7 @@ def test_line_load_on_a_bent_blade(tmp_path):
         blade_beam_job(str(tmp_path / "short"), geometry(straight), LAMS, 4, line_loads={0.0: [0] * 6, 3.0: [0] * 6})
 
 
+@pytest.mark.slow
 def test_two_d_sections(tmp_path):
     """``kind="2d"`` writes layered 2D section meshes; the stiffness is the thin-walled one's within 1.5 %."""
     from anisotropic_section_model.solid.mesh import parse_section_mesh_2d
@@ -276,6 +277,7 @@ def _sensitivities(job, tmp_path, tag):
         return {(r["parameter"], r["response"]): r for r in csv.DictReader(f)}
 
 
+@pytest.mark.slow
 def test_two_d_blade_cut_takes_ply_thickness_sensitivities(tmp_path):
     """A blade cut written to ``section_mesh_2d.txt`` (provider 0.8.0) carries its ply tags and
     node velocities, so ``layup_sensitivity.txt`` takes thicknesses of its skin, web and cap

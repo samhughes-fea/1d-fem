@@ -205,6 +205,7 @@ def _run_sensitivity(tmp_path, name, d_angle=0.0, d_thickness=0.0):
     return os.path.join(res, "secondary_results", "section_force_checks")
 
 
+@pytest.mark.slow
 def test_section_force_sensitivities_match_rebuilt_jobs(tmp_path):
     out = _run_sensitivity(tmp_path, "base")
     rows = _read(os.path.join(out, "section_force_sensitivity.csv"))
