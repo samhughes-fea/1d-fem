@@ -43,24 +43,25 @@ Two other frames appear where 1d-fem meets other tools. anisotropic-section-mode
 module holds every conversion; the summary:
 
 **The swapped order** (anisotropic-section-model's public frame before 0.11, and the
-`public` frame of `section_matrix.txt` and `section_forces.txt`): beam axis **z**, section axes **(x, y)** with x to the
+`swapped` frame of `section_matrix.txt` and `section_forces.txt`, formerly `public`, which is
+deprecated): beam axis **z**, section axes **(x, y)** with x to the
 trailing edge and y to the suction side, and BeamDyn's order `[Fx, Fy, N, Mx, My, Mz]`
 against `[gamma_x, gamma_y, eps, kappa_x, kappa_y, kappa_z]`. It is a cyclic relabelling,
-1d-fem (x, y, z) = public (z, x, y): both are right-handed, no signs change, and a 6 x 6
+1d-fem (x, y, z) = swapped (z, x, y): both are right-handed, no signs change, and a 6 x 6
 stiffness converts by reordering:
 
 ```python
 import numpy as np
 
-p = [3, 4, 0, 1, 2, 5]          # public position -> 1d-fem index (axes.FROM_ENGINE)
-K_public = K_onedfem[np.ix_(p, p)]
+p = [3, 4, 0, 1, 2, 5]          # swapped position -> 1d-fem index (axes.FROM_ENGINE)
+K_swapped = K_onedfem[np.ix_(p, p)]
 
 q = np.argsort(p)               # [2, 3, 4, 0, 1, 5], the way back (axes.TO_ENGINE)
-K_onedfem = K_public[np.ix_(q, q)]
+K_onedfem = K_swapped[np.ix_(q, q)]
 ```
 
 A 6 x 6 mass matrix is on the displacements and rotations, whose relabelling is
-`[2, 0, 1, 5, 3, 4]` (1d-fem's `[u_x, u_y, u_z, theta_x, theta_y, theta_z]` from the public
+`[2, 0, 1, 5, 3, 4]` (1d-fem's `[u_x, u_y, u_z, theta_x, theta_y, theta_z]` from the swapped
 `[u_z, u_x, u_y, theta_z, theta_x, theta_y]`).
 
 **BeamDyn's blade frame** (a BeamDyn blade file, windIO): X towards the suction side and Y
@@ -75,5 +76,5 @@ BeamDyn takes the stiffness about its reference axis: move the 1d-fem stiffness 
 (`anisotropic_section_model.axes.stiffness_about(K, reference)`) and then convert.
 
 Sections given as tables in any of the three frames can go straight into a job:
-`section_matrix.txt` names the frame of each section, 1d-fem converts `engine` and `public`
+`section_matrix.txt` names the frame of each section, 1d-fem converts `engine` and `swapped`
 tables to B and the provider builds the section (`SectionAnalysis.from_matrices`; [format](U6_thin_walled_section_input.md#section_matrixtxt-optional)).

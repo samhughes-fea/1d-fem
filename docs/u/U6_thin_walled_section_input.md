@@ -95,11 +95,13 @@ from the thin-walled and 2D ones). A job of table sections alone needs neither
 ```
 
 - `frame`: `engine` (1d-fem's beam axes, right-handed strains
-  `[eps, kappa_y, kappa_z, gamma_xy, gamma_xz, phi]`), `public` (the swapped order,
+  `[eps, kappa_y, kappa_z, gamma_xy, gamma_xz, phi]`), `swapped` (the swapped order,
   beam axis z, x to the trailing edge, y to the suction side: anisotropic-section-model's public
   frame before 0.11) or `beamdyn` (BeamDyn's blade frame, as a BeamDyn blade file has it, which
   is anisotropic-section-model's frame B from 0.11); see [SECTION_STIFFNESS_ORDER.md](U10_section_stiffness_order.md).
-  One frame per section.
+  One frame per section. `public`, the old name of `swapped`, is deprecated: it is still read
+  as `swapped` with a `DeprecationWarning`, and will be refused from 1d-fem 0.8.0, because
+  anisotropic-section-model's public frame is B from 0.11. The same holds in `section_forces.txt`.
 - Both matrices are about the beam axis through the element nodes. The mass must be a
   rigid-section mass (mass, its centre, the second moments); its rows may be left out for
   static analyses.
@@ -166,8 +168,23 @@ short step apart.
 
 Every listed element must have a section. The optional `[Section_Taper_Laminate]` block
 splits each row by laminate per unit axial wall stiffness (`C = sum_l A_l C_l`, the same for
-`Q`); layup sensitivities of tapered elements on thin-walled sections need it.
-`blade_beam_job(..., taper=True)` (the default) writes both blocks from the loft.
+`Q`); layup sensitivities of tapered elements on thin-walled sections need it, and so do
+2D sections meshed from walls with the same laminates (`[Section_Mesh_2D]`, with
+`laminate.txt`). `blade_beam_job(..., taper=True)` (the default) writes both blocks from the loft.
+
+A blade cut's taper is split by wall stack (a cap on a skin is one stack), while its 2D mesh
+tags plies by layer, so for a 2D blade section the rows also carry the coupling's rate per
+ply of the mesh (section contract 3.2), which `blade_beam_job(kind="2d")` writes:
+
+```
+[Section_Taper_Ply_Rate]
+[element_id] [laminate_id] [ply] [kind] [C_eps_y] [C_eps_z] [C_ky_y] [C_ky_z] [C_kz_y] [C_kz_z] [Q_yy] [Q_yz] [Q_zz]
+0 1 0 angle 2.1e3 ...
+0 1 0 thickness -4.5e9 ...
+```
+
+`ply` counts from 0, `kind` is `angle` (per degree) or `thickness` (per metre), and a ply
+not listed has a zero rate.
 
 An element on a section meshed in 2D can take its coupling from two 2D meshes instead:
 

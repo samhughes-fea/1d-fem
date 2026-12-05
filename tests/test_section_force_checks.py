@@ -81,7 +81,7 @@ def _run(tmp_path, name, force_rows, load=TIP, kind="thin_walled"):
 
 def test_file_round_trip_and_frames(tmp_path):
     f = np.array([1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
-    rows = [("a", 0, 0.5, "engine", f), ("a", 1, 1.5, "public", axes.to_swapped(axes.from_engine(f))),
+    rows = [("a", 0, 0.5, "engine", f), ("a", 1, 1.5, "swapped", axes.to_swapped(axes.from_engine(f))),
             ("b", 1, 1.5, "beamdyn", axes.from_engine(f))]
     p = tmp_path / "section_forces.txt"
     p.write_text(format_section_forces_file(rows), encoding="utf-8")
@@ -120,8 +120,8 @@ def test_external_forces_give_the_solved_ply_failure(tmp_path, kind):
     rows = []
     for k, (eid, g) in enumerate(sorted(solved)):
         f = _solved_gauss_forces(first, eid)[g]
-        frame = ("engine", "public", "beamdyn")[k % 3]
-        f = {"engine": f, "public": axes.to_swapped(axes.from_engine(f)), "beamdyn": axes.from_engine(f)}[frame]
+        frame = ("engine", "swapped", "beamdyn")[k % 3]
+        f = {"engine": f, "swapped": axes.to_swapped(axes.from_engine(f)), "beamdyn": axes.from_engine(f)}[frame]
         rows.append(("solved", eid, xs[(eid, g)], frame, f))
     res = _run(tmp_path, "cut", rows, kind=kind)
     checks = _read(os.path.join(res, "secondary_results", "section_force_checks", "section_force_checks.csv"))
@@ -235,3 +235,20 @@ def test_section_force_sensitivities_match_rebuilt_jobs(tmp_path):
     for e in env:   # the envelope takes the governing (heavier) case
         if e["element_id"] == "0":
             assert e["load_case"] == "heavy"
+
+
+def test_public_forces_frame_is_the_deprecated_name_of_swapped(tmp_path):
+    """``public`` rows read as ``swapped`` with a ``DeprecationWarning``; the forces agree."""
+    from onedfem.pre_processing.parsing.section_forces_parser import (format_section_forces_file,
+                                                                      parse_section_forces_file, to_b_forces)
+
+    f = np.array([1.0, -2.0, 3.0, 4.0, -5.0, 6.0])
+    p = tmp_path / "section_forces.txt"
+    p.write_text(format_section_forces_file([("a", 0, 0.5, "swapped", f)]).replace(" swapped ", " public "),
+                 encoding="utf-8")
+    with pytest.warns(DeprecationWarning, match="'public' is deprecated"):
+        rows = parse_section_forces_file(str(p))
+    assert rows[0][3] == "swapped"
+    with pytest.warns(DeprecationWarning):
+        old = to_b_forces(f, "public")
+    np.testing.assert_array_equal(old, to_b_forces(f, "swapped"))
