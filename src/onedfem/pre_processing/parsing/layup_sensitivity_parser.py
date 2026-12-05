@@ -24,9 +24,12 @@ Format::
   ``buckling`` (the load factor of buckling mode number from 1) in linear buckling jobs.
 - ``strength`` (static jobs with ``ply_strength.txt``): a KS aggregate
   ``f_max + ln(sum exp(rho (f_i - f_max))) / rho`` of the ply exposures at the Gauss points of
-  one element (its id) or of every element (``-``), for one smooth criterion (``tsai_wu``,
-  ``max_stress``) or both (``exposure``), with aggregation parameter ``rho`` (last column; it
-  overestimates the largest exposure by at most ``ln(n) / rho``).
+  one element (its id) or of every element (``-``), for one criterion (``max_stress``,
+  ``tsai_wu``, ``hashin``, ``puck``), the section provider's default pair, maximum stress and
+  Tsai-Wu (``exposure``), or all four (``exposure_all``), with aggregation parameter ``rho``
+  (last column; it overestimates the largest exposure by at most ``ln(n) / rho``). Hashin and
+  Puck switch failure modes: where the KS aggregate is dominated by a point near a switch,
+  the job logs a warning, because the derivative is one-sided there.
 
 Public API
 ----------
@@ -43,8 +46,9 @@ from onedfem.sections import section_import
 
 LAYUP_SENSITIVITY_FILE = "layup_sensitivity.txt"
 RESPONSE_TYPES = ("displacement", "compliance", "frequency", "buckling", "strength")
-#: criteria a ``strength`` response aggregates: one of the section provider's gradient criteria, or both
-STRENGTH_CRITERIA = ("exposure", "tsai_wu", "max_stress")
+#: criteria a ``strength`` response aggregates: one of the section provider's gradient criteria,
+#: its default pair (``exposure``: maximum stress and Tsai-Wu) or all of them (``exposure_all``)
+STRENGTH_CRITERIA = ("exposure", "exposure_all", "max_stress", "tsai_wu", "hashin", "puck")
 
 
 @dataclass(frozen=True)

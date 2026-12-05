@@ -35,10 +35,16 @@ StrengthAdjoint, strength_adjoint.
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
+
+_log = logging.getLogger(__name__)
+
+#: relative gap to the runner-up failure mode below which a point counts as near a switch
+NEAR_TIE = 1e-3
 
 
 def _force_operator(el, xi: float, analysis) -> np.ndarray:
@@ -74,6 +80,8 @@ class StrengthAdjoint:
     J: float
     load: np.ndarray
     points: List[_Point]
+    #: KS weight on points near a failure-mode switch (Hashin, Puck), where ``dJ`` is one-sided
+    near_tie: float = 0.0
     _dS: Dict[Tuple[int, object], np.ndarray] = field(default_factory=dict)
 
     def direct(self, param, dD: Callable[[int], Optional[np.ndarray]]) -> float:
@@ -102,8 +110,7 @@ def strength_adjoint(response, elements: Sequence, sections: Sequence, checks: D
     """
     from onedfem.sections import B_FROM_BEAM
 
-    GRADIENT_CRITERIA = _gradient_criteria()
-    criteria = tuple(GRADIENT_CRITERIA) if response.dof == "exposure" else (response.dof,)
+    criteria = _criteria(response.dof)
     rho = float(response.rho)
     picked = [i for i, el in enumerate(elements)
               if (response.node_id is None or int(el.element_id) == int(response.node_id))
@@ -122,25 +129,39 @@ def strength_adjoint(response, elements: Sequence, sections: Sequence, checks: D
             G = _force_operator(el, float(xi), an)
             F = G @ U_e
             psi = B_FROM_BEAM @ an.flexibility @ B_FROM_BEAM.T @ F    # the solver's flexibility is in beam axes
-            _, ex, grad, _ = check.gradients(F, criteria=criteria)
-            raw.append((i, check, G, F, psi, ex, grad))
-    fmax = max(float(max(ex[c].max() for c in criteria)) for *_, ex, _ in raw)
-    Z = sum(float(sum(np.exp(rho * (ex[c] - fmax)).sum() for c in criteria)) for *_, ex, _ in raw)
+            _, ex, grad, gaps = check.gradients(F, criteria=criteria)
+            raw.append((i, check, G, F, psi, ex, grad, gaps))
+    fmax = max(float(max(ex[c].max() for c in criteria)) for *_, ex, _, _ in raw)
+    Z = sum(float(sum(np.exp(rho * (ex[c] - fmax)).sum() for c in criteria)) for *_, ex, _, _ in raw)
     J = fmax + np.log(Z) / rho
     load = np.zeros(n_dof)
     points: List[_Point] = []
-    for i, check, G, F, psi, ex, grad in raw:
+    tie = 0.0         # KS weight on points near a mode switch of a criterion with modes
+    for i, check, G, F, psi, ex, grad, gaps in raw:
+        for c, gap in gaps.items():
+            if c in criteria:
+                w = np.exp(rho * (ex[c] - fmax)) / Z
+                tie += float(w[np.asarray(gap) < NEAR_TIE].sum())
         wg = sum((np.exp(rho * (ex[c] - fmax)) / Z)[:, None] * grad[c] for c in criteria)
         v = np.einsum("mji,mj->i", check.influence, wg)
         load[elements[i].assemble_global_dof_indices()] += G.T @ v
         points.append(_Point(i, check, F, psi, wg))
-    return StrengthAdjoint(float(J), load, points)
+    if tie > 0.1:
+        _log.warning("strength response %s: %.0f %% of its KS weight is on points within %g of a failure-mode "
+                     "switch (%s); its derivative is one-sided there", response.label, 100.0 * tie, NEAR_TIE,
+                     ", ".join(c for c in criteria if c in ("hashin", "puck")))
+    return StrengthAdjoint(float(J), load, points, near_tie=tie)
 
 
-def _gradient_criteria():
+def _criteria(name: str) -> Tuple[str, ...]:
+    """The section provider's criteria a ``strength`` response named ``name`` aggregates."""
     from onedfem.sections import section_import
 
-    return section_import("ply_failure", "DEFAULT_GRADIENT_CRITERIA")
+    if name == "exposure":
+        return tuple(section_import("ply_failure", "DEFAULT_GRADIENT_CRITERIA"))
+    if name == "exposure_all":
+        return tuple(section_import("ply_failure", "GRADIENT_CRITERIA"))
+    return (name,)
 
 
 def _check_element(el) -> None:
