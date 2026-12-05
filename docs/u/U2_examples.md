@@ -23,7 +23,6 @@ example `python examples/thin_walled/box_spar/run.py`.
 :caption: Blades
 
 /examples/iea15mw/README
-/examples/blade_beam/README
 /examples/blade_section_2d/README
 /examples/gbt_2d_box_study/README
 ```
