@@ -1,6 +1,6 @@
 # 1d-fem
 
-[![tests](https://github.com/samhughes-fea/1d-fem/actions/workflows/pytest.yml/badge.svg?branch=main)](https://github.com/samhughes-fea/1d-fem/actions/workflows/pytest.yml)
+[![tests](https://github.com/samhughes-fea/1d-fem/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/samhughes-fea/1d-fem/actions/workflows/tests.yml)
 [![CodeQL](https://github.com/samhughes-fea/1d-fem/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/samhughes-fea/1d-fem/actions/workflows/codeql.yml)
 [![docs](https://github.com/samhughes-fea/1d-fem/actions/workflows/docs.yml/badge.svg?branch=main)](https://samhughes-fea.github.io/1d-fem/)
 [![docs audit](https://github.com/samhughes-fea/1d-fem/actions/workflows/doc-audit.yml/badge.svg?branch=main)](https://github.com/samhughes-fea/1d-fem/actions/workflows/doc-audit.yml)
@@ -142,13 +142,9 @@ pip install -e ".[test]"
 python -m pytest tests -q -n auto
 ```
 
-CI ([.github/workflows/pytest.yml](.github/workflows/pytest.yml)) runs on Python 3.11 and
-3.12 with `FEM_FORMULATION_CACHE_STRICT_SHAPE=1`, so a missing Gauss `shape_functions` cache
-fails fast. Set it locally to match:
-
-```bash
-export FEM_FORMULATION_CACHE_STRICT_SHAPE=1
-```
+CI ([.github/workflows/tests.yml](.github/workflows/tests.yml), the shared test workflow)
+runs on Python 3.11 and 3.12. `tests/conftest.py` sets `FEM_FORMULATION_CACHE_STRICT_SHAPE=1`
+for every test run, local or CI, so a missing Gauss `shape_functions` cache fails fast.
 
 Smoke jobs with warping are under [`jobs/`](jobs/README_JOBS.md)
 (`job_smoke_nl_eb_warp`, `job_smoke_nl_ts_warp`).

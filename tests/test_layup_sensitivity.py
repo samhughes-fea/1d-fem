@@ -427,6 +427,7 @@ def test_2d_section_job_sensitivities_match_central_differences(kind, element):
 @pytest.mark.parametrize("kind, element", [("static", "LinearTimoshenkoBeamElement3D"),
                                            ("eigen", "LinearBenscoterBeamElement3D"),
                                            ("buckling", "LinearTimoshenkoBeamElement3D")])
+@pytest.mark.slow
 def test_2d_section_from_walls_job_sensitivities_match_central_differences(kind, element):
     """Jobs on the box meshed in 2D from its walls ([Section_Mesh_2D]): ply angles and ply
     thicknesses, each re-solved job meshing its own perturbed layup.

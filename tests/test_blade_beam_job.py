@@ -75,6 +75,7 @@ def test_b_axes():
     np.testing.assert_allclose(m_job, np.cross(b_to_job(r), b_to_job(f)), atol=1e-12)
 
 
+@pytest.mark.slow
 def test_straight_loft_matches_a_hand_written_job(tmp_path):
     """A prismatic, untwisted loft gives the job one would write by hand from its section."""
     from onedfem.pre_processing.parsing.laminate_parser import parse_laminate_file
@@ -228,6 +229,7 @@ def test_tapered_twisted_wing_against_the_shell(tmp_path):
     assert 1.0 < flap[1] / ref["flap"][1] < 1.045
 
 
+@pytest.mark.slow
 def test_line_load_on_a_bent_blade(tmp_path):
     """A flapwise line load: a blade bent by a micrometre (rotated elements, line loads spread
     along them) gives the straight blade's tip deflection."""
@@ -350,6 +352,7 @@ def test_rejects_types_without_frames(tmp_path):
         blade_beam_job(str(tmp_path / "x"), geo, LAMS, 2, loads={0.3: [0, 0, 1.0, 0, 0, 0]})
 
 
+@pytest.mark.slow
 def test_corotational_prebent_blade(tmp_path):
     """A prebent, swept and twisted blade with corotational Timoshenko elements through the
     nonlinear runner: at a small load it is the linear blade; under a large flap load the
