@@ -18,7 +18,6 @@ in ``scripts/build_api_reference.py``.
 from __future__ import annotations
 
 import importlib
-import logging
 import os
 import posixpath
 import re
@@ -213,10 +212,6 @@ def _write_if_changed(path: str, text: str) -> None:
 
 
 _write_api_pages()
-
-# Some onedfem modules call logging.basicConfig at import; keep the build log to warnings.
-logging.getLogger().handlers.clear()
-logging.getLogger().setLevel(logging.WARNING)
 
 
 def linkcode_resolve(domain, info):
