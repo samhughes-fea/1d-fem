@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 pytest.importorskip("implicit_geometry_kernel")
+pytestmark = pytest.mark.private_data
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 RUN = os.path.join(ROOT, "validation", "iea15mw_sections", "run.py")

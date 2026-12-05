@@ -1,0 +1,12 @@
+{
+ "program": "Abaqus",
+ "version": "2021",
+ "run_date": "27-Feb-2026",
+ "status": "COMPLETED",
+ "total_time_sec": 1.0,
+ "msg_errors": 2,
+ "msg_warnings": 4,
+ "input_script": "validation/abaqus/generated/run_job_0000_n32.py",
+ "input_sha256": "cd39905a6160919e06ff7ca7fff9fd6504bee7abc75be0f408b8ca1512d56c25",
+ "command": "python validation/abaqus/run_abaqus_cae.py"
+}
