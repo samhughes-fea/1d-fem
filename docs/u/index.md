@@ -19,7 +19,7 @@ right is in the [V manual](../v/index.md).
 | [U5](U5_beam_warping_input.md) | Job input: beam elements, Vlasov warping, and `section.txt` |
 | [U6](U6_thin_walled_section_input.md) | Job input: thin-walled anisotropic sections |
 | [U7](U7_follower_load_input.md) | Job input: follower loads (`follower_load.txt`) |
-| [U8](U8_deprecated_element_types.md) | Deprecated and removed element type strings |
+| [U8](U8_deprecated_element_types.md) | Deprecated and removed names: the "Currently deprecated" table, moved paths, removed element types |
 
 ## Axes and order
 
