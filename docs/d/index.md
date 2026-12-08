@@ -8,7 +8,7 @@ D links to those standards rather than restating them.
 
 | Key | Document |
 |---|---|
-| [D1](D1_architecture.md) | FEM pipeline diagrams |
+| [D1](D1_architecture.md) | Architecture: data flow, packages and their layers, the pipeline diagrams |
 | [D2](D2_api_standards.md) | API standards — 1D FEM (beams / frames) |
 | [D3](D3_formulation_docstrings.md) | Formulation and tensor docstrings (checklist) |
 | [D4](D4_testing.md) | Testing standards |
