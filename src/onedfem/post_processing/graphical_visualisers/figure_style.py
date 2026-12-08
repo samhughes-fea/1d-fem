@@ -78,6 +78,9 @@ def colour(name: str, i: int = 0) -> str:
 
 def use() -> None:
     """Set the rcParams of the style (Agg backend, 200 dpi, quiet axes)."""
+    from onedfem._extras import require_plot
+
+    require_plot()
     import matplotlib
 
     matplotlib.use("Agg")

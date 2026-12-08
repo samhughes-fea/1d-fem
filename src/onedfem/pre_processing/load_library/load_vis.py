@@ -1,5 +1,8 @@
 import sys
 import os
+from onedfem._extras import require_plot
+
+require_plot()
 import matplotlib.pyplot as plt
 from labellines import labelLines
 import pandas as pd
