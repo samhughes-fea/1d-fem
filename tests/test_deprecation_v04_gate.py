@@ -36,7 +36,7 @@ def _python_grep_legacy_modal_imports() -> list[str]:
 
 def test_changelog_documents_v04_shim_removal_window() -> None:
     """Gate checklist: CHANGELOG tracks shim deprecation / removal (see API_STANDARDS.md)."""
-    cl = (PROJECT_ROOT / "docs" / "CHANGELOG.md").read_text(encoding="utf-8")
+    cl = (PROJECT_ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     assert "## [Unreleased]" in cl
     assert re.search(
         r"v0\.4|Removed|processing\.modal",
