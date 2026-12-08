@@ -25,4 +25,4 @@ the pull request where the changelog records one.
 | FD-016 | Rotary added inertia of the strip-heave plate (`rotary_inertia`) | – | – | – | Unreleased |
 | FD-017 | Weight and buoyancy prestress for eigen jobs (`[Hydrostatic]`) | – | – | – | Unreleased |
 
-Earlier features, in 0.1.0 and 0.2.0, are in the [changelog](../CHANGELOG.md).
+Earlier features, in 0.1.0 and 0.2.0, are in the [changelog](../../CHANGELOG.md).

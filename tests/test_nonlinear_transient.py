@@ -205,6 +205,7 @@ def _static_tip(ex, tmp_path, n_el, follower):
     return U.reshape(n_el + 1, -1)[-1, :6]
 
 
+@pytest.mark.slow
 def test_step_load_rings_down_to_the_elastica(tmp_path):
     ex = _example()
     over = dict(n_el=10, dt=4e-3, end=0.4, zeta=0.35)

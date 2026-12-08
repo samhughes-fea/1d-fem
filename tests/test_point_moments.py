@@ -149,6 +149,7 @@ LOADS = {"Fx": [1e3, 0, 0, 0, 0, 0], "Fy": [0, 10, 0, 0, 0, 0], "Fz": [0, 0, 10,
          "Mx": [0, 0, 0, 10, 0, 0], "My": [0, 0, 0, 0, 10, 0], "Mz": [0, 0, 0, 0, 0, 10]}
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("etype", LINEAR)
 def test_end_loads_every_direction(tmp_path, etype):
     L, n = 2.0, 16

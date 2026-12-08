@@ -101,6 +101,7 @@ def _bend_job(job_dir, spec, Rc, curved, winkler=0):
                 + " ".join(repr(float(v)) for v in (*pts[-1], *spec.tip_load)) + "\n")
 
 
+@pytest.mark.slow
 def test_a_curved_gbt_box_is_its_chain_of_straight_elements(tmp_path):
     """Quarter-circle GBT box cantilever under an out-of-plane tip force and torque.
 
