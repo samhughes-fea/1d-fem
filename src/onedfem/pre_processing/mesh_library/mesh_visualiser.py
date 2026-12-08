@@ -1,6 +1,9 @@
 # pre_processing\mesh_library\mesh_visualiser.py
 
 import numpy as np
+from onedfem._extras import require_plot
+
+require_plot()
 import matplotlib.pyplot as plt
 import os
 import logging

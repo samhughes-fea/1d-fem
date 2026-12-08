@@ -9,5 +9,6 @@ tabulate>=0.10.0
 psutil>=7.2.2
 pandas>=3.1.1
 pathvalidate>=3.3.1
+# the plot extra: the suite and the examples draw figures
 matplotlib>=3.11.2
 pytest-xdist>=3.8.0

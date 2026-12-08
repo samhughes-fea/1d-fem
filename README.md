@@ -37,7 +37,11 @@ on PyPI yet; install it from GitHub:
 ```bash
 pip install "onedfem @ git+https://github.com/samhughes-fea/1d-fem"            # with its section provider
 pip install "onedfem[geometry] @ git+https://github.com/samhughes-fea/1d-fem"  # and blade geometry
+pip install "onedfem[plot] @ git+https://github.com/samhughes-fea/1d-fem"      # and figures (matplotlib)
 ```
+
+The solvers need no plotting library. The visualisers need matplotlib, which comes with the
+`plot` extra; without it they stop with a message naming the extra.
 
 or, to run the examples, validation and tests, from a clone:
 
@@ -107,7 +111,7 @@ the beam, Gauss-point values and their shape-function projections on sections.
 | anisotropic-section-model | every section's properties (isotropic, asymmetric and anisotropic sections; thin-walled, 2D, GBT and 6 x 6 tables), stress recovery, ply failure, layup derivatives | the **section provider**, a core dependency, loaded at run time through `onedfem.sections` |
 | 1d-fem | beam solver for all analysis types, section job input and stress output | imports none of the others |
 
-`tests/test_repo_boundaries.py` fails if library code imports any of them. The split with
+`tests/test_import_boundary.py` fails if library code imports any of them. The split with
 anisotropic-section-model is one section at a station there, everything along the span here
 (its [docs/d/D10_package_boundary.md](https://github.com/samhughes-fea/anisotropic-section-model/blob/main/docs/d/D10_package_boundary.md)).
 Sections are a plug-in: `onedfem.sections` defines what 1d-fem needs from a section provider
