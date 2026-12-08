@@ -70,7 +70,7 @@ import numpy as np
 DEFAULT_SECTION_PROVIDER = "anisotropic_section_model"
 
 #: the section-provider contract this 1d-fem needs: (major, minor)
-SECTION_API = (3, 2)
+SECTION_API = (3, 3)
 
 #: 1d-fem's element sign on the right-handed strains (``kappa_y = -theta_y'``)
 ELEMENT_SIGN = np.diag([1.0, -1.0, 1.0, 1.0, 1.0, 1.0])
@@ -432,6 +432,38 @@ def element_pretwist(sa, rate: float):
     return out if frame == B_FRAME else from_provider(out)
 
 
+#: sections solved on a curved, twisted beam, by (mesh, rates in B, taper, section id)
+_solved: dict = {}
+
+
+def element_solved_section(solid, rate: float, k_y: float, k_z: float, taper=None, section_id=None):
+    """A 2D section solved again on the element's curved, twisted beam, in the element frame.
+
+    ``solid`` is the provider's ``SolidSectionAnalysis`` of the straight section, ``rate`` the
+    pretwist rate about 1d-fem's beam axis ``x`` and ``(k_y, k_z)`` the curvatures in element
+    axes (``section_curvature.with_curvature``'s). The provider solves the section with
+    ``initial_curvature`` in B (contract 3.3): the element axes are the engine's with
+    ``kappa_y`` re-signed, and the engine is a reflection of B, so
+    ``(k_X, k_Y, k_Z) = (-k_z, k_y, -rate)``. Unlike the modifiers it replaces
+    (``with_pretwist`` and the Winkler correction) the warping is solved for the rates, and
+    shear, torsion and mass are corrected too. ``taper`` (the element's ``SectionTaper``) is
+    applied again. Sections are shared between elements with the same mesh and rates.
+    """
+    rates = (-float(k_z), float(k_y), -float(rate))
+    key = (id(solid.mesh), rates, id(taper), section_id)
+    hit = _solved.get(key)
+    if hit is not None and hit[0] is solid.mesh:
+        return hit[1]
+    SolidSectionAnalysis = section_import("solid.section_analysis", "SolidSectionAnalysis")
+    SectionAnalysis = section_import("section_analysis", "SectionAnalysis")
+    sa = SectionAnalysis.from_solid(SolidSectionAnalysis(solid.mesh, initial_curvature=rates), section_id)
+    if taper is not None:
+        sa = sa.with_taper(taper)
+    out = to_element_section(sa)
+    _solved[key] = (solid.mesh, out)
+    return out
+
+
 __all__ = [
     "B_FRAME",
     "B_FROM_BEAM",
@@ -445,6 +477,7 @@ __all__ = [
     "check_api_version",
     "check_section_provider",
     "element_pretwist",
+    "element_solved_section",
     "from_provider",
     "section_import",
     "section_module",
