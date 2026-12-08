@@ -4,6 +4,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+- Documentation: `ARCHITECTURE.md` at the root draws the data flow, the packages in their layers and the import rules, as the guidelines' architecture standard asks; D1 includes it above the pipeline diagrams. U8 is now the deprecation page: a "Currently deprecated" table (the `public` frame name, `ComputeTotalStrainEnergyPerElement`), the moved blade-adapter paths and the removed element types (#148).
 - Tests: the public-API snapshot prints `pathlib.Path` the same way on Python 3.13 as on 3.11 and 3.12, so `test_api_snapshot.py` passes there too (#154).
 - Tests: `tests/test_import_boundary.py` (was `test_repo_boundaries.py`) also checks the layers inside the package: `paths`, `sections`, `stage_log` < `pre_processing` < `post_processing` < `processing` < `simulation_runner` < `workflow_orchestrator`, `interfaces`, imports pointing down only. The three blade-adapter aliases in `pre_processing` are the only upward imports; they are listed and may only go. plybook, bem and rotor-dynamics join the tools library code may not import (#149).
 - Tests: a public-API snapshot. `tests/golden/api.json` holds every public name and signature of the modules the API reference lists, `tests/test_api_snapshot.py` fails when one is removed or changed without a deprecation, and `python scripts/snapshots.py --update` rewrites it after a deliberate change (#149).
