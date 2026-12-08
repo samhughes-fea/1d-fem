@@ -79,4 +79,4 @@ These are this repository's own rules, numbered on from the shared ones above.
 - Run the checks in [CONTRIBUTING.md](CONTRIBUTING.md) before pushing.
 - Tests follow [TESTING_STANDARDS](docs/d/D4_testing.md) on top
   of the shared [testing](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/testing.md) standard.
-- The changelog is [docs/CHANGELOG.md](docs/CHANGELOG.md).
+- The changelog is [CHANGELOG.md](CHANGELOG.md).

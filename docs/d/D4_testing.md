@@ -388,7 +388,7 @@ removing or changing one fails until it has been deprecated for a release
 A new public name, or a module newly listed in the API reference, goes into the
 snapshot in the pull request that adds it. After a deliberate change, run
 `python scripts/snapshots.py --update`, label the pull request `golden-change` and say
-why in `docs/CHANGELOG.md`.
+why in `CHANGELOG.md`.
 
 ## 13. Typing
 
