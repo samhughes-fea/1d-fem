@@ -1,8 +1,37 @@
-# U8 · Deprecated and removed element type strings
+# U8 · Deprecated and removed names
+
+Names that still work with a `DeprecationWarning`, and names that are gone, with what
+to use instead. The shared rule is
+[API stability](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/api-stability.md):
+a public name warns for at least one release, naming its replacement and the release
+that removes it, before it goes; a removal is listed under **Removed** in the
+changelog.
+
+## Currently deprecated
+
+| Name | Use instead | Removed in |
+|---|---|---|
+| The frame name `public` in `section_matrix.txt` and `section_forces.txt` (read as `swapped`) | `swapped`, the same order; or `beamdyn` for the blade frame B | 0.8.0, which refuses it (#139) |
+| `ComputeTotalStrainEnergyPerElement` (`processing.static.results.compute_secondary.total_strain_energy`) | `ComputeIntegratedElementalResults` in `compute_tertiary/integrated_elemental_results.py` | not set yet |
+
+A row stays until the release in "Removed in" removes the name.
+
+## Moved, still importable
+
+These module paths moved to `onedfem.interfaces.blade`. The old paths hand back the
+new modules and do not warn; import from the new paths.
+
+| Old path | New path |
+|---|---|
+| `onedfem.pre_processing.mesh_library.blade_beam_job` | `onedfem.interfaces.blade.blade_beam_job` |
+| `onedfem.pre_processing.section_integration.thin_walled.from_geometry` | `onedfem.interfaces.blade.thin_walled_sections` |
+| `onedfem.pre_processing.section_integration.solid.from_geometry` | `onedfem.interfaces.blade.solid_sections` |
+
+## Removed element type strings
 
 Authoritative list of **public** `element_dictionary["types"]` / `element.txt` class names by lifecycle bucket. See [`JOB_INPUT_BEAM_WARPING.md`](U5_beam_warping_input.md) for the preferred baseline + `[warping]` workflow.
 
-## Bucket A — Removed thin linear `LinearWarping*` aliases
+### Bucket A — Removed thin linear `LinearWarping*` aliases
 
 These were thin subclasses of the baseline beam element; behaviour is unchanged using the baseline type with `[warping] = 1` (or `element_dictionary["warping"]`).
 
@@ -15,7 +44,7 @@ These were thin subclasses of the baseline beam element; behaviour is unchanged 
 
 `ElementFactory` raises `ValueError` with a migration message if a removed string appears.
 
-## Bucket B — Removed: nonlinear warping Euler–Bernoulli alias
+### Bucket B — Removed: nonlinear warping Euler–Bernoulli alias
 
 TL EB with Vlasov warping is implemented in a single class: `NonlinearEulerBernoulliBeamElement3D` (14 local DOFs when `[warping]` enables the mesh).
 
@@ -23,7 +52,7 @@ TL EB with Vlasov warping is implemented in a single class: `NonlinearEulerBerno
 |---------------------|-------------|
 | `NonlinearWarpingEulerBernoulliBeamElement3D` | `NonlinearEulerBernoulliBeamElement3D` + `[warping]` |
 
-## Bucket C — Removed: nonlinear warping Timoshenko alias
+### Bucket C — Removed: nonlinear warping Timoshenko alias
 
 TL Timoshenko with Vlasov warping is implemented in a single class: `NonlinearTimoshenkoBeamElement3D` (14 local DOFs when `[warping]` enables the mesh). The legacy dedicated stub module was deleted; there is no separate `NonlinearWarping*` factory entry.
 
@@ -33,6 +62,6 @@ TL Timoshenko with Vlasov warping is implemented in a single class: `NonlinearTi
 
 The directory `src/onedfem/pre_processing/element_library/nonlinear/timoshenko_with_warp/` is obsolete (reserved empty); shared warping policy lives in `beam_warping.py` and the unified nonlinear Timoshenko module.
 
-## Legacy inference in `beam_warping.py`
+### Legacy inference in `beam_warping.py`
 
 If `element_dictionary["warping"]` is absent, `mesh_uses_warping_dof` / `element_warping_stiffness_on` still treat any element *type* string containing `"Warping"` as enabling warping (legacy jobs). Prefer explicit `[warping]` so behaviour does not depend on substring checks. Removed public aliases above are rejected by the factory with a migration error.
