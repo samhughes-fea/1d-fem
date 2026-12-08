@@ -37,7 +37,11 @@ on PyPI yet; install it from GitHub:
 ```bash
 pip install "onedfem @ git+https://github.com/samhughes-fea/1d-fem"            # with its section provider
 pip install "onedfem[geometry] @ git+https://github.com/samhughes-fea/1d-fem"  # and blade geometry
+pip install "onedfem[plot] @ git+https://github.com/samhughes-fea/1d-fem"      # and figures (matplotlib)
 ```
+
+The solvers need no plotting library. The visualisers need matplotlib, which comes with the
+`plot` extra; without it they stop with a message naming the extra.
 
 or, to run the examples, validation and tests, from a clone:
 
@@ -48,7 +52,8 @@ pip install -e ".[test]"
 
 The repository keeps the code in `src/onedfem` and, outside the package, the examples, the
 validation and verification cases with their reference data (`validation/`,
-`verification/`), the tracked result trees (`results/`) and the job directories (`jobs/`).
+`verification/`) and the job directories (`jobs/`). Jobs write their output under `results/`,
+which git ignores: run outputs are not committed.
 
 ## Running a job
 
@@ -133,7 +138,7 @@ manuals, after the shared documentation standard:
 - [D, development](docs/d/index.md): architecture, standards, releases, the roadmap, the
   bug and feature logs. To build the site locally see [D6](docs/d/D6_docs_site.md).
 
-Changes are in [docs/CHANGELOG.md](docs/CHANGELOG.md).
+Changes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Testing
 

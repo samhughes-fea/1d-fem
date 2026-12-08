@@ -15,7 +15,6 @@ dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
     "pandas>=2.0",
-    "matplotlib>=3.7",
     "tabulate>=0.9",
     "psutil>=5.9",
     "pathvalidate>=3.2",
@@ -34,9 +33,12 @@ classifiers = [
 # kept so that `pip install "onedfem[sections]"` still works: the section provider is now a
 # core dependency
 sections = []
+# figures: the visualisers in post_processing.graphical_visualisers and the other *vis* modules
+plot = ["matplotlib>=3.7"]
 # blade geometry from implicit-geometry-kernel
 geometry = ["implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@v0.9.8"]
-test = ["pytest>=7.0", "pytest-xdist>=3.5"]
+# the suite also checks the visualisers, so it needs the plot extra
+test = ["pytest>=7.0", "pytest-xdist>=3.5", "matplotlib>=3.7"]
 # the documentation site: Sphinx, its extensions and the docstring-coverage report
 docs = [
     "sphinx>=9.0",
