@@ -102,6 +102,7 @@ def write_added_mass_gauss(objs: Sequence[AddedMassObject], out_dir: str) -> str
                 handle.write(f"heave_local_axis = {model.heave_local_axis}\n")
             else:
                 handle.write("heave = plate normal from chord_direction (B section components)\n")
+            handle.write(f"rotary_inertia = {str(model.rotary_inertia).lower()}\n")
             handle.write(
                 "note = labelled potential-flow model; not a measured frequency in water\n"
             )
@@ -109,7 +110,7 @@ def write_added_mass_gauss(objs: Sequence[AddedMassObject], out_dir: str) -> str
     with open(path, "w", encoding="utf-8") as handle:
         handle.write(
             "element_id,xi,weight,jacobian,mass_per_length,e_x,e_y,e_z,"
-            "chord,midchord_X,midchord_Y,r_x,r_y,r_z\n"
+            "chord,midchord_X,midchord_Y,r_x,r_y,r_z,inertia_per_length\n"
         )
         for obj in objs:
             for g in obj.gauss_data:
@@ -126,6 +127,7 @@ def write_added_mass_gauss(objs: Sequence[AddedMassObject], out_dir: str) -> str
                             obj.model.chord,
                             *obj.model.midchord,
                             *g.offset,
+                            g.inertia_per_length,
                         )
                     )
                     + "\n"
