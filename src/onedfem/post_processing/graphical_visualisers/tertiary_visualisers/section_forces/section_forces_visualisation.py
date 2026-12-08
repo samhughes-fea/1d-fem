@@ -36,6 +36,9 @@ import warnings
 from pathlib import Path
 from typing import Final, Optional
 
+from onedfem._extras import require_plot
+
+require_plot()
 import matplotlib.pyplot as plt
 import numpy as np
 

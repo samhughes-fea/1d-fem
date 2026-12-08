@@ -16,7 +16,7 @@ ARCHITECTURE.md); a subpackage imports only subpackages in a lower layer:
     3  processing
     2  post_processing
     1  pre_processing
-    0  paths, sections, stage_log
+    0  paths, sections, stage_log, _extras
 
 ``post_processing`` sits below ``processing``: it reads result files and needs only
 the job's input, while ``processing`` uses its station geometry (``stations``).
@@ -37,7 +37,7 @@ SRC = Path(__file__).resolve().parents[1] / "src" / PACKAGE
 SIBLINGS = ("implicit_geometry_kernel", "laminate_constitutive_model", "plybook", "shell_fem", "anisotropic_section_model",
             "bem", "rotor_dynamics", "composite_laminate_model", "laminate_fem", "laminate_modelling_package")
 LAYERS = {
-    "paths": 0, "sections": 0, "stage_log": 0,
+    "paths": 0, "sections": 0, "stage_log": 0, "_extras": 0,
     "pre_processing": 1,
     "post_processing": 2,
     "processing": 3,
