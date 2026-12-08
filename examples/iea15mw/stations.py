@@ -109,19 +109,22 @@ def geometry(index: int, length: float = 1.0):
 
 
 def ply_materials():
-    """1d-fem ``PlyMaterial`` per IEA material (transversely isotropic, ``nu23 = 0.3``)."""
-    from anisotropic_section_model.thin_walled import PlyMaterial
+    """laminate-constitutive-model ``MaterialCard`` per IEA material (transversely isotropic,
+    ``nu23 = 0.3``)."""
+    from anisotropic_section_model.thin_walled.laminate import card_from_constants
 
     out = {}
     for name, p in DATA["materials"].items():
-        out[name] = PlyMaterial(E1=p["E1"], E2=p["E2"], G12=p["G12"], nu12=p["nu12"], G13=p["G12"],
-                                G23=p["E2"] / (2.0 * (1.0 + NU23)), rho=p["rho"])
+        out[name] = card_from_constants(E1=p["E1"], E2=p["E2"], G12=p["G12"], nu12=p["nu12"], G13=p["G12"],
+                                        G23=p["E2"] / (2.0 * (1.0 + NU23)), rho=p["rho"], name=name)
     return out
 
 
 def laminates(index: int) -> Dict[str, object]:
     """1d-fem ``WallLaminate`` per wall kind."""
-    from anisotropic_section_model.thin_walled import Ply, WallLaminate
+    from laminate_constitutive_model import Ply
+
+    from anisotropic_section_model.thin_walled import WallLaminate
 
     mats = ply_materials()
-    return {k: WallLaminate([Ply(mats[m], 0.0, t) for m, t in v]) for k, v in station_model(index).laminae.items()}
+    return {k: WallLaminate([Ply(mats[m], t, 0.0) for m, t in v]) for k, v in station_model(index).laminae.items()}

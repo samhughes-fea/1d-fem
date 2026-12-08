@@ -34,7 +34,9 @@ def section_analysis(sec: ShellSection, n_sub: int = 2):
         Wall,
         WallLaminate,
     )
-    from anisotropic_section_model.thin_walled.laminate import Ply, PlyMaterial
+    from laminate_constitutive_model import Ply
+
+    from anisotropic_section_model.thin_walled.laminate import card_from_constants
 
     mats = {}
     lams = {}
@@ -43,8 +45,8 @@ def section_analysis(sec: ShellSection, n_sub: int = 2):
         for p in lam.plies:
             m = p.material
             if m.name not in mats:
-                mats[m.name] = PlyMaterial(m.E1, m.E2, m.G12, m.nu12, m.G13, m.G23, m.rho)
-            plies.append(Ply(mats[m.name], p.angle_deg, p.thickness))
+                mats[m.name] = card_from_constants(m.E1, m.E2, m.G12, m.nu12, m.G13, m.G23, m.rho, name=m.name)
+            plies.append(Ply(mats[m.name], p.thickness, p.angle_deg))
         lams[lid] = WallLaminate(plies)
     walls = [Wall(wid, a, b, lid) for wid, a, b, lid in sec.walls]
     return ThinWalledSectionAnalysis(ThinWalledSection(dict(sec.points), walls), lams, n_sub=n_sub)

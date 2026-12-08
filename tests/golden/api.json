@@ -1891,6 +1891,10 @@
   "kind": "function",
   "signature": "(laminates: 'Dict[int, WallLaminate]') -> 'str'"
  },
+ "onedfem.pre_processing.parsing.laminate_parser.material_key": {
+  "kind": "function",
+  "signature": "(material)"
+ },
  "onedfem.pre_processing.parsing.laminate_parser.parse_laminate_file": {
   "kind": "function",
   "signature": "(filepath: 'str') -> 'Dict[int, WallLaminate]'"
@@ -1901,15 +1905,15 @@
  },
  "onedfem.pre_processing.parsing.laminate_parser.parse_laminates": {
   "kind": "function",
-  "signature": "(sub: 'str', rows: 'Sequence[str]', materials: 'Dict[int, PlyMaterial]', offsets: 'Dict[int, float] | None' = None) -> 'Dict[int, WallLaminate]'"
+  "signature": "(sub: 'str', rows: 'Sequence[str]', materials: 'Dict[int, MaterialCard]', offsets: 'Dict[int, float] | None' = None) -> 'Dict[int, WallLaminate]'"
  },
  "onedfem.pre_processing.parsing.laminate_parser.parse_ply_material_file": {
   "kind": "function",
-  "signature": "(filepath: 'str') -> 'Dict[int, PlyMaterial]'"
+  "signature": "(filepath: 'str') -> 'Dict[int, MaterialCard]'"
  },
  "onedfem.pre_processing.parsing.laminate_parser.parse_ply_materials": {
   "kind": "function",
-  "signature": "(sub: 'str', rows: 'Sequence[str]') -> 'Dict[int, PlyMaterial]'"
+  "signature": "(sub: 'str', rows: 'Sequence[str]') -> 'Dict[int, MaterialCard]'"
  },
  "onedfem.pre_processing.parsing.laminate_parser.preprocess_lines": {
   "kind": "function",

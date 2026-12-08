@@ -215,7 +215,7 @@ def _span_nodes(geometry, n_elements: Optional[int], z_nodes: Optional[Sequence[
 
 
 def _laminate_key(lam):
-    return (tuple((p.material, float(p.angle_deg), float(p.thickness)) for p in lam.plies), float(lam.shear_correction),
+    return (tuple((p.material, float(p.angle), float(p.thickness)) for p in lam.lcm_plies), float(lam.shear_correction),
             float(getattr(lam, "offset", 0.0)))
 
 

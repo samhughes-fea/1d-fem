@@ -85,7 +85,7 @@ PROVIDER_MODULES: Dict[str, Tuple[str, ...]] = {
                     "ply_stress_from_wall"),
     "section_strength": ("SectionStrength",),
     "gbt_alignment": ("align_gbt_pair", "gbt_signature", "mass_transform"),
-    "thin_walled.laminate": ("DEFAULT_SHEAR_CORRECTION", "Ply", "PlyMaterial", "WallLaminate"),
+    "thin_walled.laminate": ("DEFAULT_SHEAR_CORRECTION", "WallLaminate", "card_from_constants", "make_ply"),
     "thin_walled.thin_walled_geometry": ("MidlineGeometry", "MidlineWall"),
     "thin_walled.section_analysis": ("ThinWalledSectionAnalysis", "T_RATE"),
     "thin_walled.cross_section_modes": ("CrossSectionModes",),

@@ -18,7 +18,9 @@ File layout (comments start with ``#``)::
 
 Plies are numbered 1..n within each laminate, bottom ply first. ``[Laminate_Offset]``
 gives the height of a laminate's mid-plane above its wall's reference line (along the
-wall normal); laminates not listed have none. See
+wall normal); laminates not listed have none. Materials become laminate-constitutive-model
+``MaterialCard`` objects and plies its ``Ply(material, thickness, angle)`` (through the section provider's
+``card_from_constants`` and ``make_ply``). See
 docs/u/U6_thin_walled_section_input.md.
 """
 
@@ -97,8 +99,17 @@ def to_int(tok: str, what: str, line: str) -> int:
         raise TypeError(f"Bad {what} in line {line!r}: {exc}") from exc
 
 
-def parse_ply_materials(sub: str, rows: Sequence[str]) -> Dict[int, PlyMaterial]:
-    PlyMaterial = section_import("thin_walled.laminate", "PlyMaterial")
+def material_key(material):
+    """What makes two ply materials the same in ``laminate.txt``: a laminate-constitutive-model
+    card's elastic constants and density (its name and strengths are not in the file)."""
+    elastic = getattr(material, "elastic", None)
+    return material if elastic is None else (elastic, float(getattr(material, "density", 0.0) or 0.0))
+
+
+def parse_ply_materials(sub: str, rows: Sequence[str]) -> Dict[int, MaterialCard]:
+    """``{material_id: MaterialCard}`` of a ``[Ply_Material]`` block (laminate-constitutive-model
+    cards from the 2D ply constants, through the section provider's ``card_from_constants``)."""
+    card_from_constants = section_import("thin_walled.laminate", "card_from_constants")
     if tokens_match(sub, PLY_MATERIAL_SUBHEADER_RHO):
         ncol = 8
     elif tokens_match(sub, PLY_MATERIAL_SUBHEADER):
@@ -108,7 +119,7 @@ def parse_ply_materials(sub: str, rows: Sequence[str]) -> Dict[int, PlyMaterial]
             "[Ply_Material] sub-header must be (case-insensitive): "
             f"{' '.join(PLY_MATERIAL_SUBHEADER)} [optional [rho]]"
         )
-    mats: Dict[int, PlyMaterial] = {}
+    mats: Dict[int, MaterialCard] = {}
     for ln in rows:
         parts = ln.split()
         if len(parts) != ncol:
@@ -118,7 +129,7 @@ def parse_ply_materials(sub: str, rows: Sequence[str]) -> Dict[int, PlyMaterial]
             raise ValueError(f"Duplicate material_id: {mid}")
         E1, E2, G12, nu12, G13, G23 = (to_float(t, "material value", ln) for t in parts[1:7])
         rho = to_float(parts[7], "rho", ln) if ncol == 8 else 0.0
-        mats[mid] = PlyMaterial(E1=E1, E2=E2, G12=G12, nu12=nu12, G13=G13, G23=G23, rho=rho)
+        mats[mid] = card_from_constants(E1=E1, E2=E2, G12=G12, nu12=nu12, G13=G13, G23=G23, rho=rho)
     if not mats:
         raise ValueError("[Ply_Material] block has no rows")
     return mats
@@ -142,14 +153,14 @@ def parse_laminate_offsets(sub: str, rows: Sequence[str]) -> Dict[int, float]:
     return out
 
 
-def parse_laminates(sub: str, rows: Sequence[str], materials: Dict[int, PlyMaterial],
+def parse_laminates(sub: str, rows: Sequence[str], materials: Dict[int, MaterialCard],
                     offsets: Dict[int, float] | None = None) -> Dict[int, WallLaminate]:
-    Ply, WallLaminate = section_import("thin_walled.laminate", "Ply", "WallLaminate")
+    make_ply, WallLaminate = section_import("thin_walled.laminate", "make_ply", "WallLaminate")
     if not tokens_match(sub, LAMINATE_SUBHEADER):
         raise ValueError(
             f"[Laminate] sub-header must be (case-insensitive): {' '.join(LAMINATE_SUBHEADER)}"
         )
-    by_lam: Dict[int, Dict[int, Ply]] = {}
+    by_lam: Dict[int, Dict[int, object]] = {}
     for ln in rows:
         parts = ln.split()
         if len(parts) != 5:
@@ -164,7 +175,7 @@ def parse_laminates(sub: str, rows: Sequence[str], materials: Dict[int, PlyMater
         plies = by_lam.setdefault(lid, {})
         if k in plies:
             raise ValueError(f"Laminate {lid} has duplicate ply {k}")
-        plies[k] = Ply(materials[mid], angle, t)
+        plies[k] = make_ply(materials[mid], t, angle)
     if not by_lam:
         raise ValueError("[Laminate] block has no rows")
     out: Dict[int, WallLaminate] = {}
@@ -192,35 +203,44 @@ def parse_laminate_file(filepath: str) -> Dict[int, WallLaminate]:
     return parse_laminates(*blocks[LAMINATE_HEADER], materials, offsets)
 
 
-def parse_ply_material_file(filepath: str) -> Dict[int, PlyMaterial]:
-    """Read only the ``[Ply_Material]`` block of ``laminate.txt``: ``{material_id: PlyMaterial}``."""
+def parse_ply_material_file(filepath: str) -> Dict[int, MaterialCard]:
+    """Read only the ``[Ply_Material]`` block of ``laminate.txt``: ``{material_id: MaterialCard}``."""
     blocks = split_blocks(preprocess_lines(filepath), [PLY_MATERIAL_HEADER, LAMINATE_HEADER, LAMINATE_OFFSET_HEADER])
     if PLY_MATERIAL_HEADER not in blocks:
         raise ValueError(f"Missing {PLY_MATERIAL_HEADER} block in {filepath}")
     return parse_ply_materials(*blocks[PLY_MATERIAL_HEADER])
 
 
+def _ply_constants(card) -> tuple:
+    e = card.elastic
+    return (e.E1, e.E2, e.G12, e.v12, e.G13, e.G23, float(card.density or 0.0))
+
+
 def format_laminate_file(laminates: Dict[int, WallLaminate]) -> str:
     """Text of a ``laminate.txt`` for ``{laminate_id: WallLaminate}``.
 
-    Ply materials are numbered from 1 in order of first use (equal materials share an
-    id). The file has no shear correction column, so every laminate must use the
+    Ply materials are numbered from 1 in order of first use (materials with the same
+    constants and density share an id); the file keeps a card's 2D ply constants
+    (``E1 E2 G12 nu12 G13 G23``) and density. The file has no shear correction column, so every laminate must use the
     default 5/6. Laminates with an ``offset`` are listed in a ``[Laminate_Offset]``
     block.
     """
     DEFAULT_SHEAR_CORRECTION = section_import("thin_walled.laminate", "DEFAULT_SHEAR_CORRECTION")
 
-    mat_id: Dict[PlyMaterial, int] = {}
+    mat_id: Dict[object, int] = {}
+    mat_of: Dict[object, MaterialCard] = {}
     rows = []
     for lid, lam in laminates.items():
         if abs(lam.shear_correction - DEFAULT_SHEAR_CORRECTION) > 1e-12:
             raise ValueError(f"laminate {lid}: laminate.txt has no shear correction column (needs 5/6)")
-        for k, ply in enumerate(lam.plies, start=1):
-            mid = mat_id.setdefault(ply.material, len(mat_id) + 1)
-            rows.append(f"{lid} {k} {mid} {float(ply.angle_deg)!r} {float(ply.thickness)!r}\n")
+        for k, ply in enumerate(lam.lcm_plies, start=1):
+            key = material_key(ply.material)
+            mid = mat_id.setdefault(key, len(mat_id) + 1)
+            mat_of.setdefault(key, ply.material)
+            rows.append(f"{lid} {k} {mid} {float(ply.angle)!r} {float(ply.thickness)!r}\n")
     mats = "".join(
-        f"{mid} " + " ".join(repr(float(v)) for v in (m.E1, m.E2, m.G12, m.nu12, m.G13, m.G23, m.rho)) + "\n"
-        for m, mid in mat_id.items())
+        f"{mid} " + " ".join(repr(float(v)) for v in _ply_constants(mat_of[key])) + "\n"
+        for key, mid in mat_id.items())
     offsets = "".join(f"{lid} {float(lam.offset)!r}\n" for lid, lam in laminates.items()
                       if float(getattr(lam, "offset", 0.0)) != 0.0)
     tail = ("\n[Laminate_Offset]\n" + " ".join(LAMINATE_OFFSET_SUBHEADER) + "\n" + offsets) if offsets else ""

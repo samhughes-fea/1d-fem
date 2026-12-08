@@ -539,8 +539,8 @@ def _parameter_value(sections, p: LayupParameter, laminates=None) -> float:
                     solid_use = True
                     break
         elif p.laminate_id in an.laminates:
-            ply = an.laminates[p.laminate_id].plies[p.ply]
-            return float(ply.angle_deg if p.kind == "angle" else ply.thickness)
+            ply = an.laminates[p.laminate_id].lcm_plies[p.ply]
+            return float(ply.angle if p.kind == "angle" else ply.thickness)
     if solid_use:
         if laminates is None or p.laminate_id not in laminates:
             raise ValueError(f"{p.label}: the ply thickness of a 2D section needs its laminate (laminate.txt)")

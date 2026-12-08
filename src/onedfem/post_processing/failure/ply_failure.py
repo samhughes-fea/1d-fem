@@ -42,14 +42,16 @@ SUMMARY_COLUMNS = ("element_id", "criterion", "exposure", "margin", "mode", "gau
 
 
 def _ply_material_keys(job_dir: str, strengths: Mapping[int, PlyStrength]) -> Dict[object, tuple]:
-    """``{PlyMaterial: (material_id, PlyStrength)}`` from ``laminate.txt`` for the thin-walled sections."""
+    """``{material key: (material_id, strength)}`` from ``laminate.txt`` for the thin-walled
+    sections, keyed by ``laminate_parser.material_key`` of each ply material card."""
     path = os.path.join(job_dir, "laminate.txt")
     if not os.path.exists(path):
         return {}
-    from onedfem.pre_processing.parsing.laminate_parser import parse_ply_material_file
+    from onedfem.pre_processing.parsing.laminate_parser import material_key, parse_ply_material_file
 
     out: Dict[object, tuple] = {}
-    for mid, mat in parse_ply_material_file(path).items():
+    for mid, card in parse_ply_material_file(path).items():
+        mat = material_key(card)
         if mid not in strengths:
             continue
         if mat in out and out[mat][1] != strengths[mid]:
@@ -67,6 +69,7 @@ def _gauss_xi(element_object) -> List[float]:
 def _thin_walled_points(element, U_e, xi, analysis, keys, points_per_wall):
     ply_stress_from_wall = section_import("ply_failure", "ply_stress_from_wall")
     from onedfem.post_processing.thin_walled.element_recovery import element_wall_stress
+    from onedfem.pre_processing.parsing.laminate_parser import material_key
 
     for w in analysis.section.walls:
         lam = analysis.laminates[w.laminate_id]
@@ -74,11 +77,11 @@ def _thin_walled_points(element, U_e, xi, analysis, keys, points_per_wall):
         for s in np.linspace(0.0, L, points_per_wall):
             p = element_wall_stress(element, U_e, xi, analysis, w.wall_id, float(s), points_per_ply=2)
             for q in p.plies:
-                ply = lam.plies[q.ply]
-                key = keys.get(ply.material)
+                ply = lam.lcm_plies[q.ply]
+                key = keys.get(material_key(ply.material))
                 if key is None:
                     continue
-                stress = ply_stress_from_wall(*q.stress_ply, q.tau_xn, q.tau_sn, q.sigma_nn, ply.angle_deg)
+                stress = ply_stress_from_wall(*q.stress_ply, q.tau_xn, q.tau_sn, q.sigma_nn, ply.angle)
                 yield (w.wall_id, float(s), "", q.ply, q.n, *p.position), key, stress
 
 
