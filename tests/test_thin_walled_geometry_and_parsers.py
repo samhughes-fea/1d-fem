@@ -106,7 +106,7 @@ def write(tmp_path, name, text):
 def test_parse_laminate_file(tmp_path):
     lams = parse_laminate_file(write(tmp_path, "laminate.txt", LAMINATE_TXT))
     assert sorted(lams) == [1, 2]
-    assert [p.angle_deg for p in lams[1].plies] == [0.0, 90.0]
+    assert [p.angle for p in lams[1].plies] == [0.0, 90.0]
     assert lams[1].thickness == pytest.approx(1e-3)
     assert lams[1].mass_per_area == pytest.approx(1.6)
     iso = WallLaminate.isotropic(70e9, 0.3, 2e-3)

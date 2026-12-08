@@ -26,7 +26,7 @@ Three optional job files describe anisotropic thin-walled sections from their wa
 - `angle_deg` is measured from the beam axis \(x\) toward the wall direction \(s\).
 - Each laminate gets transverse shear factor 5/6.
 
-Parser: `onedfem.pre_processing.parsing.laminate_parser.parse_laminate_file` returns `{laminate_id: WallLaminate}`.
+Parser: `onedfem.pre_processing.parsing.laminate_parser.parse_laminate_file` returns `{laminate_id: WallLaminate}`. Each material becomes a laminate-constitutive-model `MaterialCard` (the section provider's `card_from_constants`: `E3 = E2`, `nu13 = nu12`, `nu23 = E2 / (2 G23) - 1`, which the thin-walled wall law does not use) and each ply an LCM `Ply(material, thickness, angle)`. Plies with the same constants and density share a material id when `format_laminate_file` writes the file back.
 
 ## `section_geometry.txt`
 
