@@ -24,6 +24,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
+- Shared standard re-pinned: AGENTS rules 14 (log a bug when you find it) and 15 (open an issue first) with the `conventional / bug-log` and `conventional / issue` checks; this repository's own rules now number from 16 (#145).
 - **matplotlib is optional: the `plot` extra.** A core install (`pip install onedfem`) no longer brings matplotlib, and every module that does not plot imports without it. The visualisers need `pip install "onedfem[plot]"`; without it they stop with a `ModuleNotFoundError` naming the extra (`onedfem._extras.require_plot`). The `test` extra and `requirements/ci.txt` keep matplotlib. Results do not change. `tests/test_plot_extra.py` hides matplotlib, imports every module, and checks that only visualisers need it (#147).
 - **Licence metadata.** `pyproject.toml` names the licence in the PEP 639 form, `license = "MIT"` with `license-files = ["LICENSE"]`, as the guidelines' documentation standard asks; the `License ::` classifier is gone and the build needs `setuptools>=77`. The licence itself is unchanged (MIT). (#128)
 - **README badges.** The README carries the standard badge set: tests, CodeQL, docs, docs audit, release, Python, licence and Ruff. The Python and licence badges read `pyproject.toml` and `LICENSE`, so they cannot drift.
