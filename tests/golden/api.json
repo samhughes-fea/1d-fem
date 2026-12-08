@@ -397,15 +397,16 @@
   "members": {
    "formula": "",
    "heave_and_offset_local": "(self) -> 'Tuple[np.ndarray, np.ndarray]'",
+   "inertia_per_length": "",
    "mass_per_length": "",
    "source": ""
   },
-  "signature": "(rho_fluid: 'float', chord: 'float', heave_local_axis: 'str' = 'z', model: 'str' = 'strip_heave', midchord: 'Tuple[float, float]' = (0.0, 0.0), chord_direction: 'Optional[Tuple[float, float]]' = None) -> None"
+  "signature": "(rho_fluid: 'float', chord: 'float', heave_local_axis: 'str' = 'z', model: 'str' = 'strip_heave', midchord: 'Tuple[float, float]' = (0.0, 0.0), chord_direction: 'Optional[Tuple[float, float]]' = None, rotary_inertia: 'bool' = False) -> None"
  },
  "onedfem.pre_processing.element_library.added_mass.AddedMassGaussPointData": {
   "kind": "class",
   "members": {},
-  "signature": "(xi: 'float', weight: 'float', jacobian: 'float', direction: 'npt.NDArray[np.float64]', Phi_heave: 'npt.NDArray[np.float64]', mass_per_length: 'float', offset: 'npt.NDArray[np.float64]' = <factory>) -> None"
+  "signature": "(xi: 'float', weight: 'float', jacobian: 'float', direction: 'npt.NDArray[np.float64]', Phi_heave: 'npt.NDArray[np.float64]', mass_per_length: 'float', offset: 'npt.NDArray[np.float64]' = <factory>, Phi_pitch: 'Optional[npt.NDArray[np.float64]]' = None, inertia_per_length: 'float' = 0.0) -> None"
  },
  "onedfem.pre_processing.element_library.added_mass.AddedMassObject": {
   "kind": "class",
@@ -417,6 +418,14 @@
   "signature": ""
  },
  "onedfem.pre_processing.element_library.added_mass.STRIP_HEAVE_SOURCE": {
+  "kind": "str",
+  "signature": ""
+ },
+ "onedfem.pre_processing.element_library.added_mass.STRIP_PITCH_FORMULA": {
+  "kind": "str",
+  "signature": ""
+ },
+ "onedfem.pre_processing.element_library.added_mass.STRIP_PITCH_SOURCE": {
   "kind": "str",
   "signature": ""
  },
@@ -433,6 +442,10 @@
   "signature": "(element, p0: 'npt.ArrayLike', p1: 'npt.ArrayLike', model: 'AddedMass', R0: 'Optional[np.ndarray]' = None, R1: 'Optional[np.ndarray]' = None, n_dof: 'Optional[int]' = None, n_gauss: 'int' = 4) -> 'AddedMassObject'"
  },
  "onedfem.pre_processing.element_library.added_mass.strip_heave_added_mass_per_length": {
+  "kind": "function",
+  "signature": "(rho_fluid: 'float', chord: 'float') -> 'float'"
+ },
+ "onedfem.pre_processing.element_library.added_mass.strip_pitch_added_inertia_per_length": {
   "kind": "function",
   "signature": "(rho_fluid: 'float', chord: 'float') -> 'float'"
  },
@@ -499,6 +512,32 @@
  "onedfem.pre_processing.element_library.framed_element.setup_frame": {
   "kind": "function",
   "signature": "(element, element_dictionary, grid_dictionary, idx: 'int', ctor_kwargs: 'Dict[str, Any]') -> 'None'"
+ },
+ "onedfem.pre_processing.element_library.hydrostatic.Hydrostatic": {
+  "kind": "class",
+  "members": {
+   "buoyancy_per_length": "",
+   "centre_local": "(self) -> 'npt.NDArray[np.float64]'"
+  },
+  "signature": "(gravity: 'Tuple[float, float, float]', weight: 'bool' = True, rho_fluid: 'float' = 0.0, area: 'float' = 0.0, centre: 'Tuple[float, float]' = (0.0, 0.0)) -> None"
+ },
+ "onedfem.pre_processing.element_library.hydrostatic.HydrostaticGaussPointData": {
+  "kind": "class",
+  "members": {},
+  "signature": "(xi: 'float', weight: 'float', jacobian: 'float', offsets: 'npt.NDArray[np.float64]', forces: 'npt.NDArray[np.float64]', Phi: 'npt.NDArray[np.float64]', Theta: 'npt.NDArray[np.float64]') -> None"
+ },
+ "onedfem.pre_processing.element_library.hydrostatic.HydrostaticObject": {
+  "kind": "class",
+  "members": {},
+  "signature": "(element_id: 'int', model: 'Hydrostatic', f_s: 'npt.NDArray[np.float64]', K_load: 'npt.NDArray[np.float64]', gauss_data: 'List[HydrostaticGaussPointData]' = <factory>) -> None"
+ },
+ "onedfem.pre_processing.element_library.hydrostatic.element_hydrostatic": {
+  "kind": "function",
+  "signature": "(element, p0: 'npt.ArrayLike', p1: 'npt.ArrayLike', model: 'Hydrostatic', R0: 'Optional[np.ndarray]' = None, R1: 'Optional[np.ndarray]' = None, n_dof: 'Optional[int]' = None, n_gauss: 'int' = 4) -> 'HydrostaticObject'"
+ },
+ "onedfem.pre_processing.element_library.hydrostatic.hydrostatic_per_element": {
+  "kind": "function",
+  "signature": "(simulation_settings: 'Dict[str, Any]', n_elements: 'int') -> 'Optional[List[Hydrostatic]]'"
  },
  "onedfem.pre_processing.element_library.isotropic_section.isotropic_mass": {
   "kind": "function",
@@ -2106,6 +2145,23 @@
   "kind": "function",
   "signature": "(elements: List, element_stiffness_matrices: Optional[List] = None, element_mass_matrices: Optional[List] = None, total_dof: Optional[int] = None, job_results_dir: Optional[str] = None) -> Tuple[scipy.sparse._csr.csr_matrix, scipy.sparse._csr.csr_matrix, List[numpy.ndarray]]"
  },
+ "onedfem.processing.eigen.hydrostatic.HydrostaticState": {
+  "kind": "class",
+  "members": {},
+  "signature": "(f_s: 'npt.NDArray[np.float64]', K_load: 'sp.csr_matrix', U_s: 'npt.NDArray[np.float64]', K_h: 'sp.csr_matrix', element_objects: 'List[HydrostaticObject]' = <factory>) -> None"
+ },
+ "onedfem.processing.eigen.hydrostatic.assemble_hydrostatic": {
+  "kind": "function",
+  "signature": "(elements: 'Sequence', coordinates: 'npt.ArrayLike', connectivity: 'Sequence', models: 'Sequence[Hydrostatic]', total_dof: 'int')"
+ },
+ "onedfem.processing.eigen.hydrostatic.hydrostatic_prestress": {
+  "kind": "function",
+  "signature": "(elements: 'Sequence', coordinates, connectivity, K: 'sp.spmatrix', bc_dofs, simulation_settings: 'Dict[str, Any]') -> 'Optional[HydrostaticState]'"
+ },
+ "onedfem.processing.eigen.hydrostatic.write_hydrostatic": {
+  "kind": "function",
+  "signature": "(objs: 'Sequence[HydrostaticObject]', f_s, U_s, out_dir: 'str') -> 'str'"
+ },
  "onedfem.processing.eigen.metrics.global_uz_unit_pattern": {
   "kind": "function",
   "signature": "(total_dof: 'int', dof_per_node: 'int') -> 'np.ndarray'"
@@ -2125,11 +2181,11 @@
  },
  "onedfem.processing.eigen.rotating_frame.campbell": {
   "kind": "function",
-  "signature": "(elements, coordinates, connectivity, K, M, bc_dofs, rotation: 'Rotation', omegas: 'Sequence[float]', num_modes: 'int', gyroscopic: 'bool' = True, prestress: 'bool' = True) -> 'npt.NDArray[np.float64]'"
+  "signature": "(elements, coordinates, connectivity, K, M, bc_dofs, rotation: 'Rotation', omegas: 'Sequence[float]', num_modes: 'int', gyroscopic: 'bool' = True, prestress: 'bool' = True, static_load=None) -> 'npt.NDArray[np.float64]'"
  },
  "onedfem.processing.eigen.rotating_frame.rotating_frame_vibration": {
   "kind": "function",
-  "signature": "(elements: 'Sequence', coordinates, connectivity, K: 'sp.spmatrix', M: 'sp.spmatrix', bc_dofs, rotation: 'Rotation', num_modes: 'int', gyroscopic: 'bool' = True, prestress: 'bool' = True) -> 'RotatingFrameResult'"
+  "signature": "(elements: 'Sequence', coordinates, connectivity, K: 'sp.spmatrix', M: 'sp.spmatrix', bc_dofs, rotation: 'Rotation', num_modes: 'int', gyroscopic: 'bool' = True, prestress: 'bool' = True, static_load=None) -> 'RotatingFrameResult'"
  },
  "onedfem.processing.harmonic.frequency_grid_hz": {
   "kind": "function",
