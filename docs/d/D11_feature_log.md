@@ -16,7 +16,7 @@ the pull request where the changelog records one.
 | FD-007 | Ply checks under section forces from other tools, with a load-case envelope (`section_forces.txt`) | [R20](../r/R20_ply_failure.md) | – | – | 0.4.0 |
 | FD-008 | Section-provider contract version (`SECTION_API`) | [R14](../r/R14_section_analysis.md) | – | – | 0.4.0 |
 | FD-009 | Ply-thickness and layup sensitivities of 2D and tapered 2D sections | [R21](../r/R21_layup_sensitivity.md) | – | #90 | 0.5.0 |
-| FD-010 | Geometrically nonlinear transient dynamics (HHT-alpha with Newton) | – | `examples/nonlinear_dynamics/` | #104 | 0.6.0 |
+| FD-010 | Geometrically nonlinear transient dynamics (HHT-alpha with Newton) | – | `examples/dynamics/10_nonlinear_dynamics/` | #104 | 0.6.0 |
 | FD-011 | Loads and results in the blade frame B (`interfaces.blade.b_to_job`, `job_to_b`) | – | – | #107 | 0.6.0 |
 | FD-012 | Layup sensitivities of the section-force checks | [R21](../r/R21_layup_sensitivity.md) | – | – | 0.6.0 |
 | FD-013 | Strength responses (KS aggregate of ply exposures) in `layup_sensitivity.txt`, with adjoint derivatives | [R21](../r/R21_layup_sensitivity.md) | – | – | 0.6.0 |

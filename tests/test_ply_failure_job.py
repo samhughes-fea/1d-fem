@@ -15,7 +15,7 @@ REPO = os.path.abspath(os.path.join(HERE, ".."))
 if REPO not in sys.path:
     sys.path.insert(0, REPO)
 
-from examples.thin_walled import common  # noqa: E402
+from examples._shared import thin_walled_jobs as common  # noqa: E402
 from onedfem.pre_processing.parsing.ply_strength_parser import format_ply_strength_file, parse_ply_strength_file  # noqa: E402
 from anisotropic_section_model.ply_failure import CRITERIA, exposures, material_strength  # noqa: E402
 

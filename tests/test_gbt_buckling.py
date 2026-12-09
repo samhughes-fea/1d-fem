@@ -15,7 +15,7 @@ from scipy.sparse import csr_matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(HERE, "..", "examples", "thin_walled", "gbt_buckling"))
+sys.path.insert(0, os.path.join(HERE, "..", "examples", "buckling", "06_gbt_buckling"))
 
 from test_gbt_cross_section_modes import E, G, NU, _ed, box, iso  # noqa: E402
 
@@ -104,8 +104,8 @@ def _first_local_mode(sa, m, half_wave=0.3):
 
 
 def _thin_walled(spec):
-    sys.path.insert(0, os.path.join(HERE, "..", "examples", "thin_walled"))
-    import common
+    sys.path.insert(0, os.path.join(HERE, "..", "examples", "_shared"))
+    import thin_walled_jobs as common
 
     return common.build_analysis(spec)
 

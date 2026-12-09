@@ -45,6 +45,14 @@ The formulation of each element, section model and design feature, with its proo
 benchmark ladder and every validation and verification case.
 :::
 
+:::{grid-item-card} Worked examples
+:link: examples/index
+:link-type: doc
+
+Eleven examples in five groups, from a composite box spar to a blade section, each with
+the repositories it uses and its check against a reference.
+:::
+
 :::{grid-item-card} D · Development
 :link: d/index
 :link-type: doc
@@ -65,4 +73,11 @@ U · Use <u/index>
 R · Reference <r/index>
 V · Validation <v/index>
 D · Development <d/index>
+```
+
+```{toctree}
+:hidden:
+:caption: Worked examples
+
+Worked examples <examples/index>
 ```

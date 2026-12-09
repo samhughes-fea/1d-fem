@@ -20,12 +20,12 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-for p in (REPO, HERE, os.path.join(REPO, "examples", "iea15mw")):
+for p in (REPO, HERE, os.path.join(REPO, "examples", "_shared")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
 import prism  # noqa: E402
-import stations as S  # noqa: E402
+import iea15mw_stations as S  # noqa: E402
 
 LENGTH_CHORDS, N_ALONG, STATIONS = 2.0, 40, (13, 27)
 

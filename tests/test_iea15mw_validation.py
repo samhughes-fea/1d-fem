@@ -23,9 +23,9 @@ def _load(path, name):
 @pytest.fixture(scope="module")
 def iea():
     """The validation module; skipped without the private blade data checkout."""
-    blades = _load(os.path.join(ROOT, "examples", "iea15mw", "private_data.py"), "private_data_locator")
+    blades = _load(os.path.join(ROOT, "examples", "_shared", "private_data.py"), "private_data_locator")
     try:
-        blades.private_data_file("iea15/derived/sections/precomp/precomp_sections.json")
+        blades.catalogue_input("iea15", "precomp_sections")
     except blades.PrivateDataUnavailable as exc:
         pytest.skip(str(exc))
     return _load(RUN, "iea15mw_sections_run")

@@ -7,11 +7,12 @@ Build from the repository root::
 
 The site is four manuals after the shared documentation standard: U use (``docs/u``),
 R reference theory (``docs/r``), V validation (``docs/v``) and D development
-(``docs/d``). The source directory is the repository root, so the example READMEs and
-the case READMEs under ``validation/`` and ``verification/`` are used where they are,
-next to their scripts and figures, and read the same on GitHub; the U and V manuals list
-them. Only the files matched by ``include_patterns`` are read. The API reference is
-generated at build time into ``docs/u/api/`` (not committed) from the module selection
+(``docs/d``), and the worked examples (``docs/examples``). The source directory is the
+repository root, so the example READMEs and the case READMEs under ``validation/`` and
+``verification/`` are used where they are, next to their scripts and figures, and read
+the same on GitHub; the worked-examples part and the V manual list them. Only the files
+matched by ``include_patterns`` are read. The API reference is generated at build time
+into ``docs/u/api/`` (not committed) from the module selection
 in ``scripts/build_api_reference.py``.
 """
 
@@ -60,15 +61,18 @@ include_patterns = [
     "docs/r/**",
     "docs/v/**",
     "docs/d/**",
+    "docs/examples/**",
     "docs/decisions/*.md",
     "CHANGELOG.md",
     "README.md",
     "SCOPE.md",
     "CONTRIBUTING.md",
+    "examples/README.md",
     "examples/**/README.md",
     "validation/README.md",
     "validation/README_VALIDATION_ABAQUS.md",
     "validation/*/README*.md",
+    "validation/gbt_2d_box/study/README.md",
     "validation/iea15mw_sections/report.md",
     "validation/abaqus/shell_validation/*.md",
     "verification/README_ROARK_VERIFICATION.md",

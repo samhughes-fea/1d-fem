@@ -1,0 +1,75 @@
+# Worked examples
+
+Each worked example is a script under [examples/](/examples/README.md) that writes its
+jobs, runs them, compares the results with a reference and draws its figures. Its page,
+listed below, is the example's own README: it opens with the **Repositories used** table
+(which other repositories it needs, in what role and at which version), then the model,
+the results against the reference and the figures. What each example checks, and against
+what, is collected in [V19](../v/V19_worked_examples.md).
+
+| Group | # | Example | Reference | Repositories besides 1d-fem |
+|---|---|---|---|---|
+| Thin-walled composite beams | 01 | [Composite box spar](/examples/thin_walled/01_box_spar/README.md) | Saint-Venant beam; Bredt-Batho | ASM, LCM |
+| | 02 | [Three-cell blade section](/examples/thin_walled/02_three_cell_blade/README.md) | Saint-Venant beam; multi-cell Bredt-Batho | ASM, LCM |
+| | 03 | [Ply failure margins](/examples/thin_walled/03_ply_failure/README.md) | thin-walled against 2D sections | ASM, LCM |
+| | 04 | [Layup sensitivities](/examples/thin_walled/04_layup_sensitivity/README.md) | central differences | ASM, LCM |
+| Buckling | 05 | [Channel buckling and P-delta](/examples/buckling/05_channel_buckling/README.md) | Timoshenko and Gere; secant formula | ASM, LCM |
+| | 06 | [GBT buckling of a lipped channel](/examples/buckling/06_gbt_buckling/README.md) | finite strip | ASM, LCM |
+| Large rotation | 07 | [Large twist with restrained warping](/examples/large_rotation/07_large_twist/README.md) | nonlinear Vlasov | ASM, LCM |
+| | 08 | [Follower loads](/examples/large_rotation/08_follower_loads/README.md) | elastica | none |
+| Dynamics | 09 | [Rotating beams](/examples/dynamics/09_rotating_beam/README.md) | Hodges and Rutkowski; exact whirl | none |
+| | 10 | [Nonlinear transient dynamics](/examples/dynamics/10_nonlinear_dynamics/README.md) | rigid pendulum; elastica | none |
+| Blades | 11 | [2D section stresses of a blade section](/examples/blade/11_blade_section_2d/README.md) | CalculiX `C3D20` prism | ASM, LCM, IGK, the blade database |
+
+ASM is anisotropic-section-model, LCM laminate-constitutive-model and IGK
+implicit-geometry-kernel. The shared code the examples use is described in
+[examples/_shared](/examples/_shared/README.md).
+
+```{toctree}
+:hidden:
+:caption: Thin-walled composite beams
+
+/examples/thin_walled/01_box_spar/README
+/examples/thin_walled/02_three_cell_blade/README
+/examples/thin_walled/03_ply_failure/README
+/examples/thin_walled/04_layup_sensitivity/README
+```
+
+```{toctree}
+:hidden:
+:caption: Buckling
+
+/examples/buckling/05_channel_buckling/README
+/examples/buckling/06_gbt_buckling/README
+```
+
+```{toctree}
+:hidden:
+:caption: Large rotation
+
+/examples/large_rotation/07_large_twist/README
+/examples/large_rotation/08_follower_loads/README
+```
+
+```{toctree}
+:hidden:
+:caption: Dynamics
+
+/examples/dynamics/09_rotating_beam/README
+/examples/dynamics/10_nonlinear_dynamics/README
+```
+
+```{toctree}
+:hidden:
+:caption: Blades
+
+/examples/blade/11_blade_section_2d/README
+```
+
+```{toctree}
+:hidden:
+:caption: About the examples
+
+/examples/README
+/examples/_shared/README
+```

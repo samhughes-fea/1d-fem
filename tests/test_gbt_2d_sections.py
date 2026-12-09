@@ -19,8 +19,8 @@ import numpy as np
 import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "examples", "thin_walled"))
-import common  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "examples", "_shared"))
+import thin_walled_jobs as common  # noqa: E402
 
 GBT = "LinearGBTBeamElement3D"
 N_EL = 16
