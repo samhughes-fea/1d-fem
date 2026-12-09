@@ -35,12 +35,12 @@ for p in (REPO, os.path.dirname(HERE)):
 
 from common import CantileverSpec, Material, SectionSpec, build_analysis, results_dir, write_job, write_supports  # noqa: E402
 
-from onedfem.pre_processing.parsing.ply_strength_parser import format_ply_strength_file  # noqa: E402
-from anisotropic_section_model.ply_failure import CRITERIA, PlyStrength  # noqa: E402
+from onedfem.pre_processing.parsing.ply_strength_parser import format_ply_strength_file, strength_columns  # noqa: E402
+from anisotropic_section_model.ply_failure import CRITERIA, material_strength  # noqa: E402
 
 CFRP = Material(E1=135e9, E2=10e9, G12=5e9, nu12=0.3, G13=5e9, G23=3.8e9, rho=1550.0)
 # carbon-epoxy strengths (T300/914-like) and Puck's carbon parameters
-STRENGTH = PlyStrength(Xt=1500e6, Xc=1200e6, Yt=50e6, Yc=200e6, S12=70e6, p_TL_t=0.35, p_TL_c=0.30, p_TT=0.25)
+STRENGTH = material_strength(Xt=1500e6, Xc=1200e6, Yt=50e6, Yc=200e6, S12=70e6, p_TL_t=0.35, p_TL_c=0.30, p_TT=0.25)
 B, H, T_PLY = 0.6, 0.3, 0.5e-3
 L, N_EL = 6.0, 24
 LOAD = [0.0, 0.0, 20e3, 5e3, 0.0, 0.0]      # flapwise tip force (z) and torque, N and N m
@@ -189,7 +189,7 @@ def main(plot: bool = True, work_dir: str = HERE, out_dir: str = HERE) -> dict:
         so = run_case(work_dir, "2d")
     finally:
         logging.disable(logging.NOTSET)
-    result = {"load": LOAD, "strength": STRENGTH.__dict__,
+    result = {"load": LOAD, "strength": strength_columns(STRENGTH),
               "thin_walled": first_ply_failure(tw), "2d": first_ply_failure(so)}
     if plot:
         figures(tw, so, out_dir)

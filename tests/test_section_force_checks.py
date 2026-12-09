@@ -25,10 +25,10 @@ from onedfem.pre_processing.parsing.section_forces_parser import (  # noqa: E402
     to_engine_forces,
 )
 from anisotropic_section_model import axes  # noqa: E402
-from anisotropic_section_model.ply_failure import PlyStrength  # noqa: E402
+from anisotropic_section_model.ply_failure import material_strength  # noqa: E402
 
 CFRP = common.Material(E1=135e9, E2=10e9, G12=5e9, nu12=0.3, G13=5e9, G23=3.8e9, rho=1550.0)
-STRENGTH = PlyStrength(Xt=1500e6, Xc=1200e6, Yt=50e6, Yc=200e6, S12=70e6, p_TL_t=0.35, p_TL_c=0.30)
+STRENGTH = material_strength(Xt=1500e6, Xc=1200e6, Yt=50e6, Yc=200e6, S12=70e6, p_TL_t=0.35, p_TL_c=0.30)
 B, H, L, N_EL = 0.6, 0.3, 6.0, 2
 TIP = np.array([2e3, 3e3, 20e3, 500.0, 200.0, -300.0])     # [F_x, F_y, F_z, M_x, M_y, M_z] at x = L
 

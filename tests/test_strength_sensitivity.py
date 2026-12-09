@@ -28,11 +28,11 @@ from onedfem.pre_processing.parsing.layup_sensitivity_parser import (  # noqa: E
     parse_layup_sensitivity_file,
 )
 from onedfem.pre_processing.parsing.ply_strength_parser import format_ply_strength_file  # noqa: E402
-from anisotropic_section_model.ply_failure import PlyStrength  # noqa: E402
+from anisotropic_section_model.ply_failure import material_strength  # noqa: E402
 from anisotropic_section_model.thin_walled.layup_sensitivity import LayupParameter  # noqa: E402
 
 CFRP = common.Material(E1=135e9, E2=10e9, G12=5e9, nu12=0.3, G13=5e9, G23=3.8e9, rho=1550.0)
-STRENGTH = PlyStrength(Xt=1500e6, Xc=1200e6, Yt=50e6, Yc=200e6, S12=70e6)
+STRENGTH = material_strength(Xt=1500e6, Xc=1200e6, Yt=50e6, Yc=200e6, S12=70e6)
 B, H, L, N_EL = 0.6, 0.3, 6.0, 4
 TIP = [2e3, 3e3, 20e3, 500.0, 200.0, -300.0]
 PARAMS = [LayupParameter(1, 2, "angle"), LayupParameter(1, 2, "thickness"), LayupParameter(2, 1, "angle")]

@@ -24,8 +24,10 @@ Stresses are in ply axes (1 fibre, 2 transverse, 3 normal), Voigt order
 
 ## Criteria
 
-`PlyStrength(Xt, Xc, Yt, Yc, S12, S23=None, Zt=None, Zc=None, F_star=-0.5, p_TL_t=0.30,
-p_TL_c=0.25, p_TT=0.25)`. Compressive strengths are magnitudes.
+`material_strength(Xt, Xc, Yt, Yc, S12, S23=None, Zt=None, Zc=None, F_star=-0.5, p_TL_t=0.30,
+p_TL_c=0.25, p_TT=0.25)` from the section provider's `ply_failure` (laminate-constitutive-model's
+`MaterialStrength`: the strengths with the material's own Tsai-Wu interaction and Puck
+parameters; it replaces the deprecated `PlyStrength`). Compressive strengths are magnitudes.
 
 - `S23` defaults to Puck's \(R^A_{\perp\perp} = Y_c / (2(1 + p_{\perp\perp}))\).
 - `Zt` and `Zc` default to `Yt` and `Yc` (a transversely isotropic ply).

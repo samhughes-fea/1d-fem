@@ -60,7 +60,7 @@
  },
  "onedfem.post_processing.failure.ply_failure.write_ply_failure": {
   "kind": "function",
-  "signature": "(job_dir: 'str', job_results_dir: 'str', elements: 'Sequence', element_objects: 'Sequence', U_global, thin_walled: 'Optional[Sequence]' = None, solid: 'Optional[Sequence]' = None, strengths: 'Optional[Mapping[int, PlyStrength]]' = None, points_per_wall: 'Optional[int]' = None) -> 'Optional[str]'"
+  "signature": "(job_dir: 'str', job_results_dir: 'str', elements: 'Sequence', element_objects: 'Sequence', U_global, thin_walled: 'Optional[Sequence]' = None, solid: 'Optional[Sequence]' = None, strengths: 'Optional[Mapping[int, Any]]' = None, points_per_wall: 'Optional[int]' = None) -> 'Optional[str]'"
  },
  "onedfem.post_processing.failure.section_force_checks.section_strength_checks": {
   "kind": "function",
@@ -1959,11 +1959,15 @@
  },
  "onedfem.pre_processing.parsing.ply_strength_parser.format_ply_strength_file": {
   "kind": "function",
-  "signature": "(strengths: 'Mapping[int, PlyStrength]') -> 'str'"
+  "signature": "(strengths: 'Mapping[int, Any]') -> 'str'"
  },
  "onedfem.pre_processing.parsing.ply_strength_parser.parse_ply_strength_file": {
   "kind": "function",
-  "signature": "(path: 'str') -> 'Dict[int, PlyStrength]'"
+  "signature": "(path: 'str') -> 'Dict[int, Any]'"
+ },
+ "onedfem.pre_processing.parsing.ply_strength_parser.strength_columns": {
+  "kind": "function",
+  "signature": "(st: 'Any') -> 'Dict[str, Any]'"
  },
  "onedfem.pre_processing.parsing.point_load_parser.parse_point_load": {
   "kind": "function",

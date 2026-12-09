@@ -81,7 +81,7 @@ ENGINE_FRAME, ELEMENT_FRAME = "engine", "element"
 PROVIDER_MODULES: Dict[str, Tuple[str, ...]] = {
     "section_analysis": ("SectionAnalysis",),
     "axes": ("from_swapped",),
-    "ply_failure": ("CRITERIA", "DEFAULT_GRADIENT_CRITERIA", "GRADIENT_CRITERIA", "PlyStrength", "exposures",
+    "ply_failure": ("CRITERIA", "DEFAULT_GRADIENT_CRITERIA", "GRADIENT_CRITERIA", "material_strength", "exposures",
                     "ply_stress_from_wall"),
     "section_strength": ("SectionStrength",),
     "gbt_alignment": ("align_gbt_pair", "gbt_signature", "mass_transform"),
