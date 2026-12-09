@@ -2616,6 +2616,43 @@
   "kind": "function",
   "signature": "(K, M, job_results_dir=None)"
  },
+ "onedfem.simulation_runner.static.LinearStaticSimulationRunner": {
+  "kind": "class",
+  "members": {
+   "assemble_global_system": "(self, job_results_dir: str)",
+   "compute_model_totals": "(self) -> onedfem.processing.static.results.containers.global_results.ModelTotals",
+   "compute_primary_results": "(self) -> None",
+   "compute_secondary_results": "(self) -> None",
+   "compute_tertiary_results": "(self) -> None",
+   "condense_modified_system": "(self, K_mod, F_mod, fixed_dofs, local_global_dof_map, job_results_dir: str, *, base_tol: float = 1e-12)",
+   "modify_global_system": "(self, K_global, F_global, local_global_dof_map, job_results_dir: str, *, fixed_dofs: numpy.ndarray | None = None, prescribed_displacements: dict | None = None)",
+   "prepare_local_system": "(self, job_results_dir: str)",
+   "reconstruct_global_system": "(self, condensed_dofs: numpy.ndarray, U_cond: numpy.ndarray, total_dof: int, job_results_dir: str | pathlib.Path, *, fixed_dofs: numpy.ndarray | None = None, inactive_dofs: numpy.ndarray | None = None, local_global_dof_map) -> numpy.ndarray",
+   "run": "(self) -> onedfem.processing.static.results.containers.container_hopper.StaticResult",
+   "setup_simulation": "(self)",
+   "solve_condensed_system": "(self, K_cond, F_cond, job_results_dir: str, *, solver_name: str = 'cg', preconditioner: str | None = 'auto', tolerance: float = 1e-06, max_iterations: int = 1000, restart: int = 20, ilu_drop_tol: float = 1e-06, ilu_fill_factor: float = 1.0, disable_scaling: bool = False, load_increment_index: int | None = None, newton_iter: int | None = None, load_factor: float | None = None)",
+   "solve_linear_system_only": "(self, force_scale: float = 1.0) -> numpy.ndarray",
+   "solve_p_delta": "(self) -> numpy.ndarray"
+  },
+  "signature": "(elements, grid_dictionary, element_dictionary, material_dictionary, section_dictionary, point_load_array, distributed_load_array, element_objects, force_objects, job_name, job_results_dir, simulation_settings=None)"
+ },
+ "onedfem.simulation_runner.static.NonlinearStaticSimulationRunner": {
+  "kind": "class",
+  "members": {
+   "assemble_global_system": "(self, job_results_dir: str, *, element_stiffness_matrices=None, element_force_vectors=None)",
+   "compute_primary_results": "(self) -> None",
+   "compute_secondary_results": "(self) -> None",
+   "compute_tertiary_results": "(self) -> None",
+   "condense_modified_system": "(self, K_mod, F_mod, fixed_dofs, local_global_dof_map, job_results_dir: str, *, base_tol: float = 1e-12)",
+   "modify_global_system": "(self, K_global, F_global, local_global_dof_map, job_results_dir: str, *, fixed_dofs: numpy.ndarray | None = None, prescribed_displacements: dict | None = None)",
+   "prepare_local_system": "(self, job_results_dir: str)",
+   "reconstruct_global_system": "(self, condensed_dofs: numpy.ndarray, U_cond: numpy.ndarray, total_dof: int, job_results_dir: str | pathlib.Path, *, fixed_dofs: numpy.ndarray | None = None, inactive_dofs: numpy.ndarray | None = None, local_global_dof_map=None) -> numpy.ndarray",
+   "run": "(self) -> None",
+   "setup_simulation": "(self)",
+   "solve_condensed_system": "(self, K_cond, F_cond, job_results_dir: str, *, solver_name: str = 'cg', preconditioner: str | None = 'auto', tolerance: float = 1e-06, max_iterations: int = 1000, restart: int = 20, ilu_drop_tol: float = 1e-06, ilu_fill_factor: float = 1.0, disable_scaling: bool = False, load_increment_index: int | None = None, newton_iter: int | None = None, load_factor: float | None = None)"
+  },
+  "signature": "(elements, grid_dictionary, element_dictionary, material_dictionary, section_dictionary, point_load_array, distributed_load_array, element_objects, force_objects, job_name, job_results_dir, simulation_settings=None)"
+ },
  "onedfem.simulation_runner.transient.TransientSimulationRunner": {
   "kind": "class",
   "members": {

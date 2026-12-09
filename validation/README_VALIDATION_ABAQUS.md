@@ -72,9 +72,9 @@ There is no separate .inp-only or command-line `abaqus job=... input=...` path; 
 
 1. **Create job dirs** (from project root). The mesh variant scripts already include n500 in `VARIANT_NS`; run them so `jobs/job_0000_n500` … `jobs/job_0011_n500` exist:
    ```bash
-   python src/onedfem/pre_processing/mesh_library/create_point_load_mesh_variants.py
-   python src/onedfem/pre_processing/mesh_library/create_distributed_mesh_variants.py
-   python src/onedfem/pre_processing/mesh_library/create_timoshenko_mesh_variants.py
+   python scripts/mesh_variants/create_point_load_mesh_variants.py
+   python scripts/mesh_variants/create_distributed_mesh_variants.py
+   python scripts/mesh_variants/create_timoshenko_mesh_variants.py
    ```
 2. **Run Abaqus for the n500 batch** (generates scripts and runs Abaqus for all 12 jobs):
    ```bash

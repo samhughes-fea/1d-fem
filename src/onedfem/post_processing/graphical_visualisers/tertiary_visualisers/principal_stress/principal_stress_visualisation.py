@@ -12,7 +12,6 @@ Nodal values extrapolated from Gauss point data for consistency with other plots
 from __future__ import annotations
 
 import glob
-import sys
 from pathlib import Path
 from typing import Final, Optional
 
@@ -22,12 +21,7 @@ require_plot()
 import matplotlib.pyplot as plt
 import numpy as np
 
-SCRIPT_DIR: Final[Path] = Path(__file__).resolve().parent
-PROJECT_ROOT: Final[Path] = next(
-    (p for p in SCRIPT_DIR.parents if (p / "pyproject.toml").is_file()),
-    SCRIPT_DIR.parents[5],
-)
-sys.path.append(str(PROJECT_ROOT))
+from onedfem.paths import jobs_root, results_root
 
 from onedfem.pre_processing.parsing.grid_parser import GridParser  # type: ignore
 from onedfem.pre_processing.parsing.element_parser import ElementParser  # type: ignore
@@ -94,10 +88,10 @@ class VisualisePrincipalStress:
     _BLUE: Final[str] = "#4F81BD"
 
     def __init__(self) -> None:
-        self.figure_output_dir: Final[Path] = SCRIPT_DIR / "principal_stress_plots"
-        self.figure_output_dir.mkdir(exist_ok=True)
-        self.results_dir: Final[Path] = PROJECT_ROOT / "results"
-        self.jobs_dir: Final[Path] = PROJECT_ROOT / "jobs"
+        self.figure_output_dir: Final[Path] = results_root() / "figures" / "principal_stress_plots"
+        self.figure_output_dir.mkdir(parents=True, exist_ok=True)
+        self.results_dir: Final[Path] = results_root()
+        self.jobs_dir: Final[Path] = jobs_root()
 
     def _plot(
         self,

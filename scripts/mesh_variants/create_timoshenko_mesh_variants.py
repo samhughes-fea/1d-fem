@@ -5,14 +5,11 @@ Same geometry, loads, and mesh densities (n4, n8, n16, n32, n64, n128) as jobs 0
 but element_type = TimoshenkoBeamElement3D.
   - job_0006, 0007, 0008: point load at end, midspan, quarter (same as 0, 1, 2).
   - job_0009, 0010, 0011: UDL, triangular, parabolic (same as 3, 4, 5).
-Run from repo root: python src/onedfem/pre_processing/mesh_library/create_timoshenko_mesh_variants.py
+Run from repo root: python scripts/mesh_variants/create_timoshenko_mesh_variants.py
 """
-import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[4]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 from onedfem.pre_processing.mesh_library.schemes.mesh_generator import (
     generate_mesh,
