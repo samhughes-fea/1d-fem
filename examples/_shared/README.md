@@ -9,7 +9,7 @@ Modules more than one example uses. Nothing here runs on its own.
   torsion solution used as an independent check. Examples 01 to 07 and several tests use
   it; it is the quickest way to see each job file's format. Method:
   [R17](../../docs/r/R17_thin_walled_stress_recovery.md).
-- `private_data.py` finds a reference design in the blade database (reference-blades) by
+- `private_data.py` finds a reference design in the blade database by
   its catalogue key: `catalogue_input("iea15", "precomp_sections")` reads the database's
   `catalogue.yaml` and returns the file it lists for that blade. The database is not in
   this public repository: clone it to `private_data/` at the repository root (git-ignored)

@@ -2,7 +2,7 @@
 
 Blade definitions (layups, aerofoils, materials) are not stored in this public
 repository. The examples read them from a local checkout of the blade database
-(reference-blades), kept outside version control: a git-ignored ``private_data/``
+(private), kept outside version control: a git-ignored ``private_data/``
 folder at the root of this repository, or anywhere with ``PRIVATE_DATA_DIR`` pointing
 at it. A blade is looked up by its key in the database's ``catalogue.yaml`` (for
 example ``iea15``), never by a hard-coded path, so the examples follow the database
@@ -38,7 +38,7 @@ def catalogue_input(key: str, fmt: str, repo_root: Path = REPO_ROOT) -> Path:
     catalogue = root / "catalogue.yaml"
     if not catalogue.is_file():
         raise PrivateDataUnavailable(
-            f"blade {key!r} needs the blade database (reference-blades): clone it to "
+            f"blade {key!r} needs the blade database: clone it to "
             f"{repo_root / 'private_data'} or set PRIVATE_DATA_DIR")
     try:
         import yaml

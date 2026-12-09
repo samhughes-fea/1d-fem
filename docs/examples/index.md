@@ -19,7 +19,7 @@ what, is collected in [V19](../v/V19_worked_examples.md).
 | | 08 | [Follower loads](/examples/large_rotation/08_follower_loads/README.md) | elastica | none |
 | Dynamics | 09 | [Rotating beams](/examples/dynamics/09_rotating_beam/README.md) | Hodges and Rutkowski; exact whirl | none |
 | | 10 | [Nonlinear transient dynamics](/examples/dynamics/10_nonlinear_dynamics/README.md) | rigid pendulum; elastica | none |
-| Blades | 11 | [2D section stresses of a blade section](/examples/blade/11_blade_section_2d/README.md) | CalculiX `C3D20` prism | ASM, LCM, IGK, reference-blades |
+| Blades | 11 | [2D section stresses of a blade section](/examples/blade/11_blade_section_2d/README.md) | CalculiX `C3D20` prism | ASM, LCM, IGK, the blade database |
 
 ASM is anisotropic-section-model, LCM laminate-constitutive-model and IGK
 implicit-geometry-kernel. The shared code the examples use is described in

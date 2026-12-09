@@ -32,7 +32,7 @@ OWNERS = {
 }
 #: a call that reads the blade database, and the repository that row names
 DATABASE_CALL = "catalogue_input("
-DATABASE = "reference-blades"
+DATABASE = "blade database"
 ROLES = {"model", "input", "reference", "data"}
 HEADER = ["Repository", "Role", "Version", "What the example takes from it"]
 
