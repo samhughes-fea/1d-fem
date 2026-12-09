@@ -137,10 +137,10 @@ def build_analysis(sec: SectionSpec):
         MidlineWall,
         WallLaminate,
     )
-    from anisotropic_section_model.thin_walled.laminate import Ply, PlyMaterial
+    from laminate_constitutive_model import Ply
 
-    mats = {i: PlyMaterial(m.E1, m.E2, m.G12, m.nu12, m.G13, m.G23, m.rho) for i, m in sec.materials.items()}
-    lams = {lid: WallLaminate([Ply(mats[mid], a, t) for mid, a, t in plies]) for lid, plies in sec.laminates.items()}
+    mats = {i: _card(m) for i, m in sec.materials.items()}
+    lams = {lid: WallLaminate([Ply(mats[mid], t, a) for mid, a, t in plies]) for lid, plies in sec.laminates.items()}
     walls = [MidlineWall(wid, a, b, lid) for wid, a, b, lid in sec.walls]
     return ThinWalledSectionAnalysis(MidlineGeometry(dict(sec.points), walls), lams, n_sub=sec.n_sub)
 
@@ -280,11 +280,16 @@ def by_ply(points) -> List[list]:
     return [out[k] for k in sorted(out)]
 
 
-def ply_materials(sec: SectionSpec, names: Dict[int, str]):
-    """``[(label, PlyMaterial)]`` of the section's materials, for ``draw_section``."""
-    from anisotropic_section_model.thin_walled.laminate import PlyMaterial
+def _card(m):
+    """The laminate-constitutive-model card of a ``Material`` (2D ply constants and density)."""
+    from anisotropic_section_model.thin_walled.laminate import card_from_constants
 
-    return [(names[i], PlyMaterial(m.E1, m.E2, m.G12, m.nu12, m.G13, m.G23, m.rho)) for i, m in sec.materials.items()]
+    return card_from_constants(m.E1, m.E2, m.G12, m.nu12, m.G13, m.G23, m.rho)
+
+
+def ply_materials(sec: SectionSpec, names: Dict[int, str]):
+    """``[(label, MaterialCard)]`` of the section's materials, for ``draw_section``."""
+    return [(names[i], _card(m)) for i, m in sec.materials.items()]
 
 
 def _centres(ax, an):
@@ -427,21 +432,21 @@ def plot_ply_stresses(laminate, point, path: str, title: str, names: Dict[int, s
     fig, ax = plt.subplots(1, 3, figsize=(11, 3.9), sharey=True)
     z = laminate.interfaces * 1e3
     for i, lab in enumerate(("σ_11", "σ_22", "τ_12")):
-        for k, ply in enumerate(laminate.plies):
-            name = names.get(round(ply.material.E1 / 1e9), "")
+        for k, ply in enumerate(laminate.lcm_plies):
+            name = names.get(round(ply.material.elastic.E1 / 1e9), "")
             c = fs.MATERIAL_COLOURS.get(name, fs.MUTED)
-            ax[i].axhspan(z[k], z[k + 1], color=c, alpha=0.07 + 0.12 * abs(ply.angle_deg) / 90.0, lw=0)
+            ax[i].axhspan(z[k], z[k + 1], color=c, alpha=0.07 + 0.12 * abs(ply.angle) / 90.0, lw=0)
             ax[i].axhline(z[k], color="white", lw=0.4)
         if i == 0:   # one label per run of equal plies
             k = 0
-            plies = laminate.plies
+            plies = laminate.lcm_plies
             while k < len(plies):
                 j = k
-                while j + 1 < len(plies) and plies[j + 1].angle_deg == plies[k].angle_deg \
+                while j + 1 < len(plies) and plies[j + 1].angle == plies[k].angle \
                         and plies[j + 1].material == plies[k].material:
                     j += 1
-                name = names.get(round(plies[k].material.E1 / 1e9), "")
-                a = plies[k].angle_deg
+                name = names.get(round(plies[k].material.elastic.E1 / 1e9), "")
+                a = plies[k].angle
                 text = f"{name} {a:+.0f}°" if a else f"{name} 0°"
                 ax[i].text(0.99, 0.5 * (z[k] + z[j + 1]), text + (f" ×{j - k + 1}" if j > k else ""),
                            transform=ax[i].get_yaxis_transform(), fontsize=6, color=fs.MUTED, ha="right",

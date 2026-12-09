@@ -27,16 +27,16 @@ Parser deprecation warnings log at **`WARNING`** unless **`FEM_SILENCE_LEGACY_SI
 
 Set **`FEM_LEGACY_MODAL_ERROR=1`** to **raise** on legacy **`[Modal]`** / **`[Type] modal`** input (see [**SIMULATION_SETTINGS_TAXONOMY.md**](../../../docs/u/U4_analysis_settings.md)).
 
-**`ModalSimulationRunner`** was removed — use **`EigenSimulationRunner`** / **`LinearBucklingSimulationRunner`** via **`run_job`** ([**CHANGELOG**](../../../docs/CHANGELOG.md) **Removed**).
+**`ModalSimulationRunner`** was removed — use **`EigenSimulationRunner`** / **`LinearBucklingSimulationRunner`** via **`run_job`** ([**CHANGELOG**](../../../CHANGELOG.md) **Removed**).
 
 ## Shared spectral backend (eigen + buckling)
 
-- **[spectral/](spectral/)** — **`VibrationBucklingBackend`** ([`vibration_buckling_backend.py`](spectral/vibration_buckling_backend.py)) shared by **`EigenSimulationRunner`** and **`LinearBucklingSimulationRunner`** (not a separate public façade). Import **`simulation_runner.spectral`** (or concrete submodules); the old **`simulation_runner.modal`** shim package has been **removed** ([CHANGELOG](../../../docs/CHANGELOG.md)).
+- **[spectral/](spectral/)** — **`VibrationBucklingBackend`** ([`vibration_buckling_backend.py`](spectral/vibration_buckling_backend.py)) shared by **`EigenSimulationRunner`** and **`LinearBucklingSimulationRunner`** (not a separate public façade). Import **`simulation_runner.spectral`** (or concrete submodules); the old **`simulation_runner.modal`** shim package has been **removed** ([CHANGELOG](../../../CHANGELOG.md)).
 
 ## Processing packages (§2 assembly)
 
 - **`processing.eigen`** — canonical global **K** / **M** assembly and penalty BCs (`assembly`, `boundary_conditions`) used by eigen/buckling/harmonic runners.
-- **`processing.modal`** — placeholder package only (**`src/onedfem/processing/modal/__init__.py`**); legacy **`onedfem.processing.modal.assembly`**, **`boundary_conditions`**, and **`buckling`** submodules were **removed** — import **`processing.eigen`** and **`processing.buckling`** instead ([CHANGELOG](../../../docs/CHANGELOG.md) **Removed**).
+- **`processing.modal`** — placeholder package only (**`src/onedfem/processing/modal/__init__.py`**); legacy **`onedfem.processing.modal.assembly`**, **`boundary_conditions`**, and **`buckling`** submodules were **removed** — import **`processing.eigen`** and **`processing.buckling`** instead ([CHANGELOG](../../../CHANGELOG.md) **Removed**).
 - **`processing.buckling`** — linear buckling kernels; reuses §2 scatter/BC helpers from **`processing.eigen`**. Runners import **`processing.buckling`** directly.
 
 **Transient:** import **`TransientSimulationRunner`** from **`onedfem.simulation_runner.transient.dynamic_simulation`** (the old **`simulation_runner.dynamic`** shim was removed; **`DynamicSimulationRunner`** is a deprecated alias). Canonical processing package name is **`processing.transient`**; **`processing.transient`** remains a deprecated compatibility shim.

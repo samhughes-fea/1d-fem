@@ -67,11 +67,18 @@ NEAR_TIE = 1e-3
 
 
 def _material_lookup(job_dir: str, strengths):
-    """``PlyMaterial -> PlyStrength`` and ``PlyMaterial -> material id`` for thin-walled plies."""
+    """``material -> strength`` and ``material key -> material id`` for thin-walled plies
+    (materials are laminate-constitutive-model cards, matched by ``material_key``)."""
     from onedfem.post_processing.failure.ply_failure import _ply_material_keys
+    from onedfem.pre_processing.parsing.laminate_parser import material_key
 
     keys = _ply_material_keys(job_dir, strengths)
-    return (lambda mat: keys[mat][1] if mat in keys else None), {mat: mid for mat, (mid, _) in keys.items()}
+
+    def lookup(mat):
+        hit = keys.get(material_key(mat))
+        return None if hit is None else hit[1]
+
+    return lookup, {mat: mid for mat, (mid, _) in keys.items()}
 
 
 def section_strength_checks(job_dir: str, element_ids: Sequence[int], thin_walled: Optional[Sequence],
@@ -81,6 +88,8 @@ def section_strength_checks(job_dir: str, element_ids: Sequence[int], thin_walle
     thin-walled or 2D section; elements sharing a section share its check."""
     SectionStrength = section_import("section_strength", "SectionStrength")
     from onedfem.post_processing.thin_walled.wall_stresses import MANY_WALLS
+
+    from onedfem.pre_processing.parsing.laminate_parser import material_key
 
     lookup, mid_of = _material_lookup(job_dir, strengths)
     cache: Dict[int, tuple] = {}
@@ -98,7 +107,7 @@ def section_strength_checks(job_dir: str, element_ids: Sequence[int], thin_walle
                 mids = []
                 for w, p in zip(check.wall, check.ply):
                     lam = tw.laminates[tw.section.wall(int(w)).laminate_id]
-                    mids.append(mid_of.get(lam.plies[int(p)].material, ""))
+                    mids.append(mid_of.get(material_key(lam.lcm_plies[int(p)].material), ""))
             else:
                 check = SectionStrength.from_solid(so, dict(strengths))
                 mids = [int(so.mesh.material_ids[int(e)]) for e in check.element]

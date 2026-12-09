@@ -61,7 +61,7 @@ include_patterns = [
     "docs/v/**",
     "docs/d/**",
     "docs/decisions/*.md",
-    "docs/CHANGELOG.md",
+    "CHANGELOG.md",
     "README.md",
     "SCOPE.md",
     "CONTRIBUTING.md",

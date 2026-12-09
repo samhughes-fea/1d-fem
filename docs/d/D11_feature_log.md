@@ -22,5 +22,7 @@ the pull request where the changelog records one.
 | FD-013 | Strength responses (KS aggregate of ply exposures) in `layup_sensitivity.txt`, with adjoint derivatives | [R21](../r/R21_layup_sensitivity.md) | – | – | 0.6.0 |
 | FD-014 | Documentation site: the U, R, V and D manuals and the generated API reference | – | – | #121 | Unreleased |
 | FD-015 | Strip-heave added mass per element at the plate's mid-chord, normal to its chord (B section components) | – | – | – | Unreleased |
+| FD-016 | Rotary added inertia of the strip-heave plate (`rotary_inertia`) | – | – | – | Unreleased |
+| FD-017 | Weight and buoyancy prestress for eigen jobs (`[Hydrostatic]`) | – | – | – | Unreleased |
 
-Earlier features, in 0.1.0 and 0.2.0, are in the [changelog](../CHANGELOG.md).
+Earlier features, in 0.1.0 and 0.2.0, are in the [changelog](../../CHANGELOG.md).

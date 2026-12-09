@@ -42,9 +42,18 @@ def _mix(c: str, w: float) -> Tuple[float, float, float]:
     return tuple(r + (1.0 - r) * w)
 
 
+def _same_material(m, card) -> bool:
+    """Whether ``m`` (a laminate-constitutive-model card, or a deprecated ``PlyMaterial``) is
+    the ply's card."""
+    if m == card:
+        return True
+    to_card = getattr(m, "to_material_card", None)
+    return to_card is not None and to_card() == card
+
+
 def _material_colour(mat, materials: Sequence[Tuple[str, object]], seen: Dict[int, str]) -> str:
     for name, m in materials:
-        if m == mat:
+        if _same_material(m, mat):
             return fs.MATERIAL_COLOURS.get(name, fs.colour(name, len(seen)))
     key = id(mat)
     if key not in seen:
@@ -70,7 +79,7 @@ def draw_section(ax, analysis, materials: Sequence[Tuple[str, object]] = (), nod
                  legend: bool = True, zorder: float = 2.0, ply_lines: bool = False):
     """Draw the walls at true thickness, ply by ply; returns the legend handles by material.
 
-    ``materials`` pairs a label with a ``PlyMaterial`` (``[("CFRP", cfrp), ...]``); the label
+    ``materials`` pairs a label with a ply material card (``[("CFRP", cfrp), ...]``); the label
     picks the colour from ``MATERIAL_COLOURS``.
     """
     from matplotlib.patches import Patch, Polygon
@@ -86,12 +95,12 @@ def draw_section(ax, analysis, materials: Sequence[Tuple[str, object]] = (), nod
         nrm = sec.normal(w)
         lam = analysis.laminates[w.laminate_id]
         z = lam.interfaces
-        for k, ply in enumerate(lam.plies):
+        for k, ply in enumerate(lam.lcm_plies):
             c = _material_colour(ply.material, materials, seen)
-            shade = 0.7 * min(abs(ply.angle_deg), 90.0) / 45.0 * 0.5 if angle_shading else 0.0
+            shade = 0.7 * min(abs(ply.angle), 90.0) / 45.0 * 0.5 if angle_shading else 0.0
             poly = np.array([a + nrm * z[k], b + nrm * z[k], b + nrm * z[k + 1], a + nrm * z[k + 1]])
             ax.add_patch(Polygon(poly, closed=True, fc=_mix(c, shade), ec="none", zorder=zorder))
-            label = next((n for n, m in materials if m == ply.material), None) or f"material {len(used) + 1}"
+            label = next((n for n, m in materials if _same_material(m, ply.material)), None) or f"material {len(used) + 1}"
             used.setdefault(label, c)
         if ply_lines:
             for zz in z[1:-1]:

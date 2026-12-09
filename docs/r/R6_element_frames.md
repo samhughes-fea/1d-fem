@@ -16,8 +16,9 @@ carry a section twist about their axis, and be curved and pretwisted. Code:
 - **`precurvature.txt`** (`[element_id] [k_x0] [k_y0] [k_z0]`) gives an element a constant
   reference twist rate `k_x0` and bending curvatures `k_y0`, `k_z0`, in its own axes. The
   element is then the arc of that curvature between its nodes, stress free. An optional
-  fifth column `[winkler]` (1 or 0, default 1) turns the curvature correction of the
-  element's section on or off (see below).
+  fifth column `[winkler]` (0, 1 or 2, default 1) chooses the curvature correction of the
+  element's section: off, the first-order modifiers, or a 2D section solved again on the
+  curved and twisted beam (see below).
 
 ### Blade terms
 
@@ -102,6 +103,17 @@ provider still stores that rectangle on 3 × 3 points, which is exact for the pr
 polynomials and is what pretwist keeps using). A curvature
 that puts the centre of curvature inside the section is refused. `[winkler] 0` leaves the
 correction out, so a curved element is again exactly its chain of straight sub-elements.
+
+`[winkler] 2` asks the section provider to solve a 2D section (`section_mesh_2d.txt`)
+again with the element's twist rate and curvatures as its initial curvature
+(`SolidSectionAnalysis(mesh, initial_curvature=)`, contract 3.3). The provider takes the
+rates in frame B, `(-k_z0, k_y0, -k_x0)`; the solved section includes the helical and
+curved stretch of the warping, so thin flat walls lose stiffness as in von Kármán's pipe
+bend or Bleich's curved flange when `k b^2 / t` is of order one. That loss is physical and
+is not in the modifiers, so mode 2 can be much softer than mode 1 on thin-walled boxes.
+Mode 2 is opt-in. Thin-walled and `section.txt` sections keep mode 1, and GBT sections
+and layup sensitivities refuse it. Stresses and ply checks still use the straight 2D
+analysis.
 
 ## Loads and limits
 
