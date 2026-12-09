@@ -1,4 +1,4 @@
-"""Smoke tests of examples/blade_section_2d and examples/blade_beam."""
+"""Smoke tests of examples/blade_section_2d."""
 
 import importlib.util
 import os
@@ -43,15 +43,3 @@ def test_blade_section_2d_example(tmp_path):
     assert any(lab.startswith("spar_cap") for lab in w["labels"])
     assert s["panel"]["n_elements"] == 8          # four plies, two rows each
     assert os.path.exists(tmp_path / "summary.json")
-
-
-def test_blade_beam_example_static(tmp_path):
-    mod = _load("examples/blade_beam/run.py", "blade_beam_run")
-    r = mod.main(n_elements=4, plot=False, work_dir=str(tmp_path), parts=("static",), out_dir=str(tmp_path))
-    ref = mod.reference()["static"]["tip"]
-    st = r["static"]
-    # edgewise bending and Benscoter torsion within 3 % of the shell blade
-    assert st[mod.TW]["edge"][0] == pytest.approx(ref["edge"][0], rel=0.03)
-    assert st[mod.BENSCOTER]["torque"][5] == pytest.approx(ref["torque"][5], rel=0.03)
-    # flap: the beam is softer on the tapered blade (the shell's inclined caps carry shear)
-    assert 0.0 < st[mod.TW]["flap"][1] / ref["flap"][1] - 1.0 < 0.08

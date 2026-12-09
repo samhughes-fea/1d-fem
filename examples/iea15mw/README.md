@@ -1,7 +1,6 @@
 # IEA 15 MW blade stations
 
-Shared input for the blade examples ([blade_beam](../blade_beam/README.md),
-[blade_section_2d](../blade_section_2d/README.md)) and the section validation in
+Shared input for the blade example ([blade_section_2d](../blade_section_2d/README.md)) and the section validation in
 `validation/iea15mw_sections`. Nothing here runs on its own.
 
 - The stations themselves are blade input data, so they are not in this public
@@ -17,8 +16,6 @@ Shared input for the blade examples ([blade_beam](../blade_beam/README.md),
   wall laminates (`laminates`) and ply materials (`ply_materials`). The module docstring
   states the idealisation every model shares: one skin layup all round, carbon caps between
   the webs, sandwich webs, no trailing-edge reinforcement.
-- `segment.py`: the outboard 20.2 m (r = 64.5 m to 84.7 m) as one tapered, twisted loft
-  of the 70 % span section, or a prismatic one (`geometry(prismatic=True)`).
 
 The geometry functions need implicit-geometry-kernel
 (`pip install -r requirements/geometry.txt`, Python 3.11 or later).

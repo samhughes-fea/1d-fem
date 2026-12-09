@@ -93,7 +93,6 @@ way to see each file's format.
 | Example | What it shows |
 |---|---|
 | [thin_walled](examples/thin_walled/README.md) | Composite box spars, channels, I-beams and a three-cell blade section: beam theories against each other, buckling, large twist, ply failure, GBT local buckling and layup sensitivities |
-| [blade_beam](examples/blade_beam/README.md) | A beam of the outboard IEA 15 MW blade built from a loft, against a shell model |
 | [blade_section_2d](examples/blade_section_2d/README.md) | 2D layered section of an IEA 15 MW blade section: ply and interlaminar stresses |
 | [rotating_beam](examples/rotating_beam/README.md) | Rotating beams: centrifugal stiffening, spin softening and the Campbell diagram |
 | [follower_loads](examples/follower_loads/README.md) | Follower forces and moments at large rotation |
