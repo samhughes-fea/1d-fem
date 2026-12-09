@@ -4,14 +4,11 @@ Create mesh variants for distributed-load jobs (job_0003, job_0004, job_0005).
 Generates job_0003_n4, n8, n16, n32, n64, n128 (UDL), job_0004_n*, job_0005_n* (triangular, parabolic)
 using the mesh library (pre_processing/mesh_library/schemes/mesh_generator.py) for geometry and
 properties, then adds job-specific load/BC/simulation files.
-Run from repo root: python src/onedfem/pre_processing/mesh_library/create_distributed_mesh_variants.py
+Run from repo root: python scripts/mesh_variants/create_distributed_mesh_variants.py
 """
-import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[4]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 from onedfem.pre_processing.mesh_library.benchmark_generation import (
     linear_static_family_variant,
