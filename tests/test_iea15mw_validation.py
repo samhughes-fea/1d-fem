@@ -33,7 +33,7 @@ def iea():
 
 def test_root_tube_all_models_agree(iea, tmp_path):
     s = iea.main(stations=(0,), plot=False, out_dir=str(tmp_path))["stations"]["0"]
-    for model in ("solid_2d", "shell", "prism"):
+    for model in ("solid_2d", "prism"):
         for q in iea.QUANTITIES:
             assert abs(s["ratios"][model][q]) < 1e-3, (model, q)
     # PreComp measures wall areas on the outer surface: 2 % high for t/R = 4 %
@@ -42,12 +42,8 @@ def test_root_tube_all_models_agree(iea, tmp_path):
     assert s["prism_vs_2d_6x6"]["max_normalised_difference"] < 1e-3
 
 
-def test_seventy_percent_span_shell_matches_thin_walled(iea, tmp_path):
+def test_seventy_percent_span_2d_carbon(iea, tmp_path):
     s = iea.main(stations=(20,), plot=False, out_dir=str(tmp_path))["stations"]["20"]
-    r = s["ratios"]["shell"]
-    assert abs(r["EA"]) < 0.01 and abs(r["EI_flap"]) < 0.01 and abs(r["EI_edge"]) < 0.01
-    assert abs(r["GJ"]) < 0.03
-    assert s["centre_offsets"]["shell_sc"] < 0.01 and s["centre_offsets"]["shell_tc"] < 0.01
     # the 2D caps reach the webs' outer faces; with their carbon matched EA and EI agree
     c = s["carbon"]
     assert 0.05 < 1.0 / c["ratio"] - 1.0 < 0.08

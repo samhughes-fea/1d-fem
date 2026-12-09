@@ -1,5 +1,5 @@
-"""IEA 15 MW blade-section validation: 1d-fem's 2D and thin-walled sections against a
-shell-fem shell segment, PreComp and a CalculiX C3D20R prism.
+"""IEA 15 MW blade-section validation: 1d-fem's 2D and thin-walled sections against
+PreComp and a CalculiX C3D20R prism.
 
 Run from the repository root (needs implicit-geometry-kernel, ``1d-fem[geometry]``)::
 
@@ -11,8 +11,6 @@ are cut by implicit-geometry-kernel with the idealisation of
 
 - **thin-walled:** ``thin_walled_from_cut`` (``hoop="free"``), computed here;
 - **2D:** ``section_mesh_from_cut`` (layered ``Q8``), computed here;
-- **shell:** shell-fem shell segments, ``reference/shell_*.json``
-  (``make_shell_reference.py``);
 - **PreComp:** WISDEM's PreComp on the same idealised layups,
   ``reference/precomp_idealised.json`` (``make_precomp_reference.py``);
 - **prism:** the 2D mesh extruded into CalculiX ``C3D20R`` bricks,
@@ -51,11 +49,10 @@ QUANTITIES = ("EA", "EI_flap", "EI_edge", "GJ")
 LABELS = {"EA": "EA", "EI_flap": "EI flap", "EI_edge": "EI edge", "GJ": "GJ"}
 TARGETS = {"EA": 0.01, "EI_flap": 0.01, "EI_edge": 0.01, "GJ": 0.03}
 CENTRE_TARGET = 0.01          # of the chord
-MODELS = ("solid_2d", "shell", "precomp", "prism")
-NAMES = {"thin_walled": "1d-fem thin-walled", "solid_2d": "1d-fem 2D", "shell": "CLM shell",
-         "precomp": "PreComp", "prism": "CalculiX prism"}
+MODELS = ("solid_2d", "precomp", "prism")
+NAMES = {"thin_walled": "1d-fem thin-walled", "solid_2d": "1d-fem 2D", "precomp": "PreComp", "prism": "CalculiX prism"}
 # reference palette slots 1-4 (light mode)
-COLOURS = {"solid_2d": "#2a78d6", "shell": "#eb6834", "precomp": "#1baf7a", "prism": "#eda100"}
+COLOURS = {"solid_2d": "#2a78d6", "precomp": "#1baf7a", "prism": "#eda100"}
 MATERIAL_COLOURS = {"CarbonUD": "#2a78d6", "glass_triax": "#1baf7a", "glass_biax": "#1baf7a",
                     "medium_density_foam": "#eda100", "Gelcoat": "#b8b6ad", "glass_uni": "#6250d6"}
 
@@ -80,13 +77,6 @@ def summary_1dfem(K6: np.ndarray, tension_centre, shear_centre, chord: float) ->
     keep = [0, 1, 2, 5]
     out = summary_4x4(np.linalg.inv(C[np.ix_(keep, keep)]), tension_centre, shear_centre, chord)
     out["GA_edge"], out["GA_flap"] = float(K6[3][3]), float(K6[4][4])
-    return out
-
-
-def summary_shell(ref: dict, chord: float) -> Dict[str, object]:
-    """shell-fem 4 x 4 [N, M_x, M_y, M_z] (x chordwise, y flapwise)."""
-    out = summary_4x4(ref["K4"], ref["tension_centre"], ref["shear_centre"], chord)
-    out["GA_edge"], out["GA_flap"] = float(ref["K6"][0][0]), float(ref["K6"][1][1])
     return out
 
 
@@ -196,9 +186,6 @@ def compare(stations=STATIONS, rows_per_ply: int = 1) -> dict:
             res["solid_2d"]["n_elements"] = len(b["mesh"].elements)
         else:
             res["solid_2d_error"] = b["solid_2d_error"]
-        shell = _load(f"shell_{i}.json")
-        if shell:
-            res["shell"] = summary_shell(shell, m.chord)
         if str(i) in precomp:
             res["precomp"] = summary_precomp(precomp[str(i)], m.chord)
         prism = _load(f"prism_{i}.json")
