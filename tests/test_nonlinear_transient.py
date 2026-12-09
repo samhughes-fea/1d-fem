@@ -45,7 +45,7 @@ def _no_cpu_sampling_pause(monkeypatch):
 
 def _example():
     spec = importlib.util.spec_from_file_location("nonlinear_dynamics_run",
-                                                  REPO / "examples" / "nonlinear_dynamics" / "run.py")
+                                                  REPO / "examples" / "dynamics" / "10_nonlinear_dynamics" / "run.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

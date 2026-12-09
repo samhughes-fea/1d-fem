@@ -115,7 +115,7 @@ within 1 % of plate theory for the first local mode.
 
 ## Example
 
-[examples/thin_walled/gbt_buckling](../../examples/thin_walled/gbt_buckling/README.md)
+[examples/buckling/06_gbt_buckling](../../examples/buckling/06_gbt_buckling/README.md)
 computes the lowest buckling stress of the lipped channel from 40 mm to 3 m.
 
 ## Linear buckling solver

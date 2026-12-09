@@ -14,9 +14,9 @@ import numpy as np
 import pytest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "examples", "thin_walled"))
+sys.path.insert(0, os.path.join(HERE, "..", "examples", "_shared"))
 
-import common  # noqa: E402
+import thin_walled_jobs as common  # noqa: E402
 
 from onedfem.pre_processing.parsing.section_matrix_parser import (  # noqa: E402
     format_section_matrix_file,

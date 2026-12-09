@@ -1,4 +1,4 @@
-"""Smoke tests of examples/blade_section_2d."""
+"""Smoke tests of examples/blade/11_blade_section_2d."""
 
 import importlib.util
 import os
@@ -14,11 +14,11 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 def _skip_without_private_data():
     """The blade examples read the IEA 15 MW stations from the private blade data checkout."""
     spec = importlib.util.spec_from_file_location(
-        "private_data_locator", os.path.join(ROOT, "examples", "iea15mw", "private_data.py"))
+        "private_data_locator", os.path.join(ROOT, "examples", "_shared", "private_data.py"))
     blades = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(blades)
     try:
-        blades.private_data_file("iea15/derived/sections/precomp/precomp_sections.json")
+        blades.catalogue_input("iea15", "precomp_sections")
     except blades.PrivateDataUnavailable as exc:
         pytest.skip(str(exc), allow_module_level=True)
 
@@ -34,7 +34,7 @@ def _load(rel, name):
 
 
 def test_blade_section_2d_example(tmp_path):
-    mod = _load("examples/blade_section_2d/run.py", "blade_section_2d_run")
+    mod = _load("examples/blade/11_blade_section_2d/run.py", "blade_section_2d_run")
     s = mod.main(plot=False, out_dir=str(tmp_path))
     # caps: the 2D section holds more carbon than the thin-walled caps, so a little less stress
     assert -0.08 < s["cap_sigma_xx"]["difference"] < -0.02

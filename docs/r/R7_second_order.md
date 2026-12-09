@@ -99,6 +99,6 @@ converge. Past the first buckling load a fixed point can still exist, but it is 
 | Beam-column, central lateral load | `3(tan u − u)/u³` amplification | 0.2 % |
 | Channel compressed at the web | secant formula with the tension-centre eccentricity | < 0.5 % |
 
-The worked example [examples/thin_walled/channel_buckling](../../examples/thin_walled/channel_buckling/README.md)
+The worked example [examples/buckling/05_channel_buckling](../../examples/buckling/05_channel_buckling/README.md)
 runs the same channel through the buckling and P-delta job runners. Comparison with Abaqus
 is part of the nonlinear validation.

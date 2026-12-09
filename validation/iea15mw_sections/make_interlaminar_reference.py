@@ -1,6 +1,6 @@
 """Interlaminar stresses of the 70 % span section from a CalculiX ``C3D20R`` prism.
 
-The 2D mesh of ``examples/blade_section_2d`` (two rows per ply) is extruded into a prism
+The 2D mesh of ``examples/blade/11_blade_section_2d`` (two rows per ply) is extruded into a prism
 two chords long (``prism.py``) of fully integrated ``C3D20`` bricks, clamped at the root
 and loaded at the tip so that a slice of bricks at mid-length carries the example's section
 forces: the flapwise shear ``V_z = 200 kN`` with ``M_y = -4 MN m`` and the torque
@@ -14,7 +14,7 @@ row is thick.)
 The output, ``reference/prism_20_interlaminar.json``, holds per brick the in-plane Gauss
 point stresses in section axes (``[xx, yy, zz, yz, xz, xy]``). The interface stresses are
 taken from them by the same fit as ``SolidSectionAnalysis.interface_stress`` uses
-(``examples/blade_section_2d/run.py``). Needs ``ccx`` and implicit-geometry-kernel, and
+(``examples/blade/11_blade_section_2d/run.py``). Needs ``ccx`` and implicit-geometry-kernel, and
 a few minutes and 8 GB on four cores::
 
     python validation/iea15mw_sections/make_interlaminar_reference.py
@@ -32,7 +32,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-for p in (REPO, HERE, os.path.join(REPO, "examples", "iea15mw"), os.path.join(REPO, "examples", "blade_section_2d")):
+for p in (REPO, HERE, os.path.join(REPO, "examples", "_shared"), os.path.join(REPO, "examples", "blade", "11_blade_section_2d")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
@@ -75,8 +75,8 @@ def read_stresses(path: str, n: int) -> np.ndarray:
 
 
 def run(work_dir: str, n_along: int = N_ALONG, length_chords: float = LENGTH_CHORDS) -> dict:
-    import run as example                                  # examples/blade_section_2d/run.py
-    import stations as S
+    import run as example                                  # examples/blade/11_blade_section_2d/run.py
+    import iea15mw_stations as S
 
     _, mesh, _, _, _ = example.build()
     m = S.station_model(example.INDEX)

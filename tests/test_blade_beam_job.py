@@ -95,11 +95,11 @@ def test_straight_loft_matches_a_hand_written_job(tmp_path):
     assert len(secs) == 4
     K_file = ThinWalledSectionAnalysis(secs[1], lams).classical_stiffness
     np.testing.assert_allclose(K_file, direct.analysis().classical_stiffness, rtol=1e-12, atol=1e-6)
-    # the hand-written job: examples/thin_walled/common.py's cantilever with the same section
+    # the hand-written job: examples/_shared/thin_walled_jobs.py's cantilever with the same section
     import sys
 
-    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "examples", "thin_walled"))
-    import common
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "examples", "_shared"))
+    import thin_walled_jobs as common
 
     mats, mat_id, plies = {}, {}, {}
     for lid, lam_ in direct.laminates.items():

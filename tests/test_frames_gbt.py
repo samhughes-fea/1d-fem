@@ -12,8 +12,8 @@ import sys
 import numpy as np
 import pytest
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "examples", "thin_walled"))
-import common  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "examples", "_shared"))
+import thin_walled_jobs as common  # noqa: E402
 
 from onedfem.pre_processing.element_library.element_frame import straight_frame  # noqa: E402
 

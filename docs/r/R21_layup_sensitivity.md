@@ -254,7 +254,7 @@ mid-lines, while a re-cut loft moves the walls with the thickness.
 
 ## Example
 
-[examples/thin_walled/layup_sensitivity](../../examples/thin_walled/layup_sensitivity/README.md):
+[examples/thin_walled/04_layup_sensitivity](../../examples/thin_walled/04_layup_sensitivity/README.md):
 a bend-twist coupled CFRP box spar. Every derivative of the tip deflection, tip twist,
 compliance and first four frequencies with respect to nine ply angles and thicknesses,
 checked against central differences, and a Newton loop on the off-axis ply angle that

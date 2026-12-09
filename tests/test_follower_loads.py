@@ -42,7 +42,7 @@ def test_parser(tmp_path):
 
 
 def _example():
-    spec = importlib.util.spec_from_file_location("follower_run", os.path.join(ROOT, "examples", "follower_loads",
+    spec = importlib.util.spec_from_file_location("follower_run", os.path.join(ROOT, "examples", "large_rotation", "08_follower_loads",
                                                                                 "run.py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

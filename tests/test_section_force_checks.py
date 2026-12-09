@@ -17,7 +17,7 @@ if REPO not in sys.path:
 
 pytest.importorskip("anisotropic_section_model.section_strength")
 
-from examples.thin_walled import common  # noqa: E402
+from examples._shared import thin_walled_jobs as common  # noqa: E402
 from onedfem.pre_processing.parsing.ply_strength_parser import format_ply_strength_file  # noqa: E402
 from onedfem.pre_processing.parsing.section_forces_parser import (  # noqa: E402
     format_section_forces_file,

@@ -500,7 +500,7 @@ def test_p_delta_past_buckling_is_an_unstable_state():
 def test_channel_buckling_example(tmp_path):
     spec = importlib.util.spec_from_file_location(
         "channel_buckling_run",
-        os.path.join(os.path.dirname(__file__), "..", "examples", "thin_walled", "channel_buckling", "run.py"),
+        os.path.join(os.path.dirname(__file__), "..", "examples", "buckling", "05_channel_buckling", "run.py"),
     )
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

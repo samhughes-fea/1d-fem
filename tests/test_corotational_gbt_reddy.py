@@ -117,8 +117,8 @@ def _box_job(tmp_path, etype, load, nonlinear, increments=8, curvature=None):
     import csv
     import logging
 
-    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "examples", "thin_walled"))
-    import common
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "examples", "_shared"))
+    import thin_walled_jobs as common
 
     from onedfem.workflow_orchestrator.run_job import process_job
 

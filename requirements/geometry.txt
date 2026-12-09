@@ -2,3 +2,5 @@
 # The kernel loads the system GEOS library (apt install libgeos-dev, brew install geos).
 # Used by anisotropic_section_model/thin_walled/from_geometry.py and the blade examples.
 implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@v0.9.8
+# the blade examples look reference designs up in the blade database's catalogue.yaml
+pyyaml>=6

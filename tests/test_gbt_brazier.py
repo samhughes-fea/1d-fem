@@ -57,8 +57,8 @@ _NL = ("[Simulation]\n[Type]\nstatic_nonlinear\n\n[Newton]\ntolerance = 1e-6\nre
 
 
 def _tube():
-    sys.path.insert(0, os.path.join(HERE, "..", "examples", "thin_walled"))
-    import common
+    sys.path.insert(0, os.path.join(HERE, "..", "examples", "_shared"))
+    import thin_walled_jobs as common
 
     G = E / (2 * (1 + NU))
     pts = {i + 1: (R * np.cos(2 * np.pi * i / N_WALLS), R * np.sin(2 * np.pi * i / N_WALLS)) for i in range(N_WALLS)}

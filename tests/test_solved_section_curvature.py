@@ -84,8 +84,8 @@ def _tip(tmp_path, name, mode, two_d=True, layup=False):
     import os
     import sys
 
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "examples", "thin_walled"))
-    import common
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "examples", "_shared"))
+    import thin_walled_jobs as common
     from onedfem.workflow_orchestrator.run_job import process_job
 
     mat = common.Material(135e9, 10e9, 5e9, 0.3, 5e9, 3.8e9, 1550.0)

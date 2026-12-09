@@ -12,7 +12,7 @@ the 1d-fem beam that should reproduce it. The target is 3 % on the compared quan
 | `composite_box` | NLGEOM static, bend-twist coupled CFRP box cantilever, tip flapwise force (linear tip deflection 20 % of the span) | `CorotationalTimoshenkoBeamElement3D` | tip shortening, deflection and twist |
 
 The sections, materials and supports are in `cases.py`. The channel and the I-beams are the
-sections of `examples/thin_walled/channel_buckling` and `examples/thin_walled/large_twist`.
+sections of `examples/buckling/05_channel_buckling` and `examples/large_rotation/07_large_twist`.
 
 ## Running it
 

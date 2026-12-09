@@ -206,7 +206,7 @@ def test_large_twist_example_through_the_nonlinear_runner(tmp_path):
     import importlib.util
     import os
 
-    path = os.path.join(os.path.dirname(__file__), "..", "examples", "thin_walled", "large_twist", "run.py")
+    path = os.path.join(os.path.dirname(__file__), "..", "examples", "large_rotation", "07_large_twist", "run.py")
     spec = importlib.util.spec_from_file_location("large_twist_run", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

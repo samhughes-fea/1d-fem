@@ -73,7 +73,7 @@ load where the tangent stops being positive definite. That load is above the cla
 `M_cr`, by the prebuckling-deflection factor (3.6 % here), as it should be. The classical
 value is the linear buckling of [second_order.md](R7_second_order.md).
 
-The example [examples/thin_walled/large_twist](../../examples/thin_walled/large_twist/README.md)
+The example [examples/large_rotation/07_large_twist](../../examples/large_rotation/07_large_twist/README.md)
 runs the restrained large-twist case through the nonlinear job runner.
 
 The composite box check is
