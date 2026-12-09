@@ -425,3 +425,19 @@ def test_corotational_prebent_blade(tmp_path):
                              element_type="CorotationalTimoshenkoBeamElement3D"), tmp_path)
     assert 0.25 < big[-1, 2] < 0.4            # the flap deflection, a little below the linear 0.4
     assert big[-1, 0] < -1e-3                 # the tip runs in along the span
+
+
+def test_breaks_put_a_node_at_every_ply_drop(tmp_path):
+    from onedfem.interfaces.blade.blade_beam_job import _with_breaks
+
+    z = np.linspace(0.0, 4.0, 9)  # 0.5 m elements
+    # 1.02 snaps the 1.0 node, 1.25 is a new node, 4.0 and 5.0 are at or past the tip
+    out = _with_breaks(z, [1.25, 1.02, 4.0, 5.0, 1.25])
+    np.testing.assert_allclose(out, [0.0, 0.5, 1.02, 1.25, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0])
+    # a break next to a node already moved onto a break is added, not snapped
+    np.testing.assert_allclose(_with_breaks(z, [1.0, 1.04]), [0, 0.5, 1.0, 1.04, 1.5, 2, 2.5, 3, 3.5, 4])
+    with pytest.raises(ValueError, match="finite"):
+        _with_breaks(z, [np.nan])
+    geo = geometry([Station(0.0, 1.0, AF, pitch_axis=0.3), Station(4.0, 1.0, AF, pitch_axis=0.3)])
+    job = blade_beam_job(str(tmp_path / "job"), geo, LAMS, n_elements=4, breaks=(1.3, 2.95))
+    np.testing.assert_allclose(job.nodes[:, 0], [0.0, 1.0, 1.3, 2.0, 2.95, 4.0])
