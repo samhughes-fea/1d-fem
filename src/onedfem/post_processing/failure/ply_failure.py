@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import csv
 import os
-from typing import Dict, List, Mapping, Optional, Sequence
+from typing import Any, Dict, List, Mapping, Optional, Sequence
 
 import numpy as np
 
@@ -41,7 +41,7 @@ SUMMARY_COLUMNS = ("element_id", "criterion", "exposure", "margin", "mode", "gau
                    "section_element", "ply", "material_id")
 
 
-def _ply_material_keys(job_dir: str, strengths: Mapping[int, PlyStrength]) -> Dict[object, tuple]:
+def _ply_material_keys(job_dir: str, strengths: Mapping[int, Any]) -> Dict[object, tuple]:
     """``{material key: (material_id, strength)}`` from ``laminate.txt`` for the thin-walled
     sections, keyed by ``laminate_parser.material_key`` of each ply material card."""
     path = os.path.join(job_dir, "laminate.txt")
@@ -99,7 +99,7 @@ def _solid_points(element, U_e, xi, analysis, strengths):
 
 def write_ply_failure(job_dir: str, job_results_dir: str, elements: Sequence, element_objects: Sequence,
                       U_global, thin_walled: Optional[Sequence] = None, solid: Optional[Sequence] = None,
-                      strengths: Optional[Mapping[int, PlyStrength]] = None,
+                      strengths: Optional[Mapping[int, Any]] = None,
                       points_per_wall: Optional[int] = None) -> Optional[str]:
     """Write ``ply_failure.csv`` and ``ply_failure_summary.csv``; return the first path, or
     ``None`` when the job has no ``ply_strength.txt`` (and no ``strengths`` are given)."""
