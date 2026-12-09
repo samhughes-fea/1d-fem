@@ -61,3 +61,30 @@ def format_region_laminate(mapping: Dict[str, int]) -> str:
     width = max(len(k) for k in mapping) + 2
     rows = "".join(f"{label:<{width}}{lid}\n" for label, lid in mapping.items())
     return "[Region_Laminate]\n[region] [laminate_id]\n" + rows
+
+
+class RegionLaminates(dict):
+    """``{label: laminate}`` read by this file's rule, as a laminates callable for the section
+    model: a wall takes the entry of its full label, else of its region (the label without
+    the ``:part`` suffix), else of its kind (``skin``, ``cap``, ``web``).
+
+    It is still the mapping it was built from, and calling it with a kernel ``SectionWall``
+    returns that wall's entry, so the section model's builders (``thin_walled_from_cut``,
+    ``section_mesh_from_cut``, ``section_taper_from_geometry``) take it as an exact binding
+    and resolve no names themselves.
+    """
+
+    def __call__(self, wall):
+        label = str(wall.label)
+        for key in dict.fromkeys((label, label.split(":")[0], str(getattr(wall, "kind", "")))):
+            if key in self:
+                return self[key]
+        raise KeyError(f"no laminate for wall '{label}' (tried its label, region and kind)")
+
+
+def region_laminates(mapping) -> "RegionLaminates":
+    """``mapping`` (label, region or kind to a laminate or laminate id) as a ``RegionLaminates``;
+    a callable that is not a mapping is returned unchanged."""
+    if isinstance(mapping, RegionLaminates) or (callable(mapping) and not isinstance(mapping, dict)):
+        return mapping
+    return RegionLaminates(mapping)

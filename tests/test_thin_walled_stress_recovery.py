@@ -20,7 +20,6 @@ from anisotropic_section_model.thin_walled import (
     WallLaminate,
 )
 from onedfem.post_processing.thin_walled.element_recovery import element_wall_stress
-from anisotropic_section_model.thin_walled.laminate import Ply, PlyMaterial
 from anisotropic_section_model.thin_walled.stress_recovery import (
     SaintVenantRecovery,
     mid_surface_strains,
@@ -28,12 +27,13 @@ from anisotropic_section_model.thin_walled.stress_recovery import (
     wall_resultants,
 )
 from test_gbt_cross_section_modes import BS, E, G, GBT, NU, _ed, box, i_beam
+from _lcm_plies import ply_material, ply  # noqa: E402
 
-CFRP = PlyMaterial(E1=140e9, E2=10e9, G12=5e9, nu12=0.3, G13=5e9, G23=3.5e9, rho=1600.0)
+CFRP = ply_material(E1=140e9, E2=10e9, G12=5e9, nu12=0.3, G13=5e9, G23=3.5e9, rho=1600.0)
 
 
 def laminate(angles, t_ply=0.25e-3):
-    return WallLaminate([Ply(CFRP, a, t_ply) for a in angles])
+    return WallLaminate([ply(CFRP, a, t_ply) for a in angles])
 
 
 def composite_box(b=0.4, h=0.2, angles=(0, 45, -45, 90), n_sub=1, hoop="restrained"):

@@ -22,20 +22,20 @@ from anisotropic_section_model.solid.material import SolidMaterial
 from anisotropic_section_model.solid.mesh import SectionMesh
 from anisotropic_section_model.solid.section_analysis import SolidSectionAnalysis
 from anisotropic_section_model.thin_walled import MidlineGeometry, MidlineWall, WallLaminate
-from anisotropic_section_model.thin_walled.laminate import Ply, PlyMaterial
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "examples", "thin_walled"))
 import common  # noqa: E402
+from _lcm_plies import ply_material, ply  # noqa: E402
 
 MAT = SolidMaterial(135e9, 10e9, 10e9, 5e9, 5e9, 3.8e9, 0.0, 0.0, 0.0)
-PLY = PlyMaterial(E1=135e9, E2=10e9, G12=5e9, nu12=0.0, G13=5e9, G23=3.8e9)
+PLY = ply_material(E1=135e9, E2=10e9, G12=5e9, nu12=0.0, G13=5e9, G23=3.8e9)
 T, B = 0.5e-3, 0.02
 ANGLES = (0, 90, 0, 90)
 
 
 def _strip(rows_per_ply):
     sec = MidlineGeometry({1: (-B / 2, 0.0), 2: (B / 2, 0.0)}, [MidlineWall(1, 1, 2, 1)])
-    lam = {1: WallLaminate([Ply(PLY, a, T) for a in ANGLES])}
+    lam = {1: WallLaminate([ply(PLY, a, T) for a in ANGLES])}
     return SectionMesh.from_thin_walled(sec, lam, elements_along=4, rows_per_ply=rows_per_ply, materials={PLY: MAT})
 
 

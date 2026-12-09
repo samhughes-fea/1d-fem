@@ -226,7 +226,10 @@ analysis = geo.analysis()          # ThinWalledSectionAnalysis, hoop="free"
 - Each straight segment of the cut's mid-surface becomes a wall. A spar cap is merged
   with its skin along the bond: the wall is the cap and skin stacked, cap plies inside.
 - Walls find their laminate by full label (`skin_suction_surface:bay_0`), then region
-  (`skin_suction_surface`), then kind (`skin`, `cap`, `web`).
+  (`skin_suction_surface`), then kind (`skin`, `cap`, `web`). 1d-fem applies this rule
+  itself (`region_laminates(mapping)`, which `blade_beam_job` uses) and hands the section
+  model the result as a callable; the section model's own name fallback is deprecated and
+  goes in its 0.20.0, so wrap a mapping you pass to `thin_walled_from_cut` directly.
 - Laminates list their plies from the inside of the section out on skins and caps, and
   from the leading-edge face to the trailing-edge face on webs.
 - Skin and cap laminates must match the geometry's wall thickness within 1 %
@@ -246,7 +249,8 @@ skin_suction_surface:bay_2    4
 ```
 
 `parse_region_laminate_file(path)` returns `{label: laminate_id}`, which
-`thin_walled_from_cut(cut, mapping, library)` takes with `library = parse_laminate_file(...)`.
+`thin_walled_from_cut(cut, region_laminates(mapping), library)` takes with
+`library = parse_laminate_file(...)`.
 
 ## Blade beam jobs from implicit-geometry-kernel
 

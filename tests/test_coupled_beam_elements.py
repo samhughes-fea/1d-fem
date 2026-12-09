@@ -17,16 +17,15 @@ from numpy.polynomial.legendre import leggauss
 
 from anisotropic_section_model.section_analysis import SectionAnalysis
 from anisotropic_section_model.thin_walled import (
-    Ply,
-    PlyMaterial,
     MidlineGeometry,
     ThinWalledSectionAnalysis,
     MidlineWall,
     WallLaminate,
 )
+from _lcm_plies import ply_material, isotropic_material, ply  # noqa: E402
 
 E, NU = 70e9, 0.3
-CFRP = PlyMaterial(E1=140e9, E2=10e9, G12=5e9, nu12=0.3, G13=5e9, G23=3.5e9, rho=1600.0)
+CFRP = ply_material(E1=140e9, E2=10e9, G12=5e9, nu12=0.3, G13=5e9, G23=3.5e9, rho=1600.0)
 
 EB = "LinearEulerBernoulliBeamElement3D"
 TS = "LinearTimoshenkoBeamElement3D"
@@ -43,15 +42,15 @@ def box_section(b=0.3, h=0.15, offset=(0.0, 0.0), top=None, bottom=None, webs=No
 
 def cas_box(**kw):
     """Circumferentially asymmetric stiffness: +20 on top, -20 on the bottom, gives bending-twist coupling."""
-    top = WallLaminate([Ply(CFRP, 20.0, 0.5e-3)] * 4)
-    bottom = WallLaminate([Ply(CFRP, -20.0, 0.5e-3)] * 4)
-    webs = WallLaminate([Ply(CFRP, a, 0.5e-3) for a in (45, -45, -45, 45)])
+    top = WallLaminate([ply(CFRP, 20.0, 0.5e-3)] * 4)
+    bottom = WallLaminate([ply(CFRP, -20.0, 0.5e-3)] * 4)
+    webs = WallLaminate([ply(CFRP, a, 0.5e-3) for a in (45, -45, -45, 45)])
     return box_section(top=top, bottom=bottom, webs=webs, **kw)
 
 
 def cus_box(**kw):
     """Circumferentially uniform stiffness (+20 everywhere along s): extension-twist coupling."""
-    lam = WallLaminate([Ply(CFRP, 20.0, 0.5e-3)] * 4)
+    lam = WallLaminate([ply(CFRP, 20.0, 0.5e-3)] * 4)
     return box_section(top=lam, bottom=lam, webs=lam, **kw)
 
 
@@ -228,7 +227,7 @@ def test_timoshenko_stiffness_rank_and_symmetry():
 
 @pytest.mark.parametrize("etype", [EB, TS])
 def test_section_mass_matrix_rigid_body_kinetic_energy(etype):
-    lam = WallLaminate([Ply(CFRP, 0.0, 1e-3), Ply(PlyMaterial.isotropic(E, NU, 0.0), 0.0, 1e-3)])
+    lam = WallLaminate([ply(CFRP, 0.0, 1e-3), ply(isotropic_material(E, NU, 0.0), 0.0, 1e-3)])
     tw = box_section(top=lam, bottom=lam, webs=lam, offset=(0.04, -0.03))
     sa = SectionAnalysis.from_thin_walled(tw)
     L = 1.5

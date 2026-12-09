@@ -21,17 +21,16 @@ from onedfem.sections import to_element_section
 
 from anisotropic_section_model.section_analysis import SectionAnalysis
 from anisotropic_section_model.thin_walled import (
-    Ply,
-    PlyMaterial,
     MidlineGeometry,
     ThinWalledSectionAnalysis,
     MidlineWall,
     WallLaminate,
 )
+from _lcm_plies import ply_material, ply  # noqa: E402
 
 E, NU = 70e9, 0.3
 G = E / (2 * (1 + NU))
-CFRP = PlyMaterial(E1=140e9, E2=10e9, G12=5e9, nu12=0.3, G13=5e9, G23=3.5e9, rho=1600.0)
+CFRP = ply_material(E1=140e9, E2=10e9, G12=5e9, nu12=0.3, G13=5e9, G23=3.5e9, rho=1600.0)
 BS = "LinearBenscoterBeamElement3D"
 TS = "LinearTimoshenkoBeamElement3D"
 
@@ -54,9 +53,9 @@ def box(b=0.3, h=0.15, t=2e-3):
 
 
 def cas_box():
-    top = WallLaminate([Ply(CFRP, 20.0, 0.5e-3)] * 4)
-    bottom = WallLaminate([Ply(CFRP, -20.0, 0.5e-3)] * 4)
-    webs = WallLaminate([Ply(CFRP, a, 0.5e-3) for a in (45, -45, -45, 45)])
+    top = WallLaminate([ply(CFRP, 20.0, 0.5e-3)] * 4)
+    bottom = WallLaminate([ply(CFRP, -20.0, 0.5e-3)] * 4)
+    webs = WallLaminate([ply(CFRP, a, 0.5e-3) for a in (45, -45, -45, 45)])
     b, h = 0.3, 0.15
     pts = {1: (-b / 2, -h / 2), 2: (b / 2, -h / 2), 3: (b / 2, h / 2), 4: (-b / 2, h / 2)}
     walls = [MidlineWall(1, 1, 2, 2), MidlineWall(2, 2, 3, 3), MidlineWall(3, 3, 4, 1), MidlineWall(4, 4, 1, 3)]

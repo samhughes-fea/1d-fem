@@ -7,18 +7,19 @@ import numpy as np
 import pytest
 
 from anisotropic_section_model.section_analysis import SectionAnalysis
-from anisotropic_section_model.solid.material import SolidMaterial, bond_matrix, material_axes
+from anisotropic_section_model.solid.material import SolidMaterial, material_axes
+from laminate_constitutive_model import bond_matrix_3d as bond_matrix
 from anisotropic_section_model.solid.mesh import SectionMesh
 from anisotropic_section_model.solid.section_analysis import SolidSectionAnalysis
 from anisotropic_section_model.thin_walled import MidlineGeometry, MidlineWall, WallLaminate
-from anisotropic_section_model.thin_walled.laminate import Ply, PlyMaterial
 from anisotropic_section_model.thin_walled.section_analysis import ThinWalledSectionAnalysis
 from tests.test_benscoter_beam_element import BS, fe_cantilever
 from tests.test_solid_section_analysis import ORTHO, _i_section
+from _lcm_plies import ply_material, ply  # noqa: E402
 
 E_AL, NU_AL = 70e9, 0.3
 G_AL = E_AL / (2 * (1 + NU_AL))
-ALU = PlyMaterial(E1=E_AL, E2=E_AL, G12=G_AL, nu12=NU_AL, G13=G_AL, G23=G_AL, rho=2700.0)
+ALU = ply_material(E1=E_AL, E2=E_AL, G12=G_AL, nu12=NU_AL, G13=G_AL, G23=G_AL, rho=2700.0)
 
 
 # ------------------------------------------------------------------ stresses
@@ -63,12 +64,12 @@ def test_interlaminar_shear_of_a_cross_ply_strip():
     flexure stress is that of a layered beam, tau_xz(z) = V int_z^top E (z' - z_n) dz' / EI,
     continuous across the ply interfaces."""
     mat = SolidMaterial(135e9, 10e9, 10e9, 5e9, 5e9, 3.8e9, 0.0, 0.0, 0.0)
-    ply = PlyMaterial(E1=135e9, E2=10e9, G12=5e9, nu12=0.0, G13=5e9, G23=3.8e9)
+    card = ply_material(E1=135e9, E2=10e9, G12=5e9, nu12=0.0, G13=5e9, G23=3.8e9)
     t, b = 0.5e-3, 0.02
     angles = (0, 90, 0, 90)
     sec = MidlineGeometry({1: (-b / 2, 0.0), 2: (b / 2, 0.0)}, [MidlineWall(1, 1, 2, 1)])
-    lam = {1: WallLaminate([Ply(ply, a, t) for a in angles])}
-    mesh = SectionMesh.from_thin_walled(sec, lam, elements_along=4, rows_per_ply=6, materials={ply: mat})
+    lam = {1: WallLaminate([ply(card, a, t) for a in angles])}
+    mesh = SectionMesh.from_thin_walled(sec, lam, elements_along=4, rows_per_ply=6, materials={card: mat})
     a = SolidSectionAnalysis(mesh)
     # E_x(z): 0-degree plies have E1 along x, 90-degree plies E2
     bounds = -2 * t + t * np.arange(5)
@@ -132,7 +133,7 @@ def test_core_stresses_of_a_sandwich():
 # ------------------------------------------------------------------ restrained warping
 def test_benscoter_stiffness_of_an_isotropic_i_beam():
     sec, _ = _i_section()
-    lams = {1: WallLaminate([Ply(ALU, 0.0, 4e-3)]), 2: WallLaminate([Ply(ALU, 0.0, 3e-3)])}
+    lams = {1: WallLaminate([ply(ALU, 0.0, 4e-3)]), 2: WallLaminate([ply(ALU, 0.0, 3e-3)])}
     tw = ThinWalledSectionAnalysis(sec, lams, hoop="free")
     so = SolidSectionAnalysis(SectionMesh.from_thin_walled(sec, lams, elements_along=8, rows_per_ply=2))
     Ks, Kt = so.benscoter_stiffness, tw.benscoter_stiffness
@@ -162,7 +163,7 @@ def test_benscoter_stiffness_of_a_composite_i_beam():
 def test_restrained_torsion_cantilever_with_a_2d_section():
     """Benscoter cantilever, warping fixed at the root, tip torque: 2D and thin-walled sections."""
     sec, _ = _i_section()
-    lams = {1: WallLaminate([Ply(ALU, 0.0, 4e-3)]), 2: WallLaminate([Ply(ALU, 0.0, 3e-3)])}
+    lams = {1: WallLaminate([ply(ALU, 0.0, 4e-3)]), 2: WallLaminate([ply(ALU, 0.0, 3e-3)])}
     tw = SectionAnalysis.from_thin_walled(ThinWalledSectionAnalysis(sec, lams, hoop="free"))
     so_an = SolidSectionAnalysis(SectionMesh.from_thin_walled(sec, lams, elements_along=8, rows_per_ply=2))
     so = SectionAnalysis.from_solid(so_an)
