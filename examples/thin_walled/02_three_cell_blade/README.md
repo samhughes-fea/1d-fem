@@ -5,8 +5,8 @@
 | Repository | Role | Version | What the example takes from it |
 |---|---|---|---|
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | the four beam theories and the section fields along the span |
-| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input, reference | v0.18.0 | the multi-cell thin-walled section and `SaintVenantRecovery` for the exact Saint-Venant reference |
-| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.7.0 | GFRP and CFRP ply cards (`Ply`) |
+| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input, reference | v0.19.0 | the multi-cell thin-walled section and `SaintVenantRecovery` for the exact Saint-Venant reference |
+| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.8.0 | GFRP and CFRP ply cards (`Ply`) |
 
 The NACA 4418 outline is built in the script, not by implicit-geometry-kernel; moving it there is part of [#169](https://github.com/samhughes-fea/1d-fem/issues/169).
 

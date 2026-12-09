@@ -5,8 +5,8 @@
 | Repository | Role | Version | What the example takes from it |
 |---|---|---|---|
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | linear buckling with GBT and Benscoter elements over twelve lengths |
-| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.18.0 | the section's GBT cross-section modes (`CrossSectionModes`) |
-| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.7.0 | the aluminium walls as isotropic ply cards (`Ply`) |
+| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.19.0 | the section's GBT cross-section modes (`CrossSectionModes`) |
+| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.8.0 | the aluminium walls as isotropic ply cards (`Ply`) |
 
 ## The example
 
