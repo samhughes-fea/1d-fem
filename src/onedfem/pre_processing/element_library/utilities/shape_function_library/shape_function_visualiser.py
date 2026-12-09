@@ -1,5 +1,4 @@
 import sys
-import os
 import numpy as np
 from onedfem._extras import require_plot
 
@@ -10,14 +9,6 @@ import logging
 
 # Module logger; the application (run_job) configures handlers and levels
 logger = logging.getLogger(__name__)
-
-# Ensure the project root directory is added to sys.path
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../../../")))
-
-# Debug sys.path
-logger.debug("Available module paths:")
-for path in sys.path:
-    logger.debug(path)
 
 # Import shape functions with error handling
 try:

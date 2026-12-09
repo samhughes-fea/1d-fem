@@ -14,7 +14,6 @@ elements (Timoshenko, Levinson) can have non-zero γ_xy, γ_xz.
 from __future__ import annotations
 
 import glob
-import sys
 from pathlib import Path
 from typing import Final, Optional
 
@@ -27,14 +26,7 @@ import numpy as np
 # ---------------------------------------------------------------------------#
 #  Project paths
 # ---------------------------------------------------------------------------#
-SCRIPT_DIR: Final[Path] = Path(__file__).resolve().parent
-
-# Walk upwards until we find the repo root (it holds pyproject.toml)
-PROJECT_ROOT: Final[Path] = next(
-    (p for p in SCRIPT_DIR.parents if (p / "pyproject.toml").is_file()),
-    SCRIPT_DIR.parents[5],
-)
-sys.path.append(str(PROJECT_ROOT))
+from onedfem.paths import jobs_root, results_root
 
 # --- parsers ---------------------------------------------------------------#
 from onedfem.pre_processing.parsing.grid_parser import GridParser  # type: ignore
@@ -66,11 +58,11 @@ class VisualiseStrain:
     _BLUE: Final[str] = "#4F81BD"
 
     def __init__(self) -> None:
-        self.figure_output_dir: Final[Path] = SCRIPT_DIR / "strain_plots"
-        self.figure_output_dir.mkdir(exist_ok=True)
+        self.figure_output_dir: Final[Path] = results_root() / "figures" / "strain_plots"
+        self.figure_output_dir.mkdir(parents=True, exist_ok=True)
 
-        self.results_dir: Final[Path] = PROJECT_ROOT / "results"
-        self.jobs_dir: Final[Path] = PROJECT_ROOT / "jobs"
+        self.results_dir: Final[Path] = results_root()
+        self.jobs_dir: Final[Path] = jobs_root()
 
     # ------------------------------------------------------------------#
     #  Internal helpers
