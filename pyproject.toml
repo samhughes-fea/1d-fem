@@ -15,7 +15,6 @@ dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
     "pandas>=2.0",
-    "matplotlib>=3.7",
     "tabulate>=0.9",
     "psutil>=5.9",
     "pathvalidate>=3.2",
@@ -23,7 +22,7 @@ dependencies = [
     # come from it. Neither is on PyPI yet, so both come from GitHub.
     "laminate-constitutive-model @ git+https://github.com/samhughes-fea/laminate-constitutive-model@v0.5.0",
     # section contract 2.2 (ASM 0.9.0: MidlineGeometry names; includes 0.8.x and the 0.6.1 shear-centre coupling)
-    "anisotropic-section-model @ git+https://github.com/samhughes-fea/anisotropic-section-model@v0.14.0",
+    "anisotropic-section-model @ git+https://github.com/samhughes-fea/anisotropic-section-model@v0.17.1",
 ]
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -34,9 +33,12 @@ classifiers = [
 # kept so that `pip install "onedfem[sections]"` still works: the section provider is now a
 # core dependency
 sections = []
+# figures: the visualisers in post_processing.graphical_visualisers and the other *vis* modules
+plot = ["matplotlib>=3.7"]
 # blade geometry from implicit-geometry-kernel
 geometry = ["implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@v0.9.8"]
-test = ["pytest>=7.0", "pytest-xdist>=3.5"]
+# the suite also checks the visualisers, so it needs the plot extra
+test = ["pytest>=7.0", "pytest-xdist>=3.5", "matplotlib>=3.7"]
 # the documentation site: Sphinx, its extensions and the docstring-coverage report
 docs = [
     "sphinx>=9.0",
@@ -69,7 +71,7 @@ select = ["E9", "F"]
 "tests/**" = ["F841"]
 "examples/**" = ["F841", "E402"]
 # Section types (WallLaminate, ThinWalledSection, ...) come from the section
-# provider at run time; tests/test_repo_boundaries.py forbids a static import,
+# provider at run time; tests/test_import_boundary.py forbids a static import,
 # so string annotations and lazy __all__ re-exports name them undefined.
 "src/onedfem/interfaces/blade/solid_sections.py" = ["F822"]
 "src/onedfem/interfaces/blade/thin_walled_sections.py" = ["F822"]
@@ -85,17 +87,36 @@ select = ["E9", "F"]
 
 [tool.mypy]
 # Typing levels: https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/typing.md
-# This repository: level 1 (annotated functions) with a baseline of modules that
-# do not pass yet; a module leaves the baseline once it passes.
-# Next 1: Empty the baseline. `pre_processing.element_library` is out of it; next the
-#   `processing` modules (mixin selves, Optional checks) and the visualisers.
-# Next 2: Then `pre_processing` and `processing` to level 2.
+# Which subpackage is at which level, and the next steps: docs/d/D4_testing.md, section 13 (Typing).
+# Level 1 (annotated functions) by default; the subpackages below are at levels 2
+# and 3, and the baseline further down lists the modules that do not pass yet.
 # 3.12, not 3.11: NumPy 2.5's stubs reject ndarray.min() with no arguments under 3.11.
 python_version = "3.12"
 files = ["src/onedfem"]
 ignore_missing_imports = true
 show_error_codes = true
 warn_unused_ignores = true
+
+# Level 2: bodies of unannotated functions are checked too. Level 3: every signature
+# annotated as well. A subpackage moves up in the pull request that makes it pass, and
+# never moves back.
+[[tool.mypy.overrides]]
+module = [
+    "onedfem.post_processing", "onedfem.post_processing.*",
+    "onedfem.simulation_runner", "onedfem.simulation_runner.*",
+]
+check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = [
+    "onedfem",
+    "onedfem.interfaces", "onedfem.interfaces.*",
+    "onedfem.paths",
+    "onedfem.stage_log",
+]
+check_untyped_defs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
 
 # Sibling packages are read as Any, so the result does not depend on which
 # versions are installed; the CI lint job installs only NumPy. Libraries that
@@ -109,7 +130,7 @@ module = [
 follow_imports = "skip"
 
 # Section types (WallLaminate, ThinWalledSection, ...) come from the section provider
-# at run time and tests/test_repo_boundaries.py forbids a static import, so their
+# at run time and tests/test_import_boundary.py forbids a static import, so their
 # string annotations name nothing mypy can see (the same files as ruff's F821/F822).
 [[tool.mypy.overrides]]
 module = [

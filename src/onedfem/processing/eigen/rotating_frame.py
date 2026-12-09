@@ -13,6 +13,10 @@ Steps (``rotating_frame_vibration``):
    ``[[0, I], [-M^-1 K_t, -M^-1 G]]``; its eigenvalues ``s = i omega`` give the rotating-frame
    frequencies and complex modes. Without them it is the symmetric ``K_t x = omega^2 M x``.
 
+A static dead load (weight and buoyancy, ``processing.eigen.hydrostatic``) joins the
+centrifugal state through ``static_load = (f_s, K_load)``: step 2 solves
+``(K + K_soft + K_rot + K_load) U_c = f_c + f_s`` and step 4 adds ``K_load``.
+
 Constrained DOFs (``bc_dofs``) are removed, not penalised: rotation terms on a support
 would otherwise appear as spurious modes.
 
@@ -91,8 +95,11 @@ def _free(total_dof: int, bc_dofs) -> np.ndarray:
 
 def rotating_frame_vibration(elements: Sequence, coordinates, connectivity, K: sp.spmatrix, M: sp.spmatrix,
                              bc_dofs, rotation: Rotation, num_modes: int, gyroscopic: bool = True,
-                             prestress: bool = True) -> RotatingFrameResult:
-    """Rotating-frame frequencies and modes (see the module docstring)."""
+                             prestress: bool = True, static_load=None) -> RotatingFrameResult:
+    """Rotating-frame frequencies and modes (see the module docstring).
+
+    ``static_load`` is an optional ``(f_s, K_load)`` dead load added to the centrifugal state.
+    """
     from onedfem.processing.buckling.linear_buckling import assemble_global_geometric_stiffness
 
     n = K.shape[0]
@@ -103,8 +110,13 @@ def rotating_frame_vibration(elements: Sequence, coordinates, connectivity, K: s
     ix = np.ix_(free, free)
     U_c = np.zeros(n)
     K_t = K + K_soft + K_rot
-    if prestress and np.any(f_c[free]):
-        U_c[free] = spla.spsolve(sp.csc_matrix(K_t[ix]), f_c[free])
+    f_t = f_c
+    if static_load is not None:
+        f_s, K_load = static_load
+        K_t = K_t + sp.csr_matrix(K_load)
+        f_t = f_c + np.asarray(f_s, dtype=np.float64)
+    if prestress and np.any(f_t[free]):
+        U_c[free] = spla.spsolve(sp.csc_matrix(K_t[ix]), f_t[free])
         K_t = K_t + assemble_global_geometric_stiffness(list(elements), U_c, n)
     Kf = K_t[ix].toarray()
     Mf = M[ix].toarray()
@@ -137,15 +149,16 @@ def rotating_frame_vibration(elements: Sequence, coordinates, connectivity, K: s
 
 
 def campbell(elements, coordinates, connectivity, K, M, bc_dofs, rotation: Rotation, omegas: Sequence[float],
-             num_modes: int, gyroscopic: bool = True, prestress: bool = True) -> npt.NDArray[np.float64]:
+             num_modes: int, gyroscopic: bool = True, prestress: bool = True,
+             static_load=None) -> npt.NDArray[np.float64]:
     """Rotating-frame frequencies (Hz) at each speed: rows ``[omega, f_1, ..., f_n]``."""
     rows = []
     for w in omegas:
-        if float(w) == 0.0:
+        if float(w) == 0.0 and static_load is None:
             rows.append([0.0, *_still(K, M, bc_dofs, num_modes)])
             continue
         r = rotating_frame_vibration(elements, coordinates, connectivity, K, M, bc_dofs, rotation.with_omega(w),
-                                     num_modes, gyroscopic, prestress)
+                                     num_modes, gyroscopic, prestress, static_load)
         f = np.full(num_modes, np.nan)
         f[:r.frequencies_hz.size] = r.frequencies_hz
         rows.append([float(w), *f])

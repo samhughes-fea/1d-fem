@@ -21,6 +21,7 @@ from onedfem.pre_processing.element_library.added_mass import (
     added_mass_per_element,
     element_added_mass,
     strip_heave_added_mass_per_length,
+    strip_pitch_added_inertia_per_length,
 )
 from onedfem.processing.eigen.added_mass import add_labelled_added_mass
 
@@ -369,7 +370,8 @@ def test_per_element_chord_and_midchord_assemble_element_by_element():
         csv = os.path.join(built["temp"], "primary_results", "added_mass", "added_mass_gauss.csv")
         with open(csv, encoding="utf-8") as handle:
             header = handle.readline().strip().split(",")
-        assert header[-6:] == ["chord", "midchord_X", "midchord_Y", "r_x", "r_y", "r_z"]
+        assert header[-7:] == ["chord", "midchord_X", "midchord_Y", "r_x", "r_y", "r_z",
+                               "inertia_per_length"]
         model_txt = os.path.join(os.path.dirname(csv), "added_mass_model.txt")
         with open(model_txt, encoding="utf-8") as handle:
             text = handle.read()
@@ -396,3 +398,113 @@ def test_parser_reads_midchord_and_chord_direction(tmp_path):
     assert model.chord_direction == pytest.approx((0.0, 1.0))
     with pytest.raises(ValueError, match="chord_direction must not be zero"):
         AddedMass(1025.0, 0.4, chord_direction=(0.0, 0.0))
+
+
+# ----------------------------------------------------------------------------- rotary inertia
+
+
+def test_strip_pitch_formula_is_newman_flat_plate():
+    rho, c = 1025.0, 1.5
+    b = c / 2.0
+    expected = rho * np.pi * b**4 / 8.0
+    assert strip_pitch_added_inertia_per_length(rho, c) == pytest.approx(expected, rel=1e-15)
+    assert expected == pytest.approx(rho * np.pi * c**4 / 128.0, rel=1e-15)
+    assert AddedMass(rho, c).inertia_per_length == 0.0
+    on = AddedMass(rho, c, rotary_inertia=True)
+    assert on.inertia_per_length == pytest.approx(expected, rel=1e-15)
+    assert "pitch" in on.formula and "Newman" in on.source
+    with pytest.raises(ValueError, match="rotary_inertia"):
+        AddedMass(rho, c, rotary_inertia="yes")
+
+
+def test_rotary_inertia_adds_pitch_inertia_on_torsion_only():
+    """Rigid twist picks up ``(m_a e**2 + I_a) L``; heave and the heave-twist term are unchanged."""
+    built = _cantilever(n_elem=2, L=2.0)
+    try:
+        elem = built["elements"][0]
+        p0, p1 = built["coordinates"][0], built["coordinates"][1]
+        L_e = float(np.linalg.norm(p1 - p0))
+        e = 0.15
+        off = AddedMass(1025.0, 0.6, midchord=(0.0, e), chord_direction=(0.0, 1.0))
+        on = AddedMass(1025.0, 0.6, midchord=(0.0, e), chord_direction=(0.0, 1.0),
+                       rotary_inertia=True)
+        M_off = element_added_mass(elem, p0, p1, off).M_a
+        obj = element_added_mass(elem, p0, p1, on)
+        n = obj.M_a.shape[0]
+        twist = _rigid(n, rotation=(1.0, 0.0, 0.0))
+        heave = _rigid(n, translation=(0.0, 0.0, 1.0))
+        flap = _rigid(n, rotation=(0.0, 1.0, 0.0))
+        ma_L = on.mass_per_length * L_e
+        ia_L = on.inertia_per_length * L_e
+        assert twist @ obj.M_a @ twist == pytest.approx(ma_L * e**2 + ia_L, rel=1e-12)
+        assert heave @ obj.M_a @ heave == pytest.approx(ma_L, rel=1e-12)
+        assert heave @ obj.M_a @ twist == pytest.approx(ma_L * e, rel=1e-12)
+        # Only the torsion DOFs change, by the linear-interpolation consistent matrix.
+        diff = obj.M_a - M_off
+        torsion = [3, 9]
+        mask = np.zeros_like(diff, dtype=bool)
+        mask[np.ix_(torsion, torsion)] = True
+        assert np.all(np.abs(diff[~mask]) < 1e-12 * ia_L)
+        np.testing.assert_allclose(diff[np.ix_(torsion, torsion)],
+                                   ia_L / 6.0 * np.array([[2.0, 1.0], [1.0, 2.0]]), rtol=1e-12)
+        # A section rotation about another axis is not the plate's pitch.
+        assert flap @ diff @ flap == pytest.approx(0.0, abs=1e-12 * ia_L)
+        assert obj.gauss_data[0].inertia_per_length == pytest.approx(on.inertia_per_length)
+    finally:
+        shutil.rmtree(built["temp"], ignore_errors=True)
+
+
+def test_rotary_inertia_lowers_cantilever_torsion_by_the_inertia_ratio():
+    """Uniform cantilever: ``f_t`` scales by ``sqrt(I_p / (I_p + I_a))`` (closed form, any mesh)."""
+    built = _cantilever(n_elem=8, L=2.0)
+    try:
+        ndof = built["n_nodes"] * 6
+        elements = built["elements"]
+
+        def assemble(blocks):
+            M = np.zeros((ndof, ndof))
+            for element, Me in zip(elements, blocks):
+                dof = np.asarray(element.assemble_global_dof_indices(), dtype=int)
+                M[np.ix_(dof, dof)] += Me
+            return M
+
+        M = assemble(built["mass"])
+        K = assemble([np.asarray(e.element_stiffness_matrix().K_e, dtype=float) for e in elements])
+        I_p = 7850.0 * 1.0e-9                         # rho I_x: the section's polar inertia
+        rho_f, chord = 1025.0, 0.03
+        I_a = strip_pitch_added_inertia_per_length(rho_f, chord)
+        settings = {"added_mass": {"model": "strip_heave", "rho_fluid": rho_f, "chord": chord,
+                                   "rotary_inertia": True}}
+        M_w, _ = add_labelled_added_mass(
+            sp.csr_matrix(M), elements=elements, coordinates=built["coordinates"],
+            connectivity=built["connectivity"], simulation_settings=settings, total_dof=ndof)
+        tors = np.arange(3, ndof, 6)[1:]                 # free torsion DOFs (root clamped)
+        Kt, Mt = K[np.ix_(tors, tors)], M[np.ix_(tors, tors)]
+        Mw = M_w.toarray()[np.ix_(tors, tors)]
+        import scipy.linalg as sla
+
+        w_air = np.sqrt(sla.eigh(Kt, Mt, eigvals_only=True)[0])
+        w_wet = np.sqrt(sla.eigh(Kt, Mw, eigvals_only=True)[0])
+        ratio = np.sqrt(I_p / (I_p + I_a))
+        assert ratio < 0.9
+        assert w_wet / w_air == pytest.approx(ratio, rel=1e-9)
+    finally:
+        shutil.rmtree(built["temp"], ignore_errors=True)
+
+
+def test_rotary_inertia_is_off_by_default_and_read_from_settings(tmp_path):
+    from onedfem.pre_processing.parsing.simulation_settings_parser import parse_simulation_settings
+
+    base = {"model": "strip_heave", "rho_fluid": 1025.0, "chord": 0.4}
+    assert added_mass_from_settings({"added_mass": base}).rotary_inertia is False
+    models = added_mass_per_element({"added_mass": {**base, "rotary_inertia": True}}, 3)
+    assert all(m.rotary_inertia for m in models)
+    path = tmp_path / "simulation_settings.txt"
+    path.write_text(
+        "[Simulation]\n[Type]\neigen\n\n[AddedMass]\nmodel = strip_heave\n"
+        "rho_fluid = 1025\nchord = 0.4\nrotary_inertia = true\n",
+        encoding="utf-8",
+    )
+    assert added_mass_from_settings(parse_simulation_settings(str(path))).rotary_inertia is True
+    with pytest.raises(ValueError, match="rotary_inertia"):
+        added_mass_from_settings({"added_mass": {**base, "rotary_inertia": "maybe"}})

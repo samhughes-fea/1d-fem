@@ -10,7 +10,7 @@ This repository's specifics:
 
 - `__version__` lives in `src/onedfem/__init__.py`; `pyproject.toml` reads it
   from there. On `main` it is the next release.
-- The changelog is [docs/CHANGELOG.md](../CHANGELOG.md). The release PR renames
+- The changelog is [CHANGELOG.md](../../CHANGELOG.md). The release PR renames
   its `## [Unreleased]` section `## [X.Y.Z] - YYYY-MM-DD`.
 - The release PR also sets `version` and `date-released` in `CITATION.cff`.
 - 1d-fem pins anisotropic-section-model (the default section provider) and, for

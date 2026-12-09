@@ -539,8 +539,8 @@ def _parameter_value(sections, p: LayupParameter, laminates=None) -> float:
                     solid_use = True
                     break
         elif p.laminate_id in an.laminates:
-            ply = an.laminates[p.laminate_id].plies[p.ply]
-            return float(ply.angle_deg if p.kind == "angle" else ply.thickness)
+            ply = an.laminates[p.laminate_id].lcm_plies[p.ply]
+            return float(ply.angle if p.kind == "angle" else ply.thickness)
     if solid_use:
         if laminates is None or p.laminate_id not in laminates:
             raise ValueError(f"{p.label}: the ply thickness of a 2D section needs its laminate (laminate.txt)")
@@ -591,6 +591,11 @@ def write_layup_sensitivity(job_dir: str, job_results_dir: str, element_dictiona
         raise NotImplementedError("layup sensitivities with wall loads on GBT elements: their generalised load "
                                   "moves with the cross-section modes and is not differentiated")
     solid = element_dictionary.get("solid_analysis_per_element")
+    modes = element_dictionary.get("winkler_curvature")
+    if solid is not None and modes is not None and any(
+            s is not None and int(m) == 2 for s, m in zip(solid, np.asarray(modes))):
+        raise NotImplementedError("layup sensitivities of 2D sections solved on the curved beam "
+                                  "([winkler] 2) are not available: use [winkler] 1")
     tapers = element_dictionary.get("section_taper_per_element")
     strength = None
     if any(r.type == "strength" for r in responses):

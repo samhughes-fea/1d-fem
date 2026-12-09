@@ -366,6 +366,11 @@ class _Chain:
             kc = np.zeros((len(ed["ids"]), 2))
             kc[idx] = arc_k[1:3]
             ed["section_curvature"] = kc
+        if winkler is not None:
+            # 2: a 2D section is solved again with the arc's twist and curvature
+            mode = np.ones(len(ed["ids"]), dtype=np.int64)
+            mode[idx] = int(np.asarray(winkler)[idx])
+            ed["section_curvature_mode"] = mode
         ed.pop("_frame_cache", None)
         gd = dict(kw["grid_dictionary"])
         xyz = np.array(gd["coordinates"], dtype=np.float64, copy=True)

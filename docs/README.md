@@ -13,7 +13,7 @@ four manuals after the shared
 | [d/](d/index.md) | D, development: architecture, standards, releases, this site, roadmap, bug and feature logs, tracker |
 | `d/internal/` | Plans, reviews and investigation reports, kept for their history and not built |
 | [decisions/](decisions/0001-precurvature-on-frame-types-only.md) | Decision records |
-| [CHANGELOG.md](CHANGELOG.md) | Changes by release |
+| [CHANGELOG.md](../CHANGELOG.md) | Changes by release |
 | [conf.py](conf.py), `_static/`, `_extra/`, [nitpick-baseline.txt](nitpick-baseline.txt) | The Sphinx build ([D6](d/D6_docs_site.md)) |
 
 The example READMEs (`examples/`) and the case READMEs (`validation/`, `verification/`)

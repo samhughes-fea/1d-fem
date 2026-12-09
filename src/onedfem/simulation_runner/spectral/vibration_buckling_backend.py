@@ -6,7 +6,7 @@ import logging
 import numpy as np
 import os
 import datetime
-from scipy.sparse import coo_matrix
+from scipy.sparse import coo_matrix, csr_matrix
 from scipy.sparse import spmatrix
 
 from onedfem.processing.static.diagnostics.runtime_monitor_telemetry import RuntimeMonitorTelemetry
@@ -27,6 +27,12 @@ from onedfem.pre_processing.parsing.simulation_settings_resolution import (
 from onedfem.processing.boundary_supports import resolve_penalty_fixed_dofs
 from onedfem.pre_processing.element_library.rotating_frame import rotation_from_settings
 from onedfem.processing.eigen.added_mass import add_labelled_added_mass, mesh_arrays
+from onedfem.processing.eigen.hydrostatic import (
+    assemble_hydrostatic,
+    hydrostatic_prestress,
+    write_hydrostatic,
+)
+from onedfem.pre_processing.element_library.hydrostatic import hydrostatic_per_element
 from onedfem.processing.common.primary_artifact_manifest import write_primary_artifact_manifest
 from onedfem.processing.transient.assembly import assemble_global_force_vector
 from onedfem.processing.eigen.metrics.directional_effective_mass import modal_effective_mass_fraction_z
@@ -819,7 +825,19 @@ class VibrationBucklingBackend:
                 K_global, M_global, job_results_dir
             )
         rot_cfg = self.simulation_settings.get("rotation") or {}
-        if rotation_from_settings(self.simulation_settings) is not None or rot_cfg.get("omega_sweep"):
+        rotating = rotation_from_settings(self.simulation_settings) is not None or rot_cfg.get("omega_sweep")
+        if not rotating and hydrostatic_per_element(self.simulation_settings, len(self.elements)):
+            with monitor.stage("HydrostaticPrestress"):
+                coords, conn = mesh_arrays(self.settings)
+                state = hydrostatic_prestress(list(self.elements), coords, conn, K_global, bc_dofs,
+                                              self.simulation_settings)
+                write_hydrostatic(state.element_objects, state.f_s, state.U_s,
+                                  os.path.join(job_results_dir, "hydrostatic"))
+                self.hydrostatic_state = state
+                K_mod, M_mod, bc_dofs = self.modify_spectral_global_system(
+                    (csr_matrix(K_global) + state.K_h).tocsr(), M_global, job_results_dir
+                )
+        if rotating:
             with stage("onedfem", "eigen_solve") as rec:
                 with monitor.stage("RotatingFrameVibration"):
                     frequencies, mode_shapes = self._run_rotating_frame_vibration(
@@ -856,15 +874,23 @@ class VibrationBucklingBackend:
         elements = list(self.elements)
         out_dir = os.path.join(self.primary_results_dir, "rotation")
         os.makedirs(out_dir, exist_ok=True)
+        static_load = None
+        hydro = hydrostatic_per_element(self.simulation_settings, len(elements))
+        if hydro is not None:
+            f_s, K_load, h_objs = assemble_hydrostatic(elements, coords, conn, hydro, K_global.shape[0])
+            static_load = (f_s, K_load)
+            write_hydrostatic(h_objs, f_s, np.zeros_like(f_s),
+                              os.path.join(self.primary_results_dir, "hydrostatic"))
         sweep = rot_cfg.get("omega_sweep")
         if sweep:
-            rows = campbell(elements, coords, conn, K_global, M_global, bc_dofs, base, sweep, num_modes, gyro, pre)
+            rows = campbell(elements, coords, conn, K_global, M_global, bc_dofs, base, sweep, num_modes, gyro, pre,
+                            static_load)
             header = "omega_rad_s," + ",".join(f"f{j + 1}_hz" for j in range(num_modes))
             np.savetxt(os.path.join(out_dir, "campbell.csv"), rows, delimiter=",", header=header, comments="")
         if rotation is None:
             rotation = base.with_omega(float(sweep[-1]))
         res = rotating_frame_vibration(elements, coords, conn, K_global, M_global, bc_dofs, rotation, num_modes,
-                                       gyro, pre)
+                                       gyro, pre, static_load)
         self.rotating_frame_result = res
         np.savetxt(os.path.join(out_dir, "U_centrifugal.csv"), res.U_centrifugal, delimiter=",")
         np.savetxt(os.path.join(out_dir, "f_centrifugal.csv"), res.f_centrifugal, delimiter=",")

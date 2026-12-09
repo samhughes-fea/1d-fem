@@ -131,14 +131,16 @@ def carbon_matched_2d(index: int, ratio: float):
     stiffness to the thin-walled cap, whose carbon is narrower)."""
     from onedfem.interfaces.blade.solid_sections import section_mesh_from_cut
     from anisotropic_section_model.solid.section_analysis import SolidSectionAnalysis
-    from anisotropic_section_model.thin_walled import Ply, PlyMaterial, WallLaminate
+    from laminate_constitutive_model import Ply
+    from anisotropic_section_model.thin_walled import WallLaminate
+    from anisotropic_section_model.thin_walled.laminate import card_from_constants
 
     m = S.station_model(index)
-    c = S.ply_materials()["CarbonUD"]
-    cs = PlyMaterial(E1=ratio * c.E1, E2=ratio * c.E2, G12=ratio * c.G12, nu12=c.nu12, G13=ratio * c.G13,
-                     G23=ratio * c.G23, rho=c.rho)
+    c = S.ply_materials()["CarbonUD"].elastic
+    cs = card_from_constants(E1=ratio * c.E1, E2=ratio * c.E2, G12=ratio * c.G12, nu12=c.v12, G13=ratio * c.G13,
+                             G23=ratio * c.G23, rho=S.ply_materials()["CarbonUD"].density)
     lams = dict(S.laminates(index))
-    lams["cap"] = WallLaminate([Ply(cs, 0.0, t) for _, t in m.laminae["cap"]])
+    lams["cap"] = WallLaminate([Ply(cs, t, 0.0) for _, t in m.laminae["cap"]])
     return SolidSectionAnalysis(section_mesh_from_cut(S.geometry(index).section_at(0.5), lams))
 
 
