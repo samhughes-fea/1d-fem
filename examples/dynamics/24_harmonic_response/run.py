@@ -24,11 +24,9 @@ from __future__ import annotations
 import json
 import logging
 import os
-import shutil
 import sys
 
 import numpy as np
-from scipy.optimize import brentq
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -38,12 +36,10 @@ for _p in (REPO, os.path.join(REPO, "examples", "_shared")):
 
 from checks import Check, enforce, record  # noqa: E402
 
-# a slender aluminium strip: radius of gyration 0.3 mm on a 1 m span, so rotary inertia,
-# which the 1d-fem element includes and the reference leaves out, moves nothing
-L, E, RHO, A, I = 1.0, 70e9, 2700.0, 1e-3, 1e-10
-N_EL = 40
-ELEMENT = "LinearEulerBernoulliBeamElement3D"
-ALPHA, BETA = 0.5, 2e-4                 # Rayleigh damping: 4.4 % at mode 1, 1.9 % at mode 4
+from strip_cantilever import (  # noqa: E402
+    A, ALPHA, BETA, E, ELEMENT, I, L, N_EL, RHO, natural_frequencies, run_job, tip_participation, write_job,
+)
+
 ZETA = 0.02                             # modal damping of the superposition path
 F_MIN, F_MAX, N_F = 0.1, 40.0, 400      # Hz
 TRUNCATIONS = (2, 4, 8)
@@ -79,65 +75,25 @@ def exact_shape(f: float, x: np.ndarray) -> np.ndarray:
     return c[0] * np.cosh(b * x) + c[1] * np.sinh(b * x) + c[2] * np.cos(b * x) + c[3] * np.sin(b * x)
 
 
-def exact_natural_frequencies(n: int) -> np.ndarray:
-    """rad/s, from ``1 + cos(bL) cosh(bL) = 0``, solved as ``cos(bL) + 1 / cosh(bL) = 0``."""
-    roots = [brentq(lambda x: np.cos(x) + 2 * np.exp(-x) / (1 + np.exp(-2 * x)), (k - 0.5) * np.pi - 0.5, (k - 0.5) * np.pi + 0.5)
-             for k in range(1, n + 1)]
-    return np.array(roots) ** 2 * np.sqrt(E * I / (RHO * A * L ** 4))
-
-
 def exact_modal_receptance(f: np.ndarray, n_modes: int = 300) -> np.ndarray:
     """``sum_n phi_n(L)^2 / (w_n^2 - w^2 + 2 i zeta w_n w)``; a mass-normalised cantilever
     mode has ``phi_n(L)^2 = 4 / (rho A L)``."""
-    wn = exact_natural_frequencies(n_modes)
+    wn = natural_frequencies(n_modes)
     w = 2 * np.pi * np.asarray(f, dtype=float)[:, None]
-    return (4 / (RHO * A * L) / (wn ** 2 - w ** 2 + 2j * ZETA * wn * w)).sum(axis=1)
+    return (tip_participation() / (wn ** 2 - w ** 2 + 2j * ZETA * wn * w)).sum(axis=1)
 
 
 # --------------------------------------------------------------------------- the 1d-fem jobs
-def write_job(job_dir: str, harmonic: str) -> str:
-    """A cantilever along ``x`` clamped at ``x = 0``, a unit ``F_z`` at the tip; the lag plane
-    (``v``, ``theta_z``) is held at every node, so the bending modes are the flap modes."""
-    if os.path.isdir(job_dir):
-        shutil.rmtree(job_dir)
-    os.makedirs(job_dir)
-    n = N_EL
-
-    def w(name, text):
-        with open(os.path.join(job_dir, name), "w", encoding="utf-8") as f:
-            f.write(text)
-
-    w("grid.txt", "[Grid]\n[node_id] [x] [y] [z]\n" + "".join(f"{i} {i * L / n:.12g} 0 0\n" for i in range(n + 1)))
-    w("element.txt", "[Element]\n[element_id] [node1] [node2] [element_type] [axial_order] [bending_y_order] "
-      "[bending_z_order] [shear_y_order] [shear_z_order] [torsion_order] [load_order]\n"
-      + "".join(f"{e} {e} {e + 1} {ELEMENT} 3 4 4 0 0 3 2\n" for e in range(n)))
-    w("material.txt", "[Material]\n[element_id] [E] [G] [nu] [rho]\n"
-      + "".join(f"{e} {E:g} {E / 2.6:.10g} 0.3 {RHO:g}\n" for e in range(n)))
-    w("section.txt", "[Section]\n[element_id] [A] [I_x] [I_y] [I_z] [J_t]\n"
-      + "".join(f"{e} {A:g} 0 {I:g} {I:g} {2 * I:g}\n" for e in range(n)))
-    w("point_load.txt", f"[Point load]\n[x] [y] [z] [F_x] [F_y] [F_z] [M_x] [M_y] [M_z]\n{L:g} 0 0 0 0 1 0 0 0\n")
-    rows = [(0, d) for d in ("UX", "UY", "UZ", "RX", "RY", "RZ")]
-    rows += [(i, d) for i in range(1, n + 1) for d in ("UY", "RZ")]
-    w("prescribed_displacement.txt", "[Prescribed Displacement]\n[id] [node_id] [dof] [value] [type]\n"
-      + "".join(f"{k} {i} {d} 0.0 displacement\n" for k, (i, d) in enumerate(rows)))
-    w("simulation_settings.txt", "[Simulation]\n[Type]\nharmonic\n\n[Harmonic]\n"
-      f"frequency_min_hz = {F_MIN:g}\nfrequency_max_hz = {F_MAX:g}\nnum_frequency_points = {N_F}\n" + harmonic)
-    return job_dir
+def harmonic_settings(harmonic: str) -> str:
+    return ("[Simulation]\n[Type]\nharmonic\n\n[Harmonic]\n"
+            f"frequency_min_hz = {F_MIN:g}\nfrequency_max_hz = {F_MAX:g}\nnum_frequency_points = {N_F}\n" + harmonic)
 
 
 def run(job_dir: str, work: str):
     """Run a harmonic job; return the frequencies (Hz) and the complex displacements
     ``(n_nodes, 6, n_frequencies)``."""
-    from onedfem.workflow_orchestrator.run_job import process_job
-
     name = os.path.basename(job_dir)
-    res = os.path.join(work, "results", name)
-    if os.path.isdir(res):
-        shutil.rmtree(res)
-    for sub in ("element_stiffness_matrices", "element_force_vectors", "primary_results", "secondary_results",
-                "logs", "maps", "diagnostics"):
-        os.makedirs(os.path.join(res, sub))
-    process_job(job_dir, res, {}, {}, force_serial=True, max_processes_per_job=1)
+    res = run_job(job_dir, work)
     out = os.path.join(res, "primary_results", "harmonic_results")
     f = np.loadtxt(os.path.join(out, f"{name}_frequencies_hz.txt"))
     U = (np.loadtxt(os.path.join(out, f"{name}_displacement_real.txt"))
@@ -146,13 +102,13 @@ def run(job_dir: str, work: str):
 
 
 def study(work: str) -> dict:
-    f, U = run(write_job(os.path.join(work, "jobs", "direct"),
-                         f"modal_damping_ratio = 0\nrayleigh_alpha = {ALPHA:g}\nrayleigh_beta = {BETA:g}\n"), work)
+    f, U = run(write_job(os.path.join(work, "jobs", "direct"), harmonic_settings(
+                         f"modal_damping_ratio = 0\nrayleigh_alpha = {ALPHA:g}\nrayleigh_beta = {BETA:g}\n")), work)
     tip = U[-1, 2]
     ref = exact_receptance(f)
     ratio = tip / ref
     # deflected shapes at the resonances: the sample nearest each damped peak
-    wn = exact_natural_frequencies(max(SHAPE_MODES)) / (2 * np.pi)
+    wn = natural_frequencies(max(SHAPE_MODES)) / (2 * np.pi)
     shapes = []
     for m in SHAPE_MODES:
         k = int(np.argmin(np.abs(f - wn[m - 1])))
@@ -164,9 +120,9 @@ def study(work: str) -> dict:
     modal = []
     ref_modal = exact_modal_receptance(f)
     for n in TRUNCATIONS:
-        fm, Um = run(write_job(os.path.join(work, "jobs", f"modal_{n}"),
+        fm, Um = run(write_job(os.path.join(work, "jobs", f"modal_{n}"), harmonic_settings(
                                f"modal_damping_ratio = {ZETA:g}\nuse_modal_superposition = true\n"
-                               f"modal_superposition_num_modes = {n}\n"), work)
+                               f"modal_superposition_num_modes = {n}\n")), work)
         tm = Um[-1, 2]
         modal.append({"modes": n, "abs": np.abs(tm).tolist(),
                       "l2_difference": float(np.linalg.norm(tm - ref_modal) / np.linalg.norm(ref_modal)),
