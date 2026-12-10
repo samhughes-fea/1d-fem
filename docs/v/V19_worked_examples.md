@@ -27,6 +27,8 @@ with `≤` bounds a value that is already an error.
 | | | Mid-span deflection up to 0.8 P_v, largest difference | 0.415 % |  | ≤ 1 % | pass | secant formula |
 | 06 | [Local, distortional and global buckling of a lipped channel](/examples/buckling/06_gbt_buckling/README.md) | Buckling stress over 12 lengths, 40 mm to 3 m, largest difference | 1.31 % |  | ≤ 2 % | pass | finite strip model in the example (plate theory, no GBT hypotheses) |
 | 07 | [I-beam large twist with restrained warping](/examples/large_rotation/07_large_twist/README.md) | Tip twist at 6 kN·m, corotational Benscoter | 0.6327 rad | 0.6313 rad | ± 0.5 % | pass | nonlinear Vlasov equation, solved by collocation |
+| | | Tip twist at 6 kN·m, corotational GBT without distortional modes | 0.6327 rad | 0.6313 rad | ± 0.5 % | pass | nonlinear Vlasov equation, solved by collocation |
+| | | Corotational GBT without distortion against corotational Benscoter, all torques, largest relative difference | 2.1 × 10⁻¹¹ % |  | ≤ 0.0001 % | pass | the same kinematics: warping alone |
 | 08 | [Follower loads](/examples/large_rotation/08_follower_loads/README.md) | Tip position error / L at P L²/EI = 6, follower load | 0.001 |  | ≤ 0.002 | pass | planar elastica, by shooting with continuation in the load |
 | | | Tip position error / L at P L²/EI = 6, dead load | 0.00024 |  | ≤ 0.0005 | pass | planar elastica, by shooting with continuation in the load |
 | 09 | [Rotating beams](/examples/dynamics/09_rotating_beam/README.md) | Flap frequency, Ω̄ = 0 to 12, largest difference | 0.0045 % |  | ≤ 0.02 % | pass | Hodges and Rutkowski (1981) |
@@ -38,6 +40,10 @@ with `≤` bounds a value that is already an error.
 | 10 | [Nonlinear transient dynamics](/examples/dynamics/10_nonlinear_dynamics/README.md) | Swinging beam: largest tip-angle error | 2.2 mrad |  | ≤ 5 mrad | pass | rigid compound pendulum, ODE solution |
 | | | Step load: final tip deflection / L | -0.3014 | -0.3017 | ± 0.3 % | pass | static elastica (Bisshopp and Drucker 1945) |
 | | | Step load: final tip shortening / L | -0.05631 | -0.05643 | ± 0.5 % | pass | static elastica (Bisshopp and Drucker 1945) |
+| | | Undamped step: tip deflection over 2.6 periods, largest difference / peak | 1 % |  | ≤ 1.5 % | pass | discrete elastic rod, 80 and 160 links, Richardson |
+| | | Undamped step: tip shortening over 2.6 periods, largest difference / peak | 0.67 % |  | ≤ 1.5 % | pass | discrete elastic rod, 80 and 160 links, Richardson |
+| | | Undamped step: first peak tip deflection / L | -0.5448 | -0.545 | ± 0.5 % | pass | discrete elastic rod, 80 and 160 links, Richardson |
+| | | Discrete rod converged: Richardson correction / peak | 0.058 % |  | ≤ 0.1 % | pass | the reference itself |
 | 11 | [2D section stresses of an IEA 15 MW blade section](/examples/blade/11_blade_section_2d/README.md) | Largest interlaminar shear, pressure-side cap by the rear web | 2.75 MPa | 3 MPa | ± 12 % | pass | CalculiX C3D20 prism of the same mesh (committed reference) |
 | | | Interlaminar shear τxn, RMS difference over the interfaces / largest value | 0.81 % |  | ≤ 2 % | pass | the same prism |
 | 12 | [A thick orthotropic beam against elasticity](/examples/beam_theory/12_thick_beam/README.md) | Euler-Bernoulli, 64 elements, against its own theory, worst over S | 2.75 × 10⁻⁹ % |  | ≤ 0.05 % | pass | Euler-Bernoulli |

@@ -25,7 +25,7 @@ what, is collected in [V19](../v/V19_worked_examples.md).
 | | 21 | [Rolling a cantilever into a circle](/examples/large_rotation/21_roll_up_cantilever/README.md) | exact circular arcs under end moment | none |
 | | 22 | [Snap-through of a toggle frame](/examples/large_rotation/22_snap_through/README.md) | extensible Kirchhoff rod by shooting | none |
 | Dynamics | 09 | [Rotating beams](/examples/dynamics/09_rotating_beam/README.md) | Hodges and Rutkowski; exact whirl; Ritz of a coupled rotating box | ASM, LCM |
-| | 10 | [Nonlinear transient dynamics](/examples/dynamics/10_nonlinear_dynamics/README.md) | rigid pendulum; elastica | none |
+| | 10 | [Nonlinear transient dynamics](/examples/dynamics/10_nonlinear_dynamics/README.md) | rigid pendulum; elastica; discrete elastic rod | none |
 | | 23 | [Coupled bending-torsion modes](/examples/dynamics/23_coupled_modes/README.md) | exact coupled solution | none |
 | | 24 | [Harmonic response](/examples/dynamics/24_harmonic_response/README.md) | exact complex wavenumber; exact modal sum | none |
 | | 25 | [Linear transient response](/examples/dynamics/25_linear_transient/README.md) | exact damped modal solution | none |
