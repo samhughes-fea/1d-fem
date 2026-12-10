@@ -22,6 +22,8 @@ forces, the tip-deflection investigation, the shape-function fix) are described 
 investigation reports kept under `docs/d/internal/reports/` and in the
 [changelog](../../CHANGELOG.md).
 
+## Solvers (SV)
+
 ### SV-002
 
 **Status:** Fixed, found 2026-12-10.
