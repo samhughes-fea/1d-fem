@@ -9,7 +9,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | ID | Area | Summary | Status | Issue |
 |---|---|---|---|---|
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Open | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
-| [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Open | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
+| [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
 | [EX-002](#ex-002) | examples | The blade examples looked for the IEA 15 MW data at a path the blade database does not use | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-003](#ex-003) | examples | `blade_section_2d` stopped with an `AttributeError` on laminate-constitutive-model 0.7.0's `MaterialCard` | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 
@@ -42,7 +42,7 @@ Installs without the extras are not affected. Issue
 
 ### EX-001
 
-**Status:** Open, found 2026-12-09.
+**Status:** Fixed, found 2026-12-09.
 
 **Symptom.** `examples/thin_walled/03_ply_failure` gives first-ply-failure factors 4 to 13 %
 above the ones its README states; the README's "Tsai-Wu differs by 10 %" is now 22 %.
@@ -52,6 +52,17 @@ Hashin 6.17 (5.69), Puck 5.77 (5.33) on thin walls, and 4.41 (4.26), 6.17 (5.59)
 on 2D sections. The parent of #166 with the old pins gives the same numbers, so a change
 between 3 November and #166 moved them. Issue
 [#168](https://github.com/samhughes-fea/1d-fem/issues/168).
+
+**Cause.** #113 (4 December), which recovers the two-node Timoshenko element's shear on the
+reduced rule, as its stiffness sees it. Before it, the Gauss points carried the spurious
+linear part of the shear strain, which raised the web shear. The example at #113's parent
+(67cec59) gives the README's numbers and at #113 (8a84b03) today's, with the same pins. The
+new numbers are the right ones; the README was not regenerated.
+
+**Fix.** The example is regenerated, its README table and comparison updated, and it gains an
+independent reference: a hand calculation of the worst ply (thin-walled shear flows and
+classical laminate theory) that agrees with 1d-fem within 1.2 % for maximum stress, Tsai-Wu
+and Hashin. The drift in 09 and 10's `summary.json` is refreshed with it.
 
 ### EX-002
 
