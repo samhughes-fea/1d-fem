@@ -6,9 +6,9 @@ buckling
 enabled = true
 nonlinear_buckling = true
 continuation_method = arc_length
-arc_length_radius = 0.01
-arc_length_alpha_scale = 1.0
-num_increments = 3
+arc_length_radius = 3e-6
+arc_length_alpha_scale = 0.0
+num_increments = 10
 imperfection_source = linear_buckling
 imperfection_mode_index = 0
 imperfection_scale = 1e-4

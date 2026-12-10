@@ -28,16 +28,6 @@ class NonlinearEquilibriumResult:
     last_norm_F_cond: Optional[float]
 
 
-@dataclass
-class ArcLengthCorrectorResult:
-    U_global: np.ndarray
-    load_factor: float
-    converged: bool
-    iterations_used: int
-    last_norm_F_cond: Optional[float]
-    predictor_norm: float
-
-
 def newton_condensed_residual_converged(
     norm_r_cond: float,
     atol: float,
@@ -145,101 +135,149 @@ def solve_newton_equilibrium(
     )
 
 
-def arc_length_predictor_corrector_step(
-    *,
-    U_prev: np.ndarray,
-    load_factor_prev: float,
-    predictor_displacement: np.ndarray,
-    reference_load_vector: np.ndarray,
-    arc_length_radius: float,
-    alpha_scale: float = 1.0,
-) -> tuple[np.ndarray, float]:
-    """Return a simple arc-length predictor using a quadratic constraint.
+@dataclass
+class ArcLengthSystem:
+    """The condensed system at one state, for the arc-length step.
 
-    The predictor direction is provided by ``predictor_displacement`` and the load
-    increment is chosen so that
-
-    ``||ΔU||² + (alpha_scale * Δλ)² ||F_ref||² = arc_length_radius²``.
+    ``K`` is the tangent stiffness, ``R`` the residual ``λ F_ref - F_int(U)`` and ``F_ref``
+    the reference load, all on the free DOFs ``dofs`` (global numbering).
     """
-    du = np.asarray(predictor_displacement, dtype=np.float64).ravel()
-    fref = np.asarray(reference_load_vector, dtype=np.float64).ravel()
-    du_norm_sq = float(np.dot(du, du))
-    f_norm_sq = float(np.dot(fref, fref))
-    scaled_f_sq = max(float(alpha_scale) ** 2 * f_norm_sq, np.finfo(float).eps)
-    remaining = float(arc_length_radius) ** 2 - du_norm_sq
-    delta_lambda = 0.0 if remaining <= 0.0 else float(np.sqrt(remaining / scaled_f_sq))
-    return U_prev + du, float(load_factor_prev + delta_lambda)
+
+    K: object
+    R: np.ndarray
+    F_ref: np.ndarray
+    dofs: np.ndarray
 
 
-def solve_arc_length_corrector(
+@dataclass
+class ArcLengthStepResult:
+    """One arc-length increment: the converged state, or the last state tried."""
+
+    U_global: np.ndarray
+    load_factor: float
+    converged: bool
+    iterations_used: int
+    last_norm_F_cond: Optional[float]
+    radius: float
+    predictor_load_factor: float
+    cuts: int = 0
+
+
+def _factorised_solve(K) -> Callable[[np.ndarray], np.ndarray]:
+    """A direct solve with ``K``; past a limit point the tangent is indefinite, so no CG."""
+    import scipy.sparse as sp
+    import scipy.sparse.linalg as spla
+
+    if sp.issparse(K):
+        lu = spla.splu(sp.csc_matrix(K, dtype=np.float64))
+        return lambda b: lu.solve(np.asarray(b, dtype=np.float64))
+    Kd = np.asarray(K, dtype=np.float64)
+    import scipy.linalg as sla
+
+    lu_piv = sla.lu_factor(Kd)
+    return lambda b: sla.lu_solve(lu_piv, np.asarray(b, dtype=np.float64))
+
+
+def _expand(dofs: np.ndarray, v: np.ndarray, n: int) -> np.ndarray:
+    out = np.zeros(n, dtype=np.float64)
+    out[np.asarray(dofs, dtype=np.int64)] = v
+    return out
+
+
+def arc_length_step(
     *,
     U_prev: np.ndarray,
     load_factor_prev: float,
-    predictor_displacement: np.ndarray,
-    reference_load_vector: np.ndarray,
-    arc_length_radius: float,
-    alpha_scale: float,
+    radius: float,
+    psi: float,
+    previous_increment: tuple[np.ndarray, float] | None,
+    system: Callable[[np.ndarray, float], ArcLengthSystem],
     newton_tol: float,
+    newton_relative_tol: float | None,
+    newton_tol_delta_u: float,
     newton_max_iter: int,
-    build_system_from_state: Callable[[np.ndarray, float], tuple[float, float, np.ndarray]],
-    solve_condensed_step_from_state: Callable[[int, float], np.ndarray],
-    reconstruct_delta: Callable[[np.ndarray], np.ndarray],
-    iteration_callback: Callable[[NonlinearEquilibriumIterationRecord], None],
     load_increment_index: int,
-) -> ArcLengthCorrectorResult:
-    U_trial, load_factor = arc_length_predictor_corrector_step(
-        U_prev=U_prev,
-        load_factor_prev=load_factor_prev,
-        predictor_displacement=predictor_displacement,
-        reference_load_vector=reference_load_vector,
-        arc_length_radius=arc_length_radius,
-        alpha_scale=alpha_scale,
-    )
-    predictor_norm = float(np.linalg.norm(np.asarray(U_trial - U_prev, dtype=np.float64).ravel()))
-    converged = False
+    iteration_callback: Callable[[NonlinearEquilibriumIterationRecord], None] | None = None,
+) -> ArcLengthStepResult:
+    """One increment of Crisfield's arc-length method with a bordered corrector.
+
+    The increment ``(ΔU, Δλ)`` from the last converged state satisfies the constraint
+    ``ΔUᵀΔU + ψ² Δλ² F_refᵀF_ref = Δl²`` (cylindrical when ``psi = 0``). The predictor runs
+    along the tangent ``δu_t = K_T⁻¹ F_ref``; its sign follows the previous increment
+    (``ΔU_prevᵀ δu_t + ψ² Δλ_prev F_refᵀF_ref``), and is positive on the first step. Each
+    corrector iteration solves ``K_T δu_R = R`` and ``K_T δu_t = F_ref`` on one
+    factorisation, sets ``δu = δu_R + δλ δu_t`` and takes ``δλ`` from the quadratic
+    constraint, choosing the root whose increment turns least from the current one.
+
+    Converged when the condensed residual is below ``newton_tol + newton_relative_tol
+    ‖λ F_ref‖`` and the correction below ``newton_tol_delta_u``. A constraint with no real
+    root, or no convergence in ``newton_max_iter`` iterations, returns ``converged=False``
+    and the caller cuts the radius.
+
+    Reference: M. A. Crisfield, *Non-linear Finite Element Analysis of Solids and
+    Structures*, vol. 1, Wiley 1991, §9.3.
+    """
+    U_prev = np.asarray(U_prev, dtype=np.float64).ravel()
+    n = U_prev.size
+    lam_prev = float(load_factor_prev)
+    dl = float(radius)
+    psi2 = float(psi) ** 2
+
+    sys0 = system(U_prev, lam_prev)
+    fref = np.asarray(sys0.F_ref, dtype=np.float64).ravel()
+    f2 = float(fref @ fref)
+    if f2 <= 0.0:
+        raise ValueError("arc length needs a non-zero reference load on the free DOFs")
+    solve = _factorised_solve(sys0.K)
+    du_t = _expand(sys0.dofs, solve(fref), n)
+    sign = 1.0
+    if previous_increment is not None:
+        dU_old, dlam_old = previous_increment
+        turn = float(np.asarray(dU_old).ravel() @ du_t) + psi2 * float(dlam_old) * f2
+        sign = 1.0 if turn >= 0.0 else -1.0
+    dlam = sign * dl / np.sqrt(float(du_t @ du_t) + psi2 * f2)
+    dU = dlam * du_t
+    predictor_lam = lam_prev + dlam
+
     last_norm: Optional[float] = None
-    iterations_used = 0
-    fref = np.asarray(reference_load_vector, dtype=np.float64).ravel()
-    scaled_f_sq = max((float(alpha_scale) ** 2) * float(np.dot(fref, fref)), np.finfo(float).eps)
-
-    for iteration in range(newton_max_iter):
-        norm_R_full, norm_R_conv, _ = build_system_from_state(U_trial, float(load_factor))
-        last_norm = norm_R_conv
-        delta_u_cond = solve_condensed_step_from_state(iteration + 1, float(load_factor))
-        delta_u_global = reconstruct_delta(delta_u_cond)
-
-        du_from_prev = np.asarray(U_trial - U_prev, dtype=np.float64).ravel()
-        correction = np.asarray(delta_u_global, dtype=np.float64).ravel()
-        g = float(np.dot(du_from_prev, du_from_prev) + scaled_f_sq * ((float(load_factor) - float(load_factor_prev)) ** 2) - float(arc_length_radius) ** 2)
-        denom = 2.0 * scaled_f_sq * max(abs(float(load_factor) - float(load_factor_prev)), np.sqrt(np.finfo(float).eps))
-        delta_lambda = -g / denom
-        U_trial = U_trial + correction
-        load_factor = float(load_factor + delta_lambda)
-        norm_du = float(np.linalg.norm(correction))
+    for it in range(1, int(newton_max_iter) + 1):
+        lam = lam_prev + dlam
+        st = system(U_prev + dU, lam)
+        R = np.asarray(st.R, dtype=np.float64).ravel()
+        fr = np.asarray(st.F_ref, dtype=np.float64).ravel()
+        norm_R = float(np.linalg.norm(R))
+        last_norm = norm_R
         threshold = float(newton_tol)
-        iterations_used = iteration + 1
-        iteration_callback(
-            NonlinearEquilibriumIterationRecord(
-                load_increment_index=load_increment_index,
-                load_factor=float(load_factor),
-                newton_iter=iteration + 1,
-                norm_R_full=float(norm_R_full),
-                norm_F_cond=float(norm_R_conv),
-                threshold=threshold,
-                norm_delta_u=float(norm_du),
-                alpha=1.0,
-                residual_ok=bool(norm_R_conv <= threshold and abs(g) <= max(threshold, 1e-10)),
-            )
-        )
-        if norm_R_conv <= threshold and abs(g) <= max(threshold, 1e-10):
-            converged = True
-            break
+        if newton_relative_tol is not None:
+            threshold += float(newton_relative_tol) * max(abs(lam) * float(np.linalg.norm(fr)), np.finfo(float).eps)
+        solve = _factorised_solve(st.K)
+        du_R = _expand(st.dofs, solve(R), n)
+        du_t = _expand(st.dofs, solve(fr), n)
+        a = dU + du_R
+        c1 = float(du_t @ du_t) + psi2 * f2
+        c2 = 2.0 * (float(du_t @ a) + psi2 * dlam * f2)
+        c3 = float(a @ a) + psi2 * dlam ** 2 * f2 - dl ** 2
+        disc = c2 * c2 - 4.0 * c1 * c3
+        if disc < 0.0:
+            return ArcLengthStepResult(U_prev + dU, lam, False, it, last_norm, dl, predictor_lam)
+        roots = ((-c2 + np.sqrt(disc)) / (2.0 * c1), (-c2 - np.sqrt(disc)) / (2.0 * c1))
 
-    return ArcLengthCorrectorResult(
-        U_global=np.asarray(U_trial, dtype=np.float64),
-        load_factor=float(load_factor),
-        converged=converged,
-        iterations_used=iterations_used,
-        last_norm_F_cond=last_norm,
-        predictor_norm=predictor_norm,
-    )
+        def turn(d):
+            new = a + d * du_t
+            return float(dU @ new) + psi2 * dlam * (dlam + d) * f2
+
+        dd = max(roots, key=turn)
+        corr = du_R + dd * du_t
+        dU = dU + corr
+        dlam = dlam + dd
+        norm_du = float(np.linalg.norm(corr))
+        ok = norm_R <= threshold
+        if iteration_callback is not None:
+            iteration_callback(NonlinearEquilibriumIterationRecord(
+                load_increment_index=load_increment_index, load_factor=float(lam_prev + dlam),
+                newton_iter=it, norm_R_full=norm_R, norm_F_cond=norm_R, threshold=threshold,
+                norm_delta_u=norm_du, alpha=1.0, residual_ok=bool(ok)))
+        if ok and norm_du < float(newton_tol_delta_u):
+            return ArcLengthStepResult(U_prev + dU, lam_prev + dlam, True, it, last_norm, dl, predictor_lam)
+    return ArcLengthStepResult(U_prev + dU, lam_prev + dlam, False, int(newton_max_iter), last_norm, dl,
+                               predictor_lam)
