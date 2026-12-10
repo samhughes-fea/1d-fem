@@ -34,9 +34,11 @@ numbers, and that table against the example's imports and the pins in `pyproject
 | **Geometry** | 16 | [Tapered composite box](geometry/16_tapered_box/README.md) | The Resal effect of a box whose depth halves along the span; layup sensitivities of tapered sections | unit-load integral of the tapered beam; Resal; central differences | `[plot]` | 50 s |
 | | 17 | [Pretwisted beam](geometry/17_pretwisted_beam/README.md) | MacNeal and Harder's twisted strip: tip loads, frequencies against pretwist, untwisting under tension | twisted unit-load integral; MacNeal and Harder; Rayleigh-Ritz; Rosen | `[plot]` | 29 s |
 | | 18 | [Curved beams](geometry/18_curved_beam/README.md) | Thick curved bars with and without the Winkler correction; a quarter circle loaded out of its plane | Winkler-Bach; Castigliano | `[plot]` | 23 s |
+| **Design** | 27 | [Ply checks over load cases and their envelope](design/27_load_case_envelopes/README.md) | Five load cases through `section_forces.txt`: ply checks per case and station, the envelope and its layup sensitivities | each case job's own ply check; the envelope by hand; finite differences | `[plot]`; full lane | 150 s |
+| | 28 | [Sizing ply thicknesses to a first-ply-failure target](design/28_strength_driven_layup/README.md) | Newton sizing of cap and web ply thicknesses on KS strength responses and their adjoint derivatives, flap and torsion | finite differences; the KS bound | `[plot]`; full lane | 130 s |
 | **Blades** | 11 | [2D section stresses of a blade section](blade/11_blade_section_2d/README.md) | Ply and interlaminar stresses of an IEA 15 MW section and a sandwich panel | CalculiX `C3D20` prism (committed) | `[plot]`, `requirements/geometry.txt`, blade database | 53 s |
 
-Run times are one run each on 9 December 2026 (07 and 08, and 12-22, on 10 December, after SV-001). The [worked-examples part](../docs/examples/index.md) of
+Run times are one run each on 9 December 2026 (07 and 08, and 12-28, on 10 December, after SV-001). The [worked-examples part](../docs/examples/index.md) of
 the documentation site has a page for each, and [V19](../docs/v/V19_worked_examples.md)
 lists what each one checks.
 

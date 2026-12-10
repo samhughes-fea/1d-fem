@@ -105,6 +105,14 @@ with `≤` bounds a value that is already an error.
 | | | Twist frequency in water / in air | 0.794968 | 0.794968 | ± 0.001 % | pass | √(I_p / (I_p + Iₐ)), strip theory |
 | | | Standing column, (f₁ / f₁ unloaded)², largest difference (at 97% of Greenhill) | 0.0251 % |  | ≤ 0.05 % | pass | exact column by shooting |
 | | | Greenhill's load used by the reference, q L³ / EI | 7.8373 | 7.8373 | ± 0.01 % | pass | Greenhill (1881), 7.837 |
+| 27 | [Ply checks over load cases, their envelope and its sensitivities](/examples/design/27_load_case_envelopes/README.md) | Each row's exposures against the case job's own ply_failure.csv, worst relative difference | 8.27 × 10⁻¹³ |  | ≤ 1 × 10⁻¹⁰ | pass | the five case jobs |
+| | | Envelope against the largest exposure over the cases by hand, worst |difference| | 0 |  | ≤ 1 × 10⁻¹⁴ | pass | section_force_checks.csv by hand |
+| | | Envelope derivatives where it is smooth (42), worst relative difference | 0.000181 % |  | ≤ 0.01 % | pass | central differences |
+| | | Envelope derivatives at kinks (6), worst against the closer one-sided difference | 0.663 % |  | ≤ 1 % | pass | one-sided differences |
+| 28 | [Sizing ply thicknesses to a first-ply-failure target](/examples/design/28_strength_driven_layup/README.md) | KS derivatives at the start, 2 x 2, worst difference / largest entry | 3.31 × 10⁻⁸ |  | ≤ 1 × 10⁻⁶ | pass | central differences |
+| | | Newton residual at the sized design, max |KS − 0.5| | 6.62 × 10⁻⁹ |  | ≤ 1 × 10⁻⁷ | pass | the target |
+| | | flap: KS − f_max at the sized design, between 0 and ln(n) / rho = 0.0185 | -0.003689 |  | ≤ 0.0092 | pass | the KS bound |
+| | | torsion: KS − f_max at the sized design, between 0 and ln(n) / rho = 0.0185 | 0.003382 |  | ≤ 0.0092 | pass | the KS bound |
 <!-- checks:end -->
 
 Example 11 reads the blade database, so CI skips it; it was last run against
