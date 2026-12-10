@@ -17,8 +17,8 @@ element has its own thin-walled section (the box at the element's mid-length) an
 box at the element's two ends (`docs/u/U6_thin_walled_section_input.md`).
 
 1. **Tip deflection.** In a tapered beam the inclined caps carry part of the shear, so the
-   webs see `V_z − M_y h'/h` instead of `V_z` (Resal). Here that halves the web shear at
-   the root. Two references:
+   webs see `V_z − M_y h'/h` instead of `V_z` (Resal). At the root that leaves the webs
+   40 % of the shear. Two references:
    - the unit-load integral of the tapered beam, `δ = ∫ F₁ᵀ K_t(x)⁻¹ F(x) dx`, with `K_t`
      the section stiffness at `x` plus its taper coupling;
    - Resal's formula: the same integral on the untapered section, with `V_z` replaced by
