@@ -9,8 +9,10 @@ N is (12,6) per Gauss point (see `linear/bar/utilities/shape_functions.py`). det
 **Weak forms (Gauss, xi in [-1, 1]):** ``K_e += B.T @ D @ B * w_g * detJ``; ``F_dist += w_g * N.T @ q * detJ``;
 ``F_point = N.T @ P`` at load station; ``M_e`` consistent mass.
 
-**Kinematics / frame:** Local operators use direction cosines along the chord; for 4-DOF axial–torsion global maps,
-``linear/bar/utilities/local_frame.build_L_matrix_4x12`` builds ``L`` from the axial unit vector.
+**Kinematics / frame:** The kernels run in the element's own axes (axis = local x, torsion about it);
+on a mesh with rotated elements ``framed_element`` rotates their results to global axes
+(``supports_rotated_frame``: straight only, no curvature). For 4-DOF axial–torsion maps,
+``linear/bar/utilities/local_frame.build_L_matrix_4x12`` builds ``L`` from an axial unit vector.
 
 **Quadrature:** Order from argument or ``element_array`` (axial, torsion integration columns).
 
@@ -23,7 +25,6 @@ from typing import Optional, Tuple
 
 from onedfem.pre_processing.element_library.element_1D_base import Element1DBase
 from onedfem.pre_processing.element_library.linear.bar.utilities import (
-    direction_cosines,
     StrainDisplacementOperator,
     MaterialStiffnessOperator,
     LoadInterpolationOperator,
@@ -46,6 +47,10 @@ class LinearBarElement3D(Element1DBase):
     """
 
     element_type_name = "Bar-3D"
+    #: Straight bars may point anywhere and meet at joints (space trusses): the kernels run in
+    #: the element's own axes (axis = local x) and ``framed_element`` rotates their results.
+    #: They take no curvature (``precurvature.txt`` stays refused, decision 0001).
+    supports_rotated_frame = True
 
     def __init__(
         self,
@@ -86,7 +91,9 @@ class LinearBarElement3D(Element1DBase):
             torsion_order = int(self.element_array[8])
             self.quadrature_order = max(axial_order, torsion_order, 1)
 
-        self._axial = direction_cosines(self.node_coords)
+        # element axes: the axis is local x. On a mesh of rotated elements ``framed_element``
+        # rotates the kernels' results (K = T^T K_local T); along global +X the two agree.
+        self._axial = np.array([1.0, 0.0, 0.0])
         self.shape_function_operator = get_shape_function_operator(self.__class__.__name__, self.L)
         self.strain_displacement_operator = StrainDisplacementOperator(
             element_length=self.L, axial=self._axial

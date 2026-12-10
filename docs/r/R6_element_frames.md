@@ -157,9 +157,11 @@ analysis.
   Until 0.5.1 a bending curvature on a corotational element was a reference strain on its
   straight chord, so the unloaded element bent towards the curvature. It is now geometry,
   as on the linear elements.
-- The other elements (bar, truss, the total and updated Lagrangian beams, the older
+- Bars (`supports_rotated_frame`) take rotated, straight geometry only: their kernels run
+  in the element's own axes and are rotated like the beams' ([R1](R1_bar_truss.md)).
+- The other elements (truss, the total and updated Lagrangian beams, the older
   `CorotationalBeamElement3D` and `GeometricallyExactShearDeformableBeam3D`) refuse
-  rotated or curved geometry, and refuse a nonzero row of `precurvature.txt`. Until 0.5.1
+  rotated or curved geometry. They and the bar refuse a nonzero row of `precurvature.txt`. Until 0.5.1
   the file meant a reference strain on a straight element for them, so the same input
   was geometry on one element type and an initial strain on another; see
   [decision 0001](../decisions/0001-precurvature-on-frame-types-only.md). An all-zero
