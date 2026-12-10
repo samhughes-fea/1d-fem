@@ -37,6 +37,26 @@ with `≤` bounds a value that is already an error.
 | | | Step load: final tip shortening / L | -0.05631 | -0.05643 | ± 0.5 % | pass | static elastica (Bisshopp and Drucker 1945) |
 | 11 | [2D section stresses of an IEA 15 MW blade section](/examples/blade/11_blade_section_2d/README.md) | Largest interlaminar shear, pressure-side cap by the rear web | 2.75 MPa | 3 MPa | ± 12 % | pass | CalculiX C3D20 prism of the same mesh (committed reference) |
 | | | Interlaminar shear τxn, RMS difference over the interfaces / largest value | 0.81 % |  | ≤ 2 % | pass | the same prism |
+| 16 | [A tapered composite box](/examples/geometry/16_tapered_box/README.md) | Tip deflection, 16 tapered elements | 20.316 mm | 20.322 mm | ± 0.1 % | pass | unit-load integral of the tapered beam (this example) |
+| | | Tip deflection, 32 tapered elements | 20.321 mm | 20.322 mm | ± 0.01 % | pass | unit-load integral of the tapered beam (this example) |
+| | | Tip deflection, 32 tapered elements, Resal | 20.321 mm | 20.322 mm | ± 0.01 % | pass | Resal: V_z - M_y h'/h in the webs |
+| | | Tip deflection, 32 stepped elements (no taper) | 20.944 mm | 20.945 mm | ± 0.01 % | pass | unit-load integral without the taper coupling |
+| | | Layup sensitivities, worst |relative difference| | 6.1 × 10⁻⁶ % |  | ≤ 0.01 % | pass | central differences of re-solved jobs |
+| 17 | [A pretwisted beam](/examples/geometry/17_pretwisted_beam/README.md) | Tip deflection under F_y, Euler-Bernoulli | 0.0017462 in | 0.00174618 in | ± 0.01 % | pass | unit-load integral of the twisted section (this example) |
+| | | Tip deflection under F_y, Timoshenko | 0.00174962 in | 0.00174962 in | ± 0.01 % | pass | unit-load integral of the twisted section (this example), with shear |
+| | | Tip deflection under F_y, Timoshenko, published | 0.00174962 in | 0.001754 in | ± 0.5 % | pass | MacNeal and Harder (1985), twisted beam |
+| | | Tip deflection under F_z, Euler-Bernoulli | 0.00542586 in | 0.00542588 in | ± 0.01 % | pass | unit-load integral of the twisted section (this example) |
+| | | Tip deflection under F_z, Timoshenko | 0.00542928 in | 0.00542932 in | ± 0.01 % | pass | unit-load integral of the twisted section (this example), with shear |
+| | | Tip deflection under F_z, Timoshenko, published | 0.00542928 in | 0.005424 in | ± 0.5 % | pass | MacNeal and Harder (1985), twisted beam |
+| | | Bending frequencies, 7 pretwists × 5 modes, worst |relative error| | 0.00253 % |  | ≤ 0.01 % | pass | Rayleigh-Ritz of the twisted beam (this example) |
+| | | Tip untwist under tension | -0.0145511 rad | -0.0145511 rad | ± 0.0001 % | pass | Rosen (1980), extension-twist coupling of a pretwisted strip |
+| 18 | [Curved beams](/examples/geometry/18_curved_beam/README.md) | Thick bar R/h = 1.5, [winkler] 1, tip rotation | 0.000881069 rad | 0.000881074 rad | ± 0.01 % | pass | Winkler-Bach, M L / (E A e R) |
+| | | Thick bar, R/h = 1.5 to 20, [winkler] 1, largest difference | 0.00063 % |  | ≤ 0.01 % | pass | Winkler-Bach |
+| | | Thick bar, R/h = 1.5 to 20, [winkler] 0, largest difference | 0.00063 % |  | ≤ 0.01 % | pass | M L / EI (chain of straight sub-elements) |
+| | | Quarter circle out of plane, 32 elements, tip deflection | 0.0145065 m | 0.0145067 m | ± 0.005 % | pass | Castigliano (bending, torsion and shear) |
+| 20 | [The 45-degree bend](/examples/large_rotation/20_curved_cantilever_45/README.md) | Shooting reproduces Table 8 at P = 300, |difference| / R | 0.00537 % |  | ≤ 0.02 % | pass | arXiv:2412.09146, Table 8 (values to 0.01) |
+| | | Shooting reproduces Table 8 at P = 600, |difference| / R | 0.00721 % |  | ≤ 0.02 % | pass | arXiv:2412.09146, Table 8 (values to 0.01) |
+| | | Tip position, 32 elements, worst of the six loads, |difference| / R | 0.0175 % |  | ≤ 0.05 % | pass | Cosserat rod by shooting, same stiffnesses (this example) |
 | 23 | [Coupled bending-torsion modes of a wing](/examples/dynamics/23_coupled_modes/README.md) | Coupled frequency 1 | 49.615 rad/s | 49.615 rad/s | ± 0.1 % | pass | exact coupled bending-torsion solution (Banerjee 1989 data) |
 | | | Coupled frequency 2 | 97.1 rad/s | 97.098 rad/s | ± 0.1 % | pass | exact coupled bending-torsion solution (Banerjee 1989 data) |
 | | | Coupled frequency 3 | 249.01 rad/s | 248.97 rad/s | ± 0.1 % | pass | exact coupled bending-torsion solution (Banerjee 1989 data) |
