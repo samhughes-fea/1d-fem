@@ -23,6 +23,7 @@ what, is collected in [V19](../v/V19_worked_examples.md).
 | | 08 | [Follower loads](/examples/large_rotation/08_follower_loads/README.md) | elastica | none |
 | | 20 | [The 45-degree bend](/examples/large_rotation/20_curved_cantilever_45/README.md) | Cosserat rod by shooting; ten published solutions | none |
 | | 21 | [Rolling a cantilever into a circle](/examples/large_rotation/21_roll_up_cantilever/README.md) | exact circular arcs under end moment | none |
+| | 22 | [Snap-through of a toggle frame](/examples/large_rotation/22_snap_through/README.md) | extensible Kirchhoff rod by shooting | none |
 | Dynamics | 09 | [Rotating beams](/examples/dynamics/09_rotating_beam/README.md) | Hodges and Rutkowski; exact whirl | none |
 | | 10 | [Nonlinear transient dynamics](/examples/dynamics/10_nonlinear_dynamics/README.md) | rigid pendulum; elastica | none |
 | | 23 | [Coupled bending-torsion modes](/examples/dynamics/23_coupled_modes/README.md) | exact coupled solution | none |
@@ -74,6 +75,7 @@ implicit-geometry-kernel. The shared code the examples use is described in
 /examples/large_rotation/08_follower_loads/README
 /examples/large_rotation/20_curved_cantilever_45/README
 /examples/large_rotation/21_roll_up_cantilever/README
+/examples/large_rotation/22_snap_through/README
 ```
 
 ```{toctree}
