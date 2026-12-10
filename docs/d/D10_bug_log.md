@@ -8,6 +8,7 @@ design change, such as a breaking section-contract release, is not a bug.
 
 | ID | Area | Summary | Status | Issue |
 |---|---|---|---|---|
+| [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Open | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Open | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
 | [EX-002](#ex-002) | examples | The blade examples looked for the IEA 15 MW data at a path the blade database does not use | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
@@ -20,6 +21,29 @@ Defects found and fixed before this log was started (the Timoshenko and Levinson
 forces, the tip-deflection investigation, the shape-function fix) are described in the
 investigation reports kept under `docs/d/internal/reports/` and in the
 [changelog](../../CHANGELOG.md).
+
+### SV-002
+
+**Status:** Fixed, found 2026-12-10.
+
+**Symptom.** A cantilever with its lag plane held at every node (`UY` and `RZ` prescribed
+zero at nodes 1 to 40) gave eigen frequencies of about 5 × 10⁹ Hz. Its modal-superposition
+harmonic response was wrong by orders of magnitude. Found while building worked example 24.
+
+**Evidence.** The eigen boundary conditions eliminate a held DOF by zeroing its row and
+column, with `K_ii = 1e36` and `M_ii = 1`. For up to 512 DOFs,
+`smallest_generalized_eigenpairs` passed the whole pencil to dense `scipy.linalg.eigh`,
+whose errors scale with the largest entry. Once the penalty rows are spread through the
+matrix, 1e36 swamps every physical eigenvalue: on a coupled 120-DOF pencil with every third
+DOF held, the lowest eigenvalue came back as −4.5 × 10²⁰ instead of 8.6. Jobs held only at
+the root (the first six DOFs) happened to be right. Issue
+[#185](https://github.com/samhughes-fea/1d-fem/issues/185).
+
+**Fix.** The dense solve (`_dense_eigh`) splits off the decoupled DOFs, those with no
+off-diagonal entry in `K` or `M`, as eigenpairs of their own (`K_ii / M_ii`, unit vector),
+and solves the rest at its own scale. `tests/test_eigen_penalty_dofs.py` holds every third
+DOF of a coupled pencil and checks the reduced eigenvalues, the held DOFs and the mass
+normalisation. It fails without the fix.
 
 ## Packaging (PK)
 
