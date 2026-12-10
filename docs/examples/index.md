@@ -19,12 +19,12 @@ what, is collected in [V19](../v/V19_worked_examples.md).
 | Buckling | 05 | [Channel buckling and P-delta](/examples/buckling/05_channel_buckling/README.md) | Timoshenko and Gere; secant formula | ASM, LCM |
 | | 06 | [GBT buckling of a lipped channel](/examples/buckling/06_gbt_buckling/README.md) | finite strip | ASM, LCM |
 | | 19 | [An imperfect column](/examples/buckling/19_imperfect_column/README.md) | Euler; extensible elastica by shooting; Southwell plot | none |
-| Large rotation | 07 | [Large twist with restrained warping](/examples/large_rotation/07_large_twist/README.md) | nonlinear Vlasov | ASM, LCM |
+| Large rotation | 07 | [Large twist with restrained warping](/examples/large_rotation/07_large_twist/README.md) | nonlinear Vlasov, also as the limit of GBT | ASM, LCM |
 | | 08 | [Follower loads](/examples/large_rotation/08_follower_loads/README.md) | elastica | none |
 | | 20 | [The 45-degree bend](/examples/large_rotation/20_curved_cantilever_45/README.md) | Cosserat rod by shooting; ten published solutions | none |
 | | 21 | [Rolling a cantilever into a circle](/examples/large_rotation/21_roll_up_cantilever/README.md) | exact circular arcs under end moment | none |
 | | 22 | [Snap-through of a toggle frame](/examples/large_rotation/22_snap_through/README.md) | extensible Kirchhoff rod by shooting | none |
-| Dynamics | 09 | [Rotating beams](/examples/dynamics/09_rotating_beam/README.md) | Hodges and Rutkowski; exact whirl | none |
+| Dynamics | 09 | [Rotating beams](/examples/dynamics/09_rotating_beam/README.md) | Hodges and Rutkowski; exact whirl; Ritz of a coupled rotating box | ASM, LCM |
 | | 10 | [Nonlinear transient dynamics](/examples/dynamics/10_nonlinear_dynamics/README.md) | rigid pendulum; elastica | none |
 | | 23 | [Coupled bending-torsion modes](/examples/dynamics/23_coupled_modes/README.md) | exact coupled solution | none |
 | | 24 | [Harmonic response](/examples/dynamics/24_harmonic_response/README.md) | exact complex wavenumber; exact modal sum | none |

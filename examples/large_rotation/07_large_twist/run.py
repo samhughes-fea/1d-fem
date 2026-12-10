@@ -13,6 +13,12 @@ increments through the nonlinear static job runner with
 nonlinear Vlasov equation ``GJ phi' - E Gamma phi''' + 1/2 E I_n phi'^3 = T``, which is
 solved by collocation. A linear Benscoter job shows what the linear theory predicts.
 
+The variant runs the same torques with ``CorotationalGBTBeamElement3D``. With no
+distortional modes it carries the section's warping alone and must reproduce the
+corotational Benscoter result and the nonlinear Vlasov limit; with the section's two
+distortional modes it shows what in-plane distortion of the flanges adds to the twist,
+nonlinear and linear.
+
 Writes the job inputs to ``jobs/``, the 1d-fem results to ``results/`` (not tracked) and
 ``summary.json`` next to this file, with ``twist.png`` in ``figures/``.
 """
@@ -80,12 +86,18 @@ def vlasov_nonlinear(T: float, along: bool = False):
     return float(sol.sol(L)[0])
 
 
-def _run_job(work_dir, name, etype, T, nonlinear):
+GBT_MODES = 2          # the distortional modes of the variant
+
+
+def _run_job(work_dir, name, etype, T, nonlinear, modes=None):
+    """One job; ``modes`` is the number of distortional modes of a GBT element (None: Benscoter)."""
     import logging
 
     from onedfem.workflow_orchestrator.run_job import process_job
 
-    spec = CantileverSpec(L, N_EL, etype, section(), [0.0, 0.0, 0.0, T, 0.0, 0.0], warping=1)
+    load = [0.0, 0.0, 0.0, T, 0.0, 0.0]
+    spec = (CantileverSpec(L, N_EL, etype, section(), load, warping=1) if modes is None
+            else CantileverSpec(L, N_EL, etype, section(), load, modes=modes))
     job = os.path.join(work_dir, "jobs", name)
     write_job(job, spec)
     write_supports(job, spec)
@@ -122,8 +134,18 @@ def main(n_el: int = N_EL, plot: bool = True, work_dir: str = HERE, torques=TORQ
             "corotational": _run_job(work_dir, f"cr_{T:.0f}", "CorotationalBenscoterBeamElement3D", T, True),
             "linear": _run_job(work_dir, f"lin_{T:.0f}", "LinearBenscoterBeamElement3D", T, False),
             "vlasov_nonlinear": vlasov_nonlinear(T),
+            "gbt_warping_only": _run_job(work_dir, f"crgbt0_{T:.0f}", "CorotationalGBTBeamElement3D", T, True, 0),
+            "gbt_distortion": _run_job(work_dir, f"crgbt{GBT_MODES}_{T:.0f}", "CorotationalGBTBeamElement3D", T, True,
+                                       GBT_MODES),
+            "linear_gbt_distortion": _run_job(work_dir, f"lingbt{GBT_MODES}_{T:.0f}", "LinearGBTBeamElement3D", T,
+                                              False, GBT_MODES),
         })
-    summary = {"rows": rows, "max_error": max(abs(r["corotational"] / r["vlasov_nonlinear"] - 1) for r in rows)}
+    summary = {"rows": rows, "max_error": max(abs(r["corotational"] / r["vlasov_nonlinear"] - 1) for r in rows),
+               "gbt_modes": GBT_MODES,
+               "gbt_max_error": max(abs(r["gbt_warping_only"] / r["vlasov_nonlinear"] - 1) for r in rows),
+               "gbt_against_benscoter": max(abs(r["gbt_warping_only"] / r["corotational"] - 1) for r in rows),
+               "distortion_share": [r["gbt_distortion"] / r["gbt_warping_only"] - 1 for r in rows],
+               "linear_distortion_share": [r["linear_gbt_distortion"] / r["linear"] - 1 for r in rows]}
     record(summary, checks(summary))
     with open(os.path.join(work_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
@@ -135,8 +157,14 @@ def main(n_el: int = N_EL, plot: bool = True, work_dir: str = HERE, torques=TORQ
 def checks(summary: dict) -> list:
     """The example's checks against its references (V19)."""
     last = summary["rows"][-1]
+    vl = "nonlinear Vlasov equation, solved by collocation"
     return [Check(f"Tip twist at {last['torque'] / 1e3:g} kN·m, corotational Benscoter", last["corotational"],
-                  last["vlasov_nonlinear"], 5e-3, "nonlinear Vlasov equation, solved by collocation", "rad")]
+                  last["vlasov_nonlinear"], 5e-3, vl, "rad"),
+            Check(f"Tip twist at {last['torque'] / 1e3:g} kN·m, corotational GBT without distortional modes",
+                  last["gbt_warping_only"], last["vlasov_nonlinear"], 5e-3, vl, "rad"),
+            Check("Corotational GBT without distortion against corotational Benscoter, all torques, largest "
+                  "relative difference", summary["gbt_against_benscoter"], None, 1e-6,
+                  "the same kinematics: warping alone", "%", 100, 2)]
 
 
 def _plots(rows, torques, out_dir):
@@ -160,9 +188,17 @@ def _plots(rows, torques, out_dir):
               color=fs.colour("corotational"), label="corotational Benscoter, one job per torque")
     fs.solves(ax, [r["linear"] for r in rows], [r["torque"] / 1e3 for r in rows], color=fs.colour("linear"),
               marker="s", label="linear Benscoter")
+    fs.solves(ax, [r["gbt_warping_only"] for r in rows], [r["torque"] / 1e3 for r in rows], color=fs.colour("GBT"),
+              marker="o", ms=3, label="corotational GBT, warping only")
+    fs.solves(ax, [r["gbt_distortion"] for r in rows], [r["torque"] / 1e3 for r in rows],
+              color=fs.colour("GBT, free root warping"), marker="D", ms=4,
+              label=f"corotational GBT, {GBT_MODES} distortional modes")
+    fs.solves(ax, [r["linear_gbt_distortion"] for r in rows], [r["torque"] / 1e3 for r in rows],
+              color=fs.colour("GBT, free root warping"), marker="s", ms=4,
+              label=f"linear GBT, {GBT_MODES} distortional modes")
     ax.set(xlabel="tip twist (rad)", ylabel="tip torque (kN·m)")
     fs.panel_title(ax, "Wagner stiffening", "27 % less twist than linear at 6 kN·m")
-    ax.legend(loc="lower right")
+    ax.legend(loc="lower right", fontsize=6.5)
 
     ax = fig.add_subplot(gs[1])
     x = np.linspace(0, L, N_EL + 1)

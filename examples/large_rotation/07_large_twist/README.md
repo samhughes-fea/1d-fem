@@ -4,8 +4,8 @@
 
 | Repository | Role | Version | What the example takes from it |
 |---|---|---|---|
-| [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | nonlinear static jobs with corotational Benscoter elements |
-| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.19.0 | the open I-section with its warping constant |
+| [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | nonlinear static jobs with corotational Benscoter and GBT elements; linear Benscoter and GBT jobs |
+| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.19.0 | the open I-section with its warping constant and, for GBT, its cross-section modes |
 | [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.8.0 | the steel walls as isotropic ply cards (`Ply`) |
 
 ## The example
@@ -31,9 +31,32 @@ reference is the nonlinear Vlasov equation `GJφ' − EΓφ''' + ½EI_nφ'³ = T
 collocation. The corotational elements stay within 0.25 % of it; the difference is the
 warping shear flexibility that Benscoter has and Vlasov leaves out.
 
+## Variant: corotational GBT
+
+The same four torques with `CorotationalGBTBeamElement3D`, as the plan's limit case and
+then with distortion:
+
+| torque (kN m) | GBT, warping only | GBT, 2 distortional modes | linear GBT, 2 modes |
+|---|---|---|---|
+| 1 | 0.1409 rad | 0.1444 rad | 0.1474 rad |
+| 2 | 0.2688 | 0.2746 | 0.2948 |
+| 4 | 0.4752 | 0.4824 | 0.5896 |
+| 6 | 0.6327 | 0.6399 | 0.8843 |
+
+With no distortional modes the GBT element carries the section's warping alone. It then
+gives the corotational Benscoter twist to 10⁻¹³ at every torque, and so the same 0.22 %
+from the nonlinear Vlasov solution at 6 kN m: the nonlinear Vlasov equation is the limit of
+the corotational GBT beam with distortion switched off.
+
+The section's two distortional modes let the flanges bend in their own plane against the
+web. Linearly they add 2.7 % to the twist at every torque. In the corotational jobs they
+add 2.5 % at 1 kN m and 1.1 % at 6 kN m: the Wagner stress stiffens the twist, so the
+same distortion is a smaller share of it. There is no closed form for this case; the
+check is the limit above.
+
 ![Large twist](figures/twist.png)
 
-Left: tip torque against tip twist, one marker per job. Middle: the twist along
+Left: tip torque against tip twist, one marker per job, with the GBT variant. Middle: the twist along
 the beam at each torque, through each element's interpolation, against the
 nonlinear Vlasov solution. Right: the tip section turned by the computed twist
 at 6 kN·m.
