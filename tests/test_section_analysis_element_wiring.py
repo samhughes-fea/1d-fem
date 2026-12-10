@@ -14,18 +14,17 @@ from onedfem.pre_processing.parsing.element_section_parser import parse_element_
 from anisotropic_section_model.section_analysis import SectionAnalysis
 from onedfem.sections import ELEMENT_SIGN, from_provider, to_element_section, to_engine_section, to_provider
 from anisotropic_section_model.thin_walled import (
-    Ply,
-    PlyMaterial,
     MidlineGeometry,
     ThinWalledSectionAnalysis,
     MidlineWall,
     WallLaminate,
 )
 from onedfem.pre_processing.section_job import attach_section_analyses
+from _lcm_plies import ply_material, ply  # noqa: E402
 
 E, NU = 70e9, 0.3
 G = E / (2 * (1 + NU))
-CFRP = PlyMaterial(E1=140e9, E2=10e9, G12=5e9, nu12=0.3, G13=5e9, G23=3.5e9, rho=1600.0)
+CFRP = ply_material(E1=140e9, E2=10e9, G12=5e9, nu12=0.3, G13=5e9, G23=3.5e9, rho=1600.0)
 
 
 def _tw(points, walls, lams, **kw):
@@ -100,7 +99,7 @@ def test_offset_strip_axial_bending_coupling_sign():
 
 
 def test_sign_map_preserves_energy():
-    lam = WallLaminate([Ply(CFRP, 30.0, 1e-3), Ply(CFRP, -10.0, 2e-3)])
+    lam = WallLaminate([ply(CFRP, 30.0, 1e-3), ply(CFRP, -10.0, 2e-3)])
     pts = {1: (-0.2, -0.1), 2: (0.2, -0.1), 3: (0.2, 0.1), 4: (-0.2, 0.1)}
     walls = [MidlineWall(i, i, i % 4 + 1, 1) for i in range(1, 5)]
     sa = _tw(pts, walls, {1: lam})
@@ -256,7 +255,7 @@ def test_element_re_signing_is_its_own_inverse_and_keeps_sharing():
     """``to_engine_section`` undoes the element signs of ``to_element_section`` field by field,
     ``to_provider`` goes back to B exactly, and two elements of one provider section share one
     re-signed copy."""
-    lam = WallLaminate([Ply(CFRP, 30.0, 1e-3), Ply(CFRP, -10.0, 2e-3)])
+    lam = WallLaminate([ply(CFRP, 30.0, 1e-3), ply(CFRP, -10.0, 2e-3)])
     pts = {1: (-0.2, -0.05), 2: (0.2, -0.05), 3: (0.2, 0.15), 4: (-0.2, 0.15)}
     tw = _tw(pts, [MidlineWall(i, i, i % 4 + 1, 1) for i in range(1, 5)], {1: lam}, hoop="restrained")
     b = SectionAnalysis.from_thin_walled(tw, gbt_modes=2)

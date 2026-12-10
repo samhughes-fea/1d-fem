@@ -87,6 +87,7 @@ from dataclasses import dataclass, field
 from typing import Dict, Mapping, Optional, Sequence
 
 import numpy as np
+from onedfem.pre_processing.parsing.region_laminate_parser import region_laminates
 from onedfem.sections import section_import
 
 __all__ = ["BladeBeamJob", "blade_beam_job", "b_to_job", "job_to_b", "blade_to_job", "job_to_blade",
@@ -281,7 +282,9 @@ def blade_beam_job(
     geometry : implicit_geometry_kernel.BladeGeometry
     laminates : mapping
         Wall label, region or kind to a ``WallLaminate`` (or a laminate id in
-        ``library``), as ``thin_walled_from_cut`` takes it.
+        ``library``). A wall takes its full label, else its region, else its kind
+        (``region_laminates``, the rule of ``region_laminate.txt``); the section model
+        receives the resolved binding as a callable.
     n_elements : int, optional
         Equal elements from the first station to the last. Or give ``z_nodes``.
     kind : {"thin_walled", "2d"}
@@ -334,6 +337,7 @@ def blade_beam_job(
     -------
     BladeBeamJob
     """
+    laminates = region_laminates(laminates)
     if kind not in ("thin_walled", "2d"):
         raise ValueError(f"kind must be 'thin_walled' or '2d', got {kind!r}")
     from onedfem.pre_processing.element_library.element_factory import ElementFactory

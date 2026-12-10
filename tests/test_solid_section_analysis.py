@@ -14,13 +14,13 @@ from anisotropic_section_model.solid.mesh import SectionMesh
 from anisotropic_section_model.solid.section_analysis import SolidSectionAnalysis
 from anisotropic_section_model.thin_walled import MidlineGeometry, MidlineWall, WallLaminate
 from onedfem.pre_processing.section_job import attach_section_analyses
-from anisotropic_section_model.thin_walled.laminate import Ply, PlyMaterial
 from anisotropic_section_model.thin_walled.section_analysis import (
     ThinWalledSectionAnalysis,
     stiffness_about,
 )
+from _lcm_plies import ply_material, ply  # noqa: E402
 
-CFRP = PlyMaterial(E1=135e9, E2=10e9, G12=5e9, nu12=0.3, G13=5e9, G23=3.8e9, rho=1550.0)
+CFRP = ply_material(E1=135e9, E2=10e9, G12=5e9, nu12=0.3, G13=5e9, G23=3.8e9, rho=1550.0)
 ORTHO = SolidMaterial(135e9, 10e9, 10e9, 5e9, 5e9, 3.8e9, 0.3, 0.3, 0.32, 1550.0)
 
 
@@ -108,8 +108,8 @@ def test_point_strains_and_warping():
 def _i_section():
     pts = {1: (-0.075, 0.15), 2: (0.0, 0.15), 3: (0.075, 0.15), 4: (-0.075, -0.15), 5: (0.0, -0.15), 6: (0.075, -0.15)}
     walls = [MidlineWall(1, 1, 2, 1), MidlineWall(2, 2, 3, 1), MidlineWall(3, 4, 5, 1), MidlineWall(4, 5, 6, 1), MidlineWall(5, 5, 2, 2)]
-    lams = {1: WallLaminate([Ply(CFRP, a, 0.5e-3) for a in (0, 45, -45, 0)]),
-            2: WallLaminate([Ply(CFRP, a, 0.5e-3) for a in (45, -45, -45, 45)])}
+    lams = {1: WallLaminate([ply(CFRP, a, 0.5e-3) for a in (0, 45, -45, 0)]),
+            2: WallLaminate([ply(CFRP, a, 0.5e-3) for a in (45, -45, -45, 45)])}
     return MidlineGeometry(pts, walls), lams
 
 
@@ -117,7 +117,7 @@ def _cas_box():
     b = 0.1
     pts = {1: (-b / 2, -b / 2), 2: (b / 2, -b / 2), 3: (b / 2, b / 2), 4: (-b / 2, b / 2)}
     walls = [MidlineWall(1, 1, 2, 1), MidlineWall(2, 2, 3, 1), MidlineWall(3, 3, 4, 1), MidlineWall(4, 4, 1, 1)]
-    return MidlineGeometry(pts, walls), {1: WallLaminate([Ply(CFRP, 30.0, 0.25e-3)] * 4)}
+    return MidlineGeometry(pts, walls), {1: WallLaminate([ply(CFRP, 30.0, 0.25e-3)] * 4)}
 
 
 @pytest.fixture(scope="module")

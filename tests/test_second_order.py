@@ -44,13 +44,12 @@ from onedfem.pre_processing.element_library.element_factory import ElementFactor
 from onedfem.pre_processing.element_library.linear.beam.second_order import geometric_section_matrix
 from anisotropic_section_model.section_analysis import SectionAnalysis
 from anisotropic_section_model.thin_walled import (
-    Ply,
-    PlyMaterial,
     MidlineGeometry,
     ThinWalledSectionAnalysis,
     MidlineWall,
     WallLaminate,
 )
+from _lcm_plies import ply_material, ply  # noqa: E402
 
 E, NU = 2.0e11, 0.3
 G = E / (2 * (1 + NU))
@@ -60,7 +59,7 @@ EB, TS, BS, REDDY = (
     "LinearBenscoterBeamElement3D",
     "LinearReddyBeamElement3D",
 )
-CFRP = PlyMaterial(E1=140e9, E2=10e9, G12=5e9, nu12=0.3, G13=5e9, G23=3.5e9, rho=1600.0)
+CFRP = ply_material(E1=140e9, E2=10e9, G12=5e9, nu12=0.3, G13=5e9, G23=3.5e9, rho=1600.0)
 
 
 # --------------------------------------------------------------------- #
@@ -374,7 +373,7 @@ def test_narrow_rectangle_moment_gradient(etype):
 # Anisotropic sections and element properties
 # --------------------------------------------------------------------- #
 def _unbalanced_channel(dy):
-    lam = WallLaminate([Ply(CFRP, a, 0.5e-3) for a in (30, 30, 0, 30)])
+    lam = WallLaminate([ply(CFRP, a, 0.5e-3) for a in (30, 30, 0, 30)])
     return channel(shift=(dy, 0.0), lam=lam)
 
 

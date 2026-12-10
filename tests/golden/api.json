@@ -1993,6 +1993,11 @@
   "kind": "function",
   "signature": "(file_path, dof_per_node: int = 6)"
  },
+ "onedfem.pre_processing.parsing.region_laminate_parser.RegionLaminates": {
+  "kind": "class",
+  "members": {},
+  "signature": ""
+ },
  "onedfem.pre_processing.parsing.region_laminate_parser.format_region_laminate": {
   "kind": "function",
   "signature": "(mapping: 'Dict[str, int]') -> 'str'"
@@ -2000,6 +2005,10 @@
  "onedfem.pre_processing.parsing.region_laminate_parser.parse_region_laminate_file": {
   "kind": "function",
   "signature": "(filepath: 'str', laminate_ids: 'Optional[Iterable[int]]' = None) -> 'Dict[str, int]'"
+ },
+ "onedfem.pre_processing.parsing.region_laminate_parser.region_laminates": {
+  "kind": "function",
+  "signature": "(mapping) -> \"'RegionLaminates'\""
  },
  "onedfem.pre_processing.parsing.section_forces_parser.format_section_forces_file": {
   "kind": "function",

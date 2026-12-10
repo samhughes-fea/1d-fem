@@ -19,16 +19,18 @@ pytest.importorskip("implicit_geometry_kernel")
 
 from implicit_geometry_kernel import Airfoil, BladeGeometry, Station  # noqa: E402
 
+from onedfem.pre_processing.parsing.region_laminate_parser import region_laminates  # noqa: E402
 from onedfem.interfaces.blade.blade_beam_job import (  # noqa: E402
     b_to_job, blade_beam_job, blade_to_job, job_to_b, job_to_blade)
-from anisotropic_section_model.thin_walled import Ply, PlyMaterial, WallLaminate  # noqa: E402
+from anisotropic_section_model.thin_walled import WallLaminate  # noqa: E402
+from _lcm_plies import ply_material, ply  # noqa: E402
 
-GLASS = PlyMaterial(E1=38.6e9, E2=8.27e9, G12=4.14e9, nu12=0.26, G13=4.14e9, G23=3.063e9, rho=1800.0)
-CARBON = PlyMaterial(E1=181e9, E2=10.3e9, G12=7.17e9, nu12=0.28, G13=7.17e9, G23=3.679e9, rho=1600.0)
+GLASS = ply_material(E1=38.6e9, E2=8.27e9, G12=4.14e9, nu12=0.26, G13=4.14e9, G23=3.063e9, rho=1800.0)
+CARBON = ply_material(E1=181e9, E2=10.3e9, G12=7.17e9, nu12=0.28, G13=7.17e9, G23=3.679e9, rho=1600.0)
 
 
 def lam(mat, angles, t=0.5e-3):
-    return WallLaminate([Ply(mat, a, t) for a in angles])
+    return WallLaminate([ply(mat, a, t) for a in angles])
 
 
 LAMS = {"skin": lam(GLASS, [0, 45, -45, -45, 45, 0]), "web": lam(GLASS, [45, -45, -45, 45]), "cap": lam(CARBON, [0] * 16)}
@@ -89,7 +91,7 @@ def test_straight_loft_matches_a_hand_written_job(tmp_path):
     assert not os.path.exists(os.path.join(job.job_dir, "precurvature.txt"))
     np.testing.assert_allclose(job.nodes, np.column_stack([np.linspace(0, 4, 5), np.zeros(5), np.zeros(5)]))
     # the files hold the cut's section exactly
-    direct = thin_walled_from_cut(geo.section_at(0.5), LAMS)
+    direct = thin_walled_from_cut(geo.section_at(0.5), region_laminates(LAMS))
     lams = parse_laminate_file(os.path.join(job.job_dir, "laminate.txt"))
     secs = parse_section_geometry_file(os.path.join(job.job_dir, "section_geometry.txt"), lams.keys())
     assert len(secs) == 4
@@ -108,8 +110,9 @@ def test_straight_loft_matches_a_hand_written_job(tmp_path):
             if p.material not in mat_id:
                 mat_id[p.material] = len(mat_id) + 1
                 m = p.material
-                mats[mat_id[p.material]] = common.Material(m.E1, m.E2, m.G12, m.nu12, m.G13, m.G23, m.rho)
-            rows.append((mat_id[p.material], p.angle_deg, p.thickness))
+                mats[mat_id[p.material]] = common.Material(m.elastic.E1, m.elastic.E2, m.elastic.G12, m.elastic.v12, m.elastic.G13,
+                                                         m.elastic.G23, m.density)
+            rows.append((mat_id[p.material], p.angle, p.thickness))
         plies[lid] = rows
     sec = direct.section
     spec = common.CantileverSpec(4.0, 4, "LinearTimoshenkoBeamElement3D", common.SectionSpec(
@@ -342,8 +345,8 @@ def test_tapered_two_d_blade_takes_layup_sensitivities(tmp_path):
             prm, h = change
             plies = list(out[prm.laminate_id].plies)
             p = plies[prm.ply]
-            plies[prm.ply] = (Ply(p.material, p.angle_deg + h, p.thickness) if prm.kind == "angle"
-                              else Ply(p.material, p.angle_deg, p.thickness + h))
+            plies[prm.ply] = (ply(p.material, p.angle + h, p.thickness) if prm.kind == "angle"
+                              else ply(p.material, p.angle, p.thickness + h))
             out[prm.laminate_id] = WallLaminate(plies)
         return out
 

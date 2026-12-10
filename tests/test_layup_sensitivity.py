@@ -26,15 +26,16 @@ from onedfem.pre_processing.parsing.layup_sensitivity_parser import (  # noqa: E
 from onedfem.sections import from_provider  # noqa: E402
 from anisotropic_section_model.section_analysis import SectionAnalysis  # noqa: E402
 from anisotropic_section_model.thin_walled import MidlineGeometry, MidlineWall  # noqa: E402
-from anisotropic_section_model.thin_walled.laminate import Ply, PlyMaterial, WallLaminate  # noqa: E402
+from anisotropic_section_model.thin_walled.laminate import WallLaminate  # noqa: E402
 from anisotropic_section_model.thin_walled.layup_sensitivity import (  # noqa: E402
     LayupParameter,
     section_derivative,
 )
 from anisotropic_section_model.thin_walled.section_analysis import ThinWalledSectionAnalysis  # noqa: E402
+from _lcm_plies import ply_material, ply  # noqa: E402
 
-CF = PlyMaterial(135e9, 10e9, 5e9, 0.3, 5e9, 3.8e9, 1550.0)
-GF = PlyMaterial(40e9, 10e9, 4e9, 0.28, 4e9, 3.5e9, 1900.0)
+CF = ply_material(135e9, 10e9, 5e9, 0.3, 5e9, 3.8e9, 1550.0)
+GF = ply_material(40e9, 10e9, 4e9, 0.28, 4e9, 3.5e9, 1900.0)
 B, H = 0.6, 0.3
 BOX = MidlineGeometry({1: (-B / 2, -H / 2), 2: (B / 2, -H / 2), 3: (B / 2, H / 2), 4: (-B / 2, H / 2)},
                         [MidlineWall(1, 1, 2, 1), MidlineWall(2, 2, 3, 2), MidlineWall(3, 3, 4, 1), MidlineWall(4, 4, 1, 2)])
@@ -54,7 +55,7 @@ def _box(change=None, hoop="free"):
         pl = [list(p) for p in plies]
         if change is not None and change[0].laminate_id == lid:
             pl[change[0].ply][1 if change[0].kind == "angle" else 2] += change[1]
-        lams[lid] = WallLaminate([Ply(*p) for p in pl])
+        lams[lid] = WallLaminate([ply(*p) for p in pl])
     return ThinWalledSectionAnalysis(BOX, lams, hoop=hoop)
 
 

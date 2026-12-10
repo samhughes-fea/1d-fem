@@ -20,12 +20,14 @@ from implicit_geometry_kernel import Airfoil, BladeGeometry, Station  # noqa: E4
 from onedfem.pre_processing.parsing.region_laminate_parser import (  # noqa: E402
     format_region_laminate,
     parse_region_laminate_file,
+    region_laminates,
 )
 from onedfem.interfaces.blade.thin_walled_sections import thin_walled_from_cut  # noqa: E402
-from anisotropic_section_model.thin_walled import Ply, PlyMaterial, WallLaminate  # noqa: E402
+from anisotropic_section_model.thin_walled import WallLaminate  # noqa: E402
+from _lcm_plies import ply_material, ply  # noqa: E402
 
-GLASS = PlyMaterial(E1=38.6e9, E2=8.27e9, G12=4.14e9, nu12=0.26, G13=4.14e9, G23=3.063e9, rho=1800.0)
-CARBON = PlyMaterial(E1=181e9, E2=10.3e9, G12=7.17e9, nu12=0.28, G13=7.17e9, G23=3.679e9, rho=1600.0)
+GLASS = ply_material(E1=38.6e9, E2=8.27e9, G12=4.14e9, nu12=0.26, G13=4.14e9, G23=3.063e9, rho=1800.0)
+CARBON = ply_material(E1=181e9, E2=10.3e9, G12=7.17e9, nu12=0.28, G13=7.17e9, G23=3.679e9, rho=1600.0)
 
 # anisotropic-section-model, wall_bending="restrained", same cut (z = 3 m)
 ASM = {"EA": 1.0151621576e9, "EI_flap": 1.1727352785e7, "EI_edge": 2.1333255973e7, "GJ": 1.9053912317e6,
@@ -33,10 +35,10 @@ ASM = {"EA": 1.0151621576e9, "EI_flap": 1.1727352785e7, "EI_edge": 2.1333255973e
 
 
 def lam(mat, angles, t=0.5e-3):
-    return WallLaminate([Ply(mat, a, t) for a in angles])
+    return WallLaminate([ply(mat, a, t) for a in angles])
 
 
-LAMS = {"skin": lam(GLASS, [0, 45, -45, -45, 45, 0]), "web": lam(GLASS, [45, -45, -45, 45]), "cap": lam(CARBON, [0] * 16)}
+LAMS = region_laminates({"skin": lam(GLASS, [0, 45, -45, -45, 45, 0]), "web": lam(GLASS, [45, -45, -45, 45]), "cap": lam(CARBON, [0] * 16)})
 
 
 @pytest.fixture(scope="module")
@@ -102,12 +104,12 @@ def test_coordinates_from_the_pitch_axis():
 
 def test_missing_laminate_names_the_wall(cut):
     with pytest.raises(KeyError, match="shear_web_0"):
-        thin_walled_from_cut(cut, {"skin": LAMS["skin"], "cap": LAMS["cap"]})
+        thin_walled_from_cut(cut, region_laminates({"skin": LAMS["skin"], "cap": LAMS["cap"]}))
 
 
 def test_thickness_mismatch(cut):
     with pytest.raises(ValueError, match="mm thick in the geometry"):
-        thin_walled_from_cut(cut, {**LAMS, "skin": lam(GLASS, [0, 45, -45, 0])})
+        thin_walled_from_cut(cut, region_laminates({**LAMS, "skin": lam(GLASS, [0, 45, -45, 0])}))
 
 
 def test_region_laminate_file(tmp_path, cut):
@@ -118,7 +120,7 @@ def test_region_laminate_file(tmp_path, cut):
     mapping = parse_region_laminate_file(str(path), laminate_ids=[1, 2, 3])
     assert mapping["shear_web_1"] == 3
     library = {1: LAMS["skin"], 2: LAMS["cap"], 3: LAMS["web"]}
-    g = thin_walled_from_cut(cut, mapping, library)
+    g = thin_walled_from_cut(cut, region_laminates(mapping), library)
     a = ThinWalledSectionAnalysis(g.section, g.laminates)
     assert a.hoop == "free"
     assert _numbers(a)["EA"] == pytest.approx(_numbers(thin_walled_from_cut(cut, LAMS).analysis())["EA"], rel=1e-12)
@@ -130,3 +132,19 @@ def test_hoop_free_is_the_default():
     from anisotropic_section_model.thin_walled.section_analysis import wall_law
 
     np.testing.assert_allclose(wall_law(LAMS["skin"]), wall_law(LAMS["skin"], "free"))
+
+
+def test_region_laminates_resolve_label_region_then_kind():
+    """``region_laminates`` applies region_laminate.txt's rule itself, so the section model
+    gets an exact binding (no deprecated name fallback) while staying a mapping."""
+    from types import SimpleNamespace as W
+
+    rl = region_laminates({"skin": 1, "skin_suction_surface": 2, "skin_suction_surface:bay_2": 3, "web": 4})
+    assert rl(W(label="skin_suction_surface:bay_2", kind="skin")) == 3
+    assert rl(W(label="skin_suction_surface:bay_0", kind="skin")) == 2
+    assert rl(W(label="skin_pressure_surface:bay_0", kind="skin")) == 1
+    assert rl(W(label="shear_web_0", kind="web")) == 4
+    with pytest.raises(KeyError, match="spar_cap_suction_surface"):
+        rl(W(label="spar_cap_suction_surface", kind="cap"))
+    assert sorted(rl.values()) == [1, 2, 3, 4]
+    assert region_laminates(rl) is rl

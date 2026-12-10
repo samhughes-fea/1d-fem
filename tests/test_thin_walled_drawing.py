@@ -19,14 +19,14 @@ from anisotropic_section_model.thin_walled import (  # noqa: E402
     MidlineWall,
     WallLaminate,
 )
-from anisotropic_section_model.thin_walled.laminate import Ply, PlyMaterial  # noqa: E402
 from anisotropic_section_model.thin_walled.stress_recovery import SaintVenantRecovery  # noqa: E402
+from _lcm_plies import ply_material, ply  # noqa: E402
 
 
 def _box():
-    cfrp = PlyMaterial(135e9, 10e9, 5e9, 0.3, 5e9, 3.8e9, 1550.0)
-    cap = WallLaminate([Ply(cfrp, a, 0.5e-3) for a in (45, -45, 0, 0, -45, 45)])
-    web = WallLaminate([Ply(cfrp, a, 0.5e-3) for a in (45, -45)])
+    cfrp = ply_material(135e9, 10e9, 5e9, 0.3, 5e9, 3.8e9, 1550.0)
+    cap = WallLaminate([ply(cfrp, a, 0.5e-3) for a in (45, -45, 0, 0, -45, 45)])
+    web = WallLaminate([ply(cfrp, a, 0.5e-3) for a in (45, -45)])
     pts = {1: (-0.3, -0.15), 2: (0.3, -0.15), 3: (0.3, 0.15), 4: (-0.3, 0.15)}
     walls = [MidlineWall(1, 1, 2, 1), MidlineWall(2, 2, 3, 2), MidlineWall(3, 3, 4, 1), MidlineWall(4, 4, 1, 2)]
     return ThinWalledSectionAnalysis(MidlineGeometry(pts, walls), {1: cap, 2: web}, n_sub=3), cfrp
