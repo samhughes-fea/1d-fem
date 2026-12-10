@@ -10,6 +10,7 @@ design change, such as a breaking section-contract release, is not a bug.
 |---|---|---|---|---|
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Open | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
 | [SV-001](#sv-001) | solvers | The runtime telemetry slept 0.2 s per snapshot, about 2.4 s per Newton iteration | Fixed | [#175](https://github.com/samhughes-fea/1d-fem/issues/175) |
+| [SV-004](#sv-004) | solvers | Eigen jobs with a `[Rotation]` block were logged as failed after writing their results, and skipped the steps after the solve | Fixed | [#201](https://github.com/samhughes-fea/1d-fem/issues/201) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Open | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
 | [EX-002](#ex-002) | examples | The blade examples looked for the IEA 15 MW data at a path the blade database does not use | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-003](#ex-003) | examples | `blade_section_2d` stopped with an `AttributeError` on laminate-constitutive-model 0.7.0's `MaterialCard` | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
@@ -42,6 +43,28 @@ snapshots, and the nonlinear static runner opens six stages per Newton iteration
 without sleeping (the constructor already primes it). `tests/test_runtime_telemetry.py`
 fails when a snapshot takes 50 ms or more. Example 08 now takes 2 min (was 21 min) and example 07 33 s (was 405 s), with the same
 results.
+
+### SV-004
+
+**Status:** Fixed, found 2026-12-10.
+
+**Symptom.** Every eigen job with a `[Rotation]` block ended with
+`Error in job ...: no blade vibration modes on this solve; run that analysis first`, after
+writing `primary_results/rotation/` (Campbell table, modes, centrifugal state). The job left
+a `logs/traceback.log` and skipped everything after the solve: stress files, layup
+sensitivities, section-force checks, the performance log and the run manifest. Found while
+building the composite variant of worked example 09.
+
+**Evidence.** `_run_vibration_analysis` sends rotating jobs through
+`_run_rotating_frame_vibration`, which returns the frequencies and modes without storing
+them on the runner. `EigenSimulationRunner.run` then returns
+`blade_vibration_modes(self)`, which finds `vibration_frequencies_hz` still `None` and
+raises; `process_job` catches the error. Issue
+[#201](https://github.com/samhughes-fea/1d-fem/issues/201).
+
+**Fix.** The rotating branch stores the frequencies and modes on the runner, as the
+still-beam branch does. `test_eigen_job_with_rotation` now also asserts that the job writes
+no `traceback.log` and does write its run manifest; it failed before the fix.
 
 ## Packaging (PK)
 

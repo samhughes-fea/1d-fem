@@ -261,6 +261,9 @@ def test_eigen_job_with_rotation(tmp_path):
     assert (rot / "rotating_frame_gauss.csv").is_file()
     U = np.loadtxt(rot / "U_centrifugal.csv", delimiter=",")
     assert U[-6] > 0.0                                       # the tip moves outward
+    # the job finishes: no traceback, and the steps after the solve ran (SV-004)
+    assert not (res / "logs" / "traceback.log").is_file()
+    assert any(name.endswith("manifest.json") for _, _, names in os.walk(res) for name in names)
 
 
 def test_static_job_with_rotation_matches_the_exact_centrifugal_stretch(tmp_path):
