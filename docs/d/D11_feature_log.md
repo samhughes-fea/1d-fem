@@ -24,5 +24,6 @@ the pull request where the changelog records one.
 | FD-015 | Strip-heave added mass per element at the plate's mid-chord, normal to its chord (B section components) | – | – | – | Unreleased |
 | FD-016 | Rotary added inertia of the strip-heave plate (`rotary_inertia`) | – | – | – | Unreleased |
 | FD-017 | Weight and buoyancy prestress for eigen jobs (`[Hydrostatic]`) | – | – | – | Unreleased |
+| FD-018 | Arc-length continuation through limit points (Crisfield, bordered corrector) for nonlinear buckling jobs | [U13](../u/U13_nonlinear_buckling.md) | [V11](../v/V11_nonlinear_buckling_benchmarks.md) | #197 | Unreleased |
 
 Earlier features, in 0.1.0 and 0.2.0, are in the [changelog](../../CHANGELOG.md).
