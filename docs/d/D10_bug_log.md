@@ -9,6 +9,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | ID | Area | Summary | Status | Issue |
 |---|---|---|---|---|
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Open | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
+| [SV-001](#sv-001) | solvers | The runtime telemetry slept 0.2 s per snapshot, about 2.4 s per Newton iteration | Fixed | [#175](https://github.com/samhughes-fea/1d-fem/issues/175) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Open | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
 | [EX-002](#ex-002) | examples | The blade examples looked for the IEA 15 MW data at a path the blade database does not use | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-003](#ex-003) | examples | `blade_section_2d` stopped with an `AttributeError` on laminate-constitutive-model 0.7.0's `MaterialCard` | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
@@ -20,6 +21,27 @@ Defects found and fixed before this log was started (the Timoshenko and Levinson
 forces, the tip-deflection investigation, the shape-function fix) are described in the
 investigation reports kept under `docs/d/internal/reports/` and in the
 [changelog](../../CHANGELOG.md).
+
+## Solvers (SV)
+
+### SV-001
+
+**Status:** Fixed, found 2026-12-09.
+
+**Symptom.** Nonlinear static jobs spent most of their wall time asleep: every Newton
+iteration took about 2.4 s more than its arithmetic, whatever the model size.
+`examples/large_rotation/08_follower_loads` took 21 min for 1 min 20 s of CPU.
+
+**Evidence.** `py-spy` on the running example showed the main thread idle in
+`psutil.cpu_percent` under `RuntimeMonitorTelemetry._current_usage`, which asked for a
+0.2 s measuring interval (`CPU_INTERVAL = 0.2`). Each `with monitor.stage(...)` takes two
+snapshots, and the nonlinear static runner opens six stages per Newton iteration. Issue
+[#175](https://github.com/samhughes-fea/1d-fem/issues/175).
+
+**Fix.** `CPU_INTERVAL = None`: `cpu_percent` returns the use since the previous call
+without sleeping (the constructor already primes it). `tests/test_runtime_telemetry.py`
+fails when a snapshot takes 50 ms or more. Example 08 now takes 2 min (was 21 min) and example 07 33 s (was 405 s), with the same
+results.
 
 ## Packaging (PK)
 
