@@ -20,7 +20,9 @@ except ImportError:
 
 class RuntimeMonitorTelemetry:
     HEADER_WIDTH = 74
-    CPU_INTERVAL = 0.2        # seconds for cpu_percent sample
+    # None: non-blocking cpu_percent (the use since the previous call; the constructor primes
+    # it). A number would make every snapshot sleep that long (SV-001).
+    CPU_INTERVAL = None
 
     # ─────────────────────────────────────────────────────────────────── init
     def __init__(
