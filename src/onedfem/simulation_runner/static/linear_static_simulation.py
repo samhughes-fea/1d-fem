@@ -252,8 +252,8 @@ class LinearStaticSimulationRunner:
 
         Returns
         -------
-        element_stiffness_matrices : List[scipy.sparse.coo_matrix]
-        element_force_vectors : List[numpy.ndarray]
+        element_stiffness_matrices : list of scipy.sparse.coo_matrix
+        element_force_vectors : list of numpy.ndarray
         """
         logger.info("📦 Preparing local element stiffness matrices and force vectors...")
 
@@ -636,6 +636,7 @@ class LinearStaticSimulationRunner:
         1. Build all global-level first-order outputs (incl. reactions).
         2. Disassemble U_global & R_global back onto each element.
         3. Cache the two result sets in-memory.
+
         (All CSVs are persisted by the helpers themselves.)
         """
         logger.info("📊 Computing primary results …")

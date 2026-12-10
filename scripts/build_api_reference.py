@@ -43,7 +43,8 @@ PAGES: Dict[str, Tuple[str, Tuple[str, ...], str]] = {
     "job_input.md": ("Job input", ("+onedfem.pre_processing.parsing", "onedfem.pre_processing.mesh_library",
                                    "onedfem.pre_processing.load_library", "onedfem.pre_processing.containers"),
                      "Parsers for the job directory's text files, meshes and loads."),
-    "solvers.md": ("Solvers", ("onedfem.processing", "onedfem.simulation_runner"),
+    "solvers.md": ("Solvers", ("onedfem.processing", "onedfem.processing.static.results.containers",
+                                "onedfem.simulation_runner"),
                    "Static, nonlinear, eigen, buckling, harmonic, transient and spectral solvers and "
                    "their runners."),
     "post_processing.md": ("Post-processing", ("onedfem.post_processing.failure", "onedfem.post_processing.sensitivity",
