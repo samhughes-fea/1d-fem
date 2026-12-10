@@ -40,7 +40,7 @@ Two jobs of 16 `CorotationalTimoshenkoBeamElement3D` elements, each run nonlinea
    at `t = 0` and keeps it, with Rayleigh mass damping (10 % of critical at the first mode). The
    reference is the static elastica (Bisshopp and Drucker 1945).
 
-![Nonlinear transient dynamics](nonlinear_dynamics.png)
+![Nonlinear transient dynamics](figures/nonlinear_dynamics.png)
 
 The beam nodes are triangles (nodal values from the solution). Time-step values are markers, one
 per step shown and never joined; the dashed lines are the references.

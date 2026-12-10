@@ -18,8 +18,8 @@ coupling, as in an aeroelastically tailored blade).
 3. **Design.** Newton iterations on ``theta`` (the two caps linked, ``theta_top = -theta``)
    to reach a target twist per unit flap deflection, each step a job with its sensitivities.
 
-Writes ``jobs/`` and ``results/`` (not tracked), and ``summary.json``, ``sensitivities.png``
-and ``design.png`` next to this file.
+Writes ``jobs/`` and ``results/`` (not tracked), and ``summary.json`` next to this file, with ``sensitivities.png``
+and the other figures in ``figures/``.
 """
 
 from __future__ import annotations
@@ -238,7 +238,8 @@ def figures(result: dict, out_dir: str) -> None:
     fig.suptitle("Box spar: adjoint sensitivities of the tip response and the first four frequencies to the layup",
                  x=0.01, ha="left")
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "sensitivities.png"))
+    os.makedirs(os.path.join(out_dir, "figures"), exist_ok=True)
+    fs.save(fig, os.path.join(out_dir, "figures", "sensitivities.png"))
 
     fig, ax = plt.subplots(1, 2, figsize=(10.5, 3.9))
     chk = result["check"]
@@ -263,7 +264,7 @@ def figures(result: dict, out_dir: str) -> None:
     fs.panel_title(ax[1], "Relative difference", f"largest {result['max_relative_error']:.1e}, the step error of "
                                                  "the differences")
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "check.png"))
+    fs.save(fig, os.path.join(out_dir, "figures", "check.png"))
 
     hist, sweep = result["design"], result["sweep"]
     fig, ax = plt.subplots(figsize=(6.4, 4.0))
@@ -288,11 +289,11 @@ def figures(result: dict, out_dir: str) -> None:
     fs.panel_title(ax, "Design loop on θ", "each step is one job; gradient from the job's own sensitivities")
     ax.legend(loc="upper right")
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "design.png"))
+    fs.save(fig, os.path.join(out_dir, "figures", "design.png"))
 
     sec = section()
     an = build_analysis(sec)
-    plot_section(an, ply_materials(sec, {k: "CFRP" for k in sec.materials}), os.path.join(out_dir, "section.png"),
+    plot_section(an, ply_materials(sec, {k: "CFRP" for k in sec.materials}), os.path.join(out_dir, "figures", "section.png"),
                  "Box spar with bend-twist coupled caps",
                  f"caps [45, −45, θ, θ, 0₄, −45, 45] at θ = {THETA0:g}° (+θ bottom, −θ top in wall axes)",
                  (B / 2 - 0.03, H / 2 - 0.025, 0.045, 0.035), "Rear web at the top cap", figsize=(10, 4.6),

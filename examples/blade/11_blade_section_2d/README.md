@@ -40,14 +40,14 @@ committed prism reference, so it does not need CalculiX.
 | Mesh | `section_mesh_from_cut(cut, laminates, rows_per_ply=2)`: 2196 `Q8` elements |
 | Section forces | `[N, M_y, M_z, V_y, V_z, T] = [0, -4 MN·m, 0, 0, 200 kN, 100 kN·m]` |
 
-![Section mesh](section_mesh.png)
+![Section mesh](figures/section_mesh.png)
 
 The mesh coloured by material, with close-ups of the rear web at the pressure-side cap and
 of the sharp trailing edge (element edges in white).
 
 ## Results
 
-![Axial stress](axial_stress.png)
+![Axial stress](figures/axial_stress.png)
 
 The carbon caps carry the bending. The mean axial stress over the suction-side cap is
 −115.4 MPa in the 2D section and −121.8 MPa in the thin-walled model, 5.2 % less. Most of
@@ -56,7 +56,7 @@ caps run out to the outer faces of the webs and hold 6.5 % more carbon than the
 thin-walled caps, which end at the web mid-lines. The 2D section is 5.3 % stiffer in flap
 bending for that reason (see `validation/iea15mw_sections`).
 
-![Interlaminar shear on the ply interfaces](interface_shear.png)
+![Interlaminar shear on the ply interfaces](figures/interface_shear.png)
 
 `SolidSectionAnalysis.interface_stresses` recovers σnn, τsn and τxn on all 834 ply
 interfaces from the two element rows of each ply next to the interface. The largest
@@ -66,7 +66,7 @@ resolve it: its walls meet at a point on their mid-lines.
 
 ### Against a 3D solid
 
-![2D against the CalculiX prism](prism_interlaminar.png)
+![2D against the CalculiX prism](figures/prism_interlaminar.png)
 
 The same mesh extruded into a CalculiX prism of fully integrated `C3D20` bricks, two chords
 long and loaded so that a slice at mid-length carries the same section forces
@@ -94,7 +94,7 @@ each other at a zero-radius corner, so the interface stresses of the last elemen
 with refinement (3.4 MPa on this mesh). They are a property of the idealised geometry,
 not a result; the largest value is taken more than 2 % of the chord from the tip.
 
-![Sandwich panel](sandwich_panel.png)
+![Sandwich panel](figures/sandwich_panel.png)
 
 Through the suction-side panel at 65 % chord, the faces carry the axial stress and the
 in-plane shear of the torque, and the foam core carries almost none. The 2D face

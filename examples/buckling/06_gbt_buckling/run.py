@@ -17,8 +17,8 @@ The reference is a finite strip model of the same column (``finite_strip.py``: f
 theory, no GBT hypotheses, lowest over the number of half-waves). Benscoter beam elements,
 which keep the section shape, give the global buckling alone.
 
-Writes ``jobs/`` and ``results/`` (not tracked), and ``summary.json``, ``signature.png``
-and ``mode_shapes.png`` next to this file.
+Writes ``jobs/`` and ``results/`` (not tracked), and ``summary.json`` next to this file, with ``signature.png``
+and ``mode_shapes.png`` in ``figures/``.
 """
 
 from __future__ import annotations
@@ -264,7 +264,8 @@ def figures(rows, shapes, shape: SectionShape, out_dir: str) -> None:
     fs.panel_title(axs, "Share of the in-plane displacement by mode class", None)
     axs.legend(loc="center left", bbox_to_anchor=(1.0, 0.5))
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "signature.png"))
+    os.makedirs(os.path.join(out_dir, "figures"), exist_ok=True)
+    fs.save(fig, os.path.join(out_dir, "figures", "signature.png"))
 
     fig, axes = plt.subplots(1, len(shapes), figsize=(3.3 * len(shapes), 3.6))
     by_len = {r["length"]: r for r in rows}
@@ -287,7 +288,7 @@ def figures(rows, shapes, shape: SectionShape, out_dir: str) -> None:
     fig.suptitle("Buckled section at a node near mid-span, through the frame shape functions (grey: undeformed)",
                  x=0.01, ha="left")
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "mode_shapes.png"))
+    fs.save(fig, os.path.join(out_dir, "figures", "mode_shapes.png"))
 
 
 if __name__ == "__main__":

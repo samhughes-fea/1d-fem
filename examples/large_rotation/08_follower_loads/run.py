@@ -12,7 +12,7 @@ force, solved by shooting with continuation in the load, and the dead-load
 solution of the same beam is shown alongside.
 
 Writes the job inputs to ``jobs/`` and results to ``results/`` (not tracked), and the figure
-and ``summary.json`` next to this file.
+and ``summary.json`` next to this file (figures in ``figures/``).
 """
 
 from __future__ import annotations
@@ -204,7 +204,8 @@ def figures(out: dict, out_dir: str) -> None:
     fs.panel_title(ax, "Tip error at each load step", "discretisation error, falls as h⁴")
     ax.legend(loc="lower right")
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "follower_cantilever.png"))
+    os.makedirs(os.path.join(out_dir, "figures"), exist_ok=True)
+    fs.save(fig, os.path.join(out_dir, "figures", "follower_cantilever.png"))
 
 
 if __name__ == "__main__":

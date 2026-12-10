@@ -15,7 +15,7 @@ Each case is an ordinary 1d-fem eigen job with a ``[Rotation]`` block in
    terms split each bending pair into ``omega_n - Omega`` and ``omega_n + Omega``.
 
 Writes the job inputs to ``jobs/`` and results to ``results/`` (not tracked), and the
-figures and ``summary.json`` next to this file.
+``summary.json`` next to this file and figures in ``figures/``.
 """
 
 from __future__ import annotations
@@ -168,7 +168,8 @@ def figures(summary: dict, out_dir: str) -> None:
     fs.panel_title(ax, "Difference from the reference", "flap and lag within 0.02 %, whirl within 0.03 % of ω₁")
     ax.legend(loc="lower left")
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "campbell.png"))
+    os.makedirs(os.path.join(out_dir, "figures"), exist_ok=True)
+    fs.save(fig, os.path.join(out_dir, "figures", "campbell.png"))
 
 
 def checks(summary: dict) -> list:

@@ -16,7 +16,7 @@ second-order coupling of the section is exercised:
    loads, with the linear solution for comparison.
 
 Writes the job inputs to ``jobs/``, the 1d-fem results to ``results/`` (not tracked) and
-``summary.json`` and ``p_delta.png`` next to this file.
+``summary.json`` next to this file, with the figures in ``figures/``.
 """
 
 from __future__ import annotations
@@ -245,7 +245,8 @@ def _plots(summary, n_el, out_dir):
     ax.legend(loc="center right")
     fs.marks_legend(ax, ("field", "nodal"), loc="center left")
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "buckling.png"))
+    os.makedirs(os.path.join(out_dir, "figures"), exist_ok=True)
+    fs.save(fig, os.path.join(out_dir, "figures", "buckling.png"))
 
     # 2. P-delta: deflected shapes along the beam and mid-span deflection against load
     rows = pdl["rows"]
@@ -279,7 +280,7 @@ def _plots(summary, n_el, out_dir):
                                                 f"{100 * pdl['max_error']:.2f} %")
     ax[1].legend(loc="upper left")
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "p_delta.png"))
+    fs.save(fig, os.path.join(out_dir, "figures", "p_delta.png"))
 
 
 if __name__ == "__main__":

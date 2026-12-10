@@ -203,7 +203,8 @@ def figures(tw: List[dict], so: List[dict], out_dir: str) -> None:
     axes[0].legend(loc="upper right")
     fs.marks_legend(axes[1], ("gauss",), loc="upper right", labels={"gauss": "beam Gauss point (2 per element)"})
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "exposure_along_span.png"))
+    os.makedirs(os.path.join(out_dir, "figures"), exist_ok=True)
+    fs.save(fig, os.path.join(out_dir, "figures", "exposure_along_span.png"))
 
     # the root Gauss point: exposure on every ply face / quadrature point, around the unrolled contour
     fig, axes = plt.subplots(2, 2, figsize=(12, 5.6), sharex=True, sharey="row")
@@ -237,7 +238,7 @@ def figures(tw: List[dict], so: List[dict], out_dir: str) -> None:
     fig.suptitle(f"Root Gauss point (x = {min(float(r['x']) for r in tw):.3f} m): exposure over the unrolled "
                  "section; circle = worst point", x=0.01, ha="left")
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "root_contour.png"))
+    fs.save(fig, os.path.join(out_dir, "figures", "root_contour.png"))
 
 
 def main(plot: bool = True, work_dir: str = HERE, out_dir: str = HERE) -> dict:

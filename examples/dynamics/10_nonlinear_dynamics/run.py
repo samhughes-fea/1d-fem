@@ -21,7 +21,7 @@ Two jobs of ``CorotationalTimoshenkoBeamElement3D`` elements with ``[Transient] 
    ``P L^3 / 3 EI = L / 3`` with no shortening.
 
 Writes the job inputs to ``jobs/`` and results to ``results/`` (not tracked), and the figure and
-``summary.json`` next to this file.
+``summary.json`` next to this file (figures in ``figures/``).
 """
 
 from __future__ import annotations
@@ -304,7 +304,8 @@ def figures(runs: dict, out_dir: str) -> None:
     fs.panel_title(ax, "Tip load applied at t = 0", f"P L² / EI = {ST['k']:g}, Rayleigh damping "
                    f"ζ = {ST['zeta']:g} at the first mode; every 4th step")
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "nonlinear_dynamics.png"))
+    os.makedirs(os.path.join(out_dir, "figures"), exist_ok=True)
+    fs.save(fig, os.path.join(out_dir, "figures", "nonlinear_dynamics.png"))
 
 
 if __name__ == "__main__":
