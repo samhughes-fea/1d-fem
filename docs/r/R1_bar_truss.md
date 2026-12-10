@@ -5,6 +5,26 @@
 - **Bar-3D** and **Truss-3D** assemble the element stiffness as **K_e = ∫ Bᵀ D B dx** (same as beam formulations).
 - Integration uses **Gauss–Legendre** quadrature. Default quadrature order is 1 (exact for constant B); it can be set explicitly or derived from `integration_orders` (axial, torsion; truss also uses shear orders) when not provided.
 
+## Orientation: bars in space
+
+A **Bar-3D** element may point in any direction (`supports_rotated_frame`), so bars meet at
+joints and a pin-jointed space truss is an ordinary job. The bar's kernels run in its own
+axes (axis = local x, torsion about it), and `framed_element` rotates their results to global
+axes, as it does for the framed beams: `K = Tᵀ K_local T` (see [R6](R6_element_frames.md)).
+Bars stay straight: a nonzero row of `precurvature.txt` is refused
+([decision 0001](../decisions/0001-precurvature-on-frame-types-only.md)).
+
+In a truss the joints carry no moment: hold the three rotations at every node. A bar's
+torsion only stiffens the rotation about its own axis, and the bending rotations have no
+stiffness at all. Point loads must sit on nodes, as on any mesh with rotated elements. The
+axial force of each bar is `N_axial` in `secondary_results/gaussian/stress/`.
+
+**Truss-3D** (axial, one transverse shear, torsion) still lies along global x.
+
+Checks (`tests/test_bar_rotated.py`): a tripod and a two-bay triangular boom (18 bars),
+member forces against the method of joints and node displacements against compatibility,
+both equal to round-off.
+
 ## Strain and stress components
 
 - **Bar:** 2 components (axial strain, torsion; stress conjugate: N_axial, T).

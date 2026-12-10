@@ -1,6 +1,8 @@
 # pre_processing/element_library/framed_element.py
 """Element frames for the linear beams: rotation to global axes, and curved, twisted elements.
 
+Bars (``supports_rotated_frame``) take the straight, rotated case only.
+
 ``Element1DBase`` calls ``setup_frame`` while it builds an element, and wraps the
 element kernels (``element_stiffness_matrix``, ``element_force_vector``,
 ``element_mass_matrix``, ``linear_geometric_stiffness_matrix``) of every subclass with
@@ -160,13 +162,16 @@ def setup_frame(element, element_dictionary, grid_dictionary, idx: int, ctor_kwa
     element._frame_depth = 0
     if not element._frame_mesh:
         return
-    if not getattr(type(element), "supports_element_frame", False):
+    if not (getattr(type(element), "supports_element_frame", False)
+            or (getattr(type(element), "supports_rotated_frame", False) and arc is None)):
         from onedfem.pre_processing.element_library.element_factory import ElementFactory
 
+        rotated = ElementFactory.types_with("supports_rotated_frame")
         raise NotImplementedError(
             f"Element {element.element_id} ({type(element).__name__}): rotated or curved elements "
             "(a beam off the global x axis, a [twist] column or precurvature.txt) are supported by the "
-            f"types with supports_element_frame only: {', '.join(ElementFactory.types_with('supports_element_frame'))}.")
+            f"types with supports_element_frame only: {', '.join(ElementFactory.types_with('supports_element_frame'))}"
+            + (f"; rotated straight elements also by {', '.join(rotated)}" if rotated else "") + ".")
     # distributed loads: global components per length of the beam axis, sampled along global X;
     # spread here along the element's own geometry (the kernels would read them in local x)
     dl = np.asarray(element.distributed_load_array)
