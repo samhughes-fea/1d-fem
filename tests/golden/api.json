@@ -17,7 +17,7 @@
  },
  "onedfem.interfaces.blade.blade_beam_job.blade_beam_job": {
   "kind": "function",
-  "signature": "(job_dir: 'str', geometry, laminates: 'Mapping[str, object]', n_elements: 'Optional[int]' = None, kind: 'str' = 'thin_walled', *, z_nodes: 'Optional[Sequence[float]]' = None, library: 'Optional[Mapping[int, object]]' = None, element_type: 'str' = 'LinearTimoshenkoBeamElement3D', pretwist: 'bool' = True, taper: 'bool' = True, n_sub: 'int' = 1, mesh_options: 'Optional[Mapping[str, object]]' = None, loads: 'Optional[Mapping[float, Sequence[float]]]' = None, line_loads: 'Optional[Mapping[float, Sequence[float]]]' = None, thickness_tol: 'float' = 0.01, settings: 'Optional[str]' = None, gbt_modes: 'int' = 0) -> 'BladeBeamJob'"
+  "signature": "(job_dir: 'str', geometry, laminates: 'Mapping[str, object]', n_elements: 'Optional[int]' = None, kind: 'str' = 'thin_walled', *, z_nodes: 'Optional[Sequence[float]]' = None, library: 'Optional[Mapping[int, object]]' = None, element_type: 'str' = 'LinearTimoshenkoBeamElement3D', pretwist: 'bool' = True, taper: 'bool' = True, n_sub: 'int' = 1, mesh_options: 'Optional[Mapping[str, object]]' = None, loads: 'Optional[Mapping[float, Sequence[float]]]' = None, line_loads: 'Optional[Mapping[float, Sequence[float]]]' = None, thickness_tol: 'float' = 0.01, settings: 'Optional[str]' = None, gbt_modes: 'int' = 0, breaks: 'Sequence[float]' = ()) -> 'BladeBeamJob'"
  },
  "onedfem.interfaces.blade.blade_beam_job.blade_to_job": {
   "kind": "function",
@@ -2403,6 +2403,81 @@
  "onedfem.processing.static.follower_loads.parse_follower_load": {
   "kind": "function",
   "signature": "(path: 'str') -> 'npt.NDArray[np.float64]'"
+ },
+ "onedfem.processing.static.results.containers.ElementalResults": {
+  "kind": "class",
+  "members": {},
+  "signature": "(K_e: Optional[list[scipy.sparse._csr.csr_matrix]] = None, F_e: Optional[list[numpy.ndarray]] = None, U_e: Optional[list[numpy.ndarray]] = None, R_e: Optional[list[numpy.ndarray]] = None, R_residual_e: Optional[list[numpy.ndarray]] = None, total_strain_energy: Optional[list[float]] = None) -> None"
+ },
+ "onedfem.processing.static.results.containers.FormulationResultSet": {
+  "kind": "class",
+  "members": {},
+  "signature": "(element_objects: List[onedfem.pre_processing.element_library.gauss_point_data.ElementObject] = <factory>, force_objects: List[onedfem.pre_processing.element_library.gauss_point_data.ForceObject] = <factory>) -> None"
+ },
+ "onedfem.processing.static.results.containers.GaussianResults": {
+  "kind": "class",
+  "members": {},
+  "signature": "(gauss_coords: Optional[List[numpy.ndarray]] = None, gauss_weights: Optional[List[numpy.ndarray]] = None, gauss_points: Optional[List[tuple]] = None, strain: Optional[List[List[numpy.ndarray]]] = None, stress: Optional[List[List[numpy.ndarray]]] = None, internal_energy_density: Optional[List[List[numpy.ndarray]]] = None) -> None"
+ },
+ "onedfem.processing.static.results.containers.GlobalResults": {
+  "kind": "class",
+  "members": {},
+  "signature": "(F_global: Optional[numpy.ndarray] = None, K_global: Optional[scipy.sparse._csr.csr_matrix] = None, F_mod: Optional[numpy.ndarray] = None, K_mod: Optional[scipy.sparse._csr.csr_matrix] = None, F_cond: Optional[numpy.ndarray] = None, K_cond: Optional[scipy.sparse._csr.csr_matrix] = None, U_cond: Optional[numpy.ndarray] = None, U_global: Optional[numpy.ndarray] = None, R_global: Optional[numpy.ndarray] = None, R_residual: Optional[numpy.ndarray] = None, newton_converged: Optional[bool] = None, newton_iterations_total: Optional[int] = None, load_increments_completed: Optional[int] = None) -> None"
+ },
+ "onedfem.processing.static.results.containers.IndexMapSet": {
+  "kind": "class",
+  "members": {},
+  "signature": "(assembly_map: Optional[List[onedfem.processing.static.results.containers.map_results.MapEntry]] = None, modification_map: Optional[List[onedfem.processing.static.results.containers.map_results.MapEntry]] = None, condensation_map: Optional[List[onedfem.processing.static.results.containers.map_results.MapEntry]] = None, reconstruction_map: Optional[List[onedfem.processing.static.results.containers.map_results.MapEntry]] = None) -> None"
+ },
+ "onedfem.processing.static.results.containers.MapEntry": {
+  "kind": "class",
+  "members": {},
+  "signature": "(element_id: int, local_dof: numpy.ndarray, global_dof: numpy.ndarray, fixed_flag: Optional[numpy.ndarray] = None, zero_flag: Optional[numpy.ndarray] = None, active_flag: Optional[numpy.ndarray] = None, condensed_dof: Optional[numpy.ndarray] = None, reconstructed_values: Optional[numpy.ndarray] = None) -> None"
+ },
+ "onedfem.processing.static.results.containers.ModelTotals": {
+  "kind": "class",
+  "members": {
+   "to_csv": "(self, path: Union[str, pathlib.Path]) -> pathlib.Path"
+  },
+  "signature": "(strain_energy: float, external_work: float, equilibrium_residual: float) -> None"
+ },
+ "onedfem.processing.static.results.containers.NodalResults": {
+  "kind": "class",
+  "members": {},
+  "signature": "(strain: Optional[numpy.ndarray] = None, stress: Optional[numpy.ndarray] = None, strain_energy_density: Optional[numpy.ndarray] = None) -> None"
+ },
+ "onedfem.processing.static.results.containers.PrimaryResultSet": {
+  "kind": "class",
+  "members": {},
+  "signature": "(global_results: onedfem.processing.static.results.containers.global_results.GlobalResults, elemental_results: onedfem.processing.static.results.containers.elemental_results.ElementalResults, nodal_results: Optional[onedfem.processing.static.results.containers.nodal_results.NodalResults] = None, gaussian_results: Optional[onedfem.processing.static.results.containers.gaussian_results.GaussianResults] = None) -> None"
+ },
+ "onedfem.processing.static.results.containers.SecondaryResultSet": {
+  "kind": "class",
+  "members": {},
+  "signature": "(global_results: Optional[onedfem.processing.static.results.containers.global_results.GlobalResults] = None, elemental_results: Optional[onedfem.processing.static.results.containers.elemental_results.ElementalResults] = None, nodal_results: Optional[onedfem.processing.static.results.containers.nodal_results.NodalResults] = None, gaussian_results: Optional[onedfem.processing.static.results.containers.gaussian_results.GaussianResults] = None) -> None"
+ },
+ "onedfem.processing.static.results.containers.StaticResult": {
+  "kind": "class",
+  "members": {},
+  "signature": "(displacements: numpy.ndarray, primary: onedfem.processing.static.results.containers.container_hopper.PrimaryResultSet, secondary: onedfem.processing.static.results.containers.container_hopper.SecondaryResultSet, tertiary: onedfem.processing.static.results.containers.tertiary_results.TertiaryResults, totals: onedfem.processing.static.results.containers.global_results.ModelTotals) -> None"
+ },
+ "onedfem.processing.static.results.containers.TertiaryResultSet": {
+  "kind": "class",
+  "members": {},
+  "signature": "(tertiary_results: onedfem.processing.static.results.containers.tertiary_results.TertiaryResults) -> None"
+ },
+ "onedfem.processing.static.results.containers.TertiaryResults": {
+  "kind": "class",
+  "members": {},
+  "signature": "(section_forces: Optional[List[List[numpy.ndarray]]] = None, principal_stresses: Optional[List[List[numpy.ndarray]]] = None, von_mises_stress: Optional[List[List[float]]] = None, max_shear_stress: Optional[List[List[float]]] = None, total_strain_energy: Optional[List[float]] = None, integrated_section_forces: Optional[List[numpy.ndarray]] = None, nodal_section_forces: Optional[numpy.ndarray] = None, element_error_eta: Optional[List[float]] = None, element_error_eta_rel: Optional[List[float]] = None, element_error_eta_global: Optional[float] = None) -> None"
+ },
+ "onedfem.processing.static.results.containers.strict_shape_functions_validation_from_env": {
+  "kind": "function",
+  "signature": "() -> bool"
+ },
+ "onedfem.processing.static.results.containers.validate_shape_functions_populated": {
+  "kind": "function",
+  "signature": "(element_objects: List[onedfem.pre_processing.element_library.gauss_point_data.ElementObject], force_objects: List[onedfem.pre_processing.element_library.gauss_point_data.ForceObject], *, strict: bool = False) -> None"
  },
  "onedfem.processing.transient.apply_boundary_conditions": {
   "kind": "function",
