@@ -32,6 +32,9 @@ with `≤` bounds a value that is already an error.
 | 09 | [Rotating beams](/examples/dynamics/09_rotating_beam/README.md) | Flap frequency, Ω̄ = 0 to 12, largest difference | 0.0045 % |  | ≤ 0.02 % | pass | Hodges and Rutkowski (1981) |
 | | | Lag frequency, largest difference | 0.026 % |  | ≤ 0.03 % | pass | ω_lag² = ω_flap² − Ω², exact |
 | | | Whirl of a spinning shaft, largest difference / ω₁ | 0.006 % |  | ≤ 0.05 % | pass | ω₁ ∓ Ω, exact |
+| | | Coupled box, modes 1 to 4, Ω / ω_ref = 0 to 3, largest difference | 0.06 % |  | ≤ 0.1 % | pass | Ritz, Legendre series on six fields, with the section's 6 × 6 stiffness, mass and Wagner term |
+| | | Coupled box, all ten modes (to the first twist mode), largest difference | 0.56 % |  | ≤ 1 % | pass | Ritz, Legendre series on six fields, with the section's 6 × 6 stiffness, mass and Wagner term |
+| | | Ritz reference converged: 20 against 16 terms per field, largest change | 6.7 × 10⁻⁷ % |  | ≤ 0.0001 % | pass | the reference itself |
 | 10 | [Nonlinear transient dynamics](/examples/dynamics/10_nonlinear_dynamics/README.md) | Swinging beam: largest tip-angle error | 2.2 mrad |  | ≤ 5 mrad | pass | rigid compound pendulum, ODE solution |
 | | | Step load: final tip deflection / L | -0.3014 | -0.3017 | ± 0.3 % | pass | static elastica (Bisshopp and Drucker 1945) |
 | | | Step load: final tip shortening / L | -0.05631 | -0.05643 | ± 0.5 % | pass | static elastica (Bisshopp and Drucker 1945) |
