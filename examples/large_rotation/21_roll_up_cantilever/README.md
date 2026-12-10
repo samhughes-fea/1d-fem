@@ -1,0 +1,68 @@
+# Example 21: rolling a cantilever into a circle
+
+## Repositories used
+
+| Repository | Role | Version | What the example takes from it |
+|---|---|---|---|
+| [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | nonlinear static jobs with GEBT, corotational and `GeometricallyExactShearDeformable` elements; isotropic `section.txt` |
+
+## The example
+
+A straight cantilever (`L = 1`, square section of side 0.1, `E = 1e7`) carries a tip
+moment `M`. It bends into an arc of curvature `M / EI`, and at `M = 2π EI / L` it closes
+into a full circle with its tip back on the root. The exact tip of a beam that carries the
+moment without stretching or shearing is
+
+```
+x = (EI / M) sin(M L / EI),   z = (EI / M) (1 − cos(M L / EI)),   rotation = M L / EI
+```
+
+The benchmark separates the elements that carry finite rotations from those that do not.
+Each element type runs as nonlinear static jobs at five moments, from an eighth of the
+circle to all of it, in load steps of a sixteenth of the full moment, on 16 elements:
+
+- `GEBTUnshearableBeamElement3D`, geometrically exact and unshearable;
+- `CorotationalEulerBernoulliBeamElement3D` and `CorotationalTimoshenkoBeamElement3D`;
+- `GeometricallyExactShearDeformableBeam3D`. Despite its name, this element still runs the
+  Total Lagrangian Timoshenko weak form (`docs/r/R9_large_rotation.md`,
+  `docs/r/R12_geometrically_exact_beam.md`). It is shown here to mark where that
+  formulation stops following the arc.
+
+`run.py` reads each job's `logs/newton_history.csv` and refuses a job whose last converged
+increment is not the full load (#191).
+
+```
+python examples/large_rotation/21_roll_up_cantilever/run.py
+```
+
+About 2.5 minutes, so `run_all.py` runs it in the slow lane.
+
+![Roll-up](figures/roll_up_cantilever.png)
+
+## Results
+
+| M / (2π EI / L) | GEBT | corotational EB | corotational Timoshenko | `GeometricallyExactShearDeformable` |
+|---:|---:|---:|---:|---:|
+| 0.125 | 0.010 % | 0.001 % | 0.001 % | 2.6 % |
+| 0.25 | 0.036 % | 0.009 % | 0.009 % | 39 % |
+| 0.5 | 0.10 % | 0.059 % | 0.059 % | 94 % |
+| 0.75 | 0.11 % | 0.14 % | 0.14 % | 111 % |
+| 1 | 4 × 10⁻¹¹ % | 0.20 % | 0.20 % | 96 % |
+
+The table gives the distance between the tip and the exact tip, divided by `L`.
+
+The GEBT and corotational elements roll the beam into the full circle. GEBT gets the tip
+rotation exactly at every moment, and at the full circle its tip returns to the root.
+There its nodes lie on the exact circle; between the end points the arc of 16 elements is
+0.1 % of `L` out. The corotational elements carry the beam as a polygon of chords and
+leave the tip 0.2 % of `L` short of closing the circle. That error falls by 16 for each
+halving of the elements (right panel): 3 % of `L` with 8 elements and 0.0125 % with 32.
+The Euler-Bernoulli and Timoshenko versions agree to round-off, because a pure moment
+leaves no shear.
+
+`GeometricallyExactShearDeformableBeam3D` follows the arc only for small rotations. At a
+sixteenth of the circle's moment it is still exact, but at an eighth (0.79 rad) its tip
+turns 23 % too little. Beyond that its rotation hardly grows: 0.83 rad when the exact beam
+has turned through 2π. Newton converges at every step, so nothing in the job flags the
+wrong answer. Use the GEBT or corotational elements for finite rotations until the native
+weak form of R12 is in place.
