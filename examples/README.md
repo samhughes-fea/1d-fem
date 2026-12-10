@@ -16,14 +16,13 @@ numbers, and that table against the example's imports and the pins in `pyproject
 | | 04 | [Layup sensitivities](thin_walled/04_layup_sensitivity/README.md) | Exact derivatives of deflection, twist, compliance and frequencies to ply angles and thicknesses; a Newton design loop | central differences | 322 s |
 | **Buckling** | 05 | [Channel buckling and P-delta](buckling/05_channel_buckling/README.md) | Flexural-torsional buckling with offset shear and tension centres; P-delta | Timoshenko and Gere cubic; secant formula | 75 s |
 | | 06 | [GBT buckling of a lipped channel](buckling/06_gbt_buckling/README.md) | Local, distortional and global buckling from 40 mm to 3 m | finite strip (in the example) | 228 s |
-| **Large rotation** | 07 | [Large twist with restrained warping](large_rotation/07_large_twist/README.md) | Corotational Benscoter elements on an I-beam; Wagner stiffening | nonlinear Vlasov equation | 405 s |
-| | 08 | [Follower loads](large_rotation/08_follower_loads/README.md) | Follower against dead tip load up to P L²/EI = 6 | elastica by shooting | 21 min |
+| **Large rotation** | 07 | [Large twist with restrained warping](large_rotation/07_large_twist/README.md) | Corotational Benscoter elements on an I-beam; Wagner stiffening | nonlinear Vlasov equation | 33 s |
+| | 08 | [Follower loads](large_rotation/08_follower_loads/README.md) | Follower against dead tip load up to P L²/EI = 6 | elastica by shooting | 2 min |
 | **Dynamics** | 09 | [Rotating beams](dynamics/09_rotating_beam/README.md) | Rotating-frame terms and the Campbell table | Hodges and Rutkowski; exact whirl | 21 s |
 | | 10 | [Nonlinear transient dynamics](dynamics/10_nonlinear_dynamics/README.md) | HHT on a swinging beam and a step-loaded cantilever | rigid pendulum; static elastica | 142 s |
 | **Blades** | 11 | [2D section stresses of a blade section](blade/11_blade_section_2d/README.md) | Ply and interlaminar stresses of an IEA 15 MW section and a sandwich panel | CalculiX `C3D20` prism (committed) | 53 s |
 
-Run times are one run each on 9 December 2026; examples 07 and 08 spend most of theirs in
-the nonlinear runner's telemetry. The [worked-examples part](../docs/examples/index.md) of
+Run times are one run each on 9 December 2026 (07 and 08 on 10 December, after SV-001). The [worked-examples part](../docs/examples/index.md) of
 the documentation site has a page for each, and [V19](../docs/v/V19_worked_examples.md)
 lists what each one checks.
 
