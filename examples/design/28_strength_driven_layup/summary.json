@@ -133,7 +133,7 @@
    "passed": true
   },
   {
-   "check": "flap: KS \u2212 f_max at the sized design, between 0 and ln(n) / rho = 0.0185",
+   "check": "flap: KS \u2212 f_max \u2212 ln(n) / 2\u03c1 at the sized design, so KS \u2212 f_max lies in [0, 0.0185]",
    "value": -0.003688938367380188,
    "reference": null,
    "tolerance": 0.009234056898593499,
@@ -145,7 +145,7 @@
    "passed": true
   },
   {
-   "check": "torsion: KS \u2212 f_max at the sized design, between 0 and ln(n) / rho = 0.0185",
+   "check": "torsion: KS \u2212 f_max \u2212 ln(n) / 2\u03c1 at the sized design, so KS \u2212 f_max lies in [0, 0.0185]",
    "value": 0.0033818145925222608,
    "reference": null,
    "tolerance": 0.009234056898593499,
