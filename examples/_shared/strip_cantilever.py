@@ -21,8 +21,10 @@ ELEMENT = "LinearEulerBernoulliBeamElement3D"
 ALPHA, BETA = 0.5, 2e-4                 # Rayleigh damping C = alpha M + beta K
 
 
-def write_job(job_dir: str, settings: str, n: int = N_EL) -> str:
-    """Write the job; ``settings`` is the whole ``simulation_settings.txt``."""
+def write_job(job_dir: str, settings: str, n: int = N_EL, I_x: float = 0.0, tip_load: bool = True) -> str:
+    """Write the job; ``settings`` is the whole ``simulation_settings.txt``. ``I_x`` is the
+    polar moment for the twist inertia (0: ``I_y + I_z``); ``tip_load = False`` leaves the
+    point-load file empty."""
     if os.path.isdir(job_dir):
         shutil.rmtree(job_dir)
     os.makedirs(job_dir)
@@ -38,8 +40,9 @@ def write_job(job_dir: str, settings: str, n: int = N_EL) -> str:
     w("material.txt", "[Material]\n[element_id] [E] [G] [nu] [rho]\n"
       + "".join(f"{e} {E:g} {E / 2.6:.10g} 0.3 {RHO:g}\n" for e in range(n)))
     w("section.txt", "[Section]\n[element_id] [A] [I_x] [I_y] [I_z] [J_t]\n"
-      + "".join(f"{e} {A:g} 0 {I:g} {I:g} {2 * I:g}\n" for e in range(n)))
-    w("point_load.txt", f"[Point load]\n[x] [y] [z] [F_x] [F_y] [F_z] [M_x] [M_y] [M_z]\n{L:g} 0 0 0 0 1 0 0 0\n")
+      + "".join(f"{e} {A:g} {I_x:g} {I:g} {I:g} {2 * I:g}\n" for e in range(n)))
+    w("point_load.txt", "[Point load]\n[x] [y] [z] [F_x] [F_y] [F_z] [M_x] [M_y] [M_z]\n"
+      + (f"{L:g} 0 0 0 0 1 0 0 0\n" if tip_load else ""))
     rows = [(0, d) for d in ("UX", "UY", "UZ", "RX", "RY", "RZ")]
     rows += [(i, d) for i in range(1, n + 1) for d in ("UY", "RZ")]
     w("prescribed_displacement.txt", "[Prescribed Displacement]\n[id] [node_id] [dof] [value] [type]\n"

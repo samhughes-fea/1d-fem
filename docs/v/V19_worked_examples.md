@@ -29,14 +29,34 @@ with `≤` bounds a value that is already an error.
 | 07 | [I-beam large twist with restrained warping](/examples/large_rotation/07_large_twist/README.md) | Tip twist at 6 kN·m, corotational Benscoter | 0.6327 rad | 0.6313 rad | ± 0.5 % | pass | nonlinear Vlasov equation, solved by collocation |
 | 08 | [Follower loads](/examples/large_rotation/08_follower_loads/README.md) | Tip position error / L at P L²/EI = 6, follower load | 0.001 |  | ≤ 0.002 | pass | planar elastica, by shooting with continuation in the load |
 | | | Tip position error / L at P L²/EI = 6, dead load | 0.00024 |  | ≤ 0.0005 | pass | planar elastica, by shooting with continuation in the load |
-| 09 | [Rotating beams](/examples/dynamics/09_rotating_beam/README.md) | Flap frequency, Ω̄ = 0 to 12, largest difference | 0.012 % |  | ≤ 0.02 % | pass | Hodges and Rutkowski (1981) |
-| | | Lag frequency, largest difference | 0.02 % |  | ≤ 0.03 % | pass | ω_lag² = ω_flap² − Ω², exact |
-| | | Whirl of a spinning shaft, largest difference / ω₁ | 0.031 % |  | ≤ 0.05 % | pass | ω₁ ∓ Ω, exact |
+| 09 | [Rotating beams](/examples/dynamics/09_rotating_beam/README.md) | Flap frequency, Ω̄ = 0 to 12, largest difference | 0.0045 % |  | ≤ 0.02 % | pass | Hodges and Rutkowski (1981) |
+| | | Lag frequency, largest difference | 0.026 % |  | ≤ 0.03 % | pass | ω_lag² = ω_flap² − Ω², exact |
+| | | Whirl of a spinning shaft, largest difference / ω₁ | 0.006 % |  | ≤ 0.05 % | pass | ω₁ ∓ Ω, exact |
 | 10 | [Nonlinear transient dynamics](/examples/dynamics/10_nonlinear_dynamics/README.md) | Swinging beam: largest tip-angle error | 2.2 mrad |  | ≤ 5 mrad | pass | rigid compound pendulum, ODE solution |
 | | | Step load: final tip deflection / L | -0.3014 | -0.3017 | ± 0.3 % | pass | static elastica (Bisshopp and Drucker 1945) |
 | | | Step load: final tip shortening / L | -0.05631 | -0.05643 | ± 0.5 % | pass | static elastica (Bisshopp and Drucker 1945) |
 | 11 | [2D section stresses of an IEA 15 MW blade section](/examples/blade/11_blade_section_2d/README.md) | Largest interlaminar shear, pressure-side cap by the rear web | 2.75 MPa | 3 MPa | ± 12 % | pass | CalculiX C3D20 prism of the same mesh (committed reference) |
 | | | Interlaminar shear τxn, RMS difference over the interfaces / largest value | 0.81 % |  | ≤ 2 % | pass | the same prism |
+| 23 | [Coupled bending-torsion modes of a wing](/examples/dynamics/23_coupled_modes/README.md) | Coupled frequency 1 | 49.615 rad/s | 49.615 rad/s | ± 0.1 % | pass | exact coupled bending-torsion solution (Banerjee 1989 data) |
+| | | Coupled frequency 2 | 97.1 rad/s | 97.098 rad/s | ± 0.1 % | pass | exact coupled bending-torsion solution (Banerjee 1989 data) |
+| | | Coupled frequency 3 | 249.01 rad/s | 248.97 rad/s | ± 0.1 % | pass | exact coupled bending-torsion solution (Banerjee 1989 data) |
+| | | Coupled frequency 4 | 355.77 rad/s | 355.69 rad/s | ± 0.1 % | pass | exact coupled bending-torsion solution (Banerjee 1989 data) |
+| | | Coupled frequency 5 | 451.88 rad/s | 451.7 rad/s | ± 0.1 % | pass | exact coupled bending-torsion solution (Banerjee 1989 data) |
+| | | Coupled frequency 6 | 611.13 rad/s | 610.65 rad/s | ± 0.1 % | pass | exact coupled bending-torsion solution (Banerjee 1989 data) |
+| | | Modes 1-3, smallest MAC with the exact mode shape | 4.2 × 10⁻⁹ |  | ≤ 0.0001 | pass | exact coupled bending-torsion solution |
+| 24 | [Harmonic response of a damped cantilever](/examples/dynamics/24_harmonic_response/README.md) | Direct sweep, largest tip amplitude difference | 0.0121 % |  | ≤ 0.1 % | pass | exact Rayleigh-damped Euler-Bernoulli cantilever |
+| | | Direct sweep, largest phase difference | 0.00023 rad |  | ≤ 0.001 rad | pass | exact Rayleigh-damped Euler-Bernoulli cantilever |
+| | | Deflected shape near mode 1, largest difference / peak | 0.000514 % |  | ≤ 0.1 % | pass | exact Rayleigh-damped Euler-Bernoulli cantilever |
+| | | Deflected shape near mode 3, largest difference / peak | 0.0227 % |  | ≤ 0.1 % | pass | exact Rayleigh-damped Euler-Bernoulli cantilever |
+| | | Modal superposition, 8 modes, L2 difference | 0.0064 % |  | ≤ 0.05 % | pass | sum over 300 exact modes |
+| 25 | [Linear transient response of a damped cantilever](/examples/dynamics/25_linear_transient/README.md) | Step load, Δt = 1 ms, largest difference / peak | 0.00825 % |  | ≤ 0.02 % | pass | exact damped modal solution, 300 modes |
+| | | Resonant forcing, Δt = 0.5 ms, largest difference / peak | 0.06 % |  | ≤ 0.1 % | pass | exact damped modal solution, 300 modes |
+| | | Newmark order of accuracy, step load (Δt 1 to 0.5 ms) | 1.94 | 2 | ± 5 % | pass | average acceleration is second order |
+| | | Newmark order of accuracy, resonant forcing (Δt 1 to 0.5 ms) | 1.94 | 2 | ± 5 % | pass | average acceleration is second order |
+| 26 | [A beam in water](/examples/dynamics/26_beam_in_water/README.md) | Flap frequency in water / in air, modes 1-4, largest difference | 0.0003 % |  | ≤ 0.001 % | pass | √(m / (m + mₐ)), strip theory |
+| | | Twist frequency in water / in air | 0.794968 | 0.794968 | ± 0.001 % | pass | √(I_p / (I_p + Iₐ)), strip theory |
+| | | Standing column, (f₁ / f₁ unloaded)², largest difference (at 97% of Greenhill) | 0.0251 % |  | ≤ 0.05 % | pass | exact column by shooting |
+| | | Greenhill's load used by the reference, q L³ / EI | 7.8373 | 7.8373 | ± 0.01 % | pass | Greenhill (1881), 7.837 |
 <!-- checks:end -->
 
 Example 11 reads the blade database, so CI skips it; it was last run against

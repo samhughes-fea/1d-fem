@@ -19,6 +19,10 @@ what, is collected in [V19](../v/V19_worked_examples.md).
 | | 08 | [Follower loads](/examples/large_rotation/08_follower_loads/README.md) | elastica | none |
 | Dynamics | 09 | [Rotating beams](/examples/dynamics/09_rotating_beam/README.md) | Hodges and Rutkowski; exact whirl | none |
 | | 10 | [Nonlinear transient dynamics](/examples/dynamics/10_nonlinear_dynamics/README.md) | rigid pendulum; elastica | none |
+| | 23 | [Coupled bending-torsion modes](/examples/dynamics/23_coupled_modes/README.md) | exact coupled solution | none |
+| | 24 | [Harmonic response](/examples/dynamics/24_harmonic_response/README.md) | exact complex wavenumber; exact modal sum | none |
+| | 25 | [Linear transient response](/examples/dynamics/25_linear_transient/README.md) | exact damped modal solution | none |
+| | 26 | [A beam in water](/examples/dynamics/26_beam_in_water/README.md) | strip theory; exact column | none |
 | Blades | 11 | [2D section stresses of a blade section](/examples/blade/11_blade_section_2d/README.md) | CalculiX `C3D20` prism | ASM, LCM, IGK, the blade database |
 
 ASM is anisotropic-section-model, LCM laminate-constitutive-model and IGK
@@ -57,6 +61,10 @@ implicit-geometry-kernel. The shared code the examples use is described in
 
 /examples/dynamics/09_rotating_beam/README
 /examples/dynamics/10_nonlinear_dynamics/README
+/examples/dynamics/23_coupled_modes/README
+/examples/dynamics/24_harmonic_response/README
+/examples/dynamics/25_linear_transient/README
+/examples/dynamics/26_beam_in_water/README
 ```
 
 ```{toctree}
