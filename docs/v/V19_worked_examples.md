@@ -63,6 +63,9 @@ with `≤` bounds a value that is already an error.
 | | | Tip twist under the flap force (bend-twist coupling) | -10.244 mrad | -10.244 mrad | ± 0.0001 % | pass | unit-load integral of the table's inverse |
 | | | Tip twist under the torque | 5.1616 mrad | 5.1616 mrad | ± 0.0001 % | pass | unit-load integral of the table's inverse |
 | | | Reciprocity: twist per flap force against deflection per torque | -1.02442 × 10⁻⁶ rad/N | -1.02442 × 10⁻⁶ rad/N | ± 1e-07 % | pass | Maxwell-Betti |
+| 15 | [A space truss of bars](/examples/beam_theory/15_space_truss/README.md) | Bar forces, largest |difference| / largest |N| | 6.9 × 10⁻¹¹ % |  | ≤ 1 × 10⁻⁷ % | pass | method of joints (statics alone) |
+| | | Joint displacements, largest |difference| / largest |u| | 1.4 × 10⁻⁸ % |  | ≤ 1 × 10⁻⁷ % | pass | compatibility, N L / EA |
+| | | Tip joint deflection along −z | 12.59 mm | 12.59 mm | ± 1e-07 % | pass | virtual work, Σ N n L / EA |
 | 16 | [A tapered composite box](/examples/geometry/16_tapered_box/README.md) | Tip deflection, 16 tapered elements | 20.316 mm | 20.322 mm | ± 0.1 % | pass | unit-load integral of the tapered beam (this example) |
 | | | Tip deflection, 32 tapered elements | 20.321 mm | 20.322 mm | ± 0.01 % | pass | unit-load integral of the tapered beam (this example) |
 | | | Tip deflection, 32 tapered elements, Resal | 20.321 mm | 20.322 mm | ± 0.01 % | pass | Resal: V_z - M_y h'/h in the webs |
