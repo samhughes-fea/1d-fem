@@ -116,7 +116,7 @@ def test_examples_found():
 def test_top_level_holds_only_groups():
     for p in EXAMPLES.iterdir():
         if p.is_file():
-            assert p.name in {"README.md", ".gitignore"}, f"{p}: files go in an example or _shared/"
+            assert p.name in {"README.md", ".gitignore", "run_all.py"}, f"{p}: files go in an example or _shared/"
         elif p.name not in {"_shared", "__pycache__"}:
             assert GROUP.match(p.name), f"{p}: a group folder is lower_snake_case"
             for q in p.iterdir():

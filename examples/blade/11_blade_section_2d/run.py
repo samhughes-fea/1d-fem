@@ -34,6 +34,7 @@ for p in (REPO, HERE, os.path.join(REPO, "examples", "_shared")):
     if p not in sys.path:
         sys.path.insert(0, p)
 from private_data import PrivateDataUnavailable  # noqa: E402
+from checks import Check, enforce, record  # noqa: E402
 
 try:
     import iea15mw_stations as S
@@ -430,10 +431,26 @@ def main(plot: bool = True, rows_per_ply: int = 2, element_size=None, out_dir: s
     if plot:
         figures({"mesh": mesh, "sa": sa, "forces": forces, "interfaces": interfaces, "worst": worst,
                  "panel": panel, "panel_lines": panel_lines, "panel_tw": panel_tw}, out_dir)
+    record(summary, checks(summary))
     with open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=1)
     return summary
 
 
+def checks(summary: dict) -> list:
+    """The example's checks against its references (V19)."""
+    out = []
+    pr = summary.get("prism_interlaminar")
+    if pr:
+        out.append(Check("Largest interlaminar shear, pressure-side cap by the rear web", pr["worst_2d"]["shear"],
+                         pr["worst_2d"]["prism_there"], 0.12,
+                         "CalculiX C3D20 prism of the same mesh (committed reference)", "MPa", 1e-6, 3))
+        out.append(Check("Interlaminar shear τxn, RMS difference over the interfaces / largest value",
+                         pr["rms_difference_over_max"][2], None, 0.02, "the same prism", "%", 100, 2))
+    return out
+
+
 if __name__ == "__main__":
-    print(json.dumps(main(), indent=1))
+    s = main()
+    print(json.dumps(s, indent=1))
+    enforce(s)

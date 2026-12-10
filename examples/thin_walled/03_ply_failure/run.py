@@ -33,6 +33,7 @@ for p in (REPO, os.path.join(REPO, "examples", "_shared")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+from checks import Check, enforce, record  # noqa: E402
 from thin_walled_jobs import CantileverSpec, Material, SectionSpec, build_analysis, results_dir, write_job, write_supports  # noqa: E402
 
 from onedfem.pre_processing.parsing.ply_strength_parser import format_ply_strength_file, strength_columns  # noqa: E402
@@ -146,6 +147,14 @@ def hand_check(x: float) -> Dict[str, float]:
     return {k: float(v) for k, v in out.items()}
 
 
+def checks(result: dict) -> list:
+    """The example's checks against its references (V19): the hand calculation of the worst ply."""
+    src = "hand calculation: thin-walled shear flows and classical laminate theory"
+    h = result["hand_check"]
+    return [Check(f"{NAMES[c][:1].upper() + NAMES[c][1:]} exposure, rear web at the root, thin-walled", h[c]["thin_walled"], h[c]["by_hand"],
+                  0.02, src) for c in ("max_stress", "tsai_wu", "hashin")]
+
+
 def along_span(rows: List[dict]) -> Dict[str, np.ndarray]:
     """Per Gauss point (sorted by x): the largest exposure over the section, per criterion."""
     by_x: Dict[float, Dict[str, float]] = {}
@@ -245,6 +254,7 @@ def main(plot: bool = True, work_dir: str = HERE, out_dir: str = HERE) -> dict:
     result["hand_check"] = {c: {"by_hand": hand[c], "thin_walled": result["thin_walled"][c]["exposure"],
                                 "difference": result["thin_walled"][c]["exposure"] / hand[c] - 1.0}
                             for c in hand}
+    record(result, checks(result))
     if plot:
         figures(tw, so, out_dir)
     with open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8") as f:
@@ -253,4 +263,6 @@ def main(plot: bool = True, work_dir: str = HERE, out_dir: str = HERE) -> dict:
 
 
 if __name__ == "__main__":
-    print(json.dumps(main(), indent=1))
+    s = main()
+    print(json.dumps(s, indent=1))
+    enforce(s)

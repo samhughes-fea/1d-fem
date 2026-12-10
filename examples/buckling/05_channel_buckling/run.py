@@ -32,6 +32,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "_shared"))
 
+from checks import Check, enforce, record  # noqa: E402
 from thin_walled_jobs import CantileverSpec, Material, SectionSpec, build_analysis, results_dir, write_job  # noqa: E402
 
 E, NU = 2.0e11, 0.3
@@ -171,11 +172,23 @@ def main(n_el: int = N_EL, plot: bool = True, work_dir: str = HERE) -> dict:
             return [public(v) for v in d]
         return d
 
+    out = record(public(summary), checks(public(summary)))
     with open(os.path.join(work_dir, "summary.json"), "w", encoding="utf-8") as f:
-        json.dump(public(summary), f, indent=2)
+        json.dump(out, f, indent=2)
     if plot:
         _plots(summary, n_el, work_dir)
-    return public(summary)
+    return out
+
+
+def checks(summary: dict) -> list:
+    """The example's checks against its references (V19)."""
+    b, p = summary["buckling"], summary["p_delta"]
+    return [
+        Check("Flexural-torsional buckling load", b["P_ft"], b["closed_form"]["P_ft"], 2e-3,
+              "Timoshenko and Gere cubic", "kN", 1e-3),
+        Check("Mid-span deflection up to 0.8 P_v, largest difference", p["max_error"], None, 1e-2, "secant formula",
+              "%", 100, 3),
+    ]
 
 
 def _plots(summary, n_el, out_dir):
@@ -275,3 +288,4 @@ if __name__ == "__main__":
     print(f"flexural-torsional buckling: {b['P_ft']:.1f} N vs closed form {b['closed_form']['P_ft']:.1f} N "
           f"({100 * b['P_ft_error']:+.2f} %)")
     print(f"P-delta: largest error against the secant formula {100 * p['max_error']:.2f} %")
+    enforce(s)

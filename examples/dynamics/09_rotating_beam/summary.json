@@ -160,5 +160,43 @@
    -0.0002778164466661348,
    -0.0003093837495806717
   ]
- }
+ },
+ "checks": [
+  {
+   "check": "Flap frequency, \u03a9\u0304 = 0 to 12, largest difference",
+   "value": 0.00012040944278746135,
+   "reference": null,
+   "tolerance": 0.0002,
+   "source": "Hodges and Rutkowski (1981)",
+   "unit": "%",
+   "scale": 100.0,
+   "digits": 2,
+   "error": null,
+   "passed": true
+  },
+  {
+   "check": "Lag frequency, largest difference",
+   "value": 0.00020064907380112906,
+   "reference": null,
+   "tolerance": 0.0003,
+   "source": "\u03c9_lag\u00b2 = \u03c9_flap\u00b2 \u2212 \u03a9\u00b2, exact",
+   "unit": "%",
+   "scale": 100.0,
+   "digits": 2,
+   "error": null,
+   "passed": true
+  },
+  {
+   "check": "Whirl of a spinning shaft, largest difference / \u03c9\u2081",
+   "value": 0.0003093837495806717,
+   "reference": null,
+   "tolerance": 0.0005,
+   "source": "\u03c9\u2081 \u2213 \u03a9, exact",
+   "unit": "%",
+   "scale": 100.0,
+   "digits": 2,
+   "error": null,
+   "passed": true
+  }
+ ]
 }
