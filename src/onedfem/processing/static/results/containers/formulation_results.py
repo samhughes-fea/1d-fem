@@ -53,9 +53,9 @@ def validate_shape_functions_populated(
 
     Parameters
     ----------
-    element_objects : List[ElementObject]
+    element_objects : list of ElementObject
         Element formulation cache.
-    force_objects : List[ForceObject]
+    force_objects : list of ForceObject
         Force formulation cache.
     strict : bool, optional
         If True, raise on first missing shape data; otherwise only log a warning.
