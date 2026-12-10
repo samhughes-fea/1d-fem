@@ -37,6 +37,23 @@ with `≤` bounds a value that is already an error.
 | | | Step load: final tip shortening / L | -0.05631 | -0.05643 | ± 0.5 % | pass | static elastica (Bisshopp and Drucker 1945) |
 | 11 | [2D section stresses of an IEA 15 MW blade section](/examples/blade/11_blade_section_2d/README.md) | Largest interlaminar shear, pressure-side cap by the rear web | 2.75 MPa | 3 MPa | ± 12 % | pass | CalculiX C3D20 prism of the same mesh (committed reference) |
 | | | Interlaminar shear τxn, RMS difference over the interfaces / largest value | 0.81 % |  | ≤ 2 % | pass | the same prism |
+| 12 | [A thick orthotropic beam against elasticity](/examples/beam_theory/12_thick_beam/README.md) | Euler-Bernoulli, 64 elements, against its own theory, worst over S | 2.75 × 10⁻⁹ % |  | ≤ 0.05 % | pass | Euler-Bernoulli |
+| | | Timoshenko, κ = 5/6, 64 elements, against its own theory, worst over S | 0.04 % |  | ≤ 0.05 % | pass | Timoshenko |
+| | | Levinson, 64 elements, against its own theory, worst over S | 0.02 % |  | ≤ 0.05 % | pass | Timoshenko (Levinson's beam, simply supported) |
+| | | Reddy, 64 elements, against its own theory, worst over S | 0.02 % |  | ≤ 0.05 % | pass | Reddy, Navier solution (this example) |
+| | | Reddy against Pagano, worst over S = 4 to 100 | 0.399 % |  | ≤ 0.5 % | pass | Pagano (1969), exact plane-stress elasticity |
+| | | Timoshenko, Levinson and Reddy against Pagano, S ≥ 20 | 0.0432 % |  | ≤ 0.1 % | pass | Pagano (1969), exact plane-stress elasticity |
+| 13 | [One job at every level of resolution](/examples/beam_theory/13_resolution_levels/README.md) | 1 beam: tip deflection | 14.878 mm | 14.891 mm | ± 0.2 % | pass | unit-load integral of the section flexibility |
+| | | 2 Gauss points: M_y against P (L − x) at the element middles, / P L | 0 |  | ≤ 1 × 10⁻⁹ | pass | statics |
+| | | 2 Gauss points: V_z against P, worst | 0 |  | ≤ 1 × 10⁻⁹ | pass | statics |
+| | | 4 walls: N_xx around the section, worst / largest | 4.1 × 10⁻¹⁶ |  | ≤ 1 × 10⁻⁹ | pass | hoop-free wall stiffness by hand |
+| | | 5 plies: σ₁₁ through the bottom cap, worst / largest | 5.99 × 10⁻¹⁶ |  | ≤ 1 × 10⁻⁹ | pass | classical laminate theory by hand |
+| 14 | [A coupled section given as its 6 × 6 stiffness](/examples/beam_theory/14_coupled_stiffness_input/README.md) | flap: engine and beamdyn tables against the thin-walled section, max |ΔU| / max |U| | 0 |  | ≤ 1 × 10⁻¹² | pass | the same section |
+| | | torque: engine and beamdyn tables against the thin-walled section, max |ΔU| / max |U| | 0 |  | ≤ 1 × 10⁻¹² | pass | the same section |
+| | | Tip flap deflection under the flap force | 142.63 mm | 142.66 mm | ± 0.1 % | pass | unit-load integral of the table's inverse |
+| | | Tip twist under the flap force (bend-twist coupling) | -10.244 mrad | -10.244 mrad | ± 0.0001 % | pass | unit-load integral of the table's inverse |
+| | | Tip twist under the torque | 5.1616 mrad | 5.1616 mrad | ± 0.0001 % | pass | unit-load integral of the table's inverse |
+| | | Reciprocity: twist per flap force against deflection per torque | -1.02442 × 10⁻⁶ rad/N | -1.02442 × 10⁻⁶ rad/N | ± 1e-07 % | pass | Maxwell-Betti |
 | 16 | [A tapered composite box](/examples/geometry/16_tapered_box/README.md) | Tip deflection, 16 tapered elements | 20.316 mm | 20.322 mm | ± 0.1 % | pass | unit-load integral of the tapered beam (this example) |
 | | | Tip deflection, 32 tapered elements | 20.321 mm | 20.322 mm | ± 0.01 % | pass | unit-load integral of the tapered beam (this example) |
 | | | Tip deflection, 32 tapered elements, Resal | 20.321 mm | 20.322 mm | ± 0.01 % | pass | Resal: V_z - M_y h'/h in the webs |
@@ -54,9 +71,17 @@ with `≤` bounds a value that is already an error.
 | | | Thick bar, R/h = 1.5 to 20, [winkler] 1, largest difference | 0.00063 % |  | ≤ 0.01 % | pass | Winkler-Bach |
 | | | Thick bar, R/h = 1.5 to 20, [winkler] 0, largest difference | 0.00063 % |  | ≤ 0.01 % | pass | M L / EI (chain of straight sub-elements) |
 | | | Quarter circle out of plane, 32 elements, tip deflection | 0.0145065 m | 0.0145067 m | ± 0.005 % | pass | Castigliano (bending, torsion and shear) |
+| 19 | [An imperfect column](/examples/buckling/19_imperfect_column/README.md) | Buckling job, straight column | 9211.63 N | 9211.63 N | ± 0.01 % | pass | Euler, π²EI/L² |
+| | | Midspan deflection, 0.1 to 0.95 P_e, worst |relative error| | 0.0838 % |  | ≤ 0.2 % | pass | extensible elastica of the bowed rod, by shooting (this example) |
+| | | Amplification up to 0.5 P_e, worst |relative error| | 0.0744 % |  | ≤ 0.3 % | pass | 1 / (1 − P/P_e) (linear theory) |
+| | | Southwell estimate of the buckling load | 9231.86 N | 9211.63 N | ± 0.5 % | pass | Euler, π²EI/L² |
 | 20 | [The 45-degree bend](/examples/large_rotation/20_curved_cantilever_45/README.md) | Shooting reproduces Table 8 at P = 300, |difference| / R | 0.00537 % |  | ≤ 0.02 % | pass | arXiv:2412.09146, Table 8 (values to 0.01) |
 | | | Shooting reproduces Table 8 at P = 600, |difference| / R | 0.00721 % |  | ≤ 0.02 % | pass | arXiv:2412.09146, Table 8 (values to 0.01) |
 | | | Tip position, 32 elements, worst of the six loads, |difference| / R | 0.0175 % |  | ≤ 0.05 % | pass | Cosserat rod by shooting, same stiffnesses (this example) |
+| 21 | [Rolling a cantilever into a circle](/examples/large_rotation/21_roll_up_cantilever/README.md) | GEBT, unshearable, 16 elements, worst tip |difference| / L of five moments | 0.109 % |  | ≤ 0.2 % | pass | exact circle, M L / EI |
+| | | corotational Euler-Bernoulli, 16 elements, worst tip |difference| / L of five moments | 0.2 % |  | ≤ 0.3 % | pass | exact circle, M L / EI |
+| | | corotational Timoshenko, 16 elements, worst tip |difference| / L of five moments | 0.2 % |  | ≤ 0.3 % | pass | exact circle, M L / EI |
+| | | Corotational Timoshenko, 32 elements, full circle, tip |difference| / L | 0.0125 % |  | ≤ 0.02 % | pass | exact circle, M L / EI |
 | 23 | [Coupled bending-torsion modes of a wing](/examples/dynamics/23_coupled_modes/README.md) | Coupled frequency 1 | 49.615 rad/s | 49.615 rad/s | ± 0.1 % | pass | exact coupled bending-torsion solution (Banerjee 1989 data) |
 | | | Coupled frequency 2 | 97.1 rad/s | 97.098 rad/s | ± 0.1 % | pass | exact coupled bending-torsion solution (Banerjee 1989 data) |
 | | | Coupled frequency 3 | 249.01 rad/s | 248.97 rad/s | ± 0.1 % | pass | exact coupled bending-torsion solution (Banerjee 1989 data) |

@@ -10,15 +10,20 @@ numbers, and that table against the example's imports and the pins in `pyproject
 
 | Group | # | Example | What it shows | Reference | Needs | Run time |
 |---|---|---|---|---|---|---:|
+| **Beam theory** | 12 | [A thick orthotropic beam](beam_theory/12_thick_beam/README.md) | Euler-Bernoulli, Timoshenko, Levinson and Reddy elements from span-to-depth 4 to 100; axial stress through the depth | Pagano's elasticity solution; each theory's closed form | `[plot]` | 50 s |
+| | 13 | [One job at every level of resolution](beam_theory/13_resolution_levels/README.md) | Beam displacement, Gauss-point and nodal section forces, wall resultants and ply stresses of one CFRP box job | unit-load integral; statics; classical laminate theory by hand | `[plot]` | 5 s |
+| | 14 | [A coupled 6 × 6 stiffness table](beam_theory/14_coupled_stiffness_input/README.md) | A bend-twist coupled box given as a `section_matrix.txt` table in the `engine` and `beamdyn` frames; reciprocity | unit-load integral of the coupled beam; Maxwell-Betti | `[plot]` | 15 s |
 | **Thin-walled composite beams** | 01 | [Composite box spar](thin_walled/01_box_spar/README.md) | Four beam theories on a CFRP box, Bredt torsion, shear lag at a restrained root, ply and interlaminar stresses | Saint-Venant beam from the same 6×6; Bredt-Batho | `[plot]` | 42 s |
 | | 02 | [Three-cell blade section](thin_walled/02_three_cell_blade/README.md) | NACA 4418 three-cell section: shear centre offset, multi-cell shear flows, cap and web stresses | Saint-Venant beam; multi-cell Bredt-Batho | `[plot]`; full lane | 93 s |
 | | 03 | [Ply failure margins](thin_walled/03_ply_failure/README.md) | Maximum stress, Tsai-Wu, Hashin and Puck at every Gauss point, on thin-walled and 2D sections | thin-walled against 2D sections | `[plot]`; full lane | 101 s |
 | | 04 | [Layup sensitivities](thin_walled/04_layup_sensitivity/README.md) | Exact derivatives of deflection, twist, compliance and frequencies to ply angles and thicknesses; a Newton design loop | central differences | `[plot]`; full lane | 322 s |
 | **Buckling** | 05 | [Channel buckling and P-delta](buckling/05_channel_buckling/README.md) | Flexural-torsional buckling with offset shear and tension centres; P-delta | Timoshenko and Gere cubic; secant formula | `[plot]`; full lane | 75 s |
 | | 06 | [GBT buckling of a lipped channel](buckling/06_gbt_buckling/README.md) | Local, distortional and global buckling from 40 mm to 3 m | finite strip (in the example) | `[plot]`; full lane | 228 s |
+| | 19 | [An imperfect column](buckling/19_imperfect_column/README.md) | A bowed pin-ended column on corotational elements up to 0.95 of the Euler load; amplification and the Southwell plot | Euler; extensible elastica by shooting (in the example) | `[plot]`; full lane | 83 s |
 | **Large rotation** | 07 | [Large twist with restrained warping](large_rotation/07_large_twist/README.md) | Corotational Benscoter elements on an I-beam; Wagner stiffening | nonlinear Vlasov equation | `[plot]` | 33 s |
 | | 08 | [Follower loads](large_rotation/08_follower_loads/README.md) | Follower against dead tip load up to P L²/EI = 6 | elastica by shooting | `[plot]`; full lane | 2 min |
 | | 20 | [The 45-degree bend](large_rotation/20_curved_cantilever_45/README.md) | Bathe and Bolourchi's curved cantilever loaded out of its plane, on curved corotational elements | Cosserat rod by shooting (in the example); ten published solutions | `[plot]`; full lane | 105 s |
+| | 21 | [Rolling a cantilever into a circle](large_rotation/21_roll_up_cantilever/README.md) | End moment up to a full circle on GEBT and corotational elements; mesh study | exact circular arcs | `[plot]`; full lane | 160 s |
 | **Dynamics** | 09 | [Rotating beams](dynamics/09_rotating_beam/README.md) | Rotating-frame terms and the Campbell table | Hodges and Rutkowski; exact whirl | `[plot]` | 21 s |
 | | 10 | [Nonlinear transient dynamics](dynamics/10_nonlinear_dynamics/README.md) | HHT on a swinging beam and a step-loaded cantilever | rigid pendulum; static elastica | `[plot]`; full lane | 142 s |
 | | 23 | [Coupled bending-torsion modes](dynamics/23_coupled_modes/README.md) | A wing with its mass centre off the shear centre: coupled frequencies and mode shapes, mesh refinement | exact coupled solution (Banerjee 1989 wing) | `[plot]` | 12 s |
@@ -30,7 +35,7 @@ numbers, and that table against the example's imports and the pins in `pyproject
 | | 18 | [Curved beams](geometry/18_curved_beam/README.md) | Thick curved bars with and without the Winkler correction; a quarter circle loaded out of its plane | Winkler-Bach; Castigliano | `[plot]` | 23 s |
 | **Blades** | 11 | [2D section stresses of a blade section](blade/11_blade_section_2d/README.md) | Ply and interlaminar stresses of an IEA 15 MW section and a sandwich panel | CalculiX `C3D20` prism (committed) | `[plot]`, `requirements/geometry.txt`, blade database | 53 s |
 
-Run times are one run each on 9 December 2026 (07 and 08 on 10 December, after SV-001). The [worked-examples part](../docs/examples/index.md) of
+Run times are one run each on 9 December 2026 (07 and 08, and 12-21, on 10 December, after SV-001). The [worked-examples part](../docs/examples/index.md) of
 the documentation site has a page for each, and [V19](../docs/v/V19_worked_examples.md)
 lists what each one checks.
 
