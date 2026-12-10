@@ -111,8 +111,8 @@ with `≤` bounds a value that is already an error.
 | | | Envelope derivatives at kinks (6), worst against the closer one-sided difference | 0.663 % |  | ≤ 1 % | pass | one-sided differences |
 | 28 | [Sizing ply thicknesses to a first-ply-failure target](/examples/design/28_strength_driven_layup/README.md) | KS derivatives at the start, 2 x 2, worst difference / largest entry | 3.31 × 10⁻⁸ |  | ≤ 1 × 10⁻⁶ | pass | central differences |
 | | | Newton residual at the sized design, max |KS − 0.5| | 6.62 × 10⁻⁹ |  | ≤ 1 × 10⁻⁷ | pass | the target |
-| | | flap: KS − f_max at the sized design, between 0 and ln(n) / rho = 0.0185 | -0.003689 |  | ≤ 0.0092 | pass | the KS bound |
-| | | torsion: KS − f_max at the sized design, between 0 and ln(n) / rho = 0.0185 | 0.003382 |  | ≤ 0.0092 | pass | the KS bound |
+| | | flap: KS − f_max − ln(n) / 2ρ at the sized design, so KS − f_max lies in [0, 0.0185] | -0.003689 |  | ≤ 0.0092 | pass | the KS bound |
+| | | torsion: KS − f_max − ln(n) / 2ρ at the sized design, so KS − f_max lies in [0, 0.0185] | 0.003382 |  | ≤ 0.0092 | pass | the KS bound |
 <!-- checks:end -->
 
 Example 11 reads the blade database, so CI skips it; it was last run against

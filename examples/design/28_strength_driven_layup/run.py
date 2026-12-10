@@ -189,7 +189,7 @@ def checks(s: dict) -> list:
            Check("Newton residual at the sized design, max |KS − 0.5|", s["history"][-1]["residual"], None, 1e-7,
                  "the target", "", 1, 3)]
     for c, f in s["final"].items():
-        out.append(Check(f"{c}: KS − f_max at the sized design, between 0 and ln(n) / rho = {f['ks_bound']:.4f}",
+        out.append(Check(f"{c}: KS − f_max − ln(n) / 2ρ at the sized design, so KS − f_max lies in [0, {f['ks_bound']:.4f}]",
                          f["ks"] - f["f_max"] - 0.5 * f["ks_bound"], None, 0.5 * f["ks_bound"],
                          "the KS bound", "", 1, 4))
     return out
