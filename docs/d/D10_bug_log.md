@@ -24,6 +24,34 @@ forces, the tip-deflection investigation, the shape-function fix) are described 
 investigation reports kept under `docs/d/internal/reports/` and in the
 [changelog](../../CHANGELOG.md).
 
+## Elements (EL)
+
+### EL-001
+
+**Status:** Fixed, found 2026-12-10.
+
+**Symptom.** Euler-Bernoulli cantilevers on an isotropic `section.txt` converged to their
+bending frequencies at second order, the first from below: with 20 elements mode 1 was
+0.04 % low and mode 4 1.35 % high; with 80, mode 4 was still 0.09 % high. Found while
+building worked example 24, whose harmonic response missed the exact one by up to 80 %
+near the fourth resonance.
+
+**Evidence.** `LinearEulerBernoulliBeamElement3D.element_mass_matrix` summed
+`0.5 (mu_i + mu_j) N_i · N_j` over the rows of the shape-function tensor. The Hermite slope
+shapes of the rotation DOFs sit in the rotations' own columns (4 and 5), so their dot
+product with the translation DOFs' shapes was zero: the rotation DOFs had no translation
+mass and the translation-rotation coupling was missing. Thin-walled and 2D sections use
+`_section_mass_matrix` (the field interpolation) and were right; Timoshenko elements
+interpolate each field on its own, so the same sum is right for them. Issue
+[#183](https://github.com/samhughes-fea/1d-fem/issues/183).
+
+**Fix.** The isotropic path builds `M_e` from the field interpolation `Phi` with the section
+mass `diag(m, m, m, I_p, I_yy, I_zz)`, through `_section_mass_matrix`, with four Gauss
+points. The warping variant takes the same 12 x 12 beam block and keeps its warping rows.
+`test_euler_bernoulli_mass_is_the_consistent_beam_mass` checks both bending planes against
+the textbook consistent and rotary-inertia matrices. The smoke eigen job's pinned bending
+frequencies move to the consistent-mass values (11.368, 28.860 and 71.260 Hz; continuum
+11.369, 28.886 and 71.248 Hz).
 ## Solvers (SV)
 
 ### SV-001
