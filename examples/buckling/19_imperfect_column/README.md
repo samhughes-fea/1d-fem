@@ -60,7 +60,7 @@ Linear theory holds to 0.07 % up to `P_e / 2`. Near the buckling load it overest
 deflection, by 4 % at 0.95 `P_e`, where the midspan has moved `L/26`. That is the
 stiffening of the elastica at finite deflection.
 
-The buckling job on the straight column gives Euler's load to 2 × 10⁻⁷. The Southwell line
+The buckling job on the straight column gives Euler's load to 1.3 × 10⁻⁷. The Southwell line
 through the ten computed points gives 9232 N, 0.22 % above Euler's 9212 N, and its
 intercept gives back the bow, 2.008 mm (2.000 mm). The small excess is the same elastica
 stiffening, which the points near `P_e` carry into the fit.
