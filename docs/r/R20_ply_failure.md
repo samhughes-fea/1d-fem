@@ -92,7 +92,7 @@ objects cached at the formulation step (`gauss_data`).
   turned from wall to ply axes (\(\tau_{13}, \tau_{23}\) from \(\tau_{xn}, \tau_{sn}\)).
 - **2D sections:** every quadrature point of the section mesh, in material axes.
 
-See [examples/thin_walled/ply_failure](../../examples/thin_walled/ply_failure/README.md).
+See [examples/thin_walled/03_ply_failure](../../examples/thin_walled/03_ply_failure/README.md).
 On a composite box spar, the thin-walled and 2D sections give the same first-ply failure
 within 2 % for maximum stress, Hashin and Puck. Tsai-Wu differs by 10 %, because its worst
 point is the cap–web corner.

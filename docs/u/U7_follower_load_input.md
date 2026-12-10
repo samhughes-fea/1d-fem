@@ -35,6 +35,6 @@ The rotation vector is the corotational elements' nodal rotation, so use
 
 ## Validation
 
-`tests/test_follower_loads.py` and [examples/follower_loads](../../examples/follower_loads/README.md):
+`tests/test_follower_loads.py` and [examples/large_rotation/08_follower_loads](../../examples/large_rotation/08_follower_loads/README.md):
 a cantilever under a tip force that stays normal to the tip, against the elastica with a
 follower force, and the same beam under a dead load against the dead-load elastica.

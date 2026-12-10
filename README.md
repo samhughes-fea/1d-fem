@@ -85,18 +85,16 @@ directory holds:
 | `section_forces.txt` | Optional: ply checks and their envelope under section forces from other tools ([format](docs/r/R20_ply_failure.md#under-section-forces-from-elsewhere-with-an-envelope)) |
 | `layup_sensitivity.txt` | Optional: layup sensitivities ([layup_sensitivity](docs/r/R21_layup_sensitivity.md)) |
 
-The examples write their jobs with `examples/thin_walled/common.py`, which is the quickest
+The examples write their jobs with `examples/_shared/thin_walled_jobs.py`, which is the quickest
 way to see each file's format.
 
 ## Examples
 
-| Example | What it shows |
-|---|---|
-| [thin_walled](examples/thin_walled/README.md) | Composite box spars, channels, I-beams and a three-cell blade section: beam theories against each other, buckling, large twist, ply failure, GBT local buckling and layup sensitivities |
-| [blade_section_2d](examples/blade_section_2d/README.md) | 2D layered section of an IEA 15 MW blade section: ply and interlaminar stresses |
-| [rotating_beam](examples/rotating_beam/README.md) | Rotating beams: centrifugal stiffening, spin softening and the Campbell diagram |
-| [follower_loads](examples/follower_loads/README.md) | Follower forces and moments at large rotation |
-| [iea15mw](examples/iea15mw/README.md) | The IEA 15 MW blade stations shared by the blade examples |
+Eleven worked examples in five groups, each checked against a reference: thin-walled
+composite beams (01 to 04: box spar, three-cell blade section, ply failure, layup
+sensitivities), buckling (05, 06), large rotation (07, 08), dynamics (09, 10) and a blade
+section (11). [examples/README.md](examples/README.md) lists them with their references and
+run times, and each README opens with the other repositories it uses.
 
 Every figure is drawn from the FEA data itself: element shape-function interpolation along
 the beam, Gauss-point values and their shape-function projections on sections.

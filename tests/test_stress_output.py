@@ -23,8 +23,8 @@ from anisotropic_section_model.solid.mesh import SectionMesh
 from anisotropic_section_model.solid.section_analysis import SolidSectionAnalysis
 from anisotropic_section_model.thin_walled import MidlineGeometry, MidlineWall, WallLaminate
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "examples", "thin_walled"))
-import common  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "examples", "_shared"))
+import thin_walled_jobs as common  # noqa: E402
 from _lcm_plies import ply_material, ply  # noqa: E402
 
 MAT = SolidMaterial(135e9, 10e9, 10e9, 5e9, 5e9, 3.8e9, 0.0, 0.0, 0.0)

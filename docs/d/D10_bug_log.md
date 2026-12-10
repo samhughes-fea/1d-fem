@@ -9,6 +9,9 @@ design change, such as a breaking section-contract release, is not a bug.
 | ID | Area | Summary | Status | Issue |
 |---|---|---|---|---|
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Open | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
+| [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Open | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
+| [EX-002](#ex-002) | examples | The blade examples looked for the IEA 15 MW data at a path the blade database does not use | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
+| [EX-003](#ex-003) | examples | `blade_section_2d` stopped with an `AttributeError` on laminate-constitutive-model 0.7.0's `MaterialCard` | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 
 Areas: `EL` elements, `SC` sections, `SV` solvers, `PP` post-processing, `JI` job
 input, `EX` examples, `PK` packaging and releases.
@@ -34,3 +37,52 @@ anisotropic-section-model with `onedfem[sections]` from `main` fails with
 "Cannot install ... because these package versions have conflicting dependencies".
 Installs without the extras are not affected. Issue
 [#106](https://github.com/samhughes-fea/1d-fem/issues/106).
+
+## Examples (EX)
+
+### EX-001
+
+**Status:** Open, found 2026-12-09.
+
+**Symptom.** `examples/thin_walled/03_ply_failure` gives first-ply-failure factors 4 to 13 %
+above the ones its README states; the README's "Tsai-Wu differs by 10 %" is now 22 %.
+
+**Evidence.** Re-run on main at dbb3015 (ASM 0.18.0, LCM 0.7.0): Tsai-Wu 5.37 (README 4.75),
+Hashin 6.17 (5.69), Puck 5.77 (5.33) on thin walls, and 4.41 (4.26), 6.17 (5.59), 5.72 (5.24)
+on 2D sections. The parent of #166 with the old pins gives the same numbers, so a change
+between 3 November and #166 moved them. Issue
+[#168](https://github.com/samhughes-fea/1d-fem/issues/168).
+
+### EX-002
+
+**Status:** Fixed, found 2026-12-09.
+
+**Symptom.** With the blade database cloned to `private_data/`, the blade example, the IEA 15 MW
+section validation and their tests still skipped as if the data were missing.
+
+**Evidence.** `examples/iea15mw/private_data.py` read the hard-coded path
+`iea15/derived/sections/precomp/precomp_sections.json`; the database's `catalogue.yaml` keeps
+blade `iea15` under `wind/iea15/`.
+
+**Fix.** `examples/_shared/private_data.py` looks a blade up by its catalogue key
+(`catalogue_input("iea15", "precomp_sections")`), so the path comes from the catalogue.
+Verified by running the blade example against a checkout laid out as the catalogue says.
+Issue [#167](https://github.com/samhughes-fea/1d-fem/issues/167).
+
+### EX-003
+
+**Status:** Fixed, found 2026-12-09.
+
+**Symptom.** `examples/blade/11_blade_section_2d/run.py` stopped in `cap_check` with
+`AttributeError: 'MaterialCard' object has no attribute 'E1'`.
+
+**Evidence.** laminate-constitutive-model 0.7.0 (pinned by #166) keeps a card's elastic
+constants on `MaterialCard.elastic`. The example went unrun because of
+[EX-002](#ex-002), and its test skips without the blade database.
+
+**Fix.** The cap check reads `material.elastic.E1`, as `examples/_shared/thin_walled_jobs.py`
+does. Verified by running the example against the blade database: it completes, and
+`tests/test_blade_examples.py`'s cap check holds (−4.0 %, inside −8 % to −2 %). Its numbers
+have drifted from the committed ones (cap stress difference −4.0 % against −5.2 %); that is
+left to [#168](https://github.com/samhughes-fea/1d-fem/issues/168) with the other stale
+examples.

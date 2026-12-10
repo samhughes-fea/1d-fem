@@ -305,11 +305,14 @@ def test_process_job_writes_wall_stresses(tmp_path):
     assert float(r["N_xs"]) == pytest.approx(exact.resultants[2], rel=1e-5, abs=1e-9 * abs(exact.resultants[0]))
 
 
+EXAMPLE_FOLDERS = {"box_spar": "01_box_spar", "three_cell_blade": "02_three_cell_blade"}
+
+
 @pytest.mark.slow
 @pytest.mark.parametrize("example", ["box_spar", "three_cell_blade"])
 def test_thin_walled_examples_run(example, tmp_path):
     """The worked examples run end to end on a coarse mesh and pass their own checks."""
-    path = os.path.join(os.path.dirname(__file__), "..", "examples", "thin_walled", example, "run.py")
+    path = os.path.join(os.path.dirname(__file__), "..", "examples", "thin_walled", EXAMPLE_FOLDERS[example], "run.py")
     spec = importlib.util.spec_from_file_location(f"example_{example}", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

@@ -220,7 +220,7 @@ mitres the corners of a closed section like this one (see below):
   within 2.2 %. 2D GBT puts the torsion-distortion mode 0.9 % high with eight modes, 1.3 %
   with four. On 12 elements per wall it was 1.9 % (3.6 % before anisotropic-section-model
   0.11.0 released the hoop force of the modes' warping, 8 % before 0.8.1 kept the wall
-  offsets in its meshes); [examples/gbt_2d_box_study](../../examples/gbt_2d_box_study/README.md)
+  offsets in its meshes); [validation/gbt_2d_box/study](../../validation/gbt_2d_box/study/README.md)
   shows the rest is the mesh along the walls (0.5 % on a fine mesh). The mesh through the
   wall thickness is not a cause, and corners must be mitred.
 - Without distortional modes, edge bending (130.1 Hz) is within 1 % of CalculiX. Flap

@@ -201,7 +201,8 @@ class BladeBeamJob:
         return i
 
 
-def _span_nodes(geometry, n_elements: Optional[int], z_nodes: Optional[Sequence[float]]) -> np.ndarray:
+def _span_nodes(geometry, n_elements: Optional[int], z_nodes: Optional[Sequence[float]],
+                breaks: Sequence[float] = ()) -> np.ndarray:
     z0, z1 = geometry.stations[0].z, geometry.stations[-1].z
     if z_nodes is not None:
         z = np.asarray(z_nodes, dtype=np.float64)
@@ -209,10 +210,42 @@ def _span_nodes(geometry, n_elements: Optional[int], z_nodes: Optional[Sequence[
             raise ValueError("z_nodes must be at least two increasing span positions")
         if z[0] < z0 - 1e-9 or z[-1] > z1 + 1e-9:
             raise ValueError(f"z_nodes must lie between the first and last stations ({z0} to {z1})")
-        return z
-    if n_elements is None or int(n_elements) < 1:
-        raise ValueError("give n_elements (>= 1) or z_nodes")
-    return np.linspace(z0, z1, int(n_elements) + 1)
+    else:
+        if n_elements is None or int(n_elements) < 1:
+            raise ValueError("give n_elements (>= 1) or z_nodes")
+        z = np.linspace(z0, z1, int(n_elements) + 1)
+    return _with_breaks(z, breaks)
+
+
+def _with_breaks(z: np.ndarray, breaks: Sequence[float]) -> np.ndarray:
+    """``z`` with a node at every break inside it.
+
+    A break within a tenth of the element it falls in of an interior node moves that
+    node onto it (no sliver elements); any other break is a new node. The end nodes
+    never move, and breaks outside ``(z[0], z[-1])`` are ignored.
+    """
+    b = np.asarray(breaks, dtype=np.float64).ravel()
+    if b.size and not np.all(np.isfinite(b)):
+        raise ValueError("breaks must be finite span positions")
+    z = np.array(z, dtype=np.float64, copy=True)
+    tol = 1e-9 * max(1.0, float(np.ptp(z)))
+    fixed = np.zeros(z.size, dtype=bool)
+    fixed[[0, -1]] = True
+    for zb in np.unique(b):
+        if not z[0] + tol < zb < z[-1] - tol:
+            continue
+        k = int(np.searchsorted(z, zb))  # z[k-1] < zb <= z[k]
+        length = z[k] - z[k - 1]
+        near = min((k - 1, k), key=lambda j: abs(z[j] - zb))
+        if abs(z[near] - zb) <= tol:
+            fixed[near] = True
+        elif not fixed[near] and abs(z[near] - zb) <= 0.1 * length:
+            z[near] = zb
+            fixed[near] = True
+        else:
+            z = np.insert(z, k, zb)
+            fixed = np.insert(fixed, k, True)
+    return z
 
 
 def _laminate_key(lam):
@@ -239,6 +272,7 @@ def blade_beam_job(
     thickness_tol: float = 0.01,
     settings: Optional[str] = None,
     gbt_modes: int = 0,
+    breaks: Sequence[float] = (),
 ) -> BladeBeamJob:
     """Write a cantilever beam job for ``geometry`` into ``job_dir`` (replaced).
 
@@ -292,6 +326,12 @@ def blade_beam_job(
     gbt_modes : int
         Distortional modes of each section for ``LinearGBTBeamElement3D`` (the ``[modes]``
         column of ``element_section.txt``).
+    breaks : sequence of float
+        Span positions every beam element must end at, such as the ply drops of the
+        geometry kernel's layer extents (``implicit_geometry_kernel.structure.
+        drop_stations(extents, z0, z1)``), so no element straddles a change of
+        laminate. Each becomes a node: the nearest interior node moves onto it when
+        within a tenth of the element, otherwise a node is added.
 
     Returns
     -------
@@ -313,7 +353,7 @@ def blade_beam_job(
         raise ValueError(f"{element_type} (restrained warping) needs thin-walled sections")
     if gbt_modes and not gbt:
         raise ValueError(f"gbt_modes needs an element type with cross-section modes, got {element_type!r}")
-    z = _span_nodes(geometry, n_elements, z_nodes)
+    z = _span_nodes(geometry, n_elements, z_nodes, breaks)
     n = z.size - 1
     stations = [geometry.interpolate(float(zi)) for zi in z]
     twist = np.array([s[1] for s in stations])

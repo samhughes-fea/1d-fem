@@ -7,7 +7,7 @@ Needs WISDEM (``pip install wisdem``), which 1d-fem does not depend on, so the o
 
     python validation/iea15mw_sections/make_precomp_reference.py
 
-Each section is the idealisation of ``examples/iea15mw/stations.py``: the skin all
+Each section is the idealisation of ``examples/_shared/iea15mw_stations.py``: the skin all
 round, the cap's carbon inside the skin between the webs, and the webs. PreComp lists
 laminae from the outer surface inward and puts the cap sector boundaries on the web
 positions. Its axes are x flapwise and y chordwise about the pitch axis.
@@ -23,8 +23,8 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-sys.path.insert(0, os.path.join(REPO, "examples", "iea15mw"))
-import stations as S  # noqa: E402
+sys.path.insert(0, os.path.join(REPO, "examples", "_shared"))
+import iea15mw_stations as S  # noqa: E402
 
 
 def precomp_inputs(index: int, te_clip: bool = False, n_te: int = 40):
