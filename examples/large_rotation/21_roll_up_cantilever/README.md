@@ -61,8 +61,9 @@ The Euler-Bernoulli and Timoshenko versions agree to round-off, because a pure m
 leaves no shear.
 
 `GeometricallyExactShearDeformableBeam3D` follows the arc only for small rotations. At a
-sixteenth of the circle's moment it is still exact, but at an eighth (0.79 rad) its tip
-turns 23 % too little. Beyond that its rotation hardly grows: 0.83 rad when the exact beam
+hundredth of the circle's moment (0.063 rad) it agrees with the others. At a tenth its tip
+turns 5 % too little, and at an eighth (0.79 rad) 23 % too little (a separate check of
+those two moments, not run by the script). Beyond that its rotation hardly grows: 0.83 rad when the exact beam
 has turned through 2π. Newton converges at every step, so nothing in the job flags the
 wrong answer. Use the GEBT or corotational elements for finite rotations until the native
 weak form of R12 is in place.
