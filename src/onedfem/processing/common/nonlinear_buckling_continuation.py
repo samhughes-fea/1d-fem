@@ -21,6 +21,7 @@ class ContinuationConfig:
 
 @dataclass
 class ArcLengthStepResult:
+    U_global: np.ndarray
     load_factor: float
     predictor_load_factor: float
     converged: bool

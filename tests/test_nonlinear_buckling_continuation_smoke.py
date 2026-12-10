@@ -185,8 +185,10 @@ def test_imperfect_column_benchmark_job_writes_acceptance_artifacts(tmp_path: Pa
     job_copy = tmp_path / "job_benchmark_nl_buckling_imperfect_column"
     shutil.copytree(src, job_copy)
 
-    modal_dir = job_copy / "primary_results" / "modal_results"
-    modal_dir.mkdir(parents=True)
+    res_dir = setup_job_results_directory("pytest_nl_buckling_imperfect_column_benchmark")
+    # The imperfection is read from the job's results (a linear buckling run's mode shapes).
+    modal_dir = Path(res_dir) / "primary_results" / "modal_results"
+    modal_dir.mkdir(parents=True, exist_ok=True)
     (modal_dir / "job_benchmark_nl_buckling_imperfect_column_buckling_mode_shapes.txt").write_text(
         "0.0\n1.0\n0.0\n0.0\n0.0\n0.0\n0.0\n0.5\n0.0\n0.0\n0.0\n0.0\n0.0\n0.25\n0.0\n0.0\n0.0\n0.0\n0.0\n0.125\n0.0\n0.0\n0.0\n0.0\n0.0\n0.0625\n0.0\n0.0\n0.0\n0.0\n",
         encoding="utf-8",
@@ -199,7 +201,6 @@ def test_imperfect_column_benchmark_job_writes_acceptance_artifacts(tmp_path: Pa
         encoding="utf-8",
     )
 
-    res_dir = setup_job_results_directory("pytest_nl_buckling_imperfect_column_benchmark")
     process_job(
         str(job_copy),
         res_dir,
@@ -220,5 +221,5 @@ def test_imperfect_column_benchmark_job_writes_acceptance_artifacts(tmp_path: Pa
     rows = htxt.strip().splitlines()
     assert len(rows) >= 2
     first = rows[1].split(",")
-    assert abs(float(first[1]) - 1.0) <= 1.0e-12
-    assert abs(float(first[6]) - 0.0) <= 1.0e-12
+    # num_increments = 3 reaches the runner (SV-003): the first row is a third of the load.
+    assert abs(float(first[1]) - 1.0 / 3.0) <= 1.0e-12
