@@ -29,7 +29,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 
 #: examples over about a minute (numbers), left out of the fast lane
-SLOW = {"02", "03", "04", "05", "06", "08", "10", "20", "21"}
+SLOW = {"02", "03", "04", "05", "06", "08", "10", "19", "20", "21"}
 
 
 def scripts() -> list:
