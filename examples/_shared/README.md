@@ -31,3 +31,8 @@ The stations still come from the database's derived PreComp file, with the layup
 walls in `iea15mw_stations.py`. The suite's rule is that a reference design is built from
 the database's windIO file through the geometry kernel and plybook; that step waits for
 plybook's windIO ply book ([#169](https://github.com/samhughes-fea/1d-fem/issues/169)).
+- `strip_cantilever.py`: the slender aluminium cantilever of the linear dynamics examples
+  ([24](../dynamics/24_harmonic_response/README.md), [25](../dynamics/25_linear_transient/README.md)):
+  the job writer (lag plane held at every node, unit tip force; the caller gives
+  `simulation_settings.txt`), `run_job`, and the exact flap frequencies, tip participation
+  `4/(ρAL)` and Rayleigh damping ratios used by their exact references.

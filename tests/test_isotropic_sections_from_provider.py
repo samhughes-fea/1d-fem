@@ -228,3 +228,24 @@ def test_every_isotropic_element_follows_the_provider(tmp_path, doubled_provider
     truss = _truss()(**_kwargs(str(tmp_path / "r"), "LinearTrussElement3D"))
     np.testing.assert_allclose(truss.material_stiffness_operator.assembly_form(),
                                2.0 * ref.stiffness[np.ix_([0, 3, 5], [0, 3, 5])])
+
+
+def test_euler_bernoulli_mass_is_the_consistent_beam_mass(tmp_path):
+    """EL-001: the Hermite rotation DOFs carry their share of the translation mass.
+
+    For each bending plane the 4 x 4 block is the textbook consistent mass
+    ``m L / 420 (156, 22L, 54, -13L; ...)`` plus the rotary inertia ``rho I / (30 L) (36, 3L, ...)``.
+    """
+    eb = _euler_bernoulli()(**_kwargs(str(tmp_path / "eb"), "LinearEulerBernoulliBeamElement3D"))
+    M = eb.element_mass_matrix().M_e
+    L, m = 1.0, RHO * SEC["A"]
+    T = m * L / 420 * np.array([[156, 22 * L, 54, -13 * L], [22 * L, 4 * L * L, 13 * L, -3 * L * L],
+                                [54, 13 * L, 156, -22 * L], [-13 * L, -3 * L * L, -22 * L, 4 * L * L]])
+    R = np.array([[36, 3 * L, -36, 3 * L], [3 * L, 4 * L * L, -3 * L, -L * L],
+                  [-36, -3 * L, 36, -3 * L], [3 * L, -L * L, -3 * L, 4 * L * L]]) / (30 * L)
+    # v with theta_z = v' (DOFs 1, 5, 7, 11); w with theta_y = -w' (DOFs 2, 4, 8, 10, slopes negated)
+    np.testing.assert_allclose(M[np.ix_([1, 5, 7, 11], [1, 5, 7, 11])], T + RHO * SEC["I_z"] * R,
+                               rtol=1e-12, atol=1e-14)
+    S = np.diag([1.0, -1.0, 1.0, -1.0])
+    np.testing.assert_allclose(M[np.ix_([2, 4, 8, 10], [2, 4, 8, 10])], S @ (T + RHO * SEC["I_y"] * R) @ S,
+                               rtol=1e-12, atol=1e-14)

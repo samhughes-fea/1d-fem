@@ -14,7 +14,7 @@ nonlinear Vlasov equation ``GJ phi' - E Gamma phi''' + 1/2 E I_n phi'^3 = T``, w
 solved by collocation. A linear Benscoter job shows what the linear theory predicts.
 
 Writes the job inputs to ``jobs/``, the 1d-fem results to ``results/`` (not tracked) and
-``summary.json`` and ``twist.png`` next to this file.
+``summary.json`` next to this file, with ``twist.png`` in ``figures/``.
 """
 
 from __future__ import annotations
@@ -29,6 +29,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "_shared"))
 
+from checks import Check, enforce, record  # noqa: E402
 from thin_walled_jobs import CantileverSpec, Material, SectionSpec, build_analysis, results_dir, write_job, write_supports  # noqa: E402
 
 E, NU = 2.0e11, 0.3
@@ -123,11 +124,19 @@ def main(n_el: int = N_EL, plot: bool = True, work_dir: str = HERE, torques=TORQ
             "vlasov_nonlinear": vlasov_nonlinear(T),
         })
     summary = {"rows": rows, "max_error": max(abs(r["corotational"] / r["vlasov_nonlinear"] - 1) for r in rows)}
+    record(summary, checks(summary))
     with open(os.path.join(work_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
     if plot:
         _plots(rows, torques, work_dir)
     return summary
+
+
+def checks(summary: dict) -> list:
+    """The example's checks against its references (V19)."""
+    last = summary["rows"][-1]
+    return [Check(f"Tip twist at {last['torque'] / 1e3:g} kN·m, corotational Benscoter", last["corotational"],
+                  last["vlasov_nonlinear"], 5e-3, "nonlinear Vlasov equation, solved by collocation", "rad")]
 
 
 def _plots(rows, torques, out_dir):
@@ -187,7 +196,8 @@ def _plots(rows, torques, out_dir):
     ax.set(xlabel="y (m)", ylabel="z (m)", xlim=(-0.2, 0.2), ylim=(-0.2, 0.2))
     fs.panel_title(ax, "Tip section", f"turned by the computed {phi:.3f} rad at {rows[-1]['torque'] / 1e3:.0f} kN·m")
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "twist.png"))
+    os.makedirs(os.path.join(out_dir, "figures"), exist_ok=True)
+    fs.save(fig, os.path.join(out_dir, "figures", "twist.png"))
 
 
 if __name__ == "__main__":
@@ -196,3 +206,4 @@ if __name__ == "__main__":
         print(f"T = {r['torque']:6.0f} N m: corotational {r['corotational']:.4f} rad, nonlinear Vlasov "
               f"{r['vlasov_nonlinear']:.4f} rad, linear {r['linear']:.4f} rad")
     print(f"largest difference from the nonlinear Vlasov solution: {100 * s['max_error']:.2f} %")
+    enforce(s)

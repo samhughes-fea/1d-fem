@@ -47,5 +47,31 @@
       }
     ],
     "max_error": 0.00415161363520733
-  }
+  },
+  "checks": [
+    {
+      "check": "Flexural-torsional buckling load",
+      "value": 147584.793,
+      "reference": 147682.05111138514,
+      "tolerance": 0.002,
+      "source": "Timoshenko and Gere cubic",
+      "unit": "kN",
+      "scale": 0.001,
+      "digits": 4,
+      "error": -0.0006585641968892553,
+      "passed": true
+    },
+    {
+      "check": "Mid-span deflection up to 0.8 P_v, largest difference",
+      "value": 0.00415161363520733,
+      "reference": null,
+      "tolerance": 0.01,
+      "source": "secant formula",
+      "unit": "%",
+      "scale": 100,
+      "digits": 3,
+      "error": null,
+      "passed": true
+    }
+  ]
 }

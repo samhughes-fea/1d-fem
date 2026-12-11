@@ -445,9 +445,13 @@ class LinearEulerBernoulliBeamElement3D(GeometricStiffnessMixin, Element1DBase):
             shape_function_d2N_dxi2_coefficients=d2N_coeffs,
         )
 
-    def _section_mass_matrix(self) -> np.ndarray:
-        """``M_e = sum N M_s N^T w_g detJ`` with the rigid-section mass ``M_s`` of the SectionAnalysis."""
-        Ms = self.section_analysis.mass_matrix()
+    def _section_mass_matrix(self, Ms: Optional[np.ndarray] = None) -> np.ndarray:
+        """``M_e = sum Phi^T M_s Phi w_g detJ`` with the rigid-section mass ``M_s`` (6, 6), by default
+        the SectionAnalysis's. ``Phi`` is the field interpolation, so the Hermite rotation DOFs
+        carry their share of the translation mass (the consistent beam mass); four Gauss points
+        integrate the products of cubics exactly."""
+        if Ms is None:
+            Ms = self.section_analysis.mass_matrix()
         M_e = np.zeros((12, 12), dtype=np.float64)
         xi, w = np.polynomial.legendre.leggauss(4)
         detJ = self.jacobian_determinant
@@ -579,8 +583,11 @@ class LinearEulerBernoulliBeamElement3D(GeometricStiffnessMixin, Element1DBase):
                 Ng = extend_natural_shape_to_warping(N12[0], xi_g)
                 for i in range(14):
                     for j in range(14):
+                        if i < 12 and j < 12:
+                            continue                 # the beam block is the consistent mass below
                         mij = 0.5 * (mu[i] + mu[j])
                         M_e[i, j] += mij * float(np.dot(Ng[i, :], Ng[j, :])) * w_g * detJ
+            M_e[:12, :12] = self._section_mass_matrix(np.diag(mu[:6]))   # EL-001
             return MassObject(
                 element_id=self.element_id,
                 element_type=self.element_type_name,
@@ -594,24 +601,15 @@ class LinearEulerBernoulliBeamElement3D(GeometricStiffnessMixin, Element1DBase):
                 M_e=self._section_mass_matrix(),
             )
 
-        # section mass per length from the provider (``isotropic_section_analysis``)
+        # section mass per length from the provider (``isotropic_section_analysis``): translations
+        # m, twist I_p, bending rotations I_yy, I_zz on the field interpolation (EL-001)
         from onedfem.pre_processing.element_library.isotropic_section import nodal_mass_diagonal
 
         mu = nodal_mass_diagonal(self.isotropic_section_analysis, 12)
-        M_e = np.zeros((12, 12), dtype=np.float64)
-        xi, w = self.integration_points
-        detJ = self.jacobian_determinant
-        for xi_g, w_g in zip(xi, w):
-            N, _, _ = self.shape_function_operator.natural_coordinate_form(np.array([xi_g]))
-            Ng = N[0]
-            for i in range(12):
-                for j in range(12):
-                    mij = 0.5 * (mu[i] + mu[j])
-                    M_e[i, j] += mij * float(np.dot(Ng[i, :], Ng[j, :])) * w_g * detJ
         return MassObject(
             element_id=self.element_id,
             element_type=self.element_type_name,
-            M_e=M_e,
+            M_e=self._section_mass_matrix(np.diag(mu[:6])),
         )
 
 

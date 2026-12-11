@@ -17,8 +17,8 @@ The reference is a finite strip model of the same column (``finite_strip.py``: f
 theory, no GBT hypotheses, lowest over the number of half-waves). Benscoter beam elements,
 which keep the section shape, give the global buckling alone.
 
-Writes ``jobs/`` and ``results/`` (not tracked), and ``summary.json``, ``signature.png``
-and ``mode_shapes.png`` next to this file.
+Writes ``jobs/`` and ``results/`` (not tracked), and ``summary.json`` next to this file, with ``signature.png``
+and ``mode_shapes.png`` in ``figures/``.
 """
 
 from __future__ import annotations
@@ -38,6 +38,7 @@ for p in (REPO, os.path.join(REPO, "examples", "_shared"), HERE):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+from checks import Check, enforce, record  # noqa: E402
 from thin_walled_jobs import CantileverSpec, Material, SectionSpec, build_analysis, results_dir, write_job  # noqa: E402
 from finite_strip import column_stress  # noqa: E402
 
@@ -209,11 +210,19 @@ def main(plot: bool = True, work_dir: str = HERE, out_dir: str = HERE, lengths=L
                           "modes": MODES, "mode_kinds": shape.kind},
               "rows": rows,
               "max_gbt_error": max(abs(r["gbt_over_fsm"] - 1) for r in rows)}
+    record(result, checks(result))
     with open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(result, f, indent=1)
     if plot:
         figures(rows, shapes, shape, out_dir)
     return result
+
+
+def checks(result: dict) -> list:
+    """The example's checks against its references (V19)."""
+    n = len(result["rows"])
+    return [Check(f"Buckling stress over {n} lengths, 40 mm to 3 m, largest difference", result["max_gbt_error"], None,
+                  0.02, "finite strip model in the example (plate theory, no GBT hypotheses)", "%", 100, 3)]
 
 
 def figures(rows, shapes, shape: SectionShape, out_dir: str) -> None:
@@ -255,7 +264,8 @@ def figures(rows, shapes, shape: SectionShape, out_dir: str) -> None:
     fs.panel_title(axs, "Share of the in-plane displacement by mode class", None)
     axs.legend(loc="center left", bbox_to_anchor=(1.0, 0.5))
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "signature.png"))
+    os.makedirs(os.path.join(out_dir, "figures"), exist_ok=True)
+    fs.save(fig, os.path.join(out_dir, "figures", "signature.png"))
 
     fig, axes = plt.subplots(1, len(shapes), figsize=(3.3 * len(shapes), 3.6))
     by_len = {r["length"]: r for r in rows}
@@ -278,7 +288,7 @@ def figures(rows, shapes, shape: SectionShape, out_dir: str) -> None:
     fig.suptitle("Buckled section at a node near mid-span, through the frame shape functions (grey: undeformed)",
                  x=0.01, ha="left")
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "mode_shapes.png"))
+    fs.save(fig, os.path.join(out_dir, "figures", "mode_shapes.png"))
 
 
 if __name__ == "__main__":
@@ -287,3 +297,4 @@ if __name__ == "__main__":
         print(f"L = {r['length']:5.2f} m  GBT {r['gbt'] / 1e6:7.2f} MPa  FSM {r['fsm'] / 1e6:7.2f} MPa "
               f"({r['fsm_half_waves']} half-waves)  ratio {r['gbt_over_fsm']:.4f}  Benscoter {r['benscoter'] / 1e6:8.2f}  "
               f"{r['governs']}")
+    enforce(out)

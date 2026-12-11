@@ -6,7 +6,7 @@ Run from the repository root::
     python examples/thin_walled/02_three_cell_blade/run.py
 
 Writes the job inputs to ``jobs/`` and the 1d-fem results to ``results/`` (both
-not tracked), and the figures and ``summary.json`` next to this file.
+not tracked), and ``summary.json`` next to this file, with the figures in ``figures/``.
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "_shared"))
 
+from checks import Check, enforce, record  # noqa: E402
 from thin_walled_jobs import (  # noqa: E402
     CantileverSpec,
     Material,
@@ -225,12 +226,26 @@ def main(n_el: int = N_EL, plot: bool = True, work_dir: str = HERE) -> dict:
     caps = set(GROUP_WALLS["upper cap"])
     peak = {k: max(abs(n) for w, s, n in v if w in caps) for k, v in root.items()}
     summary["root_upper_cap_peak_N_xx_gbt_over_timoshenko"] = peak["GBT"] / peak["Timoshenko"]
+    record(summary, checks(summary))
     with open(os.path.join(work_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
     if plot:
         _plots(an, rec, results, {k: c.element_type for k, c in cases(n_el).items()}, cap_dense, web_dense, root,
                q_b, n_el, (w_ex, tw_ex), cap_w, web_w)
     return summary
+
+
+def checks(summary: dict) -> list:
+    """The example's checks against its references (V19)."""
+    ex, tim = summary["exact_saint_venant_tip"], summary["tip"]["Timoshenko"]
+    return [
+        Check("Tip deflection, Timoshenko", tim["w"], ex["w"], 1e-3,
+              "Saint-Venant beam: unit-load integral of the section's 6×6 flexibility", "mm", 1e3),
+        Check("Tip twist, Timoshenko", tim["twist"], ex["twist"], 1e-3,
+              "Saint-Venant beam: unit-load integral of the section's 6×6 flexibility", "mrad", 1e3),
+        Check("Torque shear flows, largest difference over the 40 walls",
+              summary["torque_shear_flow_largest_difference"], None, 2e-3, "multi-cell Bredt-Batho", "%", 100, 3),
+    ]
 
 
 def _plots(an, rec, results, element_types, cap, web, root, q_b, n_el, exact, cap_w, web_w):
@@ -248,7 +263,8 @@ def _plots(an, rec, results, element_types, cap, web, root, q_b, n_el, exact, ca
 
     # 1. the section at true thickness, ply by ply, and a close-up of the front web joint
     p_web = an.section.endpoints(an.section.wall(web_w))[0]
-    plot_section(an, mats, os.path.join(HERE, "section.png"), "NACA 4418 three-cell section, walls at true thickness",
+    os.makedirs(os.path.join(HERE, "figures"), exist_ok=True)
+    plot_section(an, mats, os.path.join(HERE, "figures", "section.png"), "NACA 4418 three-cell section, walls at true thickness",
                  f"{len(an.section.walls)} walls, {an.n_sub} cubic elements each (ticks: element ends); "
                  "skins 3 mm, caps 10 mm, webs 4 mm",
                  (p_web[0] - 0.045, p_web[1] - 0.03, 0.09, 0.045), "Front web at the upper cap")
@@ -268,10 +284,10 @@ def _plots(an, rec, results, element_types, cap, web, root, q_b, n_el, exact, ca
         ("Torque shear flow N_xs under T = 2 kN·m, kN/m", F_T, 2, 1e3, "kN/m"),
         ("Axial force N_xx at the root under the 10 kN flap force", F_root, 0, 1e3, "kN/m"),
         ("Shear flow N_xs at the root under the 10 kN flap force", F_root, 2, 1e3, "kN/m"),
-    ], os.path.join(HERE, "section_fields.png"), 0.035, (10, 9.0), ylim=(-0.12, 0.18), labels={0: torque_labels})
+    ], os.path.join(HERE, "figures", "section_fields.png"), 0.035, (10, 9.0), ylim=(-0.12, 0.18), labels={0: torque_labels})
 
     # 3. deflection and twist along the beam
-    plot_deflection(results, element_types, L, n_el, exact, os.path.join(HERE, "deflection.png"),
+    plot_deflection(results, element_types, L, n_el, exact, os.path.join(HERE, "figures", "deflection.png"),
                     "Euler-Bernoulli misses the flap force's offset from the shear centre")
 
     # 4. shear lag around the root contour; interlaminar shear at mid-span
@@ -295,10 +311,10 @@ def _plots(an, rec, results, element_types, cap, web, root, q_b, n_el, exact, ca
     ax[0].legend(loc="lower left")
     plot_interlaminar(ax[1], [(cap, "upper cap"), (web, "front web")])
     fig.tight_layout()
-    fs.save(fig, os.path.join(HERE, "cap_stresses.png"))
+    fs.save(fig, os.path.join(HERE, "figures", "cap_stresses.png"))
 
     # 5. ply-axis stresses through the upper cap, ply bands shaded by material
-    plot_ply_stresses(an.laminates[an.section.wall(cap_w).laminate_id], cap, os.path.join(HERE, "ply_stresses.png"),
+    plot_ply_stresses(an.laminates[an.section.wall(cap_w).laminate_id], cap, os.path.join(HERE, "figures", "ply_stresses.png"),
                       "Ply-axis stresses at mid-span, upper cap centre, each ply drawn on its own",
                       {41: "GFRP", 135: "CFRP"})
     plt.close("all")
@@ -306,6 +322,7 @@ def _plots(an, rec, results, element_types, cap, web, root, q_b, n_el, exact, ca
 
 if __name__ == "__main__":
     s = main()
+    enforce(s)
     print(json.dumps({k: s[k] for k in ("shear_centre", "tip", "exact_saint_venant_tip", "torque_shear_flow",
                                         "torque_shear_flow_largest_difference", "csv_vs_direct_N_xx",
                                         "root_upper_cap_peak_N_xx_gbt_over_timoshenko")}, indent=2))
