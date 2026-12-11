@@ -121,9 +121,9 @@
    "benscoter": 791084987.5,
    "gbt_over_fsm": 1.0028270826435286,
    "share": {
-    "global": 0.00014641118305148645,
-    "distortional": 0.9993028604925616,
-    "local": 0.0005507283243870438
+    "global": 0.0001464111830514882,
+    "distortional": 0.9993028604925738,
+    "local": 0.0005507283243747196
    },
    "governs": "distortional"
   },
@@ -138,7 +138,7 @@
    "share": {
     "global": 8.75721098404506e-05,
     "distortional": 0.9980082995460603,
-    "local": 0.001904128344099325
+    "local": 0.0019041283440993236
    },
    "governs": "distortional"
   },
@@ -151,9 +151,9 @@
    "benscoter": 177367363.125,
    "gbt_over_fsm": 1.0074404677476756,
    "share": {
-    "global": 8.757210977706145e-05,
-    "distortional": 0.9980082995537713,
-    "local": 0.0019041283364515838
+    "global": 8.757210977754402e-05,
+    "distortional": 0.9980082995538213,
+    "local": 0.0019041283364011731
    },
    "governs": "distortional"
   },
@@ -166,9 +166,9 @@
    "benscoter": 78304193.54166667,
    "gbt_over_fsm": 0.9996798648892697,
    "share": {
-    "global": 0.9990438685791958,
-    "distortional": 0.0009556434821622954,
-    "local": 4.879386419068958e-07
+    "global": 0.9990438685791705,
+    "distortional": 0.0009556434821875854,
+    "local": 4.879386419633929e-07
    },
    "governs": "global"
   },
@@ -181,9 +181,9 @@
    "benscoter": 41970748.75,
    "gbt_over_fsm": 0.9992025558696197,
    "share": {
-    "global": 0.9999610184458525,
-    "distortional": 3.8942689726662686e-05,
-    "local": 3.886442073726982e-08
+    "global": 0.9999610184458521,
+    "distortional": 3.89426897272013e-05,
+    "local": 3.8864420742840375e-08
    },
    "governs": "global"
   },
@@ -196,12 +196,26 @@
    "benscoter": 22324580.0,
    "gbt_over_fsm": 0.9991057636903875,
    "share": {
-    "global": 0.9999994858860729,
-    "distortional": 5.113290023825059e-07,
-    "local": 2.7849246983996617e-09
+    "global": 0.999999485886073,
+    "distortional": 5.113290022682356e-07,
+    "local": 2.7849246985468114e-09
    },
    "governs": "global"
   }
  ],
- "max_gbt_error": 0.013148760266592285
+ "max_gbt_error": 0.013148760266592285,
+ "checks": [
+  {
+   "check": "Buckling stress over 12 lengths, 40 mm to 3 m, largest difference",
+   "value": 0.013148760266592285,
+   "reference": null,
+   "tolerance": 0.02,
+   "source": "finite strip model in the example (plate theory, no GBT hypotheses)",
+   "unit": "%",
+   "scale": 100,
+   "digits": 3,
+   "error": null,
+   "passed": true
+  }
+ ]
 }

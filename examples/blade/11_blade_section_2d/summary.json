@@ -80,5 +80,31 @@
    0.09381819189971373
   ],
   "n_points": 2472
- }
+ },
+ "checks": [
+  {
+   "check": "Largest interlaminar shear, pressure-side cap by the rear web",
+   "value": 2746460.1616829652,
+   "reference": 3003295.3521320364,
+   "tolerance": 0.12,
+   "source": "CalculiX C3D20 prism of the same mesh (committed reference)",
+   "unit": "MPa",
+   "scale": 1e-06,
+   "digits": 3,
+   "error": -0.08551779306911789,
+   "passed": true
+  },
+  {
+   "check": "Interlaminar shear \u03c4xn, RMS difference over the interfaces / largest value",
+   "value": 0.008066950614752788,
+   "reference": null,
+   "tolerance": 0.02,
+   "source": "the same prism",
+   "unit": "%",
+   "scale": 100,
+   "digits": 2,
+   "error": null,
+   "passed": true
+  }
+ ]
 }

@@ -30,7 +30,7 @@ tip force up to P L²/EI = 6. In one set of jobs the force stays normal to the t
 other it stays vertical. The references are the planar elastica with each kind of force,
 solved by shooting from the tip with continuation in the load.
 
-![Follower and dead tip loads](follower_cantilever.png)
+![Follower and dead tip loads](figures/follower_cantilever.png)
 
 The markers are the nodes of the deformed beam. The lines are the elastica. The right
 panel gives the tip error at each load step.

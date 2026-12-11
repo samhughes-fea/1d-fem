@@ -6,7 +6,7 @@ Run from the repository root::
     python examples/thin_walled/01_box_spar/run.py
 
 Writes the job inputs to ``jobs/``, the 1d-fem results to ``results/`` (not
-tracked) and the figures and ``summary.json`` next to this file.
+tracked) and ``summary.json`` next to this file, with the figures in ``figures/``.
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "_shared"))
 
+from checks import Check, enforce, record  # noqa: E402
 from thin_walled_jobs import (  # noqa: E402
     CantileverSpec,
     Material,
@@ -131,12 +132,27 @@ def main(n_el: int = N_EL, plot: bool = True, work_dir: str = HERE) -> dict:
     root = {k: [(float(r["s"]), float(r["N_xx"])) for r in contour(results[k].wall_rows, 0) if r["wall_id"] == "3"]
             for k in ("Timoshenko", "GBT")}
     summary["root_top_cap_N_xx"] = root
+    record(summary, checks(summary))
     with open(os.path.join(work_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
     if plot:
         _plots(an, rec, results, {k: c.element_type for k, c in cases(n_el).items()}, cap_dense, web_dense, root,
                n_el, (w_ex, tw_ex))
     return summary
+
+
+def checks(summary: dict) -> list:
+    """The example's checks against its references (V19)."""
+    ex, tim = summary["exact_saint_venant_tip"], summary["tip"]["Timoshenko"]
+    q = summary["torque_shear_flow"]["1"]
+    return [
+        Check("Tip deflection, Timoshenko", tim["w"], ex["w"], 1e-3,
+              "Saint-Venant beam: unit-load integral of the section's 6×6 flexibility", "mm", 1e3),
+        Check("Tip twist, Timoshenko", tim["twist"], ex["twist"], 1e-3,
+              "Saint-Venant beam: unit-load integral of the section's 6×6 flexibility", "mrad", 1e3),
+        Check("Torque shear flow in the caps", q["1d-fem"], q["bredt"], 2e-3, "Bredt-Batho, q = T / 2A",
+              "kN/m", 1e-3),
+    ]
 
 
 def _plots(an, rec, results, element_types, cap, web, root, n_el, exact):
@@ -152,7 +168,8 @@ def _plots(an, rec, results, element_types, cap, web, root, n_el, exact):
 
     sec = section()
     mats = ply_materials(sec, {1: "CFRP"})
-    plot_section(an, mats, os.path.join(HERE, "section.png"), "CFRP box spar, walls at true thickness",
+    os.makedirs(os.path.join(HERE, "figures"), exist_ok=True)
+    plot_section(an, mats, os.path.join(HERE, "figures", "section.png"), "CFRP box spar, walls at true thickness",
                  f"{an.n_sub} cubic elements per wall (ticks: element ends); caps 6 mm, webs 2 mm",
                  (B / 2 - 0.03, H / 2 - 0.025, 0.045, 0.035), "Rear web at the top cap", figsize=(10, 4.6),
                  width_ratios=(1.7, 1))
@@ -167,9 +184,9 @@ def _plots(an, rec, results, element_types, cap, web, root, n_el, exact):
         ("Torque shear flow N_xs, T = 5 kN·m", F_T, 2, 1e3, "kN/m"),
         ("Root N_xx, 20 kN flap force", F_root, 0, 1e3, "kN/m"),
         ("Root N_xs, 20 kN flap force", F_root, 2, 1e3, "kN/m"),
-    ], os.path.join(HERE, "section_fields.png"), 0.07, (13, 4.6), ylim=(-0.27, 0.27), xlim=(-0.45, 0.45),
+    ], os.path.join(HERE, "figures", "section_fields.png"), 0.07, (13, 4.6), ylim=(-0.27, 0.27), xlim=(-0.45, 0.45),
         labels={0: labels}, across=True)
-    plot_deflection(results, element_types, L, n_el, exact, os.path.join(HERE, "deflection.png"),
+    plot_deflection(results, element_types, L, n_el, exact, os.path.join(HERE, "figures", "deflection.png"),
                     "root warping restraint stiffens torsion by 0.2 %")
 
     fig, ax = plt.subplots(1, 2, figsize=(10.5, 3.9), gridspec_kw={"width_ratios": [1.3, 1]})
@@ -186,8 +203,8 @@ def _plots(an, rec, results, element_types, cap, web, root, n_el, exact):
     ax[0].legend(loc="lower center")
     plot_interlaminar(ax[1], [(cap, "top cap centre"), (web, "rear web centre")])
     fig.tight_layout()
-    fs.save(fig, os.path.join(HERE, "cap_stresses.png"))
-    plot_ply_stresses(an.laminates[1], cap, os.path.join(HERE, "ply_stresses.png"),
+    fs.save(fig, os.path.join(HERE, "figures", "cap_stresses.png"))
+    plot_ply_stresses(an.laminates[1], cap, os.path.join(HERE, "figures", "ply_stresses.png"),
                       "Ply-axis stresses at mid-span, top cap centre (compression side), each ply drawn on its own",
                       {135: "CFRP"})
     plt.close("all")
@@ -195,4 +212,5 @@ def _plots(an, rec, results, element_types, cap, web, root, n_el, exact):
 
 if __name__ == "__main__":
     s = main()
+    enforce(s)
     print(json.dumps({k: s[k] for k in ("tip", "exact_saint_venant_tip", "torque_shear_flow")}, indent=2))
