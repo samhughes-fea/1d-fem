@@ -11,6 +11,8 @@ becomes one more entry in `mode_basis_preview.py`.
 
 The section is the thin aluminium box of `tests/test_gbt_2d_sections.py`: 0.3 m wide (`y`),
 0.12 m deep (`z`), 2 mm walls, Q8 2D mesh, 24 elements along each wall, mitred corners.
+Two variants of its walls are used: the same aluminium with `nu = 0`, and a CFRP laminate
+`[45/-45/0]s` (six 0.333 mm plies, one element row per ply, angles in each wall's own axes).
 
 | case | span | load | what it shows |
 |---|---|---|---|
@@ -18,7 +20,11 @@ The section is the thin aluminium box of `tests/test_gbt_2d_sections.py`: 0.3 m 
 | `flap_shear` | 0.6 m | 5 kN flapwise at the tip | flange shear lag |
 | `web_load` | 1.2 m (4b) | 10 kPa down on the right web, whole span | eccentric load: distortion and twist |
 | `web_load_rib` | 1.2 m | the same, rigid diaphragm at L/2 | distortion behind a rib |
+| `torque_rigid_tip`, `flap_shear_rigid_tip` | 0.6 m | as `torque` and `flap_shear`, through a rigid tip plate | tip end effects |
+| `flap_shear_nu0` | 0.6 m | as `flap_shear`, walls with `nu = 0` | the clamp's Poisson restraint |
+| `torque_cfrp`, `flap_shear_cfrp` | 0.6 m | as `torque` and `flap_shear`, CFRP walls | laminated walls |
 | frequencies | 0.6 m | free vibration, 24 modes | the frequency range in which a beam with section modes holds (P8) |
+| rotating frequencies | 0.6 m | spinning at 0, 40, 70 and 100 rad/s about `z` through a hub 2 m inboard | centrifugal prestress of the section modes (P8) |
 
 **Solid** (`make_reference.py`, about 1 min with `ccx` 2.21): the same 2D mesh extruded
 into `C3D20` bricks, 12.5 mm long, with the root face clamped.
@@ -29,11 +35,17 @@ into `C3D20` bricks, 12.5 mm long, with the root face clamped.
 - The web load is a body force over the web bricks, with the exact resultant.
 - The rib is a set of `*EQUATION`s at one node layer: the in-plane motion is rigid there,
   and the axial motion is left free.
-- It runs on one thread. Multithreaded SPOOLES gave different solutions from run to run on
+- The rigid tip plate is CalculiX's `*RIGID BODY` on the tip face, loaded at its
+  reference node. The beams hold every extra DOF at the tip node for it.
+- Spinning, a `NLGEOM` static step under `*DLOAD, CENTRIF` comes first, then a
+  `PERTURBATION` frequency step on its tangent (stress stiffening and spin softening, no
+  Coriolis terms). The beams run 1d-fem's rotating-frame eigen job (`[Rotation]`,
+  `gyroscopic = false`).
+- It runs on one thread (`prism.ccx_env()`). Multithreaded SPOOLES gave different solutions from run to run on
   these decks: the torque tip warping changed by a factor of 10. The single-thread result
   agrees with the iterative solver to 0.4 %.
 
-**Beams** (`beams.py`, `run.py`, about 6 min): every model has one element per brick
+**Beams** (`beams.py`, `run.py`): every model has one element per brick
 length and is clamped with all of its extra DOFs held. The models are Timoshenko and
 Benscoter on the thin-walled section, and `LinearGBTBeamElement3D` on the thin-walled
 section (warping only; 4 and 8 distortional modes; 8 modes with 8 shear-lag modes on 8 wall
@@ -56,8 +68,13 @@ The solid gives each quantity exactly at its node layers. Inside a brick the qua
 quadratic in `x`, so it is drawn through the brick's own shape functions. A beam is
 evaluated through its element interpolation and the section's displacement map: linear for
 the six beam DOFs and `b`, cubic Hermite for the distortional amplitudes `a`. The flange
-stresses are Gauss-point values, from the solid's mid-thickness Gauss row and from the
-beams' `wall_stresses.csv` at the section Gauss points. Nothing is smoothed.
+stresses are compared as their through-thickness mean, the flange's `N_xx / t`. For the
+solid it is the Gauss-weighted mean of each column of brick Gauss points across the wall
+(the plies of a mitred laminate are meshed along their own lengths, so a column's points
+lie within about a ply offset of each other in `y`). For the beams it is the mean over
+the plies of `wall_stresses.csv` at the section Gauss points. Nothing is smoothed. A
+laminate's walls carry their midline on a ply interface, and its nodes there are the
+measuring points.
 
 ## Results
 
@@ -69,7 +86,7 @@ beams' `wall_stresses.csv` at the section Gauss points. Nothing is smoothed.
 | twist rate at x = 37.5 mm | 2.98 mrad/m | +0.9 % | −12.6 % | −0.5 % | −3.6 % |
 | tip warping amplitude | 0.17 mrad/m | ×17 | ×17 | −2.6 % | −2.3 % |
 | tip distortion | −165 µm | none | none | +0.2 % | −0.3 % |
-| flange edge σxx at the root | 0.19 MPa | 0 | 5.9 MPa | +13 % | — |
+| flange edge σxx at the root (thickness mean) | −0.26 MPa | 0 | 5.3 MPa | +37 % | — |
 
 - **The clamped box does not warp; it distorts instead.** Over this span the solid's warping
   amplitude reaches only 6 % of the Saint-Venant value. The distortion grows linearly from
@@ -77,14 +94,19 @@ beams' `wall_stresses.csv` at the section Gauss points. Nothing is smoothed.
   distortional stiffness is low, and the distortion is still growing linearly at the tip. Holding the
   warping at the root therefore makes the section shear in its plane rather than store a
   bimoment. Benscoter and GBT without modes predict a restrained warping stress of
-  up to 7.6 MPa at the root flange edge and a twist rate 12.6 % low at the clamp. The tip twist is close for
+  about 5.3 MPa at the root flange edge, where the solid's membrane stress is 0.26 MPa, and
+  a twist rate 12.6 % low at the clamp. (The solid's value is small against the flange's
+  plate bending: at mid-thickness it reads −0.19 MPa, so GBT's +37 % is not a sharp test.) The tip twist is close for
   every model only because the errors cancel. GBT with distortional modes matches the
   solid's warping, distortion and twist slope within 0.5 to 3 %. A converged twist is
   therefore not evidence that the warping and distortion are right.
 - **Shear lag.** At L/8, GBT's flange stress is within 1.5 % of the solid at the centre
-  and at 0.8 of the half-width. A plane-section beam is off by 10 % and 5 %. In the first
-  brick row at the clamp the solid also has the clamp's in-plane (Poisson) restraint, which
-  no beam carries. There GBT is 2 to 7 % off at the centre and 13 to 18 % off near the edge.
+  and at 0.75 of the half-width. A plane-section beam is off by 10.5 % and 4.7 %. In the
+  first brick row at the clamp GBT is 2 to 7 % off at the centre and 14.5 to 18.5 % off
+  near the edge. With `nu = 0` that becomes +7 % and −5 % (`flap_shear_nu0`), and the tip
+  deflection error drops from +2.4 % to +0.1 %: the clamp's Poisson restraint, which no beam
+  carries, is most of the edge gap and all of the deflection gap, and the rest is the 3D
+  clamp itself.
 
 ![Shear lag](shear_lag.png)
 
@@ -100,9 +122,37 @@ beams' `wall_stresses.csv` at the section Gauss points. Nothing is smoothed.
   Timoshenko's first mode (337 Hz). With 8 modes, 2D GBT matches the solid's first 18
   frequencies, up to 429 Hz, within 2 % (1.4 % at worst). With 4 modes it matches up to
   234 Hz. Thin-walled GBT is 2 to 4 % low on the local modes; the cause is not looked
-  into here. Centrifugal prestress of the section modes is not checked here.
+  into here.
 
 ![Frequencies](frequencies.png)
+
+- **Tip end effects.** A rigid tip plate stiffens the solid by 4.3 % in twist. GBT
+  (thin-walled, tip extras held) follows it within 0.7 % in twist and 0.4 % in twist rate at
+  the clamp, 2D GBT within 1.2 % and 4.4 %. Timoshenko cannot hold the tip warping and is
+  5.4 % flexible. Under flap shear the plate takes 2D GBT's tip deflection error from +1.3 %
+  to +0.2 %. In the last brick row under the plate the flange stress is U-shaped across the
+  flange (−5.7 MPa at the centre, +12 MPa at the corners). Thin-walled GBT, with its tip
+  amplitudes held, follows the shape but overshoots the centre (−9.1 MPa); plane sections
+  give an almost uniform −0.4 MPa.
+- **Laminated walls (CFRP `[45/-45/0]s`).** The torque results carry over: GBT within 0.2 %
+  in tip twist, 0.8 to 1.6 % in twist rate at the clamp and 0.3 % in distortion; Benscoter
+  12.8 % low in twist rate. At L/8 GBT's flange stress is within 2.3 %. Every beam is 5.4 to
+  7.2 % flexible in flap deflection, against 1.3 to 3.8 % for aluminium; the laminate's large
+  in-plane Poisson ratio makes the clamp's restraint larger (a hypothesis, not tested with a
+  `nu = 0` laminate).
+
+![Variants](variants.png)
+
+- **Centrifugal prestress (P8).** Spinning raises the local modes strongly: at 100 rad/s
+  (37 MPa of root tension) the fifth mode moves from 159 to 227 Hz. 2D GBT with 8 modes
+  reproduces 94 % (median) of each mode's shift, 76 to 79 % for the first two modes, and its
+  errors grow from under 0.3 % at rest to −1 to −2.2 % at 100 rad/s. Without `K_sigma`
+  it misses the shift entirely (up to −30 %). Thin-walled GBT captures the same share of the
+  shift on top of its 2 to 4 % error at rest. The band in which 2D GBT holds within 2 %
+  shrinks from 429 Hz at rest to 205 Hz at 70 rad/s, and at 100 rad/s its first mode is
+  2.2 % low.
+
+![Rotating](rotating.png)
 
 `summary.json` holds every value and error, and `run.py` prints the full table.
 
@@ -127,7 +177,9 @@ section. The preview copies `Phi` out of `solid_mode_basis` to get them.
 ```bash
 python validation/short_cantilever_modes/make_reference.py            # solids, needs ccx
 python validation/short_cantilever_modes/make_reference.py frequencies
-python validation/short_cantilever_modes/run.py                       # beams, figures, summary.json
+python validation/short_cantilever_modes/make_reference.py rotating   # 4 spin rates, about 5 min
+python validation/short_cantilever_modes/run.py                       # beams, figures, summary.json (about 25 min)
+python validation/short_cantilever_modes/run.py rotating              # the rotating check alone
 python validation/short_cantilever_modes/mode_basis_preview.py        # needs contract 3.5
 ```
 

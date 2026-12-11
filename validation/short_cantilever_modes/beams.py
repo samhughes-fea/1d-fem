@@ -69,15 +69,15 @@ def n_elements(case: C.Case) -> int:
     return case.n_along
 
 
-def _thin_section(model: Model):
-    sec = C.box_section()
+def _thin_section(model: Model, kind: str = "aluminium"):
+    sec = C.box_section(kind)
     return replace(sec, n_sub=model.n_sub)
 
 
-def _analysis(model: Model):
+def _analysis(model: Model, kind: str = "aluminium"):
     from anisotropic_section_model.thin_walled import ThinWalledSectionAnalysis
 
-    tw = common.build_analysis(_thin_section(model))
+    tw = common.build_analysis(_thin_section(model, kind))
     return ThinWalledSectionAnalysis(tw.section, tw.laminates, hoop="restrained", n_sub=tw.n_sub)
 
 
@@ -102,7 +102,8 @@ def share_solid_modes() -> None:
     original = prop.func
 
     def modes(self):
-        key = (np.round(self.analysis.mesh.nodes, 9).tobytes(), self.max_modes)
+        mesh = self.analysis.mesh
+        key = (np.round(mesh.nodes, 9).tobytes(), repr(sorted(mesh.materials.items())), self.max_modes)
         if key not in _MODE_MEMO:
             _MODE_MEMO[key] = original(self)
         return _MODE_MEMO[key]
@@ -113,24 +114,24 @@ def share_solid_modes() -> None:
     S._modes = new
 
 
-def _solid_modes(model: Model):
+def _solid_modes(model: Model, kind: str = "aluminium"):
     from anisotropic_section_model.solid.cross_section_modes import SolidCrossSectionModes
     from anisotropic_section_model.solid.section_analysis import SolidSectionAnalysis
 
-    return SolidCrossSectionModes(SolidSectionAnalysis(C.box_mesh()), max_modes=max(model.modes, 1))
+    return SolidCrossSectionModes(SolidSectionAnalysis(C.box_mesh(kind)), max_modes=max(model.modes, 1))
 
 
-def n_extra(model: Model) -> int:
+def n_extra(model: Model, kind: str = "aluminium") -> int:
     if model.element == TIMO:
         return 0
     if model.element == BENS:
         return 1
     if model.section == "2d":
-        sm = _solid_modes(model)
+        sm = _solid_modes(model, kind)
         return sm.n_sv_warping + 2 * model.modes
     from anisotropic_section_model.thin_walled.cross_section_modes import CrossSectionModes
 
-    return CrossSectionModes(_analysis(model)).n_warping(model.shear_modes) + 2 * model.modes
+    return CrossSectionModes(_analysis(model, kind)).n_warping(model.shear_modes) + 2 * model.modes
 
 
 def write_and_run(case: C.Case, model: Model, work: str) -> np.ndarray:
@@ -140,15 +141,19 @@ def write_and_run(case: C.Case, model: Model, work: str) -> np.ndarray:
 
     share_solid_modes()
     n_el = n_elements(case)
-    spec = common.CantileverSpec(case.length, n_el, model.element, _thin_section(model),
+    kind = case.section
+    spec = common.CantileverSpec(case.length, n_el, model.element, _thin_section(model, kind),
                                  tip_load=_tip_load(case.tip), modes=model.modes,
                                  shear_modes=model.shear_modes, warping=1 if model.element == BENS else 0)
     name = f"{case.name}_{model.key}"
     jd = os.path.join(work, "jobs", name)
     common.write_job(jd, spec)
-    ne = n_extra(model)
+    ne = n_extra(model, kind)
     dofs = common.STANDARD_DOFS + [f"Q{k}" for k in range(1, ne + 1)]
     rows = [(0, d) for d in dofs]
+    if case.tip_kind == "rigid":
+        # a rigid tip plate: the tip section neither warps nor distorts
+        rows += [(n_el, f"Q{k}") for k in range(1, ne + 1)]
     if case.rib is not None and model.modes:
         node = int(round(case.rib * n_el))
         p = ne - 2 * model.modes
@@ -163,7 +168,7 @@ def write_and_run(case: C.Case, model: Model, work: str) -> np.ndarray:
     if model.section == "2d":
         os.remove(os.path.join(jd, "section_geometry.txt"))
         os.remove(os.path.join(jd, "laminate.txt"))
-        write_section_mesh_2d(os.path.join(jd, "section_mesh_2d.txt"), {1: C.box_mesh()})
+        write_section_mesh_2d(os.path.join(jd, "section_mesh_2d.txt"), {1: C.box_mesh(kind)})
     if case.stations:
         with open(os.path.join(jd, "stress_stations.txt"), "w", encoding="utf-8") as f:
             f.write("[Stress_Station]\n[x]\n")
@@ -197,7 +202,7 @@ def _tip_load(forces) -> List[float]:
 class SectionMap:
     """Displacement of the midline points per generalised displacement of a model."""
 
-    def __init__(self, model: Model, pts: C.MidlinePoints, omega: np.ndarray):
+    def __init__(self, model: Model, pts: C.MidlinePoints, omega: np.ndarray, kind: str = "aluminium"):
         n = len(pts.yz)
         y, z = pts.yz[:, 0], pts.yz[:, 1]
         self.p = self.m = 0
@@ -214,7 +219,7 @@ class SectionMap:
         if model.section == "thin":
             from anisotropic_section_model.thin_walled.cross_section_modes import CrossSectionModes
 
-            tw = _analysis(model)
+            tw = _analysis(model, kind)
             cs = CrossSectionModes(tw)
             X, Om = cs._check(model.modes), cs._check_warping(model.shear_modes)
             rows = []
@@ -224,7 +229,7 @@ class SectionMap:
             self.Pi = np.array(rows)
             self.p, self.m = Om.shape[1], X.shape[1]
         else:
-            sm = _solid_modes(model)
+            sm = _solid_modes(model, kind)
             Om, D, U, _ = sm._fields(model.modes)
             P, m = Om.shape[1], model.modes
             rows = []
@@ -340,13 +345,18 @@ def run_model(case: C.Case, model: Model, work: str, fun: C.Functionals, pts: C.
         return None                                   # wall loads need a thin-walled section
     U, flange = write_and_run(case, model, work)
     x_nodes = np.linspace(0.0, case.length, U.shape[0])
-    smap = SectionMap(model, pts, omega)
+    smap = SectionMap(model, pts, omega, case.section)
     return {"model": model.key, "label": model.label, "span": span_quantities(fun, smap, U, x_nodes),
             "nodes": nodal_quantities(fun, smap, U, x_nodes), "flange": flange_rows(flange)}
 
 
-def run_eigen(model: Model, length: float, n_el: int, work: str, n_modes: int = 24) -> List[float]:
-    """Natural frequencies (Hz) of the clamped box cantilever (free tip) with ``model``."""
+def run_eigen(model: Model, length: float, n_el: int, work: str, n_modes: int = 24, omega: float = 0.0,
+              hub: float = 0.0, prestress: bool = True) -> List[float]:
+    """Natural frequencies (Hz) of the clamped box cantilever (free tip) with ``model``.
+
+    With ``omega`` (rad/s) the box spins about ``z`` through ``(-hub, 0, 0)`` and the
+    frequencies are those of the rotating frame (``[Rotation]``: centrifugal prestress
+    ``K_sigma``, spin softening and the propeller term, no Coriolis terms)."""
     from onedfem.interfaces.blade.solid_sections import write_section_mesh_2d
     from onedfem.workflow_orchestrator.run_job import process_job
 
@@ -354,7 +364,7 @@ def run_eigen(model: Model, length: float, n_el: int, work: str, n_modes: int = 
     spec = common.CantileverSpec(length, n_el, model.element, _thin_section(model), tip_load=[0.0] * 6,
                                  modes=model.modes, shear_modes=model.shear_modes,
                                  warping=1 if model.element == BENS else 0)
-    name = f"eigen_{model.key}"
+    name = f"eigen_{model.key}" + (f"_w{omega:g}" if omega else "")
     jd = os.path.join(work, "jobs", name)
     common.write_job(jd, spec)
     dofs = common.STANDARD_DOFS + [f"Q{k}" for k in range(1, n_extra(model) + 1)]
@@ -363,6 +373,9 @@ def run_eigen(model: Model, length: float, n_el: int, work: str, n_modes: int = 
         f.writelines(f"{i} 0 {d} 0.0 displacement\n" for i, d in enumerate(dofs))
     with open(os.path.join(jd, "simulation_settings.txt"), "w", encoding="utf-8") as f:
         f.write(f"[Simulation]\n[Type]\neigen\n\n[Eigen]\nnum_modes = {n_modes}\n")
+        if omega:
+            f.write(f"\n[Rotation]\nomega = {omega!r}\naxis = 0, 0, 1\norigin = {-hub!r}, 0, 0\n"
+                    f"gyroscopic = false\nprestress = {'true' if prestress else 'false'}\n")
     rho = C.box_mesh().materials[1].rho
     with open(os.path.join(jd, "material.txt"), "w", encoding="utf-8") as f:
         f.write("[Material]\n[element_id] [E] [G] [nu] [rho]\n"

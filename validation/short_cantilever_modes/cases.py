@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import os
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
@@ -55,6 +55,12 @@ class Case:
     right web over the whole span, which bends, twists and distorts the box. ``rib`` is
     the fraction of the span at which a rigid in-plane diaphragm sits (``None``: no rib).
     ``stations`` are the fractions of the span where the flange stress is compared.
+
+    ``section`` names the walls (``SECTIONS``): the aluminium box, the same box with
+    ``nu = 0`` (to separate the clamp's Poisson restraint) or a CFRP laminate.
+    ``tip_kind`` is ``"traction"`` (the Saint-Venant traction, no tip end effect) or
+    ``"rigid"`` (a rigid tip plate carrying the resultants as point loads, which also holds
+    the tip section's warping, distortion and Poisson contraction).
     """
 
     name: str
@@ -65,6 +71,8 @@ class Case:
     rib: Optional[float] = None
     stations: Tuple[float, ...] = ()
     title: str = ""
+    section: str = "aluminium"
+    tip_kind: str = "traction"
 
 
 CASES: Dict[str, Case] = {
@@ -74,22 +82,54 @@ CASES: Dict[str, Case] = {
              title="Tip flapwise shear, L = 2b"),
         Case("web_load", 1.2, 96, web_load=-1.0e4, title="Eccentric web load, L = 4b, no rib"),
         Case("web_load_rib", 1.2, 96, web_load=-1.0e4, rib=0.5, title="Eccentric web load, L = 4b, rib at L/2"),
+        Case("torque_rigid_tip", 0.6, 48, tip=(0, 0, 0, 0, 0, 1000.0), stations=(1 / 96, 0.125, 1 - 1 / 96),
+             tip_kind="rigid", title="Tip torque through a rigid tip plate, L = 2b"),
+        Case("flap_shear_rigid_tip", 0.6, 48, tip=(0, 0, 0, 0, 5000.0, 0), stations=(1 / 96, 0.125, 0.875, 1 - 1 / 96),
+             tip_kind="rigid", title="Tip flapwise shear through a rigid tip plate, L = 2b"),
+        Case("flap_shear_nu0", 0.6, 48, tip=(0, 0, 0, 0, 5000.0, 0), stations=(1 / 96, 0.125, 0.25, 0.5),
+             section="aluminium_nu0", title="Tip flapwise shear, L = 2b, nu = 0"),
+        Case("torque_cfrp", 0.6, 48, tip=(0, 0, 0, 0, 0, 1000.0), stations=(1 / 96, 0.125),
+             section="cfrp", title="Tip torque, L = 2b, CFRP [45/-45/0]s walls"),
+        Case("flap_shear_cfrp", 0.6, 48, tip=(0, 0, 0, 0, 5000.0, 0), stations=(1 / 96, 0.125, 0.25, 0.5),
+             section="cfrp", title="Tip flapwise shear, L = 2b, CFRP [45/-45/0]s walls"),
     )
 }
 
-
-def box_mesh():
-    """The 2D section mesh of the box (ASM ``SectionMesh``)."""
-    from tests.test_gbt_2d_sections import box_mesh as mesh
-
-    return mesh()
+#: wall materials and layups of the box (all walls alike, angles in each wall's own axes)
+SECTIONS = ("aluminium", "aluminium_nu0", "cfrp")
+CFRP_LAYUP = (45.0, -45.0, 0.0, 0.0, -45.0, 45.0)
 
 
-def box_section():
+def box_section(kind: str = "aluminium"):
     """The thin-walled ``SectionSpec`` of the box (``examples/_shared/thin_walled_jobs.py``)."""
+    import thin_walled_jobs as common
     from tests.test_gbt_2d_sections import _box_section
 
-    return _box_section()
+    sec = _box_section()
+    if kind == "aluminium":
+        return sec
+    if kind == "aluminium_nu0":
+        return replace(sec, materials={1: common.Material(70e9, 70e9, 35e9, 0.0, 35e9, 35e9, 2700.0)})
+    if kind == "cfrp":
+        mat = common.Material(135e9, 10e9, 5e9, 0.3, 5e9, 3.8e9, 1550.0)
+        t = THICK / len(CFRP_LAYUP)
+        return replace(sec, materials={1: mat}, laminates={1: [(1, a, t) for a in CFRP_LAYUP]})
+    raise ValueError(f"unknown section {kind!r}; known: {SECTIONS}")
+
+
+_MESHES: Dict[str, object] = {}
+
+
+def box_mesh(kind: str = "aluminium"):
+    """The 2D section mesh of the box (ASM ``SectionMesh``): ``Q8``, 24 along each wall,
+    mitred corners, one row per ply (``tests/test_gbt_2d_sections.box_mesh`` for aluminium)."""
+    if kind not in _MESHES:
+        import thin_walled_jobs as common
+        from anisotropic_section_model.solid.mesh import SectionMesh
+
+        tw = common.build_analysis(box_section(kind))
+        _MESHES[kind] = SectionMesh.from_thin_walled(tw.section, tw.laminates, elements_along=24)
+    return _MESHES[kind]
 
 
 @dataclass
@@ -103,12 +143,33 @@ class MidlinePoints:
     corners: List[int] = field(default_factory=list)   # point index of each box corner (CORNERS order)
 
 
+def _midline_distance(yz: np.ndarray, section) -> np.ndarray:
+    """Distance of points ``yz`` (n, 2) from the nearest wall midline segment."""
+    d = np.full(len(yz), np.inf)
+    for _, a, b, _ in section.walls:
+        pa, pb = np.array(section.points[a]), np.array(section.points[b])
+        t = pb - pa
+        s = np.clip((yz - pa) @ t / (t @ t), 0.0, 1.0)
+        d = np.minimum(d, np.linalg.norm(pa + s[:, None] * t - yz, axis=1))
+    return d
+
+
 def midline_points(mesh, section) -> MidlinePoints:
-    """Through-thickness corner-node pairs of the ``Q8`` rows (edges ``0-3`` and ``1-2``)."""
+    """Mid-thickness points of the walls.
+
+    With one row of ``Q8`` elements through the wall (the aluminium box) they are the
+    through-thickness corner-node pairs of each row (edges ``0-3`` and ``1-2``), each point
+    the mean of its pair. With several rows (a laminate of an even number of equal plies) a
+    row interface lies on the midline, and its nodes are the points (a pair ``(i, i)``)."""
+    corner_nodes = np.unique(np.concatenate([np.asarray(c[:4]) for c in mesh.elements]))
+    on_mid = corner_nodes[_midline_distance(mesh.nodes[corner_nodes], section) < 1e-9]
     pairs = set()
-    for conn in mesh.elements:
-        pairs.add(tuple(sorted((int(conn[0]), int(conn[3])))))
-        pairs.add(tuple(sorted((int(conn[1]), int(conn[2])))))
+    if on_mid.size == 0:
+        for conn in mesh.elements:
+            pairs.add(tuple(sorted((int(conn[0]), int(conn[3])))))
+            pairs.add(tuple(sorted((int(conn[1]), int(conn[2])))))
+    else:
+        pairs = {(int(i), int(i)) for i in on_mid}      # element corners: the prism has them on every layer
     pairs_arr = np.array(sorted(pairs))
     yz = mesh.nodes[pairs_arr].mean(axis=1)
     pts = section.points
