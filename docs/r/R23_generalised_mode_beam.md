@@ -1,0 +1,129 @@
+# R23 · General mode-basis beam element (planned)
+
+**Status: planned.** Nothing here is implemented yet. This page is the formulation agreed
+before any code (#208), with the section side specified in anisotropic-section-model's
+[D10](https://github.com/samhughes-fea/anisotropic-section-model/blob/main/docs/d/D10_package_boundary.md)
+("Planned: the mode basis").
+
+## Problem
+
+ASM's generalised section model describes a section's whole linear response by a basis of
+section fields: the plane-section motions, the Saint-Venant (central) fields, and decaying
+eigenvectors of the section, `u = phi(x, y) e^{lambda z}`. A decaying eigenvector mixes
+axial and in-plane motion in one field, and in an anisotropic section `lambda` is complex.
+
+`LinearGBTBeamElement3D` ([R4](R4_gbt_modes.md)) cannot carry such a basis unchanged. Its
+strains are `[psi6, b', b, a'', a', a]`: the distortional amplitudes `a` are cubic Hermite,
+the warping `u_k` of a distortional mode is slaved to `a'`, and the in-plane Poisson warping
+is slaved to the beam strains. Splitting an eigenvector into a `b` part and an `a` part, or
+slaving it, would drop part of the mode. The new element carries any basis as it is, so the
+beam never narrows what the section model can describe.
+
+## Definitions and assumptions
+
+- `Phi` (ASM's, never seen by 1d-fem): the `n` section fields on ASM's 2D mesh.
+- `q(z)`: the `n` amplitudes; the section displacement is `U(z) = Phi q(z)`.
+- The first six fields are the plane-section motions, so a node's DOFs are
+  `[u, v, w, theta_x, theta_y, theta_z, q_7, ..., q_n]` in 1d-fem's element order
+  ([U9](../u/U9_nodal_dof_layout.md)); every other field carries no plane-section motion.
+- Linear elasticity, small strains; prismatic within an element (one station per element,
+  as today). Pretwist, curvature and taper enter only through the section ASM solves at the
+  element's local rates.
+
+## Derivation
+
+The 3D strain on ASM's mesh is `B_s U + B_z U'`, so the energy per unit length is a
+quadratic form in the generalised strains `[q', q]`:
+
+```{math}
+\Pi = \frac12 \int_0^L
+\begin{bmatrix} q' \\ q \end{bmatrix}^{\mathsf T}
+\begin{bmatrix} A & B \\ B^{\mathsf T} & C \end{bmatrix}
+\begin{bmatrix} q' \\ q \end{bmatrix} dz ,
+\qquad A = \Phi^{\mathsf T} K_{zz} \Phi,\;
+B = \Phi^{\mathsf T} K_{zs} \Phi,\;
+C = \Phi^{\mathsf T} K_{ss} \Phi .
+```
+
+ASM supplies the matrix (`mode_basis.stiffness`). Its Euler-Lagrange equation is
+`A q'' + (B - B^T) q' - C q = 0`, so `q = c e^{lambda z}` gives
+`(lambda^2 A + lambda (B - B^T) - C) c = 0`: if `Phi` spans a set of section eigenvectors,
+the projected equation has exactly their `lambda`. The element therefore converges to every
+decay rate in its basis as the span mesh is refined.
+
+Only first derivatives of `q` appear, so C0 amplitudes are conforming. There is no Hermite
+interpolation and no slaving.
+
+## Algorithm
+
+- **Interpolation.** Two nodes, linear Lagrange amplitudes `q = N q_e`.
+- **Stiffness.** `K_e = int G^T D G dz` with `G = [N'; N]`. The `q'q'` block takes a full
+  rule; the terms with `q` take one point, as the Timoshenko element's shear. `A` is positive
+  definite for any basis (a field that varies along `z` strains the section), and with
+  `q' = 0` the energy left is `q^T C q`, zero only for rigid motion, so the element has no
+  spurious zero-energy modes.
+- **Mass.** `M_e = int N^T M_q N dz` (4-point rule), `M_q = Phi^T M Phi` from ASM.
+- **Geometric stiffness.** At each Gauss point the prebuckling strains
+  `E = G U_e - E_0` give the section matrix `S(E) = geometric @ E` (ASM), and
+  `K_sigma = int G^T S(E) G dz`. With a beam-only basis it must reduce to the Wagner, offset
+  and bimoment terms of [R7](R7_second_order.md).
+- **Supports.** A clamp is `q = 0` at the node. Warping-free, diaphragm and fork supports
+  are rows `R q = 0` from ASM (`support_rows`); 1d-fem applies them by a nodal null-space
+  transform `q = N_R r`, a new multi-point support in the assembly.
+- **Stations.** Where two elements on different stations share a node, 1d-fem sets
+  `q_b = T_ab q_a` with ASM's `align_mode_basis(a, b)`, as it walks `align_gbt_pair` today.
+  The number of fields is fixed per member so `T_ab` is square.
+- **Mesh check.** ASM reports each field's decay length `1/|Re lambda|`; the element warns
+  when an element at a support or point load is longer than a quarter of the shortest decay
+  length kept.
+- **Input.** `element_section.txt` gains `[basis]` (`beam`, `thin_gbt`, `solid_gbt`,
+  `spectral`) and `[modes]` or `[decay_cut]`.
+
+## Implementation
+
+Planned: `LinearGeneralisedModeBeamElement3D` beside the GBT element, and a corotational
+version through `CorotationalMixin` (the frame takes the rigid motion out of the first six
+DOFs; the other amplitudes pass through as scalars, with ASM's `brazier` terms on all
+non-rigid fields). The existing GBT, Benscoter, Timoshenko and corotational elements, their
+inputs and their golden numbers stay unchanged.
+
+## Limits
+
+- One station per element (frozen coefficients); taper enters as ASM's first-order
+  correction at the station.
+- Fluid added mass and hydrostatics act on the first six DOFs only.
+- The geometric tensor has `(2n)^3` entries: 4 MB at `n = 40`, 64 MB at `n = 100` per
+  station; the job warns above 100 MB.
+
+## Verification
+
+| # | Case | Reference |
+|---|---|---|
+| 1 | Rigid motions and constant-strain patch, any basis | exact |
+| 2 | Beam-only basis, tip loads | the Timoshenko element on ASM's 6 x 6 |
+| 3 | Thin and solid GBT bases with the slaving map imposed | `LinearGBTBeamElement3D`: `K_e`, `M_e`, `K_sigma` to 1e-10 |
+| 4 | Clamped prismatic member, spectral basis | exact sum-of-exponentials solution of the projected equation; decay lengths |
+| 5 | Restrained torsion of a box | the Benscoter element and its closed form |
+| 6 | Shear lag in a wide-flange cantilever and a box | closed forms; C3D20; shell-fem |
+| 7 | Distortion of a box with and without ribs | box closed form; C3D20 |
+| 8 | Restrained in-plane warping at a clamp | C3D20 clamped strip and box |
+| 9 | Frequencies of a short box with distortional modes | C3D20 |
+| 10 | Local and distortional buckling of a box and a lipped channel | [R5](R5_gbt_buckling.md) benchmarks; shell-fem |
+| 11 | Convergence with the number of fields | the same response as the decay cut shortens |
+| 12 | Large rotation and Brazier flattening | `CorotationalGBTBeamElement3D`; Brazier (1927) |
+| 13 | Tapered blade stations | Timoshenko and GBT runs of the same blade |
+
+The checks along the span of ASM's basis live here: ASM's reference beams stay frozen
+(its decision 0002).
+
+## Order of work
+
+1. This spec, with ASM's D10 spec.
+2. The element core (stiffness, mass, multi-point supports) on ASM's beam, thin GBT and solid
+   GBT bases; checks 1 to 3.
+3. Spectral bases once ASM's spectrum lands: mesh check, checks 4 to 9 and 11.
+4. Geometric stiffness, tapered members and the corotational version: checks 10, 12, 13.
+5. Lateral, body and thermal loads on the basis, stresses and ply failure from ASM's
+   recovery, layup sensitivities.
+
+Each step pairs with an ASM contract minor (released together).

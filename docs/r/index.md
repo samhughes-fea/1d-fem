@@ -29,6 +29,7 @@ Usage is in the [U manual](../u/index.md) and the evidence in the [V manual](../
 | [R20](R20_ply_failure.md) | Ply failure criteria | |
 | [R21](R21_layup_sensitivity.md) | Sensitivities to ply angles and thicknesses | |
 | [R22](R22_harmonic_frequency_domain.md) | Harmonic frequency-domain design (pointer) | |
+| [R23](R23_generalised_mode_beam.md) | General mode-basis beam element for ASM's generalised section basis | Planned |
 
 The R documents were written before the standard's eight-part layout (problem;
 definitions and assumptions; derivation; algorithm; implementation; limits;
@@ -56,6 +57,7 @@ R10_corotational
 R11_gesdb_weak_form
 R12_geometrically_exact_beam
 R13_gebt_shear
+R23_generalised_mode_beam
 ```
 
 ```{toctree}

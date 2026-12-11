@@ -12,6 +12,7 @@ Track these as separate issues or milestone epics; they are **not** blocking har
 | **Nonlinear buckling continuation benchmarks** | [`NONLINEAR_BUCKLING_CONTINUATION.md`](../u/U13_nonlinear_buckling.md), [`NONLINEAR_BUCKLING_BENCHMARKS.md`](../v/V11_nonlinear_buckling_benchmarks.md) | Progress from smoke/regression to pinned imperfect-column and post-critical reference cases. |
 | **Non-static production-readiness parity** | [`NONSTATIC_PRODUCTION_READINESS_CHECKLIST.md`](D8_production_readiness.md) | Bring eigen, transient, harmonic, and buckling runners/packages to static-grade artifact, diagnostics, and validation standards. |
 | **Eigen + linear buckling acceptance benchmarks** | [`EIGEN_AND_LINEAR_BUCKLING_BENCHMARKS.md`](../v/V8_eigen_buckling_benchmarks.md) | Pinned repository benchmark jobs and artifact/positivity acceptance checks before literature-calibrated closures. |
+| **General mode-basis beam** | [R23](../r/R23_generalised_mode_beam.md) (planned) | A new element carrying any ASM section basis with strains `[q', q]`, so ASM's generalised section model reaches the beam without slaving or splitting a mode. Steps paired with ASM contract minors: element core on today's bases, spectral bases, geometric stiffness with tapered and corotational members, then loads and stresses (#208). |
 
 When opening a GitHub issue, link the doc above and the simulation type (**eigen**, **buckling**, **transient**, **harmonic**) affected.
 
