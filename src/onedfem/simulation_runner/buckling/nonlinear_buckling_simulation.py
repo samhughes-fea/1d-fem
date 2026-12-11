@@ -6,23 +6,22 @@ import os
 import numpy as np
 
 from onedfem.processing.common.nonlinear_buckling_continuation import (
-    ArcLengthStepResult,
-    ContinuationConfig,
     ImperfectionConfig,
+    append_continuation_displacements_row,
     append_continuation_history_row,
-    predictor_load_factor_for_increment,
     seed_initial_imperfection,
+    write_continuation_displacements_header,
     write_continuation_history_header,
     write_continuation_summary,
 )
-from onedfem.processing.common.nonlinear_equilibrium import solve_arc_length_corrector
+from onedfem.processing.common.nonlinear_equilibrium import ArcLengthSystem, arc_length_step
 from onedfem.simulation_runner.static.nonlinear_static_simulation import NonlinearStaticSimulationRunner
 
 logger = logging.getLogger(__name__)
 
 
 class NonlinearBucklingSimulationRunner:
-    """Load-control nonlinear buckling / continuation MVP."""
+    """Nonlinear buckling: load control or arc-length continuation (U13)."""
 
     def __init__(self, settings: dict, job_name: str):
         self.settings = settings
@@ -37,13 +36,11 @@ class NonlinearBucklingSimulationRunner:
         sim = dict(self.simulation_settings)
         buckling = dict(sim.get("buckling") or {})
         nonlinear = dict(sim.get("nonlinear") or {})
-        if "num_increments" not in nonlinear and "num_increments" in buckling:
-            nonlinear["num_increments"] = buckling.get("num_increments")
-        if "load_factors" not in nonlinear and buckling.get("load_factors") is not None:
-            nonlinear["load_factors"] = buckling.get("load_factors")
-        for key in ("line_search", "line_search_max_backtracks", "line_search_shrink"):
-            if key not in nonlinear and key in buckling:
-                nonlinear[key] = buckling.get(key)
+        # [Buckling] keys win over the [Nonlinear] defaults the parser fills in.
+        for key in ("num_increments", "load_factors", "line_search", "line_search_max_backtracks",
+                    "line_search_shrink"):
+            if buckling.get(key) is not None:
+                nonlinear[key] = buckling[key]
         sim["nonlinear"] = nonlinear
         return sim
 
@@ -54,11 +51,18 @@ class NonlinearBucklingSimulationRunner:
             raise ValueError("buckling.continuation_method must be 'load_control' or 'arc_length'")
         return method
 
-    def _arc_length_settings(self) -> tuple[float, float]:
+    def _arc_length_settings(self) -> tuple[float, float, int]:
+        """``arc_length_radius`` (the arc length Δl, required), ``arc_length_alpha_scale`` (ψ,
+        0 for the cylindrical constraint) and ``arc_length_max_cuts`` (halvings of Δl per step)."""
         buckling = dict(self.simulation_settings.get("buckling") or {})
-        radius = float(buckling.get("arc_length_radius", 1.0))
-        alpha_scale = float(buckling.get("arc_length_alpha_scale", 1.0))
-        return radius, alpha_scale
+        if buckling.get("arc_length_radius") is None:
+            raise ValueError("continuation_method = arc_length needs arc_length_radius in [Buckling]")
+        radius = float(buckling["arc_length_radius"])
+        if radius <= 0.0:
+            raise ValueError("arc_length_radius must be positive")
+        alpha_scale = float(buckling.get("arc_length_alpha_scale") or 0.0)
+        max_cuts = int(buckling.get("arc_length_max_cuts") or 8)
+        return radius, alpha_scale, max_cuts
 
     def _imperfection_settings(self) -> tuple[str | None, int, float]:
         buckling = dict(self.simulation_settings.get("buckling") or {})
@@ -90,6 +94,8 @@ class NonlinearBucklingSimulationRunner:
             job_results_dir=self.job_results_dir,
             simulation_settings=self._build_nonlinear_settings(),
         )
+        # The job's supports (SV-003): without them ModifyGlobalSystem clamps DOFs 0-5.
+        runner.prescribed_displacements = self.settings.get("prescribed_displacement_dict")
         runner.setup_simulation()
         runner.prepare_local_system(job_results_dir=runner.primary_results_dir)
         runner.assemble_global_system(runner.primary_results_dir)
@@ -109,63 +115,20 @@ class NonlinearBucklingSimulationRunner:
             config=ImperfectionConfig(source=source, mode_index=mode_index, scale=scale),
         )
 
-        load_factors = runner._compute_load_factors()
+        load_factors = np.asarray(runner._compute_load_factors(), dtype=np.float64)
         continuation_method = self._continuation_method()
-        arc_length_radius, arc_length_alpha_scale = self._arc_length_settings()
-        continuation_config = ContinuationConfig(
-            continuation_method=continuation_method,
-            load_factors=np.asarray(load_factors, dtype=np.float64),
-            arc_length_radius=arc_length_radius,
-            arc_length_alpha_scale=arc_length_alpha_scale,
-        )
         history_path = os.path.join(self.nlb_results_dir, "continuation_history.csv")
-        completed = 0
-        last_load_factor = 0.0
+        displacements_path = os.path.join(self.nlb_results_dir, "continuation_displacements.csv")
         write_continuation_history_header(history_path)
+        write_continuation_displacements_header(displacements_path, runner.total_dof)
+        append_continuation_displacements_row(displacements_path, 0, 0.0, U_global)
         tip_dof = int(max(0, runner.total_dof - runner.dof_per_node))
-        for zero_i, lam in enumerate(load_factors):
-            inc_i = zero_i + 1
-            runner.load_increment_index = inc_i
-            runner.last_load_factor = float(lam)
-            predictor_load_factor = predictor_load_factor_for_increment(
-                config=continuation_config,
-                increment_index=zero_i,
-                current_U=U_global,
-                tip_dof=tip_dof,
-                reference_load_vector=F_ext_full,
-            )
-            step_result = self._solve_continuation_step(
-                runner=runner,
-                continuation_config=continuation_config,
-                increment_index=zero_i,
-                requested_load_factor=float(lam),
-                predictor_load_factor=float(predictor_load_factor),
-                current_U=U_global,
-                reference_load_vector=F_ext_full,
-                tip_dof=tip_dof,
-            )
-            U_global = step_result.U_global if hasattr(step_result, "U_global") else U_global
-            effective_load_factor = float(step_result.load_factor)
-            converged = bool(step_result.converged)
-            iterations_used = int(step_result.iterations_used)
-            residual = step_result.last_norm_F_cond if hasattr(step_result, "last_norm_F_cond") else step_result.residual_norm
-            append_continuation_history_row(
-                path=history_path,
-                increment_index=inc_i,
-                load_factor=float(lam),
-                converged=bool(converged),
-                iterations_used=int(iterations_used),
-                residual_norm=residual,
-                tip_dof=tip_dof,
-                tip_displacement=float(U_global[tip_dof]) if runner.total_dof else 0.0,
-                continuation_method=continuation_method,
-                predictor_load_factor=float(step_result.predictor_load_factor if hasattr(step_result, "predictor_load_factor") else predictor_load_factor),
-            )
-            last_load_factor = float(effective_load_factor)
-            if converged:
-                completed = inc_i
-            else:
-                break
+        if continuation_method == "arc_length":
+            completed, last_load_factor, extra = self._run_arc_length(
+                runner, U_global, F_ext_full, load_factors, history_path, displacements_path, tip_dof)
+        else:
+            completed, last_load_factor, extra = self._run_load_control(
+                runner, U_global, F_ext_full, load_factors, history_path, displacements_path, tip_dof)
 
         summary = {
             "job_name": self.job_name,
@@ -174,6 +137,8 @@ class NonlinearBucklingSimulationRunner:
             "increments_completed": int(completed),
             "last_load_factor": float(last_load_factor),
             "history_csv": os.path.relpath(history_path, self.job_results_dir).replace("\\", "/"),
+            "displacements_csv": os.path.relpath(displacements_path, self.job_results_dir).replace("\\", "/"),
+            **extra,
         }
         if imperfection_meta is not None:
             summary["imperfection"] = imperfection_meta
@@ -182,123 +147,115 @@ class NonlinearBucklingSimulationRunner:
         diag_log = os.path.join(self.diagnostics_dir, "nonlinear_buckling_diagnostic.log")
         with open(diag_log, "w", encoding="utf-8") as f:
             f.write(
-                "Nonlinear buckling continuation MVP executed.\n"
+                f"Nonlinear buckling continuation ({continuation_method}).\n"
                 f"increments_completed={completed}\n"
                 f"history_csv={summary['history_csv']}\n"
                 "See docs/u/U13_nonlinear_buckling.md\n"
             )
         logger.info("Nonlinear buckling continuation history written to %s", history_path)
 
-    def _solve_continuation_step(
-        self,
-        *,
-        runner: NonlinearStaticSimulationRunner,
-        continuation_config: ContinuationConfig,
-        increment_index: int,
-        requested_load_factor: float,
-        predictor_load_factor: float,
-        current_U: np.ndarray,
-        reference_load_vector: np.ndarray,
-        tip_dof: int,
-    ):
-        if continuation_config.continuation_method != "arc_length":
-            F_ext_global = float(requested_load_factor) * reference_load_vector
+    def _run_load_control(self, runner, U_global, F_ref, load_factors, history_path, displacements_path, tip_dof):
+        """Newton at each load factor of the schedule, each from the last converged state."""
+        completed, last = 0, 0.0
+        for zero_i, lam in enumerate(load_factors):
+            inc_i = zero_i + 1
+            runner.load_increment_index = inc_i
+            runner.last_load_factor = float(lam)
             before = runner.newton_iterations_total
-            U_global, _, converged = runner._newton_raphson_solve(
-                F_ext_global,
-                current_U,
-                float(requested_load_factor),
-            )
-            return ArcLengthStepResult(
-                load_factor=float(requested_load_factor),
-                predictor_load_factor=float(predictor_load_factor),
-                converged=bool(converged),
-                iterations_used=int(runner.newton_iterations_total - before),
-                residual_norm=runner.last_norm_F_cond,
-                tip_displacement=float(U_global[tip_dof]) if runner.total_dof else 0.0,
-            )
+            U_new, _, converged = runner._newton_raphson_solve(float(lam) * F_ref, U_global, float(lam))
+            append_continuation_history_row(
+                path=history_path, increment_index=inc_i, load_factor=float(lam), converged=bool(converged),
+                iterations_used=int(runner.newton_iterations_total - before), residual_norm=runner.last_norm_F_cond,
+                tip_dof=tip_dof, tip_displacement=float(U_new[tip_dof]) if runner.total_dof else 0.0,
+                continuation_method="load_control", predictor_load_factor=float(lam))
+            if not converged:
+                break
+            U_global = U_new
+            runner._update_ul_reference_configurations(U_global)
+            append_continuation_displacements_row(displacements_path, inc_i, float(lam), U_global)
+            completed, last = inc_i, float(lam)
+        return completed, last, {}
 
-        def build_system_from_state(U_state: np.ndarray, load_factor_state: float):
-            F_state = float(load_factor_state) * reference_load_vector
-            with runner.monitor.stage("ArcLengthBuild"):
-                K_T_list, F_int_list = runner._build_K_T_and_F_int(U_state)
-                runner.assemble_global_system(
-                    runner.primary_results_dir,
-                    element_stiffness_matrices=K_T_list,
-                    element_force_vectors=F_int_list,
-                )
-                F_int_global = np.asarray(runner.F_global, dtype=np.float64).ravel()
-            R_global = F_state - F_int_global
-            with runner.monitor.stage("ArcLengthModify"):
-                runner.modify_global_system(
-                    runner.K_global,
-                    R_global,
-                    runner.local_global_dof_map,
-                    runner.primary_results_dir,
-                    prescribed_displacements=getattr(runner, "prescribed_displacements", None),
-                )
-                R_mod = runner.F_mod
-                runner.condense_modified_system(
-                    runner.K_mod,
-                    np.asarray(R_mod).ravel(),
-                    runner.fixed_dofs,
-                    runner.local_global_dof_map,
-                    runner.primary_results_dir,
-                    base_tol=runner.condensation_config.get("base_tol", 1e-12),
-                )
-            F_cond_arr = np.asarray(runner.F_cond, dtype=np.float64).ravel()
-            return float(np.linalg.norm(R_global)), float(np.linalg.norm(F_cond_arr)), R_global
+    def _run_arc_length(self, runner, U_global, F_ref, load_factors, history_path, displacements_path, tip_dof):
+        """Crisfield arc length (``arc_length_step``): at most ``num_increments`` steps, stopping
+        once the load factor passes the last one of the schedule. A step that fails is retried
+        with half the radius, up to ``arc_length_max_cuts`` times; after a converged step the
+        radius grows back by a factor of two towards ``arc_length_radius``."""
+        radius0, psi, max_cuts = self._arc_length_settings()
+        pd = runner.prescribed_displacements
+        if pd is not None and np.any(np.abs(np.asarray(pd["value"], dtype=np.float64)) > 0.0):
+            raise ValueError("continuation_method = arc_length needs supports with zero prescribed displacement")
+        lam_end = float(load_factors[-1])
+        n_steps = int(len(load_factors))
 
-        def solve_condensed_step_from_state(iteration: int, load_factor_state: float) -> np.ndarray:
-            return runner.solve_condensed_system(
-                runner.K_cond,
-                runner.F_cond,
-                runner.primary_results_dir,
-                solver_name=runner.solver_config.get("type", "cg"),
-                preconditioner="auto",
-                tolerance=runner.solver_config.get("tolerance", 1e-6),
-                max_iterations=runner.solver_config.get("max_iterations", 1000),
-                restart=runner.solver_config.get("restart", 20),
-                ilu_drop_tol=runner.solver_config.get("ilu_drop_tol", 1e-6),
-                ilu_fill_factor=runner.solver_config.get("ilu_fill_factor", 1.0),
-                disable_scaling=runner.solver_config.get("disable_scaling", False),
-                load_increment_index=increment_index + 1,
-                newton_iter=iteration,
-                load_factor=float(load_factor_state),
-            )
-
-        def reconstruct_delta(delta_u_cond: np.ndarray) -> np.ndarray:
-            return runner.reconstruct_global_system(
-                runner.condensed_dofs,
-                delta_u_cond,
-                runner.total_dof,
-                runner.primary_results_dir,
-                fixed_dofs=runner.fixed_dofs,
-                inactive_dofs=runner.inactive_dofs,
-                local_global_dof_map=runner.local_global_dof_map,
-            )
+        def system(U_state: np.ndarray, lam_state: float) -> ArcLengthSystem:
+            K_T_list, F_int_list = runner._build_K_T_and_F_int(U_state)
+            runner.assemble_global_system(runner.primary_results_dir, element_stiffness_matrices=K_T_list,
+                                          element_force_vectors=F_int_list)
+            R_global = float(lam_state) * F_ref - np.asarray(runner.F_global, dtype=np.float64).ravel()
+            runner.modify_global_system(runner.K_global, R_global, runner.local_global_dof_map,
+                                        runner.primary_results_dir, prescribed_displacements=pd)
+            runner.condense_modified_system(runner.K_mod, np.asarray(runner.F_mod).ravel(), runner.fixed_dofs,
+                                            runner.local_global_dof_map, runner.primary_results_dir,
+                                            base_tol=runner.condensation_config.get("base_tol", 1e-12))
+            dofs = np.asarray(runner.condensed_dofs, dtype=np.int64)
+            return ArcLengthSystem(K=runner.K_cond, R=np.asarray(runner.F_cond, dtype=np.float64).ravel(),
+                                   F_ref=F_ref[dofs], dofs=dofs)
 
         def on_iteration(record):
             runner.newton_iterations_total += 1
             runner.last_norm_F_cond = record.norm_F_cond
 
-        predictor_du = np.zeros_like(current_U)
-        if current_U.size:
-            predictor_du[tip_dof] = float(continuation_config.arc_length_radius)
-        result = solve_arc_length_corrector(
-            U_prev=current_U,
-            load_factor_prev=0.0 if increment_index == 0 else float(continuation_config.load_factors[increment_index - 1]),
-            predictor_displacement=predictor_du,
-            reference_load_vector=reference_load_vector,
-            arc_length_radius=float(continuation_config.arc_length_radius),
-            alpha_scale=float(continuation_config.arc_length_alpha_scale),
-            newton_tol=float(runner.newton_tol),
-            newton_max_iter=int(runner.newton_max_iter),
-            build_system_from_state=build_system_from_state,
-            solve_condensed_step_from_state=solve_condensed_step_from_state,
-            reconstruct_delta=reconstruct_delta,
-            iteration_callback=on_iteration,
-            load_increment_index=increment_index + 1,
-        )
-        runner.last_norm_F_cond = result.last_norm_F_cond
-        return result
+        # A seeded start (imperfection_*) is not in equilibrium at λ = 0; the arc would have to
+        # absorb that residual in its first step. Bring it to equilibrium first, as the first
+        # Newton solve of load control does.
+        extra_start = {}
+        r0 = system(U_global, 0.0)
+        if float(np.linalg.norm(r0.R)) > float(runner.newton_tol):
+            U_eq, _, ok = runner._newton_raphson_solve(np.zeros_like(F_ref), U_global, 0.0)
+            if not ok:
+                raise RuntimeError("arc length: the seeded start does not reach equilibrium at zero load")
+            extra_start = {"start_equilibrated": True,
+                           "start_shift": float(np.linalg.norm(U_eq - U_global))}
+            U_global = U_eq
+        lam, radius, previous = 0.0, radius0, None
+        completed, cuts_total, stop = 0, 0, "num_increments"
+        for inc_i in range(1, n_steps + 1):
+            runner.load_increment_index = inc_i
+            cuts = 0
+            while True:
+                res = arc_length_step(
+                    U_prev=U_global, load_factor_prev=lam, radius=radius, psi=psi, previous_increment=previous,
+                    system=system, newton_tol=float(runner.newton_tol),
+                    newton_relative_tol=runner.newton_relative_tol,
+                    newton_tol_delta_u=float(runner.newton_tol_delta_u),
+                    newton_max_iter=int(runner.newton_max_iter), load_increment_index=inc_i,
+                    iteration_callback=on_iteration)
+                if res.converged or cuts >= max_cuts:
+                    break
+                cuts += 1
+                radius *= 0.5
+                logger.info("Arc-length step %d did not converge; radius cut to %.4g", inc_i, radius)
+            cuts_total += cuts
+            append_continuation_history_row(
+                path=history_path, increment_index=inc_i, load_factor=float(res.load_factor),
+                converged=bool(res.converged), iterations_used=int(res.iterations_used),
+                residual_norm=res.last_norm_F_cond, tip_dof=tip_dof,
+                tip_displacement=float(res.U_global[tip_dof]) if runner.total_dof else 0.0,
+                continuation_method="arc_length", predictor_load_factor=float(res.predictor_load_factor))
+            if not res.converged:
+                stop = "step_failed"
+                break
+            previous = (res.U_global - U_global, float(res.load_factor) - lam)
+            U_global, lam = res.U_global, float(res.load_factor)
+            runner._update_ul_reference_configurations(U_global)
+            runner.last_load_factor = lam
+            append_continuation_displacements_row(displacements_path, inc_i, lam, U_global)
+            completed = inc_i
+            radius = min(radius0, 2.0 * radius)
+            if lam >= lam_end:
+                stop = "load_factor_reached"
+                break
+        extra = {"arc_length_radius": float(radius0), "arc_length_alpha_scale": float(psi),
+                 "arc_length_cuts": int(cuts_total), "stop_reason": stop, **extra_start}
+        return completed, lam, extra

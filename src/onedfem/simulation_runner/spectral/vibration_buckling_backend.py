@@ -843,6 +843,8 @@ class VibrationBucklingBackend:
                     frequencies, mode_shapes = self._run_rotating_frame_vibration(
                         K_global, M_global, bc_dofs, num_modes, rot_cfg
                     )
+                    self.vibration_frequencies_hz = frequencies
+                    self.vibration_mode_shapes = mode_shapes
                 rec.set("modes", int(np.asarray(frequencies).size))
         else:
             with stage("onedfem", "eigen_solve") as rec:

@@ -48,11 +48,11 @@ coupling, as in an aeroelastically tailored blade). The webs are `[45, -45, -45,
 All 63 derivatives agree with central differences to within 1.0 × 10⁻⁵ (relative); the
 largest difference is the step error of the differences themselves.
 
-![adjoint against central differences](check.png)
+![adjoint against central differences](figures/check.png)
 
-![section](section.png)
+![section](figures/section.png)
 
-![sensitivities](sensitivities.png)
+![sensitivities](figures/sensitivities.png)
 
 Left: change per degree of ply angle, as a percentage of the response. The off-axis pair
 of the bottom and top caps have equal and opposite effects, as they must by symmetry, and
@@ -60,7 +60,7 @@ the twist is the most sensitive response. Right: the logarithmic thickness deriv
 `(t / J) dJ/dt`. Thickening one 0° cap ply by 1 % reduces the tip deflection by 0.08 % and
 raises f1 by 0.02 %.
 
-![design](design.png)
+![design](figures/design.png)
 
 At θ = 20° the coupling is close to its largest (about −0.224° per 100 mm), so the
 target is set below it. Grey: the ratio from a sweep of jobs at 5° steps. Blue: the Newton

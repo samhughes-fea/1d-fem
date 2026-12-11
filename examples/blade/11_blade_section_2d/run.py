@@ -17,7 +17,7 @@ and a torque. The example shows:
    glass face): axial stress and in-plane shear, against the thin-walled model's ply
    stresses at the same point.
 
-Writes figures and ``summary.json`` next to this file.
+Writes ``summary.json`` next to this file and figures in ``figures/``.
 """
 
 from __future__ import annotations
@@ -34,6 +34,7 @@ for p in (REPO, HERE, os.path.join(REPO, "examples", "_shared")):
     if p not in sys.path:
         sys.path.insert(0, p)
 from private_data import PrivateDataUnavailable  # noqa: E402
+from checks import Check, enforce, record  # noqa: E402
 
 try:
     import iea15mw_stations as S
@@ -276,7 +277,8 @@ def mesh_figure(mesh, out_dir):
         az.set(xlabel="y (m)", ylabel="z (m)" if j == 0 else "")
         fs.panel_title(az, title, "element edges in white")
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "section_mesh.png"))
+    os.makedirs(os.path.join(out_dir, "figures"), exist_ok=True)
+    fs.save(fig, os.path.join(out_dir, "figures", "section_mesh.png"))
 
 
 def figures(ctx, out_dir):
@@ -316,7 +318,7 @@ def figures(ctx, out_dir):
                  f"{ARM:.0f} m outboard and a {TORQUE / 1e3:.0f} kN m torque", fontsize=9, loc="left")
     _style(ax)
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "axial_stress.png"))
+    fs.save(fig, os.path.join(out_dir, "figures", "axial_stress.png"))
     plt.close(fig)
 
     # 2. interface shear, whole section and the zoomed junction
@@ -349,7 +351,7 @@ def figures(ctx, out_dir):
         _style(ax)
     cb = fig.colorbar(sc, ax=axes, shrink=0.85)
     cb.set_label("√(τxn² + τsn²), MPa", fontsize=8)
-    fs.save(fig, os.path.join(out_dir, "interface_shear.png"))
+    fs.save(fig, os.path.join(out_dir, "figures", "interface_shear.png"))
     plt.close(fig)
 
     # 3. sandwich panel through-thickness: 2D Gauss points (dots) and their projection along
@@ -376,7 +378,7 @@ def figures(ctx, out_dir):
     axes[0].legend(fontsize=6.5, frameon=False)
     fig.suptitle(f"Suction-side sandwich panel at {100 * PANEL_X:.0f} % chord", fontsize=9, x=0.01, ha="left")
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "sandwich_panel.png"))
+    fs.save(fig, os.path.join(out_dir, "figures", "sandwich_panel.png"))
     plt.close(fig)
 
 
@@ -426,14 +428,30 @@ def main(plot: bool = True, rows_per_ply: int = 2, element_size=None, out_dir: s
         res = prism_check.compare(sa, mesh, forces, ref, te=trailing_edge(mesh))
         summary["prism_interlaminar"] = {k: v for k, v in res.items() if k != "rows"}
         if plot:
-            prism_check.figure(res, os.path.join(out_dir, "prism_interlaminar.png"))
+            prism_check.figure(res, os.path.join(out_dir, "figures", "prism_interlaminar.png"))
     if plot:
         figures({"mesh": mesh, "sa": sa, "forces": forces, "interfaces": interfaces, "worst": worst,
                  "panel": panel, "panel_lines": panel_lines, "panel_tw": panel_tw}, out_dir)
+    record(summary, checks(summary))
     with open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=1)
     return summary
 
 
+def checks(summary: dict) -> list:
+    """The example's checks against its references (V19)."""
+    out = []
+    pr = summary.get("prism_interlaminar")
+    if pr:
+        out.append(Check("Largest interlaminar shear, pressure-side cap by the rear web", pr["worst_2d"]["shear"],
+                         pr["worst_2d"]["prism_there"], 0.12,
+                         "CalculiX C3D20 prism of the same mesh (committed reference)", "MPa", 1e-6, 3))
+        out.append(Check("Interlaminar shear τxn, RMS difference over the interfaces / largest value",
+                         pr["rms_difference_over_max"][2], None, 0.02, "the same prism", "%", 100, 2))
+    return out
+
+
 if __name__ == "__main__":
-    print(json.dumps(main(), indent=1))
+    s = main()
+    print(json.dumps(s, indent=1))
+    enforce(s)

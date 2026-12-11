@@ -21,7 +21,7 @@ Two jobs of ``CorotationalTimoshenkoBeamElement3D`` elements with ``[Transient] 
    ``P L^3 / 3 EI = L / 3`` with no shortening.
 
 Writes the job inputs to ``jobs/`` and results to ``results/`` (not tracked), and the figure and
-``summary.json`` next to this file.
+``summary.json`` next to this file (figures in ``figures/``).
 """
 
 from __future__ import annotations
@@ -36,8 +36,11 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-if REPO not in sys.path:
-    sys.path.insert(0, REPO)
+for _p in (REPO, os.path.join(REPO, "examples", "_shared")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from checks import Check, enforce, record  # noqa: E402
 
 ELEMENT = "CorotationalTimoshenkoBeamElement3D"
 G_ACC = 9.81
@@ -47,6 +50,77 @@ SW = dict(L=1.0, b=0.02, E=70e9, rho=2700.0, n_el=16, dt=0.005, end=2.4, hht_alp
 # step-loaded cantilever: slender, P L^2 / EI = 1
 ST = dict(L=1.0, b=0.01, h=0.02, E=70e9, rho=2700.0, n_el=16, dt=2e-3, end=1.0, k=1.0,
           zeta=0.1, hht_alpha=-0.05)
+
+# undamped step: the same cantilever and load, no damping, trapezoidal rule (HHT alpha = 0), 2.6 periods
+UN = dict(dt=5e-4, end=0.15, zeta=0.0, hht_alpha=0.0)
+ROD_N = (80, 160)
+
+
+def discrete_rod(n: int, t_out: np.ndarray) -> np.ndarray:
+    """Tip ``[u_x, u_z]`` at ``t_out`` of a discrete elastic rod: the reference of the undamped step.
+
+    An independent model of the same planar cantilever: ``n`` straight links with lumped
+    masses ``rho A h`` at the nodes (half at the tip), axial springs ``EA / h`` and bending
+    springs ``EI / h`` on the turning angles between links. The clamp is the odd extension of
+    the first link's angle (``U_0 = EI phi_0^2 / h``), which makes the scheme second order in
+    ``h``. Rotary inertia and shear are left out (``I / (A L^2)`` and ``EI / (kGA L^2)`` are
+    about 1e-4 here). Time: velocity Verlet at half the stability limit of the stiffest
+    link, so the time error is far below the space error.
+    """
+    p = ST
+    L, rho, E = p["L"], p["rho"], p["E"]
+    A, Iy = p["b"] * p["h"], p["b"] * p["h"] ** 3 / 12
+    EI, EA = E * Iy, E * A
+    P = p["k"] * EI / L ** 2
+    h = L / n
+    m = np.full(n + 1, rho * A * h)
+    m[-1] *= 0.5
+    kb, ka = EI / h, EA / h
+
+    def force(x):
+        e = x[1:] - x[:-1]
+        le = np.hypot(e[:, 0], e[:, 1])
+        phi = np.unwrap(np.arctan2(e[:, 1], e[:, 0]))
+        d = np.diff(phi)
+        g = np.zeros_like(phi)
+        g[1:] += kb * d
+        g[:-1] -= kb * d
+        g[0] += 2.0 * kb * phi[0]
+        G = g[:, None] * np.stack([-e[:, 1], e[:, 0]], 1) / le[:, None] ** 2 + (ka * (le - h) / le)[:, None] * e
+        F = np.zeros_like(x)
+        F[1:] -= G
+        F[:-1] += G
+        F[-1, 1] -= P
+        return F
+
+    dt = 1.0 / (2.0 * np.sqrt(ka / (rho * A * h)) + 4.0 * np.sqrt(kb / (rho * A * h * h)))
+    steps = int(np.ceil(t_out[-1] / dt))
+    dt = t_out[-1] / steps
+    want = {int(k): i for i, k in enumerate(np.round(t_out / dt))}
+    x = np.zeros((n + 1, 2))
+    x[:, 0] = np.linspace(0.0, L, n + 1)
+    v = np.zeros_like(x)
+    a = force(x) / m[:, None]
+    a[0] = 0.0
+    out = np.zeros((t_out.size, 2))
+    for k in range(steps + 1):
+        if k in want:
+            out[want[k]] = x[-1] - [L, 0.0]
+        if k == steps:
+            break
+        v += 0.5 * dt * a
+        x += dt * v
+        x[0] = 0.0
+        a = force(x) / m[:, None]
+        a[0] = 0.0
+        v += 0.5 * dt * a
+    return out / L
+
+
+def rod_reference(t: np.ndarray) -> dict:
+    """The discrete rod at ``ROD_N`` links and their Richardson extrapolation (second order)."""
+    coarse, fine = discrete_rod(ROD_N[0], t), discrete_rod(ROD_N[1], t)
+    return {"coarse": coarse, "fine": fine, "extrapolated": fine + (fine - coarse) / 3.0}
 
 
 def _write(job_dir: str, files: dict) -> str:
@@ -164,6 +238,34 @@ def _swing_angle(r: dict) -> np.ndarray:
     return np.unwrap(np.arctan2(-tip[:, 2], SW["L"] + tip[:, 0]))
 
 
+def checks(summary: dict) -> list:
+    """The example's checks against its references (V19)."""
+    sw, st = summary["swing"], summary["step"]
+    src = "static elastica (Bisshopp and Drucker 1945)"
+    return [
+        Check("Swinging beam: largest tip-angle error", sw["max_angle_error_rad"], None, 5e-3,
+              "rigid compound pendulum, ODE solution", "mrad", 1e3, 2),
+        Check("Step load: final tip deflection / L", st["nonlinear_final_tip_over_L"]["u_z"],
+              st["elastica_tip_over_L"]["u_z"], 3e-3, src),
+        Check("Step load: final tip shortening / L", st["nonlinear_final_tip_over_L"]["u_x"],
+              st["elastica_tip_over_L"]["u_x"], 5e-3, src),
+    ] + undamped_checks(summary["undamped_step"])
+
+
+def undamped_checks(u: dict) -> list:
+    rod = f"discrete elastic rod, {u['rod_links'][0]} and {u['rod_links'][1]} links, Richardson"
+    return [
+        Check("Undamped step: tip deflection over 2.6 periods, largest difference / peak",
+              u["max_difference_u_z_over_peak"], None, 1.5e-2, rod, "%", 100, 2),
+        Check("Undamped step: tip shortening over 2.6 periods, largest difference / peak",
+              u["max_difference_u_x_over_peak"], None, 1.5e-2, rod, "%", 100, 2),
+        Check("Undamped step: first peak tip deflection / L", u["first_peak"]["u_z"], u["first_peak"]["u_z_ref"],
+              5e-3, rod),
+        Check("Discrete rod converged: Richardson correction / peak", u["rod_convergence_over_peak"], None, 1e-3,
+              "the reference itself", "%", 100, 2),
+    ]
+
+
 def main(plot: bool = True, work_dir: str = HERE, out_dir: str = HERE) -> dict:
     logging.disable(logging.WARNING)
     try:
@@ -172,6 +274,10 @@ def main(plot: bool = True, work_dir: str = HERE, out_dir: str = HERE) -> dict:
             "swing_linear": run_job(swing_job(os.path.join(work_dir, "jobs", "swing_linear"), False), work_dir),
             "step_nonlinear": run_job(step_job(os.path.join(work_dir, "jobs", "step_nonlinear"), True), work_dir),
             "step_linear": run_job(step_job(os.path.join(work_dir, "jobs", "step_linear"), False), work_dir),
+            "step_undamped": run_job(step_job(os.path.join(work_dir, "jobs", "step_undamped"), True, **UN),
+                                     work_dir),
+            "step_undamped_linear": run_job(step_job(os.path.join(work_dir, "jobs", "step_undamped_linear"), False,
+                                                     **UN), work_dir),
         }
     finally:
         logging.disable(logging.NOTSET)
@@ -181,7 +287,24 @@ def main(plot: bool = True, work_dir: str = HERE, out_dir: str = HERE) -> dict:
     e = sw["energy"]
     st_tip = _tip(runs["step_nonlinear"], ST["n_el"])[-1] / ST["L"]
     lin_tip = _tip(runs["step_linear"], ST["n_el"])[-1] / ST["L"]
+    un = runs["step_undamped"]
+    ref = rod_reference(un["t"])
+    runs["rod"] = ref
+    tip_un = _tip(un, ST["n_el"])[:, [0, 2]] / ST["L"]
+    peak_ref = float(np.abs(ref["extrapolated"][:, 1]).max())
+    first = int(np.argmax(np.diff(np.sign(np.diff(tip_un[:, 1]))) > 0)) + 1      # first trough of u_z
+    first_ref = int(np.argmax(np.diff(np.sign(np.diff(ref["extrapolated"][:, 1]))) > 0)) + 1
     summary = {
+        "undamped_step": {
+            "steps": int(un["t"].size - 1), "time_step": UN["dt"], "rod_links": list(ROD_N),
+            "max_tip_deflection_ref_over_L": peak_ref,
+            "max_difference_u_z_over_peak": float(np.abs(tip_un[:, 1] - ref["extrapolated"][:, 1]).max() / peak_ref),
+            "max_difference_u_x_over_peak": float(np.abs(tip_un[:, 0] - ref["extrapolated"][:, 0]).max() / peak_ref),
+            "first_peak": {"t": float(un["t"][first]), "u_z": float(tip_un[first, 1]),
+                           "t_ref": float(un["t"][first_ref]), "u_z_ref": float(ref["extrapolated"][first_ref, 1])},
+            "rod_convergence_over_peak": float(np.abs(ref["extrapolated"] - ref["fine"]).max() / peak_ref),
+            "linear_peak_over_L": float(-(_tip(runs["step_undamped_linear"], ST["n_el"])[:, 2]).min() / ST["L"]),
+        },
         "swing": {
             "steps": int(sw["t"].size - 1),
             "max_angle_error_rad": float(np.abs(phi - phi_ref).max()),
@@ -200,11 +323,54 @@ def main(plot: bool = True, work_dir: str = HERE, out_dir: str = HERE) -> dict:
             "linear_static_over_L": -ST["k"] / 3.0,
         },
     }
+    record(summary, checks(summary))
     with open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=1)
     if plot:
         figures(runs, out_dir)
+        undamped_figure(runs, summary["undamped_step"], out_dir)
     return {"runs": runs, "summary": summary}
+
+
+def undamped_figure(runs: dict, u: dict, out_dir: str) -> None:
+    """Tip history of the undamped step: one marker per time step (1d-fem), the discrete rod as a
+    labelled reference line, and the difference at every step."""
+    from onedfem.post_processing.graphical_visualisers import figure_style as fs
+
+    fs.use()
+    import matplotlib.pyplot as plt
+
+    un, lin, ref = runs["step_undamped"], runs["step_undamped_linear"], runs["rod"]["extrapolated"]
+    t = un["t"]
+    tip = _tip(un, ST["n_el"])[:, [0, 2]] / ST["L"]
+    tl = _tip(lin, ST["n_el"])[:, 2] / ST["L"]
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.2), gridspec_kw={"width_ratios": [1.5, 1]})
+    ax = axes[0]
+    ax.plot(t, -ref[:, 1], "-", color=fs.INK, lw=0.9, label="discrete elastic rod (reference)")
+    ax.plot(t, -ref[:, 0], "--", color=fs.INK, lw=0.9, label=None)
+    k = slice(None, None, 3)
+    fs.solves(ax, t[k], -tip[k, 1], color=fs.colour("Timoshenko"), ms=3.0, label="deflection, nonlinear (trapezoidal)")
+    fs.solves(ax, t[k], -tip[k, 0], color=fs.colour("Benscoter"), marker="D", ms=2.6, label="shortening, nonlinear")
+    fs.solves(ax, lin["t"][k], -tl[k], color=fs.colour("GBT"), marker="s", ms=2.4, label="deflection, linear")
+    fs.analytic(ax, [0, t[-1]], [BD[1], BD[1]], label="static elastica", color=fs.MUTED, lw=0.7)
+    ax.set(xlabel="time (s)", ylabel="tip displacement / L")
+    fs.panel_title(ax, "Tip load applied at t = 0, no damping",
+                   f"P L² / EI = {ST['k']:g}; {ST['n_el']} corotational Timoshenko elements, every 3rd step "
+                   f"(Δt = {UN['dt'] * 1e3:g} ms)")
+    ax.legend(loc="upper right", fontsize=7, ncol=2)
+    ax.set_ylim(top=0.95)
+    ax = axes[1]
+    fs.solves(ax, t, 100 * (tip[:, 1] - ref[:, 1]) / u["max_tip_deflection_ref_over_L"], color=fs.colour("Timoshenko"),
+              ms=2.6, label="deflection")
+    fs.solves(ax, t, 100 * (tip[:, 0] - ref[:, 0]) / u["max_tip_deflection_ref_over_L"], color=fs.colour("Benscoter"),
+              marker="D", ms=2.2, label="shortening")
+    ax.axhline(0, color=fs.MUTED, lw=0.6)
+    ax.set(xlabel="time (s)", ylabel="1d-fem − rod, % of the peak deflection")
+    fs.panel_title(ax, "Difference from the reference", f"largest {100 * max(u['max_difference_u_z_over_peak'], u['max_difference_u_x_over_peak']):.2f} % of the peak")
+    ax.legend(loc="lower left", fontsize=7)
+    fig.tight_layout()
+    os.makedirs(os.path.join(out_dir, "figures"), exist_ok=True)
+    fs.save(fig, os.path.join(out_dir, "figures", "undamped_step.png"))
 
 
 def figures(runs: dict, out_dir: str) -> None:
@@ -286,8 +452,11 @@ def figures(runs: dict, out_dir: str) -> None:
     fs.panel_title(ax, "Tip load applied at t = 0", f"P L² / EI = {ST['k']:g}, Rayleigh damping "
                    f"ζ = {ST['zeta']:g} at the first mode; every 4th step")
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "nonlinear_dynamics.png"))
+    os.makedirs(os.path.join(out_dir, "figures"), exist_ok=True)
+    fs.save(fig, os.path.join(out_dir, "figures", "nonlinear_dynamics.png"))
 
 
 if __name__ == "__main__":
-    print(json.dumps(main()["summary"], indent=1))
+    s = main()["summary"]
+    print(json.dumps(s, indent=1))
+    enforce(s)

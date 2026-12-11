@@ -119,5 +119,31 @@
    "error_tip_over_L": 0.00024359647795632285,
    "error_theta": 0.0002361821966645472
   }
+ ],
+ "checks": [
+  {
+   "check": "Tip position error / L at P L\u00b2/EI = 6, follower load",
+   "value": 0.0010277970815031788,
+   "reference": null,
+   "tolerance": 0.002,
+   "source": "planar elastica, by shooting with continuation in the load",
+   "unit": "",
+   "scale": 1.0,
+   "digits": 2,
+   "error": null,
+   "passed": true
+  },
+  {
+   "check": "Tip position error / L at P L\u00b2/EI = 6, dead load",
+   "value": 0.00024359647795632285,
+   "reference": null,
+   "tolerance": 0.0005,
+   "source": "planar elastica, by shooting with continuation in the load",
+   "unit": "",
+   "scale": 1.0,
+   "digits": 2,
+   "error": null,
+   "passed": true
+  }
  ]
 }
