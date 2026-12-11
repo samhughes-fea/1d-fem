@@ -13,9 +13,9 @@
   "Yt": 50000000.0,
   "Yc": 200000000.0,
   "S12": 70000000.0,
-  "S23": null,
-  "Zt": null,
-  "Zc": null,
+  "S23": 80000000.0,
+  "Zt": 50000000.0,
+  "Zc": 200000000.0,
   "F_star": -0.5,
   "p_TL_t": 0.35,
   "p_TL_c": 0.3,
@@ -23,8 +23,8 @@
  },
  "thin_walled": {
   "max_stress": {
-   "exposure": 0.14039423283315566,
-   "load_factor": 7.122799703520577,
+   "exposure": 0.1403942328331556,
+   "load_factor": 7.12279970352058,
    "mode": "t12",
    "x": 0.052831216351296784,
    "place": "rear web",
@@ -33,8 +33,8 @@
    "z": 0.15
   },
   "tsai_wu": {
-   "exposure": 0.21050225528547534,
-   "load_factor": 4.750542927171194,
+   "exposure": 0.18625699789899627,
+   "load_factor": 5.368925792212551,
    "mode": "",
    "x": 0.052831216351296784,
    "place": "rear web",
@@ -43,8 +43,8 @@
    "z": -0.15
   },
   "hashin": {
-   "exposure": 0.17575986546061695,
-   "load_factor": 5.689581050709629,
+   "exposure": 0.16207855044384328,
+   "load_factor": 6.169847874759211,
    "mode": "MT",
    "x": 0.052831216351296784,
    "place": "rear web",
@@ -53,8 +53,8 @@
    "z": -0.15
   },
   "puck": {
-   "exposure": 0.18767869105855434,
-   "load_factor": 5.328255404807824,
+   "exposure": 0.17321878143036282,
+   "load_factor": 5.773046038902073,
    "mode": "IFF-A",
    "x": 0.052831216351296784,
    "place": "rear web",
@@ -65,8 +65,8 @@
  },
  "2d": {
   "max_stress": {
-   "exposure": 0.13732648981707637,
-   "load_factor": 7.281916266352067,
+   "exposure": 0.13680180568850242,
+   "load_factor": 7.309845034333823,
    "mode": "t12",
    "x": 0.052831216351296784,
    "place": "section element 147",
@@ -75,8 +75,8 @@
    "z": -0.1471542829491737
   },
   "tsai_wu": {
-   "exposure": 0.23453707999561882,
-   "load_factor": 4.263718129426188,
+   "exposure": 0.22689883950034373,
+   "load_factor": 4.4072503949430075,
    "mode": "",
    "x": 0.052831216351296784,
    "place": "section element 201",
@@ -85,8 +85,8 @@
    "z": 0.14805635083268961
   },
   "hashin": {
-   "exposure": 0.17886868782513107,
-   "load_factor": 5.590693441982638,
+   "exposure": 0.16211848703798132,
+   "load_factor": 6.168327982025386,
    "mode": "MT",
    "x": 0.052831216351296784,
    "place": "section element 146",
@@ -95,8 +95,8 @@
    "z": -0.137375
   },
   "puck": {
-   "exposure": 0.19093734153285297,
-   "load_factor": 5.237320222288412,
+   "exposure": 0.17475904520891133,
+   "load_factor": 5.722164473973722,
    "mode": "IFF-A",
    "x": 0.052831216351296784,
    "place": "section element 133",
@@ -104,5 +104,60 @@
    "y": 0.2953461331201405,
    "z": -0.1520563508326896
   }
- }
+ },
+ "hand_check": {
+  "max_stress": {
+   "by_hand": 0.14206204895796806,
+   "thin_walled": 0.1403942328331556,
+   "difference": -0.01174005399081579
+  },
+  "tsai_wu": {
+   "by_hand": 0.1879863453088075,
+   "thin_walled": 0.18625699789899627,
+   "difference": -0.009199324594402869
+  },
+  "hashin": {
+   "by_hand": 0.1637653049378415,
+   "thin_walled": 0.16207855044384328,
+   "difference": -0.010299828126833277
+  }
+ },
+ "checks": [
+  {
+   "check": "Maximum stress exposure, rear web at the root, thin-walled",
+   "value": 0.1403942328331556,
+   "reference": 0.14206204895796806,
+   "tolerance": 0.02,
+   "source": "hand calculation: thin-walled shear flows and classical laminate theory",
+   "unit": "",
+   "scale": 1.0,
+   "digits": 4,
+   "error": -0.01174005399081579,
+   "passed": true
+  },
+  {
+   "check": "Tsai-Wu exposure, rear web at the root, thin-walled",
+   "value": 0.18625699789899627,
+   "reference": 0.1879863453088075,
+   "tolerance": 0.02,
+   "source": "hand calculation: thin-walled shear flows and classical laminate theory",
+   "unit": "",
+   "scale": 1.0,
+   "digits": 4,
+   "error": -0.009199324594402869,
+   "passed": true
+  },
+  {
+   "check": "Hashin exposure, rear web at the root, thin-walled",
+   "value": 0.16207855044384328,
+   "reference": 0.1637653049378415,
+   "tolerance": 0.02,
+   "source": "hand calculation: thin-walled shear flows and classical laminate theory",
+   "unit": "",
+   "scale": 1.0,
+   "digits": 4,
+   "error": -0.010299828126833277,
+   "passed": true
+  }
+ ]
 }

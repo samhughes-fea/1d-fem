@@ -12,7 +12,7 @@ force, solved by shooting with continuation in the load, and the dead-load
 solution of the same beam is shown alongside.
 
 Writes the job inputs to ``jobs/`` and results to ``results/`` (not tracked), and the figure
-and ``summary.json`` next to this file.
+and ``summary.json`` next to this file (figures in ``figures/``).
 """
 
 from __future__ import annotations
@@ -28,8 +28,11 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-if REPO not in sys.path:
-    sys.path.insert(0, REPO)
+for _p in (REPO, os.path.join(REPO, "examples", "_shared")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from checks import Check, enforce, record  # noqa: E402
 
 L, E, A, I = 1.0, 1e9, 1e-2, 1e-7      # slender: shear and stretch are negligible
 EI = E * I
@@ -148,11 +151,25 @@ def main(plot: bool = True, work_dir: str = HERE, out_dir: str = HERE) -> dict:
         for r in out[key]:
             r["error_tip_over_L"] = float(np.hypot(r["u_x"] - r["ref_u_x"], r["u_y"] - r["ref_u_y"]) / L)
             r["error_theta"] = float(r["theta"] - r["ref_theta"])
+    summary = {k: ([{kk: vv for kk, vv in r.items() if kk != "nodes"} for r in v] if isinstance(v, list) and v
+                   and isinstance(v[0], dict) else v) for k, v in out.items()}
+    record(summary, checks(summary))
+    out["checks"] = summary["checks"]
     with open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8") as f:
-        json.dump({k: ([{kk: vv for kk, vv in r.items() if kk != "nodes"} for r in v] if isinstance(v, list) and v
-                       and isinstance(v[0], dict) else v) for k, v in out.items()}, f, indent=1)
+        json.dump(summary, f, indent=1)
     if plot:
         figures(out, out_dir)
+    return out
+
+
+def checks(summary: dict) -> list:
+    """The example's checks against its references (V19)."""
+    src = "planar elastica, by shooting with continuation in the load"
+    out = []
+    for key, tol in (("follower", 2e-3), ("dead", 5e-4)):
+        r = summary[key][-1]
+        out.append(Check(f"Tip position error / L at P L²/EI = {r['k']:g}, {key} load", r["error_tip_over_L"], None,
+                         tol, src, "", 1, 2))
     return out
 
 
@@ -187,10 +204,12 @@ def figures(out: dict, out_dir: str) -> None:
     fs.panel_title(ax, "Tip error at each load step", "discretisation error, falls as h⁴")
     ax.legend(loc="lower right")
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "follower_cantilever.png"))
+    os.makedirs(os.path.join(out_dir, "figures"), exist_ok=True)
+    fs.save(fig, os.path.join(out_dir, "figures", "follower_cantilever.png"))
 
 
 if __name__ == "__main__":
     o = main()
     for key in ("follower", "dead"):
         print(key, [(r["k"], round(r["error_tip_over_L"], 6), round(r["error_theta"], 6)) for r in o[key]])
+    enforce(o)
