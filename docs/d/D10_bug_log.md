@@ -11,6 +11,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Open | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
 | [SV-001](#sv-001) | solvers | The runtime telemetry slept 0.2 s per snapshot, about 2.4 s per Newton iteration | Fixed | [#175](https://github.com/samhughes-fea/1d-fem/issues/175) |
+| [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
 | [EX-002](#ex-002) | examples | The blade examples looked for the IEA 15 MW data at a path the blade database does not use | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-003](#ex-003) | examples | `blade_section_2d` stopped with an `AttributeError` on laminate-constitutive-model 0.7.0's `MaterialCard` | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 
