@@ -716,6 +716,19 @@ def parse_simulation_settings(file_path):
                         bk["buckling_nonlinear_prestress_twins"] = _convert_value(value, bool)
                     elif key in ("nonlinear_buckling", "use_nonlinear_buckling"):
                         bk["nonlinear_buckling"] = _convert_value(value, bool)
+                    # Continuation keys of a nonlinear buckling job (U13).
+                    elif key in ("num_increments", "imperfection_mode_index", "line_search_max_backtracks",
+                                 "arc_length_max_cuts"):
+                        bk[key] = _convert_value(value, int)
+                    elif key in ("arc_length_radius", "arc_length_alpha_scale", "imperfection_scale",
+                                 "line_search_shrink"):
+                        bk[key] = _convert_value(value, float)
+                    elif key == "line_search":
+                        bk[key] = _convert_value(value, bool)
+                    elif key in ("continuation_method", "imperfection_source"):
+                        bk[key] = value.strip().lower()
+                    elif key == "load_factors":
+                        bk[key] = [float(p.strip()) for p in value.split(",") if p.strip()]
 
             elif current_section == "rotation":
                 key, value = _parse_key_value(line)

@@ -8,10 +8,13 @@ design change, such as a breaking section-contract release, is not a bug.
 
 | ID | Area | Summary | Status | Issue |
 |---|---|---|---|---|
+| [EL-001](#el-001) | elements | The Euler-Bernoulli element's mass on isotropic sections was not the consistent beam mass | Fixed | [#183](https://github.com/samhughes-fea/1d-fem/issues/183) |
+| [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Open | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
+| [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
 | [SV-001](#sv-001) | solvers | The runtime telemetry slept 0.2 s per snapshot, about 2.4 s per Newton iteration | Fixed | [#175](https://github.com/samhughes-fea/1d-fem/issues/175) |
+| [SV-003](#sv-003) | solvers | Nonlinear buckling jobs ran clamped at their first node, dropped their `[Buckling]` continuation keys and restarted every increment from zero | Fixed | [#195](https://github.com/samhughes-fea/1d-fem/issues/195) |
 | [SV-004](#sv-004) | solvers | Eigen jobs with a `[Rotation]` block were logged as failed after writing their results, and skipped the steps after the solve | Fixed | [#201](https://github.com/samhughes-fea/1d-fem/issues/201) |
-| [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Open | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
 | [EX-002](#ex-002) | examples | The blade examples looked for the IEA 15 MW data at a path the blade database does not use | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-003](#ex-003) | examples | `blade_section_2d` stopped with an `AttributeError` on laminate-constitutive-model 0.7.0's `MaterialCard` | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 
@@ -23,6 +26,34 @@ forces, the tip-deflection investigation, the shape-function fix) are described 
 investigation reports kept under `docs/d/internal/reports/` and in the
 [changelog](../../CHANGELOG.md).
 
+## Elements (EL)
+
+### EL-001
+
+**Status:** Fixed, found 2026-12-10.
+
+**Symptom.** Euler-Bernoulli cantilevers on an isotropic `section.txt` converged to their
+bending frequencies at second order, the first from below: with 20 elements mode 1 was
+0.04 % low and mode 4 1.35 % high; with 80, mode 4 was still 0.09 % high. Found while
+building worked example 24, whose harmonic response missed the exact one by up to 80 %
+near the fourth resonance.
+
+**Evidence.** `LinearEulerBernoulliBeamElement3D.element_mass_matrix` summed
+`0.5 (mu_i + mu_j) N_i · N_j` over the rows of the shape-function tensor. The Hermite slope
+shapes of the rotation DOFs sit in the rotations' own columns (4 and 5), so their dot
+product with the translation DOFs' shapes was zero: the rotation DOFs had no translation
+mass and the translation-rotation coupling was missing. Thin-walled and 2D sections use
+`_section_mass_matrix` (the field interpolation) and were right; Timoshenko elements
+interpolate each field on its own, so the same sum is right for them. Issue
+[#183](https://github.com/samhughes-fea/1d-fem/issues/183).
+
+**Fix.** The isotropic path builds `M_e` from the field interpolation `Phi` with the section
+mass `diag(m, m, m, I_p, I_yy, I_zz)`, through `_section_mass_matrix`, with four Gauss
+points. The warping variant takes the same 12 x 12 beam block and keeps its warping rows.
+`test_euler_bernoulli_mass_is_the_consistent_beam_mass` checks both bending planes against
+the textbook consistent and rotary-inertia matrices. The smoke eigen job's pinned bending
+frequencies move to the consistent-mass values (11.368, 28.860 and 71.260 Hz; continuum
+11.369, 28.886 and 71.248 Hz).
 ## Solvers (SV)
 
 ### SV-001
@@ -43,6 +74,53 @@ snapshots, and the nonlinear static runner opens six stages per Newton iteration
 without sleeping (the constructor already primes it). `tests/test_runtime_telemetry.py`
 fails when a snapshot takes 50 ms or more. Example 08 now takes 2 min (was 21 min) and example 07 33 s (was 405 s), with the same
 results.
+### SV-002
+
+**Status:** Fixed, found 2026-12-10.
+
+**Symptom.** A cantilever with its lag plane held at every node (`UY` and `RZ` prescribed
+zero at nodes 1 to 40) gave eigen frequencies of about 5 × 10⁹ Hz. Its modal-superposition
+harmonic response was wrong by orders of magnitude. Found while building worked example 24.
+
+**Evidence.** The eigen boundary conditions eliminate a held DOF by zeroing its row and
+column, with `K_ii = 1e36` and `M_ii = 1`. For up to 512 DOFs,
+`smallest_generalized_eigenpairs` passed the whole pencil to dense `scipy.linalg.eigh`,
+whose errors scale with the largest entry. Once the penalty rows are spread through the
+matrix, 1e36 swamps every physical eigenvalue: on a coupled 120-DOF pencil with every third
+DOF held, the lowest eigenvalue came back as −4.5 × 10²⁰ instead of 8.6. Jobs held only at
+the root (the first six DOFs) happened to be right. Issue
+[#185](https://github.com/samhughes-fea/1d-fem/issues/185).
+
+**Fix.** The dense solve (`_dense_eigh`) splits off the decoupled DOFs, those with no
+off-diagonal entry in `K` or `M`, as eigenpairs of their own (`K_ii / M_ii`, unit vector),
+and solves the rest at its own scale. `tests/test_eigen_penalty_dofs.py` holds every third
+DOF of a coupled pencil and checks the reduced eigenvalues, the held DOFs and the mass
+normalisation. It fails without the fix.
+
+### SV-003
+
+**Status:** Fixed, found 2026-12-10.
+
+**Symptom.** A nonlinear buckling job (`[Buckling] nonlinear_buckling = true`) did not
+run the model in its files. It was clamped at its first node whatever its supports said;
+`num_increments`, `load_factors`, `continuation_method`, `arc_length_*`,
+`imperfection_*` and `line_search*` (all in U13) were dropped without a warning; and
+under load control every increment started again from zero displacement, so
+`continuation_history.csv` showed a tip displacement of zero at every load.
+
+**Evidence.** `NonlinearBucklingSimulationRunner` never gave its static runner the job's
+`prescribed_displacement.txt`, and `ModifyGlobalSystem` clamps DOFs 0 to 5 when it has
+none. The `[Buckling]` parser kept only six keys. The load-control step returned no
+displacement, so the runner kept the one it started with. `jobs/job_smoke_buckling` with
+`num_increments = 2` reported `increments_requested: 1`. Found building worked example
+22. Issue [#195](https://github.com/samhughes-fea/1d-fem/issues/195).
+
+**Fix.** The runner passes the job's prescribed displacements, the parser keeps the U13
+keys (they win over the `[Nonlinear]` defaults), and the load-control step returns its
+displacement. `tests/test_nonlinear_buckling_job_input.py` checks a column clamped at its
+last node, the parsed keys, and that the path accumulates. The imperfect-column smoke
+test put its mode-shape file in the job folder instead of the results; it only passed
+because `imperfection_*` was dropped.
 
 ### SV-004
 
@@ -87,7 +165,7 @@ Installs without the extras are not affected. Issue
 
 ### EX-001
 
-**Status:** Open, found 2026-12-09.
+**Status:** Fixed, found 2026-12-09.
 
 **Symptom.** `examples/thin_walled/03_ply_failure` gives first-ply-failure factors 4 to 13 %
 above the ones its README states; the README's "Tsai-Wu differs by 10 %" is now 22 %.
@@ -97,6 +175,17 @@ Hashin 6.17 (5.69), Puck 5.77 (5.33) on thin walls, and 4.41 (4.26), 6.17 (5.59)
 on 2D sections. The parent of #166 with the old pins gives the same numbers, so a change
 between 3 November and #166 moved them. Issue
 [#168](https://github.com/samhughes-fea/1d-fem/issues/168).
+
+**Cause.** #113 (4 December), which recovers the two-node Timoshenko element's shear on the
+reduced rule, as its stiffness sees it. Before it, the Gauss points carried the spurious
+linear part of the shear strain, which raised the web shear. The example at #113's parent
+(67cec59) gives the README's numbers and at #113 (8a84b03) today's, with the same pins. The
+new numbers are the right ones; the README was not regenerated.
+
+**Fix.** The example is regenerated, its README table and comparison updated, and it gains an
+independent reference: a hand calculation of the worst ply (thin-walled shear flows and
+classical laminate theory) that agrees with 1d-fem within 1.2 % for maximum stress, Tsai-Wu
+and Hashin. The drift in 09 and 10's `summary.json` is refreshed with it.
 
 ### EX-002
 

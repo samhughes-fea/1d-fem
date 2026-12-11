@@ -29,7 +29,7 @@ It takes about 4 minutes.
   over the number of half-waves.
 - Benscoter elements, which keep the section's shape, give the global buckling alone.
 
-![Buckling stress against length](signature.png)
+![Buckling stress against length](figures/signature.png)
 
 Top: one marker per column length solved. Bottom: the share of the buckling
 mode's in-plane displacement that is local, distortional or global.
@@ -61,7 +61,7 @@ All twelve lengths are in `summary.json`.
   mode counts as local when the folds, where walls meet, stay within 5 % of its peak
   displacement. Every computed mode is close to pure: its largest share is at least 0.94.
 
-![Buckled sections](mode_shapes.png)
+![Buckled sections](figures/mode_shapes.png)
 
 The buckled sections are drawn at a node near midspan from the nodal mode amplitudes. The
 section modes and the frame's own shape functions (linear tangential, cubic Hermite normal

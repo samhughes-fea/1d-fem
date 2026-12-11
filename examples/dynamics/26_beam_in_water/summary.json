@@ -1,0 +1,165 @@
+{
+ "added_mass": {
+  "m": 2.7,
+  "m_a": 2.0125827937059615,
+  "I_p": 0.00027,
+  "I_a": 0.00015723303075827825,
+  "heave_ratio": 0.7569241912013581,
+  "pitch_ratio": 0.7949676774700745
+ },
+ "greenhill": 7.837347438944052,
+ "flap_dry": [
+  0.901027,
+  5.646634,
+  15.810718,
+  30.982686
+ ],
+ "flap_wet": [
+  0.682009,
+  4.274077,
+  11.967535,
+  23.451616
+ ],
+ "flap_ratio": [
+  0.7569240433416534,
+  0.7569247449011217,
+  0.7569254603111636,
+  0.7569264975928814
+ ],
+ "pitch_dry": 35.307208,
+ "pitch_wet": 28.068089,
+ "pitch_ratio": 0.7949676734563661,
+ "standing": [
+  {
+   "loading": 0.0,
+   "g": 0.0,
+   "q": 0.0,
+   "onedfem": 0.682009,
+   "exact": 0.6820094736318828,
+   "difference": -6.944652547469232e-07,
+   "stiffness_difference": -1.3889300271771005e-06
+  },
+  {
+   "loading": 0.15,
+   "g": 4.912964066203734,
+   "q": 8.229214810891254,
+   "onedfem": 0.628964,
+   "exact": 0.6289781880861174,
+   "difference": -2.2557357927777133e-05,
+   "stiffness_difference": -3.8371049999228854e-05
+  },
+  {
+   "loading": 0.3,
+   "g": 9.825928132407467,
+   "q": 16.458429621782507,
+   "onedfem": 0.570941,
+   "exact": 0.5709715471999152,
+   "difference": -5.350038905604926e-05,
+   "stiffness_difference": -7.499346795699995e-05
+  },
+  {
+   "loading": 0.45,
+   "g": 14.738892198611204,
+   "q": 24.687644432673768,
+   "onedfem": 0.506226,
+   "exact": 0.5062789871946186,
+   "difference": -0.00010466007074927397,
+   "stiffness_difference": -0.00011534194826739797
+  },
+  {
+   "loading": 0.6,
+   "g": 19.651856264814935,
+   "q": 32.916859243565014,
+   "onedfem": 0.43182,
+   "exact": 0.43190242254065875,
+   "difference": -0.00019083602303948677,
+   "stiffness_difference": -0.00015305212960672443
+  },
+  {
+   "loading": 0.75,
+   "g": 24.564820331018673,
+   "q": 41.14607405445628,
+   "onedfem": 0.341437,
+   "exact": 0.3415677930563816,
+   "difference": -0.0003829197571915133,
+   "stiffness_difference": -0.00019205588754220876
+  },
+  {
+   "loading": 0.85,
+   "g": 27.840129708487826,
+   "q": 46.63221726171711,
+   "onedfem": 0.264448,
+   "exact": 0.2646401966938008,
+   "difference": -0.0007262566163489526,
+   "stiffness_difference": -0.00021862165159734022
+  },
+  {
+   "loading": 0.92,
+   "g": 30.132846272716236,
+   "q": 50.4725175067997,
+   "onedfem": 0.193013,
+   "exact": 0.19329858017080656,
+   "difference": -0.001477404389386705,
+   "stiffness_difference": -0.0002371837663328169
+  },
+  {
+   "loading": 0.97,
+   "g": 31.77050096145081,
+   "q": 53.21558911043011,
+   "onedfem": 0.117891,
+   "exact": 0.11838519956848359,
+   "difference": -0.0041745046702202915,
+   "stiffness_difference": -0.00025103918935648583
+  }
+ ],
+ "checks": [
+  {
+   "check": "Flap frequency in water / in air, modes 1-4, largest difference",
+   "value": 3.047057486327276e-06,
+   "reference": null,
+   "tolerance": 1e-05,
+   "source": "\u221a(m / (m + m\u2090)), strip theory",
+   "unit": "%",
+   "scale": 100.0,
+   "digits": 2,
+   "error": null,
+   "passed": true
+  },
+  {
+   "check": "Twist frequency in water / in air",
+   "value": 0.7949676734563661,
+   "reference": 0.7949676774700745,
+   "tolerance": 1e-05,
+   "source": "\u221a(I_p / (I_p + I\u2090)), strip theory",
+   "unit": "",
+   "scale": 1.0,
+   "digits": 6,
+   "error": -5.048895079795557e-09,
+   "passed": true
+  },
+  {
+   "check": "Standing column, (f\u2081 / f\u2081 unloaded)\u00b2, largest difference (at 97% of Greenhill)",
+   "value": 0.00025103918935648583,
+   "reference": null,
+   "tolerance": 0.0005,
+   "source": "exact column by shooting",
+   "unit": "%",
+   "scale": 100.0,
+   "digits": 3,
+   "error": null,
+   "passed": true
+  },
+  {
+   "check": "Greenhill's load used by the reference, q L\u00b3 / EI",
+   "value": 7.837347438944052,
+   "reference": 7.8373,
+   "tolerance": 0.0001,
+   "source": "Greenhill (1881), 7.837",
+   "unit": "",
+   "scale": 1.0,
+   "digits": 5,
+   "error": 6.052970289882609e-06,
+   "passed": true
+  }
+ ]
+}

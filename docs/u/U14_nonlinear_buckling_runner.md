@@ -1,8 +1,8 @@
-# U14 · Nonlinear buckling runner (MVP)
+# U14 · Nonlinear buckling runner
 
 ## Status
 
-[`NonlinearBucklingSimulationRunner`](../../src/onedfem/simulation_runner/buckling/nonlinear_buckling_simulation.py) is an **orchestration shell** only. It does **not** implement arc-length, path-following, or limit-point solvers.
+[`NonlinearBucklingSimulationRunner`](../../src/onedfem/simulation_runner/buckling/nonlinear_buckling_simulation.py) runs load control or Crisfield arc length through limit points ([U13](U13_nonlinear_buckling.md)). It does not switch branches at bifurcation points.
 
 ## Dispatch
 
@@ -14,12 +14,11 @@ Default is **`nonlinear_buckling = false`**: unchanged **linearized** buckling (
 
 **`buckling_prestress = nonlinear_static`** still refers to **how prestress displacements U are obtained** for **linear** buckling. It is **not** the same switch as **`nonlinear_buckling = true`**.
 
-## MVP behaviour
+## Behaviour
 
-`run()` creates **`diagnostics/nonlinear_buckling_mvp_stub.txt`** under the job results root and logs an informational message. Full solver work is tracked as follow-up product tasks.
+`run()` builds a nonlinear static runner on the job's mesh and supports, then traces the path by load control or arc length and writes the history, the displacements and a summary ([U13](U13_nonlinear_buckling.md#primary-outputs)).
 
-## Follow-up (not MVP)
+## Follow-up
 
 - Primary results layout and `primary_artifacts.json` parity with linear buckling.
-- `processing.buckling` (or dedicated) nonlinear equilibrium / extended system kernels.
-- Tests on reference instability problems.
+- Branch switching at bifurcation points.

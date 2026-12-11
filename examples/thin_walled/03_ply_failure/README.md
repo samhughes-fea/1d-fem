@@ -35,28 +35,48 @@ Each criterion gives an **exposure** `f` that scales linearly with the load. Its
 factor `1 / f` is therefore the first-ply-failure load factor of this linear run, and the
 margin is `1 / f − 1`.
 
-![Exposure along the span](exposure_along_span.png)
+![Exposure along the span](figures/exposure_along_span.png)
 
 | First-ply failure | Thin-walled | 2D sections | Mode, place |
 |---|---|---|---|
-| Maximum stress | 7.12 × load | 7.28 × load | in-plane shear, rear web |
-| Tsai-Wu | 4.75 × load | 4.26 × load | rear web at the cap corner |
-| Hashin | 5.69 × load | 5.59 × load | matrix tension, rear web |
-| Puck | 5.33 × load | 5.24 × load | inter-fibre mode A, rear web |
+| Maximum stress | 7.12 × load | 7.31 × load | in-plane shear, rear web |
+| Tsai-Wu | 5.37 × load | 4.41 × load | rear web at the cap corner |
+| Hashin | 6.17 × load | 6.17 × load | matrix tension, rear web |
+| Puck | 5.77 × load | 5.72 × load | inter-fibre mode A, rear web |
 
 - All four criteria put first failure at the root, in the outer `±45` ply of the rear web
   where it meets the bottom cap. There, the flapwise shear and the torque shear flow add up.
-- The interactive criteria (Tsai-Wu, Hashin, Puck) fail the matrix at 4.3–5.7 times the
+- The interactive criteria (Tsai-Wu, Hashin, Puck) fail the matrix at 4.4–6.2 times the
   load. Maximum stress, which ignores the interaction of transverse tension and shear,
   gives 7.1 times.
-- The thin-walled and 2D sections agree within 2 % for Hashin, Puck and maximum stress.
-  Tsai-Wu differs by 10 % because its worst point is the cap–web corner, where the 2D mesh
-  resolves the stress concentration that thin walls cannot.
+- The thin-walled and 2D sections agree within 3 % for Hashin, Puck and maximum stress.
+  Tsai-Wu is 18 % lower on the 2D section because its worst point there is the cap–web
+  corner, where the 2D mesh resolves the stress concentration that thin walls cannot.
+
+### Against a hand calculation
+
+`hand_check` works out the rear web's worst ply at the root Gauss point without the section
+provider. Classical thin-walled theory gives the wall forces: each wall is a membrane with
+its laminate's axial stiffness `1 / a11`, the flapwise force gives the open-section shear
+flow at the corner, `V (EA)_cap (B/2)(H/2) / EI` (33.0 kN/m), the torque adds `T / 2A`
+(13.9 kN/m), and the bending moment puts the bottom of the web in tension. Classical
+laminate theory then gives the ±45 ply stresses from the web's membrane compliance. Wall
+bending is left out.
+
+| Exposure at the root, rear web | By hand | 1d-fem, thin-walled | Difference |
+|---|---|---|---|
+| Maximum stress | 0.1421 | 0.1404 | −1.2 % |
+| Tsai-Wu | 0.1880 | 0.1863 | −0.9 % |
+| Hashin, matrix tension | 0.1638 | 0.1621 | −1.0 % |
+
+The 1 % is of the size of what the hand calculation leaves out: wall bending, and how the
+walls meet at the corner, which the section model keeps.
+
 - Each two-node Timoshenko element has constant curvature, so its two Gauss points carry
   nearly the same bending stresses. The steps along the span are the exact FEA data, not
   noise.
 
-![Root contour](root_contour.png)
+![Root contour](figures/root_contour.png)
 
 The section at the root Gauss point, unrolled: distance around the contour (bottom cap,
 rear web, top cap, front web) against the position through the wall. Each square is one
@@ -71,6 +91,6 @@ about 0.1 of their fibre strength.
 | | |
 |---|---|
 | `run.py` | writes and runs the two jobs, reads `ply_failure.csv`, plots |
-| `summary.json` | first-ply failure per criterion and section model |
+| `summary.json` | first-ply failure per criterion and section model, and the hand check |
 
 Method: [docs/r/R20_ply_failure.md](../../../docs/r/R20_ply_failure.md).

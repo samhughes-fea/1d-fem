@@ -94,8 +94,8 @@ sub-elements' sections take (`section_curvature.with_curvature`):
 This is the Winkler-Bach curved beam. To first order it couples extension and bending by
 `−k EI`; otherwise it is a `(k h)²` change, small for a slender beam. On a bar of depth
 `h = R/2` under a tip moment the beam turns as Winkler-Bach's `M L / (E A e R)`
-(`e` the centroid to neutral-axis distance), 1.4 % more than `M L / EI`
-(`tests/test_winkler_curvature.py`). The shear, torsion and warping terms and the mass
+(`e` the centroid to neutral-axis distance), 1.7 % less than `M L / EI`
+(`tests/test_winkler_curvature.py`; worked example 18 runs R/h from 1.5 to 20). The shear, torsion and warping terms and the mass
 keep their straight-beam values. The integrals use the section's `axial_points`: the wall
 quadrature of a thin-walled section, the 2D section's quadrature, or for `section.txt`
 inputs a 5 × 5 Gauss rule on the rectangle with the same `A`, `I_y` and `I_z` (the
