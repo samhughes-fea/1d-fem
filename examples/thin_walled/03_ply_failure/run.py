@@ -33,6 +33,7 @@ for p in (REPO, os.path.join(REPO, "examples", "_shared")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+from checks import Check, enforce, record  # noqa: E402
 from thin_walled_jobs import CantileverSpec, Material, SectionSpec, build_analysis, results_dir, write_job, write_supports  # noqa: E402
 
 from onedfem.pre_processing.parsing.ply_strength_parser import format_ply_strength_file, strength_columns  # noqa: E402
@@ -97,6 +98,63 @@ def first_ply_failure(rows: List[dict]) -> Dict[str, dict]:
     return out
 
 
+def hand_check(x: float) -> Dict[str, float]:
+    """The worst ply of the rear web at the root Gauss point ``x``, by hand.
+
+    Independent of the section provider: classical thin-walled theory for the wall forces and
+    classical laminate theory for the ply stresses. Each wall acts as a membrane with its
+    laminate's axial stiffness ``1 / a11`` and no hoop force. The flapwise force gives the
+    open-section shear flow at the corner, ``V (EA)_cap (B/2)(H/2) / EI`` (zero at the cap
+    centres by symmetry), the torque adds ``T / 2A``, and the bending moment ``V (L - x)``
+    puts the web's bottom end in tension. The ply strains follow from the web's membrane
+    compliance, the ply stresses from the reduced stiffness ``Q``. Wall bending is left out.
+    Returns the largest exposure over the web's +45 and -45 plies for maximum stress,
+    Tsai-Wu (``F12* = -0.5``) and Hashin matrix tension.
+    """
+    m, st = CFRP, STRENGTH.strength
+    nu21 = m.nu12 * m.E2 / m.E1
+    d = 1.0 - m.nu12 * nu21
+    Q = np.array([[m.E1 / d, m.nu12 * m.E2 / d, 0.0], [m.nu12 * m.E2 / d, m.E2 / d, 0.0], [0.0, 0.0, m.G12]])
+
+    def to_ply(theta: float) -> np.ndarray:     # engineering strains, wall axes (x, s) to ply axes
+        c, s = np.cos(np.radians(theta)), np.sin(np.radians(theta))
+        return np.array([[c * c, s * s, c * s], [s * s, c * c, -c * s], [-2 * c * s, 2 * c * s, c * c - s * s]])
+
+    def compliance(angles) -> np.ndarray:
+        return np.linalg.inv(sum(to_ply(a).T @ Q @ to_ply(a) * T_PLY for a in angles))
+
+    lam = {k: [a for _, a, _ in v] for k, v in section().laminates.items()}
+    a_cap, a_web = compliance(lam[1]), compliance(lam[2])
+    ea_cap, ea_web = 1.0 / a_cap[0, 0], 1.0 / a_web[0, 0]
+    ei = 2 * ea_cap * B * (H / 2) ** 2 + 2 * ea_web * H ** 3 / 12
+    V, T = LOAD[2], LOAD[3]
+    q = V * ea_cap * (B / 2) * (H / 2) / ei + T / (2 * B * H)
+    eps_x = V * (L - x) * (H / 2) / ei
+    eps = a_web @ np.array([eps_x / a_web[0, 0], 0.0, q])
+    F1, F2 = 1 / st.Xt - 1 / st.Xc, 1 / st.Yt - 1 / st.Yc
+    F11, F22, F66 = 1 / (st.Xt * st.Xc), 1 / (st.Yt * st.Yc), 1 / st.S12 ** 2
+    F12 = -0.5 * np.sqrt(F11 * F22)
+    out = {"max_stress": 0.0, "tsai_wu": 0.0, "hashin": 0.0}
+    for theta in (45, -45):
+        s1, s2, t12 = Q @ (to_ply(theta) @ eps)
+        out["max_stress"] = max(out["max_stress"], s1 / st.Xt if s1 > 0 else -s1 / st.Xc,
+                                s2 / st.Yt if s2 > 0 else -s2 / st.Yc, abs(t12) / st.S12)
+        a = F11 * s1 ** 2 + F22 * s2 ** 2 + F66 * t12 ** 2 + 2 * F12 * s1 * s2
+        b = F1 * s1 + F2 * s2
+        out["tsai_wu"] = max(out["tsai_wu"], 2 * a / (-b + np.sqrt(b * b + 4 * a)))
+        if s2 > 0:
+            out["hashin"] = max(out["hashin"], float(np.sqrt((s2 / st.Yt) ** 2 + (t12 / st.S12) ** 2)))
+    return {k: float(v) for k, v in out.items()}
+
+
+def checks(result: dict) -> list:
+    """The example's checks against its references (V19): the hand calculation of the worst ply."""
+    src = "hand calculation: thin-walled shear flows and classical laminate theory"
+    h = result["hand_check"]
+    return [Check(f"{NAMES[c][:1].upper() + NAMES[c][1:]} exposure, rear web at the root, thin-walled", h[c]["thin_walled"], h[c]["by_hand"],
+                  0.02, src) for c in ("max_stress", "tsai_wu", "hashin")]
+
+
 def along_span(rows: List[dict]) -> Dict[str, np.ndarray]:
     """Per Gauss point (sorted by x): the largest exposure over the section, per criterion."""
     by_x: Dict[float, Dict[str, float]] = {}
@@ -145,7 +203,8 @@ def figures(tw: List[dict], so: List[dict], out_dir: str) -> None:
     axes[0].legend(loc="upper right")
     fs.marks_legend(axes[1], ("gauss",), loc="upper right", labels={"gauss": "beam Gauss point (2 per element)"})
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "exposure_along_span.png"))
+    os.makedirs(os.path.join(out_dir, "figures"), exist_ok=True)
+    fs.save(fig, os.path.join(out_dir, "figures", "exposure_along_span.png"))
 
     # the root Gauss point: exposure on every ply face / quadrature point, around the unrolled contour
     fig, axes = plt.subplots(2, 2, figsize=(12, 5.6), sharex=True, sharey="row")
@@ -179,7 +238,7 @@ def figures(tw: List[dict], so: List[dict], out_dir: str) -> None:
     fig.suptitle(f"Root Gauss point (x = {min(float(r['x']) for r in tw):.3f} m): exposure over the unrolled "
                  "section; circle = worst point", x=0.01, ha="left")
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "root_contour.png"))
+    fs.save(fig, os.path.join(out_dir, "figures", "root_contour.png"))
 
 
 def main(plot: bool = True, work_dir: str = HERE, out_dir: str = HERE) -> dict:
@@ -191,6 +250,12 @@ def main(plot: bool = True, work_dir: str = HERE, out_dir: str = HERE) -> dict:
         logging.disable(logging.NOTSET)
     result = {"load": LOAD, "strength": strength_columns(STRENGTH),
               "thin_walled": first_ply_failure(tw), "2d": first_ply_failure(so)}
+    x_root = min(float(r["x"]) for r in tw)
+    hand = hand_check(x_root)
+    result["hand_check"] = {c: {"by_hand": hand[c], "thin_walled": result["thin_walled"][c]["exposure"],
+                                "difference": result["thin_walled"][c]["exposure"] / hand[c] - 1.0}
+                            for c in hand}
+    record(result, checks(result))
     if plot:
         figures(tw, so, out_dir)
     with open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8") as f:
@@ -199,4 +264,6 @@ def main(plot: bool = True, work_dir: str = HERE, out_dir: str = HERE) -> dict:
 
 
 if __name__ == "__main__":
-    print(json.dumps(main(), indent=1))
+    s = main()
+    print(json.dumps(s, indent=1))
+    enforce(s)

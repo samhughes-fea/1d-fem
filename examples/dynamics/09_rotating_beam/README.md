@@ -37,7 +37,7 @@ written to `rotating_frame_gauss.csv`.
 python examples/dynamics/09_rotating_beam/run.py
 ```
 
-![Campbell](campbell.png)
+![Campbell](figures/campbell.png)
 
 | Check | 1d-fem against the exact value |
 |---|---|

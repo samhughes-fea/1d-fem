@@ -21,7 +21,7 @@ Two jobs of ``CorotationalTimoshenkoBeamElement3D`` elements with ``[Transient] 
    ``P L^3 / 3 EI = L / 3`` with no shortening.
 
 Writes the job inputs to ``jobs/`` and results to ``results/`` (not tracked), and the figure and
-``summary.json`` next to this file.
+``summary.json`` next to this file (figures in ``figures/``).
 """
 
 from __future__ import annotations
@@ -36,8 +36,11 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-if REPO not in sys.path:
-    sys.path.insert(0, REPO)
+for _p in (REPO, os.path.join(REPO, "examples", "_shared")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from checks import Check, enforce, record  # noqa: E402
 
 ELEMENT = "CorotationalTimoshenkoBeamElement3D"
 G_ACC = 9.81
@@ -164,6 +167,20 @@ def _swing_angle(r: dict) -> np.ndarray:
     return np.unwrap(np.arctan2(-tip[:, 2], SW["L"] + tip[:, 0]))
 
 
+def checks(summary: dict) -> list:
+    """The example's checks against its references (V19)."""
+    sw, st = summary["swing"], summary["step"]
+    src = "static elastica (Bisshopp and Drucker 1945)"
+    return [
+        Check("Swinging beam: largest tip-angle error", sw["max_angle_error_rad"], None, 5e-3,
+              "rigid compound pendulum, ODE solution", "mrad", 1e3, 2),
+        Check("Step load: final tip deflection / L", st["nonlinear_final_tip_over_L"]["u_z"],
+              st["elastica_tip_over_L"]["u_z"], 3e-3, src),
+        Check("Step load: final tip shortening / L", st["nonlinear_final_tip_over_L"]["u_x"],
+              st["elastica_tip_over_L"]["u_x"], 5e-3, src),
+    ]
+
+
 def main(plot: bool = True, work_dir: str = HERE, out_dir: str = HERE) -> dict:
     logging.disable(logging.WARNING)
     try:
@@ -200,6 +217,7 @@ def main(plot: bool = True, work_dir: str = HERE, out_dir: str = HERE) -> dict:
             "linear_static_over_L": -ST["k"] / 3.0,
         },
     }
+    record(summary, checks(summary))
     with open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=1)
     if plot:
@@ -286,8 +304,11 @@ def figures(runs: dict, out_dir: str) -> None:
     fs.panel_title(ax, "Tip load applied at t = 0", f"P L² / EI = {ST['k']:g}, Rayleigh damping "
                    f"ζ = {ST['zeta']:g} at the first mode; every 4th step")
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "nonlinear_dynamics.png"))
+    os.makedirs(os.path.join(out_dir, "figures"), exist_ok=True)
+    fs.save(fig, os.path.join(out_dir, "figures", "nonlinear_dynamics.png"))
 
 
 if __name__ == "__main__":
-    print(json.dumps(main()["summary"], indent=1))
+    s = main()["summary"]
+    print(json.dumps(s, indent=1))
+    enforce(s)

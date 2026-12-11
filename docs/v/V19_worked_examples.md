@@ -2,34 +2,45 @@
 
 Every [worked example](../examples/index.md) checks 1d-fem against a reference: a closed
 form, an independent numerical solution written in the example, or an external solver's
-result committed beside it. This page lists those checks, one row each, with the numbers
-the example's README and `summary.json` hold. The tolerance an example asserts is in its
-script.
+result committed beside it. Each example records its checks in its `summary.json`
+(`examples/_shared/checks.py`) and, when run as a script, fails when one is out of
+tolerance; `examples/run_all.py` runs them all in CI. The table below is written from those
+saved results by `scripts/v19_checks.py`, never by hand, and `tests/test_v19_checks.py`
+fails when it is out of date. A tolerance in per cent is on `1d-fem / reference − 1`; one
+with `≤` bounds a value that is already an error.
 
-| # | Example | Check | 1d-fem | Reference | Reference from |
-|---|---|---|---|---|---|
-| 01 | [Composite box spar](/examples/thin_walled/01_box_spar/README.md) | Tip deflection, Timoshenko, 24 elements | 95.08 mm | 95.12 mm | Saint-Venant beam, unit-load integral of the provider's 6×6 flexibility |
-| 01 | | Torque shear flow in the walls | 13 883 N/m | 13 889 N/m | Bredt-Batho, `q = T / 2A` |
-| 02 | [Three-cell blade section](/examples/thin_walled/02_three_cell_blade/README.md) | Tip twist, Timoshenko | 12.164 mrad | 12.164 mrad | Saint-Venant beam from the 6×6 |
-| 02 | | Torque shear flows in all 40 walls | within 0.13 % | | multi-cell Bredt-Batho |
-| 03 | [Ply failure margins](/examples/thin_walled/03_ply_failure/README.md) | First-ply-failure factor, Tsai-Wu, thin-walled | 4.75 | 4.26 | the same beam on 2D sections (stale: [EX-001](../d/D10_bug_log.md#ex-001)) |
-| 04 | [Layup sensitivities](/examples/thin_walled/04_layup_sensitivity/README.md) | 63 derivatives of tip deflection, twist, compliance and four frequencies | within 1.0 × 10⁻⁵ | | central differences of re-solved jobs |
-| 05 | [Channel buckling and P-delta](/examples/buckling/05_channel_buckling/README.md) | Flexural-torsional buckling load | 147 585 N | 147 682 N | Timoshenko and Gere cubic |
-| 05 | | Mid-span deflection up to 0.8 `P_v` | within 0.4 % | | secant formula |
-| 06 | [GBT buckling of a lipped channel](/examples/buckling/06_gbt_buckling/README.md) | Buckling stress over twelve lengths, 40 mm to 3 m | 0.999 to 1.013 × reference | | finite strip model in the example |
-| 07 | [Large twist with restrained warping](/examples/large_rotation/07_large_twist/README.md) | Tip twist at 6 kN·m | 0.6327 rad | 0.6313 rad | nonlinear Vlasov equation by collocation |
-| 08 | [Follower loads](/examples/large_rotation/08_follower_loads/README.md) | Tip error / L at P L²/EI = 6, follower and dead load | 1.0 × 10⁻³, 2.4 × 10⁻⁴ | | planar elastica by shooting |
-| 09 | [Rotating beams](/examples/dynamics/09_rotating_beam/README.md) | Flap frequency, Ω̄ = 0 to 12 | within 0.014 % | | Hodges and Rutkowski (1981) |
-| 09 | | Whirl of a spinning shaft | within 0.03 % of ω₁ | | ω₁ ∓ Ω, exact |
-| 10 | [Nonlinear transient dynamics](/examples/dynamics/10_nonlinear_dynamics/README.md) | Swinging beam: largest tip-angle error | 2.2 mrad | | rigid compound pendulum |
-| 10 | | Step load: final tip deflection / L | 0.30139 | 0.30172 | static elastica (Bisshopp and Drucker 1945) |
-| 11 | [2D section stresses of a blade section](/examples/blade/11_blade_section_2d/README.md) | Largest interlaminar shear, pressure-side cap by the rear web | 2.75 MPa | 3.00 MPa | CalculiX `C3D20` prism of the same mesh, committed in `validation/iea15mw_sections/reference` |
+<!-- checks:start -->
+| # | Example | Check | 1d-fem | Reference | Tolerance | Result | Reference from |
+|---|---|---|---|---|---|---|---|
+| 01 | [Composite box spar](/examples/thin_walled/01_box_spar/README.md) | Tip deflection, Timoshenko | 95.09 mm | 95.13 mm | ± 0.1 % | pass | Saint-Venant beam: unit-load integral of the section's 6×6 flexibility |
+| | | Tip twist, Timoshenko | 5.071 mrad | 5.071 mrad | ± 0.1 % | pass | Saint-Venant beam: unit-load integral of the section's 6×6 flexibility |
+| | | Torque shear flow in the caps | 13.88 kN/m | 13.89 kN/m | ± 0.2 % | pass | Bredt-Batho, q = T / 2A |
+| 02 | [Three-cell blade section](/examples/thin_walled/02_three_cell_blade/README.md) | Tip deflection, Timoshenko | 729.7 mm | 730.1 mm | ± 0.1 % | pass | Saint-Venant beam: unit-load integral of the section's 6×6 flexibility |
+| | | Tip twist, Timoshenko | 12.16 mrad | 12.16 mrad | ± 0.1 % | pass | Saint-Venant beam: unit-load integral of the section's 6×6 flexibility |
+| | | Torque shear flows, largest difference over the 40 walls | 0.132 % |  | ≤ 0.2 % | pass | multi-cell Bredt-Batho |
+| 03 | [Ply failure margins at the Gauss points](/examples/thin_walled/03_ply_failure/README.md) | Maximum stress exposure, rear web at the root, thin-walled | 0.1404 | 0.1421 | ± 2 % | pass | hand calculation: thin-walled shear flows and classical laminate theory |
+| | | Tsai-Wu exposure, rear web at the root, thin-walled | 0.1863 | 0.188 | ± 2 % | pass | hand calculation: thin-walled shear flows and classical laminate theory |
+| | | Hashin exposure, rear web at the root, thin-walled | 0.1621 | 0.1638 | ± 2 % | pass | hand calculation: thin-walled shear flows and classical laminate theory |
+| 04 | [Sensitivities of a box spar to its layup](/examples/thin_walled/04_layup_sensitivity/README.md) | Largest relative difference over 63 derivatives | 8.5 × 10⁻⁶ |  | ≤ 0.0001 | pass | central differences of re-solved jobs |
+| | | Twist per flap deflection reached by the design loop | -0.18 | -0.18 | ± 0.01 % | pass | the design target, deg / 100 mm |
+| 05 | [Channel column, flexural-torsional buckling and P-delta](/examples/buckling/05_channel_buckling/README.md) | Flexural-torsional buckling load | 147.6 kN | 147.7 kN | ± 0.2 % | pass | Timoshenko and Gere cubic |
+| | | Mid-span deflection up to 0.8 P_v, largest difference | 0.415 % |  | ≤ 1 % | pass | secant formula |
+| 06 | [Local, distortional and global buckling of a lipped channel](/examples/buckling/06_gbt_buckling/README.md) | Buckling stress over 12 lengths, 40 mm to 3 m, largest difference | 1.31 % |  | ≤ 2 % | pass | finite strip model in the example (plate theory, no GBT hypotheses) |
+| 07 | [I-beam large twist with restrained warping](/examples/large_rotation/07_large_twist/README.md) | Tip twist at 6 kN·m, corotational Benscoter | 0.6327 rad | 0.6313 rad | ± 0.5 % | pass | nonlinear Vlasov equation, solved by collocation |
+| 08 | [Follower loads](/examples/large_rotation/08_follower_loads/README.md) | Tip position error / L at P L²/EI = 6, follower load | 0.001 |  | ≤ 0.002 | pass | planar elastica, by shooting with continuation in the load |
+| | | Tip position error / L at P L²/EI = 6, dead load | 0.00024 |  | ≤ 0.0005 | pass | planar elastica, by shooting with continuation in the load |
+| 09 | [Rotating beams](/examples/dynamics/09_rotating_beam/README.md) | Flap frequency, Ω̄ = 0 to 12, largest difference | 0.012 % |  | ≤ 0.02 % | pass | Hodges and Rutkowski (1981) |
+| | | Lag frequency, largest difference | 0.02 % |  | ≤ 0.03 % | pass | ω_lag² = ω_flap² − Ω², exact |
+| | | Whirl of a spinning shaft, largest difference / ω₁ | 0.031 % |  | ≤ 0.05 % | pass | ω₁ ∓ Ω, exact |
+| 10 | [Nonlinear transient dynamics](/examples/dynamics/10_nonlinear_dynamics/README.md) | Swinging beam: largest tip-angle error | 2.2 mrad |  | ≤ 5 mrad | pass | rigid compound pendulum, ODE solution |
+| | | Step load: final tip deflection / L | -0.3014 | -0.3017 | ± 0.3 % | pass | static elastica (Bisshopp and Drucker 1945) |
+| | | Step load: final tip shortening / L | -0.05631 | -0.05643 | ± 0.5 % | pass | static elastica (Bisshopp and Drucker 1945) |
+| 11 | [2D section stresses of an IEA 15 MW blade section](/examples/blade/11_blade_section_2d/README.md) | Largest interlaminar shear, pressure-side cap by the rear web | 2.75 MPa | 3 MPa | ± 12 % | pass | CalculiX C3D20 prism of the same mesh (committed reference) |
+| | | Interlaminar shear τxn, RMS difference over the interfaces / largest value | 0.81 % |  | ≤ 2 % | pass | the same prism |
+<!-- checks:end -->
 
-A run on `main` on 9 December 2026 ([#168](https://github.com/samhughes-fea/1d-fem/issues/168))
-reproduces these rows except 03, whose factors are now 4 to 13 % higher, and 11, whose
-largest interlaminar shear in the 2D section is 2.74 MPa (README 2.75) and whose cap stress
-difference is −4.0 % (README −5.2 %). Examples 09 and 10 have drifted by about 2 × 10⁻⁵ in
-quantities these rows do not list.
+Example 11 reads the blade database, so CI skips it; it was last run against
+the blade database on 9 December ([#168](https://github.com/samhughes-fea/1d-fem/issues/168)):
+its largest interlaminar shear in the 2D section is 2.74 MPa (README 2.75) and its cap stress
+difference −4.0 % (README −5.2 %).
 
-Example 03 checks the thin-walled model against the 2D section model of the same beam,
-both from the section provider; it has no independent reference yet.

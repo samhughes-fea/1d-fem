@@ -35,7 +35,7 @@ Cases: Euler-Bernoulli, Timoshenko, Benscoter (`[warping] = 1`), GBT with
 2 distortional modes and 6 shear-lag modes, and the same GBT with the root
 warping amplitudes left free.
 
-![section](section.png)
+![section](figures/section.png)
 
 Every wall is drawn at its laminate thickness about its mid-line, ply by ply,
 lighter for off-axis plies; the close-up shows the plies where the rear web
@@ -67,7 +67,7 @@ elements.
 
 ### Fields around the section
 
-![torque shear flow and root fields](section_fields.png)
+![torque shear flow and root fields](figures/section_fields.png)
 
 Each field is drawn normal to its wall from the section's own solution,
 evaluated through the cubic shape functions inside every wall element; the
@@ -77,7 +77,7 @@ and `N_xs` at the root under the flapwise force.
 
 ### Shear lag at the root
 
-![cap stresses](cap_stresses.png)
+![cap stresses](figures/cap_stresses.png)
 
 Left: `N_xx` across the top cap in the root element, at the points
 `wall_stresses.csv` writes (markers), with the Saint-Venant section field at
@@ -90,14 +90,14 @@ more of the bending gradient than the ±45° plies; it is zero at both faces.
 
 ### Ply stresses
 
-![ply stresses](ply_stresses.png)
+![ply stresses](figures/ply_stresses.png)
 
 Ply-axis stresses through the top cap at mid-span (compression side). The
 0° plies carry −74 MPa fibre stress; the ±45° plies carry the torque shear.
 
 ### Deflection and twist
 
-![deflection](deflection.png)
+![deflection](figures/deflection.png)
 
 ## What is not checked here
 

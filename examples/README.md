@@ -8,25 +8,31 @@ repository the example uses, its role (model, input, reference or data), the pin
 and what the example takes from it. `tests/test_example_layout.py` checks the layout, the
 numbers, and that table against the example's imports and the pins in `pyproject.toml`.
 
-| Group | # | Example | What it shows | Reference | Run time |
-|---|---|---|---|---|---:|
-| **Thin-walled composite beams** | 01 | [Composite box spar](thin_walled/01_box_spar/README.md) | Four beam theories on a CFRP box, Bredt torsion, shear lag at a restrained root, ply and interlaminar stresses | Saint-Venant beam from the same 6×6; Bredt-Batho | 42 s |
-| | 02 | [Three-cell blade section](thin_walled/02_three_cell_blade/README.md) | NACA 4418 three-cell section: shear centre offset, multi-cell shear flows, cap and web stresses | Saint-Venant beam; multi-cell Bredt-Batho | 93 s |
-| | 03 | [Ply failure margins](thin_walled/03_ply_failure/README.md) | Maximum stress, Tsai-Wu, Hashin and Puck at every Gauss point, on thin-walled and 2D sections | thin-walled against 2D sections | 101 s |
-| | 04 | [Layup sensitivities](thin_walled/04_layup_sensitivity/README.md) | Exact derivatives of deflection, twist, compliance and frequencies to ply angles and thicknesses; a Newton design loop | central differences | 322 s |
-| **Buckling** | 05 | [Channel buckling and P-delta](buckling/05_channel_buckling/README.md) | Flexural-torsional buckling with offset shear and tension centres; P-delta | Timoshenko and Gere cubic; secant formula | 75 s |
-| | 06 | [GBT buckling of a lipped channel](buckling/06_gbt_buckling/README.md) | Local, distortional and global buckling from 40 mm to 3 m | finite strip (in the example) | 228 s |
-| **Large rotation** | 07 | [Large twist with restrained warping](large_rotation/07_large_twist/README.md) | Corotational Benscoter elements on an I-beam; Wagner stiffening | nonlinear Vlasov equation | 33 s |
-| | 08 | [Follower loads](large_rotation/08_follower_loads/README.md) | Follower against dead tip load up to P L²/EI = 6 | elastica by shooting | 2 min |
-| **Dynamics** | 09 | [Rotating beams](dynamics/09_rotating_beam/README.md) | Rotating-frame terms and the Campbell table | Hodges and Rutkowski; exact whirl | 21 s |
-| | 10 | [Nonlinear transient dynamics](dynamics/10_nonlinear_dynamics/README.md) | HHT on a swinging beam and a step-loaded cantilever | rigid pendulum; static elastica | 142 s |
-| **Blades** | 11 | [2D section stresses of a blade section](blade/11_blade_section_2d/README.md) | Ply and interlaminar stresses of an IEA 15 MW section and a sandwich panel | CalculiX `C3D20` prism (committed) | 53 s |
+| Group | # | Example | What it shows | Reference | Needs | Run time |
+|---|---|---|---|---|---|---:|
+| **Thin-walled composite beams** | 01 | [Composite box spar](thin_walled/01_box_spar/README.md) | Four beam theories on a CFRP box, Bredt torsion, shear lag at a restrained root, ply and interlaminar stresses | Saint-Venant beam from the same 6×6; Bredt-Batho | `[plot]` | 42 s |
+| | 02 | [Three-cell blade section](thin_walled/02_three_cell_blade/README.md) | NACA 4418 three-cell section: shear centre offset, multi-cell shear flows, cap and web stresses | Saint-Venant beam; multi-cell Bredt-Batho | `[plot]`; full lane | 93 s |
+| | 03 | [Ply failure margins](thin_walled/03_ply_failure/README.md) | Maximum stress, Tsai-Wu, Hashin and Puck at every Gauss point, on thin-walled and 2D sections | thin-walled against 2D sections | `[plot]`; full lane | 101 s |
+| | 04 | [Layup sensitivities](thin_walled/04_layup_sensitivity/README.md) | Exact derivatives of deflection, twist, compliance and frequencies to ply angles and thicknesses; a Newton design loop | central differences | `[plot]`; full lane | 322 s |
+| **Buckling** | 05 | [Channel buckling and P-delta](buckling/05_channel_buckling/README.md) | Flexural-torsional buckling with offset shear and tension centres; P-delta | Timoshenko and Gere cubic; secant formula | `[plot]`; full lane | 75 s |
+| | 06 | [GBT buckling of a lipped channel](buckling/06_gbt_buckling/README.md) | Local, distortional and global buckling from 40 mm to 3 m | finite strip (in the example) | `[plot]`; full lane | 228 s |
+| **Large rotation** | 07 | [Large twist with restrained warping](large_rotation/07_large_twist/README.md) | Corotational Benscoter elements on an I-beam; Wagner stiffening | nonlinear Vlasov equation | `[plot]` | 33 s |
+| | 08 | [Follower loads](large_rotation/08_follower_loads/README.md) | Follower against dead tip load up to P L²/EI = 6 | elastica by shooting | `[plot]`; full lane | 2 min |
+| **Dynamics** | 09 | [Rotating beams](dynamics/09_rotating_beam/README.md) | Rotating-frame terms and the Campbell table | Hodges and Rutkowski; exact whirl | `[plot]` | 21 s |
+| | 10 | [Nonlinear transient dynamics](dynamics/10_nonlinear_dynamics/README.md) | HHT on a swinging beam and a step-loaded cantilever | rigid pendulum; static elastica | `[plot]`; full lane | 142 s |
+| **Blades** | 11 | [2D section stresses of a blade section](blade/11_blade_section_2d/README.md) | Ply and interlaminar stresses of an IEA 15 MW section and a sandwich panel | CalculiX `C3D20` prism (committed) | `[plot]`, `requirements/geometry.txt`, blade database | 53 s |
 
 Run times are one run each on 9 December 2026 (07 and 08 on 10 December, after SV-001). The [worked-examples part](../docs/examples/index.md) of
 the documentation site has a page for each, and [V19](../docs/v/V19_worked_examples.md)
 lists what each one checks.
 
 ## Running
+
+`python examples/run_all.py` runs every example and stops with an error when one misses a check
+against its reference ([V19](../docs/v/V19_worked_examples.md)); give numbers to run only those
+(`python examples/run_all.py 01 07`). `EXAMPLES_LANE=fast` skips the examples marked *full lane*
+in the table, and an example whose data is missing (11 without the blade database) is skipped.
+One example on its own:
 
 From the repository root, for example:
 
@@ -36,7 +42,7 @@ python examples/thin_walled/01_box_spar/run.py
 ```
 
 Each script writes its jobs to `jobs/` and the 1d-fem results to `results/` (neither is
-tracked), then `summary.json` and the figures beside its README. Example 11 also needs
+tracked), then `summary.json` beside its README and the figures in `figures/`. Example 11 also needs
 `pip install -r requirements/geometry.txt` and a checkout of the blade database
 (see [`_shared/`](_shared/README.md)).
 

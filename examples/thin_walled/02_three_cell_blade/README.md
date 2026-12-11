@@ -41,7 +41,7 @@ the figures here.
 Cases: Euler-Bernoulli, Timoshenko, Benscoter (`[warping] = 1`) and GBT with
 2 distortional modes and 4 shear-lag modes.
 
-![section](section.png)
+![section](figures/section.png)
 
 Every wall is drawn at its laminate thickness about its mid-line, ply by ply,
 coloured by material and lighter for off-axis plies. The ticks on the walls
@@ -75,7 +75,7 @@ The shear centre is at y = 0.059 m, z = 0.046 m from the reference axis
 
 ### Fields around the section
 
-![torque shear flow and root fields](section_fields.png)
+![torque shear flow and root fields](figures/section_fields.png)
 
 Each field is drawn normal to its wall from the section's own solution,
 evaluated through the cubic shape functions inside every wall element; the
@@ -86,7 +86,7 @@ of the flapwise shear.
 
 ### Caps at the root, interlaminar shear at mid-span
 
-![cap stresses](cap_stresses.png)
+![cap stresses](figures/cap_stresses.png)
 
 Left: `N_xx` around the skins in the root element, from `wall_stresses.csv`
 (markers, the points the job writes) and from the Saint-Venant section field
@@ -97,14 +97,14 @@ interlaminar shear through the upper cap and the front web at mid-span.
 
 ### Ply stresses
 
-![ply stresses](ply_stresses.png)
+![ply stresses](figures/ply_stresses.png)
 
 Ply-axis stresses through the upper cap at mid-span: the CFRP plies carry up
 to 133 MPa fibre compression.
 
 ### Deflection and twist
 
-![deflection](deflection.png)
+![deflection](figures/deflection.png)
 
 ## What is not checked here
 
