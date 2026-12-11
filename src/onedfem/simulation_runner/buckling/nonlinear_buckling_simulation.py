@@ -37,13 +37,11 @@ class NonlinearBucklingSimulationRunner:
         sim = dict(self.simulation_settings)
         buckling = dict(sim.get("buckling") or {})
         nonlinear = dict(sim.get("nonlinear") or {})
-        if "num_increments" not in nonlinear and "num_increments" in buckling:
-            nonlinear["num_increments"] = buckling.get("num_increments")
-        if "load_factors" not in nonlinear and buckling.get("load_factors") is not None:
-            nonlinear["load_factors"] = buckling.get("load_factors")
-        for key in ("line_search", "line_search_max_backtracks", "line_search_shrink"):
-            if key not in nonlinear and key in buckling:
-                nonlinear[key] = buckling.get(key)
+        # [Buckling] keys win over the [Nonlinear] defaults the parser fills in.
+        for key in ("num_increments", "load_factors", "line_search", "line_search_max_backtracks",
+                    "line_search_shrink"):
+            if buckling.get(key) is not None:
+                nonlinear[key] = buckling[key]
         sim["nonlinear"] = nonlinear
         return sim
 
@@ -90,6 +88,8 @@ class NonlinearBucklingSimulationRunner:
             job_results_dir=self.job_results_dir,
             simulation_settings=self._build_nonlinear_settings(),
         )
+        # The job's supports (SV-003): without them ModifyGlobalSystem clamps DOFs 0-5.
+        runner.prescribed_displacements = self.settings.get("prescribed_displacement_dict")
         runner.setup_simulation()
         runner.prepare_local_system(job_results_dir=runner.primary_results_dir)
         runner.assemble_global_system(runner.primary_results_dir)
@@ -144,7 +144,7 @@ class NonlinearBucklingSimulationRunner:
                 reference_load_vector=F_ext_full,
                 tip_dof=tip_dof,
             )
-            U_global = step_result.U_global if hasattr(step_result, "U_global") else U_global
+            U_global = step_result.U_global
             effective_load_factor = float(step_result.load_factor)
             converged = bool(step_result.converged)
             iterations_used = int(step_result.iterations_used)
@@ -210,6 +210,7 @@ class NonlinearBucklingSimulationRunner:
                 float(requested_load_factor),
             )
             return ArcLengthStepResult(
+                U_global=U_global,
                 load_factor=float(requested_load_factor),
                 predictor_load_factor=float(predictor_load_factor),
                 converged=bool(converged),
