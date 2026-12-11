@@ -124,6 +124,13 @@ def test_top_level_holds_only_groups():
                     assert q.is_dir() and FOLDER.match(q.name), f"{q}: a group holds only NN_name/ folders"
 
 
+def test_figures_in_figures_folder():
+    """Committed figures sit in the example's figures/ folder, not beside its README."""
+    for d in EXAMPLE_DIRS:
+        stray = sorted(p.name for p in d.glob("*.png"))
+        assert not stray, f"{d}: figures go in figures/: {stray}"
+
+
 def test_numbers_unique():
     numbers = [FOLDER.match(p.name).group(1) for p in EXAMPLE_DIRS]
     dupes = sorted({n for n in numbers if numbers.count(n) > 1})

@@ -6,7 +6,7 @@ Run from the repository root::
     python examples/thin_walled/02_three_cell_blade/run.py
 
 Writes the job inputs to ``jobs/`` and the 1d-fem results to ``results/`` (both
-not tracked), and the figures and ``summary.json`` next to this file.
+not tracked), and ``summary.json`` next to this file, with the figures in ``figures/``.
 """
 
 from __future__ import annotations
@@ -263,7 +263,8 @@ def _plots(an, rec, results, element_types, cap, web, root, q_b, n_el, exact, ca
 
     # 1. the section at true thickness, ply by ply, and a close-up of the front web joint
     p_web = an.section.endpoints(an.section.wall(web_w))[0]
-    plot_section(an, mats, os.path.join(HERE, "section.png"), "NACA 4418 three-cell section, walls at true thickness",
+    os.makedirs(os.path.join(HERE, "figures"), exist_ok=True)
+    plot_section(an, mats, os.path.join(HERE, "figures", "section.png"), "NACA 4418 three-cell section, walls at true thickness",
                  f"{len(an.section.walls)} walls, {an.n_sub} cubic elements each (ticks: element ends); "
                  "skins 3 mm, caps 10 mm, webs 4 mm",
                  (p_web[0] - 0.045, p_web[1] - 0.03, 0.09, 0.045), "Front web at the upper cap")
@@ -283,10 +284,10 @@ def _plots(an, rec, results, element_types, cap, web, root, q_b, n_el, exact, ca
         ("Torque shear flow N_xs under T = 2 kN·m, kN/m", F_T, 2, 1e3, "kN/m"),
         ("Axial force N_xx at the root under the 10 kN flap force", F_root, 0, 1e3, "kN/m"),
         ("Shear flow N_xs at the root under the 10 kN flap force", F_root, 2, 1e3, "kN/m"),
-    ], os.path.join(HERE, "section_fields.png"), 0.035, (10, 9.0), ylim=(-0.12, 0.18), labels={0: torque_labels})
+    ], os.path.join(HERE, "figures", "section_fields.png"), 0.035, (10, 9.0), ylim=(-0.12, 0.18), labels={0: torque_labels})
 
     # 3. deflection and twist along the beam
-    plot_deflection(results, element_types, L, n_el, exact, os.path.join(HERE, "deflection.png"),
+    plot_deflection(results, element_types, L, n_el, exact, os.path.join(HERE, "figures", "deflection.png"),
                     "Euler-Bernoulli misses the flap force's offset from the shear centre")
 
     # 4. shear lag around the root contour; interlaminar shear at mid-span
@@ -310,10 +311,10 @@ def _plots(an, rec, results, element_types, cap, web, root, q_b, n_el, exact, ca
     ax[0].legend(loc="lower left")
     plot_interlaminar(ax[1], [(cap, "upper cap"), (web, "front web")])
     fig.tight_layout()
-    fs.save(fig, os.path.join(HERE, "cap_stresses.png"))
+    fs.save(fig, os.path.join(HERE, "figures", "cap_stresses.png"))
 
     # 5. ply-axis stresses through the upper cap, ply bands shaded by material
-    plot_ply_stresses(an.laminates[an.section.wall(cap_w).laminate_id], cap, os.path.join(HERE, "ply_stresses.png"),
+    plot_ply_stresses(an.laminates[an.section.wall(cap_w).laminate_id], cap, os.path.join(HERE, "figures", "ply_stresses.png"),
                       "Ply-axis stresses at mid-span, upper cap centre, each ply drawn on its own",
                       {41: "GFRP", 135: "CFRP"})
     plt.close("all")

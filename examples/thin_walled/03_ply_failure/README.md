@@ -35,7 +35,7 @@ Each criterion gives an **exposure** `f` that scales linearly with the load. Its
 factor `1 / f` is therefore the first-ply-failure load factor of this linear run, and the
 margin is `1 / f − 1`.
 
-![Exposure along the span](exposure_along_span.png)
+![Exposure along the span](figures/exposure_along_span.png)
 
 | First-ply failure | Thin-walled | 2D sections | Mode, place |
 |---|---|---|---|
@@ -76,7 +76,7 @@ walls meet at the corner, which the section model keeps.
   nearly the same bending stresses. The steps along the span are the exact FEA data, not
   noise.
 
-![Root contour](root_contour.png)
+![Root contour](figures/root_contour.png)
 
 The section at the root Gauss point, unrolled: distance around the contour (bottom cap,
 rear web, top cap, front web) against the position through the wall. Each square is one

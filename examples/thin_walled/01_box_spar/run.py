@@ -6,7 +6,7 @@ Run from the repository root::
     python examples/thin_walled/01_box_spar/run.py
 
 Writes the job inputs to ``jobs/``, the 1d-fem results to ``results/`` (not
-tracked) and the figures and ``summary.json`` next to this file.
+tracked) and ``summary.json`` next to this file, with the figures in ``figures/``.
 """
 
 from __future__ import annotations
@@ -168,7 +168,8 @@ def _plots(an, rec, results, element_types, cap, web, root, n_el, exact):
 
     sec = section()
     mats = ply_materials(sec, {1: "CFRP"})
-    plot_section(an, mats, os.path.join(HERE, "section.png"), "CFRP box spar, walls at true thickness",
+    os.makedirs(os.path.join(HERE, "figures"), exist_ok=True)
+    plot_section(an, mats, os.path.join(HERE, "figures", "section.png"), "CFRP box spar, walls at true thickness",
                  f"{an.n_sub} cubic elements per wall (ticks: element ends); caps 6 mm, webs 2 mm",
                  (B / 2 - 0.03, H / 2 - 0.025, 0.045, 0.035), "Rear web at the top cap", figsize=(10, 4.6),
                  width_ratios=(1.7, 1))
@@ -183,9 +184,9 @@ def _plots(an, rec, results, element_types, cap, web, root, n_el, exact):
         ("Torque shear flow N_xs, T = 5 kN·m", F_T, 2, 1e3, "kN/m"),
         ("Root N_xx, 20 kN flap force", F_root, 0, 1e3, "kN/m"),
         ("Root N_xs, 20 kN flap force", F_root, 2, 1e3, "kN/m"),
-    ], os.path.join(HERE, "section_fields.png"), 0.07, (13, 4.6), ylim=(-0.27, 0.27), xlim=(-0.45, 0.45),
+    ], os.path.join(HERE, "figures", "section_fields.png"), 0.07, (13, 4.6), ylim=(-0.27, 0.27), xlim=(-0.45, 0.45),
         labels={0: labels}, across=True)
-    plot_deflection(results, element_types, L, n_el, exact, os.path.join(HERE, "deflection.png"),
+    plot_deflection(results, element_types, L, n_el, exact, os.path.join(HERE, "figures", "deflection.png"),
                     "root warping restraint stiffens torsion by 0.2 %")
 
     fig, ax = plt.subplots(1, 2, figsize=(10.5, 3.9), gridspec_kw={"width_ratios": [1.3, 1]})
@@ -202,8 +203,8 @@ def _plots(an, rec, results, element_types, cap, web, root, n_el, exact):
     ax[0].legend(loc="lower center")
     plot_interlaminar(ax[1], [(cap, "top cap centre"), (web, "rear web centre")])
     fig.tight_layout()
-    fs.save(fig, os.path.join(HERE, "cap_stresses.png"))
-    plot_ply_stresses(an.laminates[1], cap, os.path.join(HERE, "ply_stresses.png"),
+    fs.save(fig, os.path.join(HERE, "figures", "cap_stresses.png"))
+    plot_ply_stresses(an.laminates[1], cap, os.path.join(HERE, "figures", "ply_stresses.png"),
                       "Ply-axis stresses at mid-span, top cap centre (compression side), each ply drawn on its own",
                       {135: "CFRP"})
     plt.close("all")

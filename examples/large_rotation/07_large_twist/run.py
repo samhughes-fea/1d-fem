@@ -14,7 +14,7 @@ nonlinear Vlasov equation ``GJ phi' - E Gamma phi''' + 1/2 E I_n phi'^3 = T``, w
 solved by collocation. A linear Benscoter job shows what the linear theory predicts.
 
 Writes the job inputs to ``jobs/``, the 1d-fem results to ``results/`` (not tracked) and
-``summary.json`` and ``twist.png`` next to this file.
+``summary.json`` next to this file, with ``twist.png`` in ``figures/``.
 """
 
 from __future__ import annotations
@@ -196,7 +196,8 @@ def _plots(rows, torques, out_dir):
     ax.set(xlabel="y (m)", ylabel="z (m)", xlim=(-0.2, 0.2), ylim=(-0.2, 0.2))
     fs.panel_title(ax, "Tip section", f"turned by the computed {phi:.3f} rad at {rows[-1]['torque'] / 1e3:.0f} kN·m")
     fig.tight_layout()
-    fs.save(fig, os.path.join(out_dir, "twist.png"))
+    os.makedirs(os.path.join(out_dir, "figures"), exist_ok=True)
+    fs.save(fig, os.path.join(out_dir, "figures", "twist.png"))
 
 
 if __name__ == "__main__":
