@@ -242,7 +242,9 @@ def run_case(case: C.Case, work_dir: str = "") -> Dict:
     deck = os.path.join(work_dir, "box.inp")
     book = write_deck(case, mesh, deck)
     # one thread: multithreaded SPOOLES (ccx 2.21) gave different answers run to run on these decks
-    env = dict(os.environ, OMP_NUM_THREADS="1")
+    import prism
+
+    env = prism.ccx_env()
     with open(os.path.join(work_dir, "ccx.log"), "w", encoding="utf-8") as log:
         subprocess.run(["ccx", "-i", "box"], cwd=work_dir, check=True, env=env, stdout=log, stderr=subprocess.STDOUT)
     U, S = read_dat(os.path.join(work_dir, "box.dat"))
@@ -272,7 +274,9 @@ def run_frequencies(length: float = 0.6, n_along: int = 48, work_dir: str = "") 
              f"*STEP\n*FREQUENCY\n{N_FREQ}\n*END STEP\n")
     with open(deck, "w", encoding="utf-8") as f:
         f.write(text)
-    env = dict(os.environ, OMP_NUM_THREADS="1")
+    import prism
+
+    env = prism.ccx_env()
     with open(os.path.join(work_dir, "ccx.log"), "w", encoding="utf-8") as log:
         subprocess.run(["ccx", "-i", "box"], cwd=work_dir, check=True, env=env, stdout=log, stderr=subprocess.STDOUT)
     with open(os.path.join(work_dir, "box.dat"), encoding="utf-8") as f:

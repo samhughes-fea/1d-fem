@@ -102,9 +102,8 @@ def run(work_dir: str, n_along: int = N_ALONG, length_chords: float = LENGTH_CHO
     book = prism.write_deck(mesh, length, n_along, inp, (j, j + 1), steps=[], element=ELEMENT)
     prism.write_deck(mesh, length, n_along, inp, (j, j + 1), steps=steps(book["ref"], book["rot"]), element=ELEMENT)
     t0 = time.time()
-    env = dict(os.environ, OMP_NUM_THREADS=str(os.cpu_count() or 1))
     with open(os.path.join(work_dir, "ccx.log"), "w", encoding="utf-8") as log:
-        subprocess.run(["ccx", "-i", "prism"], cwd=work_dir, check=True, env=env, stdout=log,
+        subprocess.run(["ccx", "-i", "prism"], cwd=work_dir, check=True, env=prism.ccx_env(), stdout=log,
                        stderr=subprocess.STDOUT)
     a = read_stresses(os.path.join(work_dir, "prism.dat"), n2d)
     order = {int(e): k for k, e in enumerate(slice_ids)}
