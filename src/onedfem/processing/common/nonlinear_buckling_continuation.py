@@ -8,26 +8,6 @@ from typing import Optional
 
 import numpy as np
 
-from onedfem.processing.common.nonlinear_equilibrium import arc_length_predictor_corrector_step
-
-
-@dataclass
-class ContinuationConfig:
-    continuation_method: str
-    load_factors: np.ndarray
-    arc_length_radius: float = 1.0
-    arc_length_alpha_scale: float = 1.0
-
-
-@dataclass
-class ArcLengthStepResult:
-    U_global: np.ndarray
-    load_factor: float
-    predictor_load_factor: float
-    converged: bool
-    iterations_used: int
-    residual_norm: float | None
-    tip_displacement: float
 
 
 @dataclass
@@ -77,31 +57,6 @@ def seed_initial_imperfection(
     return seeded, meta
 
 
-def predictor_load_factor_for_increment(
-    *,
-    config: ContinuationConfig,
-    increment_index: int,
-    current_U: np.ndarray,
-    tip_dof: int,
-    reference_load_vector: np.ndarray,
-) -> float:
-    lam = float(config.load_factors[increment_index])
-    if config.continuation_method != "arc_length":
-        return lam
-    predictor_du = np.zeros_like(current_U)
-    if current_U.size:
-        predictor_du[tip_dof] = float(config.arc_length_radius)
-    _, predictor_load_factor = arc_length_predictor_corrector_step(
-        U_prev=current_U,
-        load_factor_prev=0.0 if increment_index == 0 else float(config.load_factors[increment_index - 1]),
-        predictor_displacement=predictor_du,
-        reference_load_vector=reference_load_vector,
-        arc_length_radius=float(config.arc_length_radius),
-        alpha_scale=float(config.arc_length_alpha_scale),
-    )
-    return float(predictor_load_factor)
-
-
 def write_continuation_history_header(path: str) -> None:
     with open(path, "w", newline="", encoding="utf-8") as f:
         csv.writer(f).writerow(
@@ -146,6 +101,18 @@ def append_continuation_history_row(
                 float(predictor_load_factor),
             ]
         )
+
+
+def write_continuation_displacements_header(path: str, n_dof: int) -> None:
+    """``continuation_displacements.csv``: one row per converged state, the full ``U``."""
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        csv.writer(f).writerow(["increment_index", "load_factor"] + [f"U_{i}" for i in range(int(n_dof))])
+
+
+def append_continuation_displacements_row(path: str, increment_index: int, load_factor: float, U: np.ndarray) -> None:
+    with open(path, "a", newline="", encoding="utf-8") as f:
+        csv.writer(f).writerow([int(increment_index), repr(float(load_factor))]
+                               + [repr(float(u)) for u in np.asarray(U, dtype=np.float64).ravel()])
 
 
 def write_continuation_summary(path: str, payload: dict) -> None:

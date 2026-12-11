@@ -717,7 +717,8 @@ def parse_simulation_settings(file_path):
                     elif key in ("nonlinear_buckling", "use_nonlinear_buckling"):
                         bk["nonlinear_buckling"] = _convert_value(value, bool)
                     # Continuation keys of a nonlinear buckling job (U13).
-                    elif key in ("num_increments", "imperfection_mode_index", "line_search_max_backtracks"):
+                    elif key in ("num_increments", "imperfection_mode_index", "line_search_max_backtracks",
+                                 "arc_length_max_cuts"):
                         bk[key] = _convert_value(value, int)
                     elif key in ("arc_length_radius", "arc_length_alpha_scale", "imperfection_scale",
                                  "line_search_shrink"):
