@@ -5,7 +5,7 @@
 | Repository | Role | Version | What the example takes from it |
 |---|---|---|---|
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | a static job on a thin-walled section; its Gauss-point section forces, nodal projections and `wall_stresses.csv` |
-| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.19.0 | `ThinWalledSectionAnalysis` of the box (its stiffness and flexibility) |
+| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.20.0 | `ThinWalledSectionAnalysis` of the box (its stiffness and flexibility) |
 | [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.8.0 | ply cards (`Ply`) |
 
 ## The example
