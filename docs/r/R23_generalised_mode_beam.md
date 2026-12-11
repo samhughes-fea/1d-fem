@@ -113,6 +113,13 @@ inputs and their golden numbers stay unchanged.
 | 12 | Large rotation and Brazier flattening | `CorotationalGBTBeamElement3D`; Brazier (1927) |
 | 13 | Tapered blade stations | Timoshenko and GBT runs of the same blade |
 
+Rows 5 to 9 have a harness and solid references in
+[validation/short_cantilever_modes](../../validation/short_cantilever_modes/README.md) (#212): the
+same span functionals for the `C3D20` solid and every beam, today's GBT elements compared,
+and a preview of this element on ASM's bases. It shows that a point load on the six standard
+DOFs alone is not a physical load for a general basis (its fields are mass-orthogonal to
+the rigid motions): tip loads need the load vector of their traction over every field.
+
 The checks along the span of ASM's basis live here: ASM's reference beams stay frozen
 (its decision 0002).
 
