@@ -17,12 +17,16 @@ what, is collected in [V19](../v/V19_worked_examples.md).
 | | 06 | [GBT buckling of a lipped channel](/examples/buckling/06_gbt_buckling/README.md) | finite strip | ASM, LCM |
 | Large rotation | 07 | [Large twist with restrained warping](/examples/large_rotation/07_large_twist/README.md) | nonlinear Vlasov | ASM, LCM |
 | | 08 | [Follower loads](/examples/large_rotation/08_follower_loads/README.md) | elastica | none |
+| | 20 | [The 45-degree bend](/examples/large_rotation/20_curved_cantilever_45/README.md) | Cosserat rod by shooting; ten published solutions | none |
 | Dynamics | 09 | [Rotating beams](/examples/dynamics/09_rotating_beam/README.md) | Hodges and Rutkowski; exact whirl | none |
 | | 10 | [Nonlinear transient dynamics](/examples/dynamics/10_nonlinear_dynamics/README.md) | rigid pendulum; elastica | none |
 | | 23 | [Coupled bending-torsion modes](/examples/dynamics/23_coupled_modes/README.md) | exact coupled solution | none |
 | | 24 | [Harmonic response](/examples/dynamics/24_harmonic_response/README.md) | exact complex wavenumber; exact modal sum | none |
 | | 25 | [Linear transient response](/examples/dynamics/25_linear_transient/README.md) | exact damped modal solution | none |
 | | 26 | [A beam in water](/examples/dynamics/26_beam_in_water/README.md) | strip theory; exact column | none |
+| Geometry | 16 | [Tapered composite box](/examples/geometry/16_tapered_box/README.md) | tapered unit-load integral; Resal; central differences | ASM, LCM |
+| | 17 | [Pretwisted beam](/examples/geometry/17_pretwisted_beam/README.md) | twisted unit-load integral; MacNeal and Harder; Rayleigh-Ritz; Rosen | none |
+| | 18 | [Curved beams](/examples/geometry/18_curved_beam/README.md) | Winkler-Bach; Castigliano | none |
 | Blades | 11 | [2D section stresses of a blade section](/examples/blade/11_blade_section_2d/README.md) | CalculiX `C3D20` prism | ASM, LCM, IGK, the blade database |
 
 ASM is anisotropic-section-model, LCM laminate-constitutive-model and IGK
@@ -53,6 +57,7 @@ implicit-geometry-kernel. The shared code the examples use is described in
 
 /examples/large_rotation/07_large_twist/README
 /examples/large_rotation/08_follower_loads/README
+/examples/large_rotation/20_curved_cantilever_45/README
 ```
 
 ```{toctree}
@@ -65,6 +70,15 @@ implicit-geometry-kernel. The shared code the examples use is described in
 /examples/dynamics/24_harmonic_response/README
 /examples/dynamics/25_linear_transient/README
 /examples/dynamics/26_beam_in_water/README
+```
+
+```{toctree}
+:hidden:
+:caption: Geometry
+
+/examples/geometry/16_tapered_box/README
+/examples/geometry/17_pretwisted_beam/README
+/examples/geometry/18_curved_beam/README
 ```
 
 ```{toctree}
