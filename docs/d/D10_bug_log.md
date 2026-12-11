@@ -14,6 +14,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
 | [SV-001](#sv-001) | solvers | The runtime telemetry slept 0.2 s per snapshot, about 2.4 s per Newton iteration | Fixed | [#175](https://github.com/samhughes-fea/1d-fem/issues/175) |
 | [SV-003](#sv-003) | solvers | Nonlinear buckling jobs ran clamped at their first node, dropped their `[Buckling]` continuation keys and restarted every increment from zero | Fixed | [#195](https://github.com/samhughes-fea/1d-fem/issues/195) |
+| [SV-004](#sv-004) | solvers | Eigen jobs with a `[Rotation]` block were logged as failed after writing their results, and skipped the steps after the solve | Fixed | [#201](https://github.com/samhughes-fea/1d-fem/issues/201) |
 | [EX-002](#ex-002) | examples | The blade examples looked for the IEA 15 MW data at a path the blade database does not use | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-003](#ex-003) | examples | `blade_section_2d` stopped with an `AttributeError` on laminate-constitutive-model 0.7.0's `MaterialCard` | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 
@@ -120,6 +121,28 @@ displacement. `tests/test_nonlinear_buckling_job_input.py` checks a column clamp
 last node, the parsed keys, and that the path accumulates. The imperfect-column smoke
 test put its mode-shape file in the job folder instead of the results; it only passed
 because `imperfection_*` was dropped.
+
+### SV-004
+
+**Status:** Fixed, found 2026-12-10.
+
+**Symptom.** Every eigen job with a `[Rotation]` block ended with
+`Error in job ...: no blade vibration modes on this solve; run that analysis first`, after
+writing `primary_results/rotation/` (Campbell table, modes, centrifugal state). The job left
+a `logs/traceback.log` and skipped everything after the solve: stress files, layup
+sensitivities, section-force checks, the performance log and the run manifest. Found while
+building the composite variant of worked example 09.
+
+**Evidence.** `_run_vibration_analysis` sends rotating jobs through
+`_run_rotating_frame_vibration`, which returns the frequencies and modes without storing
+them on the runner. `EigenSimulationRunner.run` then returns
+`blade_vibration_modes(self)`, which finds `vibration_frequencies_hz` still `None` and
+raises; `process_job` catches the error. Issue
+[#201](https://github.com/samhughes-fea/1d-fem/issues/201).
+
+**Fix.** The rotating branch stores the frequencies and modes on the runner, as the
+still-beam branch does. `test_eigen_job_with_rotation` now also asserts that the job writes
+no `traceback.log` and does write its run manifest; it failed before the fix.
 
 ## Packaging (PK)
 
