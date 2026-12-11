@@ -18,6 +18,7 @@ since the provider maps only those six between frames.
 from __future__ import annotations
 
 import importlib
+import importlib.util
 import inspect
 import json
 import os
@@ -33,7 +34,11 @@ if HERE not in sys.path:
 
 import beams as B  # noqa: E402
 import cases as C  # noqa: E402
-import run as R  # noqa: E402
+
+# load this folder's run.py by path: other folders also have a run.py
+_spec = importlib.util.spec_from_file_location("short_cantilever_run", os.path.join(HERE, "run.py"))
+R = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(R)
 
 MB = "LinearGeneralisedModeBeamElement3D"
 BASES = [("beam", 0, "mode basis: beam"), ("solid_gbt", 4, "mode basis: solid GBT, 4 modes"),

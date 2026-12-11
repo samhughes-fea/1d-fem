@@ -92,7 +92,8 @@ def write_deck(case: C.Case, mesh, path: str) -> Dict:
 
     n_al, L = case.n_along, case.length
     book = prism.write_deck(mesh, L, n_al, path, (0, n_al), steps=[], element=ELEMENT)
-    text = open(path, encoding="utf-8").read()
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
     # free tip: drop the rigid tip body; the two reference nodes are held
     text = re.sub(r"\*RIGID BODY[^\n]*\n", "", text)
     nid = book["nid"]
@@ -263,7 +264,8 @@ def run_frequencies(length: float = 0.6, n_along: int = 48, work_dir: str = "") 
     work_dir = work_dir or tempfile.mkdtemp(prefix="scl_freq_")
     deck = os.path.join(work_dir, "box.inp")
     book = prism.write_deck(mesh, length, n_along, deck, (0, n_along), steps=[], element=ELEMENT)
-    text = re.sub(r"\*RIGID BODY[^\n]*\n", "", open(deck, encoding="utf-8").read())
+    with open(deck, encoding="utf-8") as f:
+        text = re.sub(r"\*RIGID BODY[^\n]*\n", "", f.read())
     for mid, m in mesh.materials.items():
         text = text.replace(f"*MATERIAL, NAME=M{mid}\n", f"*MATERIAL, NAME=M{mid}\n*DENSITY\n{m.rho!r}\n")
     text += (f"*BOUNDARY\n{book['ref']}, 1, 3, 0.0\n{book['rot']}, 1, 3, 0.0\n"
@@ -273,7 +275,8 @@ def run_frequencies(length: float = 0.6, n_along: int = 48, work_dir: str = "") 
     env = dict(os.environ, OMP_NUM_THREADS="1")
     with open(os.path.join(work_dir, "ccx.log"), "w", encoding="utf-8") as log:
         subprocess.run(["ccx", "-i", "box"], cwd=work_dir, check=True, env=env, stdout=log, stderr=subprocess.STDOUT)
-    dat = open(os.path.join(work_dir, "box.dat"), encoding="utf-8").read()
+    with open(os.path.join(work_dir, "box.dat"), encoding="utf-8") as f:
+        dat = f.read()
     block = dat.split("E I G E N V A L U E   O U T P U T")[1]
     freqs = [float(ln.split()[3]) for ln in block.splitlines()
              if re.match(r"\s+\d+\s+[-\d.E+]+\s+[-\d.E+]+\s+[-\d.E+]+", ln)][:N_FREQ]
