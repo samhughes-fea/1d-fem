@@ -19,6 +19,38 @@ from scipy.sparse.linalg import eigsh
 logger = logging.getLogger(__name__)
 
 
+def _decoupled_dofs(K: np.ndarray, M: np.ndarray) -> np.ndarray:
+    """DOFs whose rows of ``K`` and ``M`` have no off-diagonal entry, such as the DOFs the
+    eigen boundary conditions eliminate (zero row and column, ``K_ii`` = penalty, ``M_ii = 1``).
+    Each is an eigenpair on its own, ``K_ii / M_ii`` with a unit vector (SV-002)."""
+    off = (K != 0.0) | (M != 0.0)
+    np.fill_diagonal(off, False)
+    return np.flatnonzero(~off.any(axis=1) & (np.diag(M) > 0.0))
+
+
+def _dense_eigh(Kd: np.ndarray, Md: np.ndarray, num_modes: int) -> Tuple[np.ndarray, np.ndarray]:
+    """Lowest ``num_modes`` pairs of the dense pencil, with decoupled DOFs split off first.
+
+    LAPACK's errors scale with the largest entry, so a 1e36 penalty left in the pencil
+    swamps every physical eigenvalue once the constrained DOFs are spread through it. Split
+    off, the penalty DOFs are exact pairs and the rest is solved at its own scale.
+    """
+    n = Kd.shape[0]
+    dec = _decoupled_dofs(Kd, Md)
+    keep = np.setdiff1d(np.arange(n), dec)
+    lam = np.empty(n)
+    Phi = np.zeros((n, n))
+    if keep.size:
+        lk, Pk = eigh(Kd[np.ix_(keep, keep)], Md[np.ix_(keep, keep)])
+        lam[: keep.size] = lk
+        Phi[np.ix_(keep, np.arange(keep.size))] = Pk
+    for j, d in enumerate(dec):
+        lam[keep.size + j] = Kd[d, d] / Md[d, d]
+        Phi[d, keep.size + j] = 1.0 / np.sqrt(Md[d, d])
+    idx = np.argsort(lam)[:num_modes]
+    return lam[idx].astype(np.float64), np.asarray(Phi[:, idx], dtype=np.float64)
+
+
 def smallest_generalized_eigenpairs(
     K_mod: csr_matrix,
     M_mod: csr_matrix,
@@ -57,9 +89,7 @@ def smallest_generalized_eigenpairs(
         Md = M_mod.toarray()
         Kd = 0.5 * (Kd + Kd.T)
         Md = 0.5 * (Md + Md.T)
-        lam, Phi = eigh(Kd, Md)
-        idx = np.argsort(lam)[:num_modes]
-        return lam[idx].astype(np.float64), np.asarray(Phi[:, idx], dtype=np.float64)
+        return _dense_eigh(Kd, Md, num_modes)
 
     k = min(num_modes, n - 1)
     ncv = max(min(n - 1, max(2 * k + 1, 20)), k + 3)
@@ -125,10 +155,7 @@ def smallest_generalized_eigenpairs(
             Md = M_mod.toarray()
             Kd = 0.5 * (Kd + Kd.T)
             Md = 0.5 * (Md + Md.T)
-            lam_full, Phi_full = eigh(Kd, Md)
-            idx = np.argsort(lam_full)[:num_modes]
-            lam = lam_full[idx]
-            Phi = Phi_full[:, idx]
+            lam, Phi = _dense_eigh(Kd, Md, num_modes)
 
     assert lam is not None and Phi is not None
     return np.asarray(lam, dtype=np.float64), np.asarray(Phi, dtype=np.float64)
