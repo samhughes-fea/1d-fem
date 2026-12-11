@@ -5,9 +5,9 @@
 | Repository | Role | Version | What the example takes from it |
 |---|---|---|---|
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | the four beam theories and the section fields along the span |
-| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input, reference | v0.19.0 | the multi-cell thin-walled section and `SaintVenantRecovery` for the exact Saint-Venant reference |
-| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.8.0 | GFRP and CFRP ply cards (`Ply`) |
-| [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel) | input | v0.9.9 | the NACA 4418 outline (`Airfoil.naca4`), sampled at the skin points |
+| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input, reference | v0.21.0 | the multi-cell thin-walled section and `SaintVenantRecovery` for the exact Saint-Venant reference |
+| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.9.0 | GFRP and CFRP ply cards (`Ply`) |
+| [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel) | input | v0.9.11 | the NACA 4418 outline (`Airfoil.naca4`), sampled at the skin points |
 
 ## The example
 

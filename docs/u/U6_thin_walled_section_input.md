@@ -229,7 +229,7 @@ analysis = geo.analysis()          # ThinWalledSectionAnalysis, hoop="free"
   (`skin_suction_surface`), then kind (`skin`, `cap`, `web`). 1d-fem applies this rule
   itself (`region_laminates(mapping)`, which `blade_beam_job` uses) and hands the section
   model the result as a callable; the section model's own name fallback is deprecated and
-  goes in its 0.20.0, so wrap a mapping you pass to `thin_walled_from_cut` directly.
+  goes in its 0.22.0, so wrap a mapping you pass to `thin_walled_from_cut` directly.
 - Laminates list their plies from the inside of the section out on skins and caps, and
   from the leading-edge face to the trailing-edge face on webs.
 - Skin and cap laminates must match the geometry's wall thickness within 1 %
