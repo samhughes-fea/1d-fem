@@ -20,6 +20,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "_shared"))
 
+from checks import Check, enforce, record  # noqa: E402
 from thin_walled_jobs import (  # noqa: E402
     CantileverSpec,
     Material,
@@ -131,12 +132,27 @@ def main(n_el: int = N_EL, plot: bool = True, work_dir: str = HERE) -> dict:
     root = {k: [(float(r["s"]), float(r["N_xx"])) for r in contour(results[k].wall_rows, 0) if r["wall_id"] == "3"]
             for k in ("Timoshenko", "GBT")}
     summary["root_top_cap_N_xx"] = root
+    record(summary, checks(summary))
     with open(os.path.join(work_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
     if plot:
         _plots(an, rec, results, {k: c.element_type for k, c in cases(n_el).items()}, cap_dense, web_dense, root,
                n_el, (w_ex, tw_ex))
     return summary
+
+
+def checks(summary: dict) -> list:
+    """The example's checks against its references (V19)."""
+    ex, tim = summary["exact_saint_venant_tip"], summary["tip"]["Timoshenko"]
+    q = summary["torque_shear_flow"]["1"]
+    return [
+        Check("Tip deflection, Timoshenko", tim["w"], ex["w"], 1e-3,
+              "Saint-Venant beam: unit-load integral of the section's 6×6 flexibility", "mm", 1e3),
+        Check("Tip twist, Timoshenko", tim["twist"], ex["twist"], 1e-3,
+              "Saint-Venant beam: unit-load integral of the section's 6×6 flexibility", "mrad", 1e3),
+        Check("Torque shear flow in the caps", q["1d-fem"], q["bredt"], 2e-3, "Bredt-Batho, q = T / 2A",
+              "kN/m", 1e-3),
+    ]
 
 
 def _plots(an, rec, results, element_types, cap, web, root, n_el, exact):
@@ -195,4 +211,5 @@ def _plots(an, rec, results, element_types, cap, web, root, n_el, exact):
 
 if __name__ == "__main__":
     s = main()
+    enforce(s)
     print(json.dumps({k: s[k] for k in ("tip", "exact_saint_venant_tip", "torque_shear_flow")}, indent=2))

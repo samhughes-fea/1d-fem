@@ -121,5 +121,43 @@
    "thin_walled": 0.16207855044384328,
    "difference": -0.010299828126833277
   }
- }
+ },
+ "checks": [
+  {
+   "check": "Maximum stress exposure, rear web at the root, thin-walled",
+   "value": 0.1403942328331556,
+   "reference": 0.14206204895796806,
+   "tolerance": 0.02,
+   "source": "hand calculation: thin-walled shear flows and classical laminate theory",
+   "unit": "",
+   "scale": 1.0,
+   "digits": 4,
+   "error": -0.01174005399081579,
+   "passed": true
+  },
+  {
+   "check": "Tsai-Wu exposure, rear web at the root, thin-walled",
+   "value": 0.18625699789899627,
+   "reference": 0.1879863453088075,
+   "tolerance": 0.02,
+   "source": "hand calculation: thin-walled shear flows and classical laminate theory",
+   "unit": "",
+   "scale": 1.0,
+   "digits": 4,
+   "error": -0.009199324594402869,
+   "passed": true
+  },
+  {
+   "check": "Hashin exposure, rear web at the root, thin-walled",
+   "value": 0.16207855044384328,
+   "reference": 0.1637653049378415,
+   "tolerance": 0.02,
+   "source": "hand calculation: thin-walled shear flows and classical laminate theory",
+   "unit": "",
+   "scale": 1.0,
+   "digits": 4,
+   "error": -0.010299828126833277,
+   "passed": true
+  }
+ ]
 }

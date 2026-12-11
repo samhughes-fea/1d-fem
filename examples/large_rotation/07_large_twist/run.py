@@ -29,6 +29,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "_shared"))
 
+from checks import Check, enforce, record  # noqa: E402
 from thin_walled_jobs import CantileverSpec, Material, SectionSpec, build_analysis, results_dir, write_job, write_supports  # noqa: E402
 
 E, NU = 2.0e11, 0.3
@@ -123,11 +124,19 @@ def main(n_el: int = N_EL, plot: bool = True, work_dir: str = HERE, torques=TORQ
             "vlasov_nonlinear": vlasov_nonlinear(T),
         })
     summary = {"rows": rows, "max_error": max(abs(r["corotational"] / r["vlasov_nonlinear"] - 1) for r in rows)}
+    record(summary, checks(summary))
     with open(os.path.join(work_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
     if plot:
         _plots(rows, torques, work_dir)
     return summary
+
+
+def checks(summary: dict) -> list:
+    """The example's checks against its references (V19)."""
+    last = summary["rows"][-1]
+    return [Check(f"Tip twist at {last['torque'] / 1e3:g} kN·m, corotational Benscoter", last["corotational"],
+                  last["vlasov_nonlinear"], 5e-3, "nonlinear Vlasov equation, solved by collocation", "rad")]
 
 
 def _plots(rows, torques, out_dir):
@@ -196,3 +205,4 @@ if __name__ == "__main__":
         print(f"T = {r['torque']:6.0f} N m: corotational {r['corotational']:.4f} rad, nonlinear Vlasov "
               f"{r['vlasov_nonlinear']:.4f} rad, linear {r['linear']:.4f} rad")
     print(f"largest difference from the nonlinear Vlasov solution: {100 * s['max_error']:.2f} %")
+    enforce(s)

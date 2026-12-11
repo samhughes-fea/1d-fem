@@ -30,8 +30,11 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-if REPO not in sys.path:
-    sys.path.insert(0, REPO)
+for _p in (REPO, os.path.join(REPO, "examples", "_shared")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from checks import Check, enforce, record  # noqa: E402
 
 L, E, RHO, A = 1.0, 1e9, 1000.0, 1e-3
 N_EL = 40
@@ -168,12 +171,26 @@ def figures(summary: dict, out_dir: str) -> None:
     fs.save(fig, os.path.join(out_dir, "campbell.png"))
 
 
+def checks(summary: dict) -> list:
+    """The example's checks against its references (V19)."""
+    h, w = summary["hodges"], summary["whirl"]
+    whirl = max(abs(v) for v in w["backward_difference"] + w["forward_difference"])
+    return [
+        Check("Flap frequency, Ω̄ = 0 to 12, largest difference", max(abs(v) for v in h["flap_difference"]), None,
+              2e-4, "Hodges and Rutkowski (1981)", "%", 100, 2),
+        Check("Lag frequency, largest difference", max(abs(v) for v in h["lag_difference"]), None, 3e-4,
+              "ω_lag² = ω_flap² − Ω², exact", "%", 100, 2),
+        Check("Whirl of a spinning shaft, largest difference / ω₁", whirl, None, 5e-4, "ω₁ ∓ Ω, exact", "%", 100, 2),
+    ]
+
+
 def main(plot: bool = True, work_dir: str = HERE, out_dir: str = HERE) -> dict:
     logging.disable(logging.WARNING)
     try:
         summary = {"hodges": hodges(work_dir), "whirl": whirl(work_dir)}
     finally:
         logging.disable(logging.NOTSET)
+    record(summary, checks(summary))
     with open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=1)
     if plot:
@@ -186,3 +203,4 @@ if __name__ == "__main__":
     print("flap", np.round(np.array(s["hodges"]["flap_difference"]) * 100, 3))
     print("lag", np.round(np.array(s["hodges"]["lag_difference"]) * 100, 3))
     print("whirl", np.round(s["whirl"]["backward_difference"], 5), np.round(s["whirl"]["forward_difference"], 5))
+    enforce(s)

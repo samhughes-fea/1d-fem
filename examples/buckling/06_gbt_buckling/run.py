@@ -38,6 +38,7 @@ for p in (REPO, os.path.join(REPO, "examples", "_shared"), HERE):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+from checks import Check, enforce, record  # noqa: E402
 from thin_walled_jobs import CantileverSpec, Material, SectionSpec, build_analysis, results_dir, write_job  # noqa: E402
 from finite_strip import column_stress  # noqa: E402
 
@@ -209,11 +210,19 @@ def main(plot: bool = True, work_dir: str = HERE, out_dir: str = HERE, lengths=L
                           "modes": MODES, "mode_kinds": shape.kind},
               "rows": rows,
               "max_gbt_error": max(abs(r["gbt_over_fsm"] - 1) for r in rows)}
+    record(result, checks(result))
     with open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(result, f, indent=1)
     if plot:
         figures(rows, shapes, shape, out_dir)
     return result
+
+
+def checks(result: dict) -> list:
+    """The example's checks against its references (V19)."""
+    n = len(result["rows"])
+    return [Check(f"Buckling stress over {n} lengths, 40 mm to 3 m, largest difference", result["max_gbt_error"], None,
+                  0.02, "finite strip model in the example (plate theory, no GBT hypotheses)", "%", 100, 3)]
 
 
 def figures(rows, shapes, shape: SectionShape, out_dir: str) -> None:
@@ -287,3 +296,4 @@ if __name__ == "__main__":
         print(f"L = {r['length']:5.2f} m  GBT {r['gbt'] / 1e6:7.2f} MPa  FSM {r['fsm'] / 1e6:7.2f} MPa "
               f"({r['fsm_half_waves']} half-waves)  ratio {r['gbt_over_fsm']:.4f}  Benscoter {r['benscoter'] / 1e6:8.2f}  "
               f"{r['governs']}")
+    enforce(out)

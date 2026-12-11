@@ -21,6 +21,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "_shared"))
 
+from checks import Check, enforce, record  # noqa: E402
 from thin_walled_jobs import (  # noqa: E402
     CantileverSpec,
     Material,
@@ -225,12 +226,26 @@ def main(n_el: int = N_EL, plot: bool = True, work_dir: str = HERE) -> dict:
     caps = set(GROUP_WALLS["upper cap"])
     peak = {k: max(abs(n) for w, s, n in v if w in caps) for k, v in root.items()}
     summary["root_upper_cap_peak_N_xx_gbt_over_timoshenko"] = peak["GBT"] / peak["Timoshenko"]
+    record(summary, checks(summary))
     with open(os.path.join(work_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
     if plot:
         _plots(an, rec, results, {k: c.element_type for k, c in cases(n_el).items()}, cap_dense, web_dense, root,
                q_b, n_el, (w_ex, tw_ex), cap_w, web_w)
     return summary
+
+
+def checks(summary: dict) -> list:
+    """The example's checks against its references (V19)."""
+    ex, tim = summary["exact_saint_venant_tip"], summary["tip"]["Timoshenko"]
+    return [
+        Check("Tip deflection, Timoshenko", tim["w"], ex["w"], 1e-3,
+              "Saint-Venant beam: unit-load integral of the section's 6×6 flexibility", "mm", 1e3),
+        Check("Tip twist, Timoshenko", tim["twist"], ex["twist"], 1e-3,
+              "Saint-Venant beam: unit-load integral of the section's 6×6 flexibility", "mrad", 1e3),
+        Check("Torque shear flows, largest difference over the 40 walls",
+              summary["torque_shear_flow_largest_difference"], None, 2e-3, "multi-cell Bredt-Batho", "%", 100, 3),
+    ]
 
 
 def _plots(an, rec, results, element_types, cap, web, root, q_b, n_el, exact, cap_w, web_w):
@@ -306,6 +321,7 @@ def _plots(an, rec, results, element_types, cap, web, root, q_b, n_el, exact, ca
 
 if __name__ == "__main__":
     s = main()
+    enforce(s)
     print(json.dumps({k: s[k] for k in ("shear_centre", "tip", "exact_saint_venant_tip", "torque_shear_flow",
                                         "torque_shear_flow_largest_difference", "csv_vs_direct_N_xx",
                                         "root_upper_cap_peak_N_xx_gbt_over_timoshenko")}, indent=2))

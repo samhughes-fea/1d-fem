@@ -39,6 +39,7 @@ for p in (REPO, os.path.join(REPO, "examples", "_shared")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+from checks import Check, enforce, record  # noqa: E402
 from thin_walled_jobs import CantileverSpec, Material, SectionSpec, results_dir, write_job, write_supports  # noqa: E402
 
 from onedfem.pre_processing.parsing.layup_sensitivity_parser import Response, format_layup_sensitivity_file  # noqa: E402
@@ -176,11 +177,23 @@ def main(plot: bool = True, work_dir: str = HERE, out_dir: str = HERE, verify: b
                                else None} for p, r in by.items()}
     result = {"theta0": THETA0, "target_twist_per_flap": TARGET, "theta_start": THETA_START, "sensitivities": table, "check": checks,
               "max_relative_error": max((c["relative_error"] for c in checks), default=None), "design": hist, "sweep": sweep}
+    record(result, reference_checks(result))
     with open(os.path.join(out_dir, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(result, f, indent=1)
     if plot:
         figures(result, out_dir)
     return result
+
+
+def reference_checks(result: dict) -> list:
+    """The example's checks against its references (V19)."""
+    out = []
+    if result["check"]:
+        out.append(Check(f"Largest relative difference over {len(result['check'])} derivatives",
+                         result["max_relative_error"], None, 1e-4, "central differences of re-solved jobs", "", 1, 2))
+    out.append(Check("Twist per flap deflection reached by the design loop", result["design"][-1]["twist_per_flap"],
+                     result["target_twist_per_flap"], 1e-4, "the design target, deg / 100 mm"))
+    return out
 
 
 def figures(result: dict, out_dir: str) -> None:
@@ -291,3 +304,4 @@ if __name__ == "__main__":
     print(f"largest adjoint / central-difference difference: {out['max_relative_error']:.1e}")
     for h in out["design"]:
         print(f"iteration {h['iteration']}: theta {h['theta']:.4f} deg, twist per flap {h['twist_per_flap']:.5f}")
+    enforce(out)
