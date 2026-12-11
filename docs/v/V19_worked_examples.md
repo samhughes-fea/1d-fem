@@ -82,6 +82,9 @@ with `≤` bounds a value that is already an error.
 | | | corotational Euler-Bernoulli, 16 elements, worst tip |difference| / L of five moments | 0.2 % |  | ≤ 0.3 % | pass | exact circle, M L / EI |
 | | | corotational Timoshenko, 16 elements, worst tip |difference| / L of five moments | 0.2 % |  | ≤ 0.3 % | pass | exact circle, M L / EI |
 | | | Corotational Timoshenko, 32 elements, full circle, tip |difference| / L | 0.0125 % |  | ≤ 0.02 % | pass | exact circle, M L / EI |
+| 22 | [Snap-through of a toggle frame](/examples/large_rotation/22_snap_through/README.md) | Load along the whole path, 32 elements, worst |P − P_rod| / P_limit | 0.201 % |  | ≤ 0.3 % | pass | extensible Kirchhoff rod by shooting, same stiffnesses (this example) |
+| | | Largest load among the arc-length steps against the limit load | 33.9  lb | 33.9  lb | ± 0.1 % | pass | extensible Kirchhoff rod by shooting, same stiffnesses (this example) |
+| | | Load-control states on the falling branch (load control jumps over it) | 0 |  | ≤ 0 | pass | the rod's falling branch |
 | 23 | [Coupled bending-torsion modes of a wing](/examples/dynamics/23_coupled_modes/README.md) | Coupled frequency 1 | 49.615 rad/s | 49.615 rad/s | ± 0.1 % | pass | exact coupled bending-torsion solution (Banerjee 1989 data) |
 | | | Coupled frequency 2 | 97.1 rad/s | 97.098 rad/s | ± 0.1 % | pass | exact coupled bending-torsion solution (Banerjee 1989 data) |
 | | | Coupled frequency 3 | 249.01 rad/s | 248.97 rad/s | ± 0.1 % | pass | exact coupled bending-torsion solution (Banerjee 1989 data) |

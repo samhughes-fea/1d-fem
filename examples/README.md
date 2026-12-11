@@ -24,6 +24,7 @@ numbers, and that table against the example's imports and the pins in `pyproject
 | | 08 | [Follower loads](large_rotation/08_follower_loads/README.md) | Follower against dead tip load up to P L²/EI = 6 | elastica by shooting | `[plot]`; full lane | 2 min |
 | | 20 | [The 45-degree bend](large_rotation/20_curved_cantilever_45/README.md) | Bathe and Bolourchi's curved cantilever loaded out of its plane, on curved corotational elements | Cosserat rod by shooting (in the example); ten published solutions | `[plot]`; full lane | 105 s |
 | | 21 | [Rolling a cantilever into a circle](large_rotation/21_roll_up_cantilever/README.md) | End moment up to a full circle on GEBT and corotational elements; mesh study | exact circular arcs | `[plot]`; full lane | 160 s |
+| | 22 | [Snap-through of a toggle frame](large_rotation/22_snap_through/README.md) | Williams' toggle traced through its limit point by arc length; load control jumps over the falling branch; mesh study | extensible Kirchhoff rod by shooting (in the example) | `[plot]`; full lane | 80 s |
 | **Dynamics** | 09 | [Rotating beams](dynamics/09_rotating_beam/README.md) | Rotating-frame terms and the Campbell table | Hodges and Rutkowski; exact whirl | `[plot]` | 21 s |
 | | 10 | [Nonlinear transient dynamics](dynamics/10_nonlinear_dynamics/README.md) | HHT on a swinging beam and a step-loaded cantilever | rigid pendulum; static elastica | `[plot]`; full lane | 142 s |
 | | 23 | [Coupled bending-torsion modes](dynamics/23_coupled_modes/README.md) | A wing with its mass centre off the shear centre: coupled frequencies and mode shapes, mesh refinement | exact coupled solution (Banerjee 1989 wing) | `[plot]` | 12 s |
@@ -35,7 +36,7 @@ numbers, and that table against the example's imports and the pins in `pyproject
 | | 18 | [Curved beams](geometry/18_curved_beam/README.md) | Thick curved bars with and without the Winkler correction; a quarter circle loaded out of its plane | Winkler-Bach; Castigliano | `[plot]` | 23 s |
 | **Blades** | 11 | [2D section stresses of a blade section](blade/11_blade_section_2d/README.md) | Ply and interlaminar stresses of an IEA 15 MW section and a sandwich panel | CalculiX `C3D20` prism (committed) | `[plot]`, `requirements/geometry.txt`, blade database | 53 s |
 
-Run times are one run each on 9 December 2026 (07 and 08, and 12-21, on 10 December, after SV-001). The [worked-examples part](../docs/examples/index.md) of
+Run times are one run each on 9 December 2026 (07 and 08, and 12-22, on 10 December, after SV-001). The [worked-examples part](../docs/examples/index.md) of
 the documentation site has a page for each, and [V19](../docs/v/V19_worked_examples.md)
 lists what each one checks.
 
