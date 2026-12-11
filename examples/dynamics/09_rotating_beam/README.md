@@ -41,11 +41,12 @@ python examples/dynamics/09_rotating_beam/run.py
 
 | Check | 1d-fem against the exact value |
 |---|---|
-| Flap frequency of a uniform cantilever rotating about its root, Ω̄ = 0 to 12 (Hodges & Rutkowski 1981) | within 0.014 % |
-| Lag frequency, ω_lag² = ω_flap² − Ω² | within 0.02 % |
-| Whirl of a shaft spinning about its own axis, ω₁ ∓ Ω | within 0.03 % of ω₁ |
+| Flap frequency of a uniform cantilever rotating about its root, Ω̄ = 0 to 12 (Hodges & Rutkowski 1981) | within 0.005 % |
+| Lag frequency, ω_lag² = ω_flap² − Ω² | within 0.026 % |
+| Whirl of a shaft spinning about its own axis, ω₁ ∓ Ω | within 0.006 % of ω₁ |
 
-Both cases use 40 Euler-Bernoulli elements. Hodges' beam is inextensible. Here the
+Both cases use 40 Euler-Bernoulli elements. The values are those after the consistent-mass fix
+([EL-001](../../../docs/d/D10_bug_log.md#el-001)); before it they were 0.014 %, 0.02 % and 0.03 %. Hodges' beam is inextensible. Here the
 centrifugal stretch adds Ω̄² I / (A L²) to the tension, so the section is slender enough to
 make that negligible. A stubby section stiffens a little more, which is real.
 

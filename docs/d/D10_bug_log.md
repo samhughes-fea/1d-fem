@@ -24,28 +24,18 @@ forces, the tip-deflection investigation, the shape-function fix) are described 
 investigation reports kept under `docs/d/internal/reports/` and in the
 [changelog](../../CHANGELOG.md).
 
-## Solvers (SV)
-### SV-001
-**Status:** Fixed, found 2026-12-09.
-**Symptom.** Nonlinear static jobs spent most of their wall time asleep: every Newton
-iteration took about 2.4 s more than its arithmetic, whatever the model size.
-`examples/large_rotation/08_follower_loads` took 21 min for 1 min 20 s of CPU.
-**Evidence.** `py-spy` on the running example showed the main thread idle in
-`psutil.cpu_percent` under `RuntimeMonitorTelemetry._current_usage`, which asked for a
-0.2 s measuring interval (`CPU_INTERVAL = 0.2`). Each `with monitor.stage(...)` takes two
-snapshots, and the nonlinear static runner opens six stages per Newton iteration. Issue
-[#175](https://github.com/samhughes-fea/1d-fem/issues/175).
-**Fix.** `CPU_INTERVAL = None`: `cpu_percent` returns the use since the previous call
-without sleeping (the constructor already primes it). `tests/test_runtime_telemetry.py`
-fails when a snapshot takes 50 ms or more. Example 08 now takes 2 min (was 21 min) and example 07 33 s (was 405 s), with the same
-results.
 ## Elements (EL)
+
 ### EL-001
+
+**Status:** Fixed, found 2026-12-10.
+
 **Symptom.** Euler-Bernoulli cantilevers on an isotropic `section.txt` converged to their
 bending frequencies at second order, the first from below: with 20 elements mode 1 was
 0.04 % low and mode 4 1.35 % high; with 80, mode 4 was still 0.09 % high. Found while
 building worked example 24, whose harmonic response missed the exact one by up to 80 %
 near the fourth resonance.
+
 **Evidence.** `LinearEulerBernoulliBeamElement3D.element_mass_matrix` summed
 `0.5 (mu_i + mu_j) N_i · N_j` over the rows of the shape-function tensor. The Hermite slope
 shapes of the rotation DOFs sit in the rotations' own columns (4 and 5), so their dot
@@ -54,6 +44,7 @@ mass and the translation-rotation coupling was missing. Thin-walled and 2D secti
 `_section_mass_matrix` (the field interpolation) and were right; Timoshenko elements
 interpolate each field on its own, so the same sum is right for them. Issue
 [#183](https://github.com/samhughes-fea/1d-fem/issues/183).
+
 **Fix.** The isotropic path builds `M_e` from the field interpolation `Phi` with the section
 mass `diag(m, m, m, I_p, I_yy, I_zz)`, through `_section_mass_matrix`, with four Gauss
 points. The warping variant takes the same 12 x 12 beam block and keeps its warping rows.
@@ -61,6 +52,26 @@ points. The warping variant takes the same 12 x 12 beam block and keeps its warp
 the textbook consistent and rotary-inertia matrices. The smoke eigen job's pinned bending
 frequencies move to the consistent-mass values (11.368, 28.860 and 71.260 Hz; continuum
 11.369, 28.886 and 71.248 Hz).
+## Solvers (SV)
+
+### SV-001
+
+**Status:** Fixed, found 2026-12-09.
+
+**Symptom.** Nonlinear static jobs spent most of their wall time asleep: every Newton
+iteration took about 2.4 s more than its arithmetic, whatever the model size.
+`examples/large_rotation/08_follower_loads` took 21 min for 1 min 20 s of CPU.
+
+**Evidence.** `py-spy` on the running example showed the main thread idle in
+`psutil.cpu_percent` under `RuntimeMonitorTelemetry._current_usage`, which asked for a
+0.2 s measuring interval (`CPU_INTERVAL = 0.2`). Each `with monitor.stage(...)` takes two
+snapshots, and the nonlinear static runner opens six stages per Newton iteration. Issue
+[#175](https://github.com/samhughes-fea/1d-fem/issues/175).
+
+**Fix.** `CPU_INTERVAL = None`: `cpu_percent` returns the use since the previous call
+without sleeping (the constructor already primes it). `tests/test_runtime_telemetry.py`
+fails when a snapshot takes 50 ms or more. Example 08 now takes 2 min (was 21 min) and example 07 33 s (was 405 s), with the same
+results.
 ### SV-002
 
 **Status:** Fixed, found 2026-12-10.

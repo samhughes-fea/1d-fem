@@ -165,7 +165,7 @@ def figures(summary: dict, out_dir: str) -> None:
               label="whirl, forward (of ω₁)")
     ax.axhline(0, color=fs.MUTED, lw=0.6)
     ax.set(xlabel="speed / largest speed solved", ylabel="difference (%)")
-    fs.panel_title(ax, "Difference from the reference", "flap and lag within 0.02 %, whirl within 0.03 % of ω₁")
+    fs.panel_title(ax, "Difference from the reference", "flap within 0.005 %, lag within 0.03 %, whirl within 0.006 % of ω₁")
     ax.legend(loc="lower left")
     fig.tight_layout()
     os.makedirs(os.path.join(out_dir, "figures"), exist_ok=True)

@@ -20,6 +20,10 @@ numbers, and that table against the example's imports and the pins in `pyproject
 | | 08 | [Follower loads](large_rotation/08_follower_loads/README.md) | Follower against dead tip load up to P L²/EI = 6 | elastica by shooting | `[plot]`; full lane | 2 min |
 | **Dynamics** | 09 | [Rotating beams](dynamics/09_rotating_beam/README.md) | Rotating-frame terms and the Campbell table | Hodges and Rutkowski; exact whirl | `[plot]` | 21 s |
 | | 10 | [Nonlinear transient dynamics](dynamics/10_nonlinear_dynamics/README.md) | HHT on a swinging beam and a step-loaded cantilever | rigid pendulum; static elastica | `[plot]`; full lane | 142 s |
+| | 23 | [Coupled bending-torsion modes](dynamics/23_coupled_modes/README.md) | A wing with its mass centre off the shear centre: coupled frequencies and mode shapes, mesh refinement | exact coupled solution (Banerjee 1989 wing) | `[plot]` | 12 s |
+| | 24 | [Harmonic response](dynamics/24_harmonic_response/README.md) | Direct sweep with Rayleigh damping and modal superposition on a cantilever; deflected shapes at resonance | exact complex-wavenumber solution; exact modal sum | `[plot]` | 9 s |
+| | 25 | [Linear transient response](dynamics/25_linear_transient/README.md) | Newmark under a step load and resonant forcing; time-step refinement | exact damped modal solution | `[plot]` | 28 s |
+| | 26 | [A beam in water](dynamics/26_beam_in_water/README.md) | Strip-theory added mass and pitch inertia; a column standing in water, weight less buoyancy, up to Greenhill's load | strip theory; exact column by shooting | `[plot]` | 57 s |
 | **Blades** | 11 | [2D section stresses of a blade section](blade/11_blade_section_2d/README.md) | Ply and interlaminar stresses of an IEA 15 MW section and a sandwich panel | CalculiX `C3D20` prism (committed) | `[plot]`, `requirements/geometry.txt`, blade database | 53 s |
 
 Run times are one run each on 9 December 2026 (07 and 08 on 10 December, after SV-001). The [worked-examples part](../docs/examples/index.md) of
