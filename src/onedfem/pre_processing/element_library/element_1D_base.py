@@ -52,6 +52,9 @@ class Element1DBase(ABC):
     supports_section_analysis: bool = False
     #: Element types that may be rotated off the global axes or curved (``framed_element``).
     supports_element_frame: bool = False
+    #: Element types that may be rotated off the global axes but stay straight, such as bars.
+    #: Their kernels run in the element's own axes like the framed types; no curvature.
+    supports_rotated_frame: bool = False
     #: Extra nodal DOFs the type always carries (``dof_layout``), e.g. the slopes of third-order beams.
     extra_dofs: int = 0
     #: How the type's transverse fields are interpolated: ``"hermite"`` (cubic, slopes from
