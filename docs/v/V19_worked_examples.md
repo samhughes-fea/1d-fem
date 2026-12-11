@@ -12,7 +12,8 @@ script.
 | 01 | | Torque shear flow in the walls | 13 883 N/m | 13 889 N/m | Bredt-Batho, `q = T / 2A` |
 | 02 | [Three-cell blade section](/examples/thin_walled/02_three_cell_blade/README.md) | Tip twist, Timoshenko | 12.164 mrad | 12.164 mrad | Saint-Venant beam from the 6×6 |
 | 02 | | Torque shear flows in all 40 walls | within 0.13 % | | multi-cell Bredt-Batho |
-| 03 | [Ply failure margins](/examples/thin_walled/03_ply_failure/README.md) | First-ply-failure factor, Tsai-Wu, thin-walled | 4.75 | 4.26 | the same beam on 2D sections (stale: [EX-001](../d/D10_bug_log.md#ex-001)) |
+| 03 | [Ply failure margins](/examples/thin_walled/03_ply_failure/README.md) | Tsai-Wu exposure of the rear web at the root, thin-walled | 0.1863 | 0.1880 | hand calculation: thin-walled shear flows and classical laminate theory |
+| 03 | | First-ply-failure factor, Tsai-Wu | 5.37 (thin-walled) | 4.41 (2D) | cross-check: the same beam on 2D sections |
 | 04 | [Layup sensitivities](/examples/thin_walled/04_layup_sensitivity/README.md) | 63 derivatives of tip deflection, twist, compliance and four frequencies | within 1.0 × 10⁻⁵ | | central differences of re-solved jobs |
 | 05 | [Channel buckling and P-delta](/examples/buckling/05_channel_buckling/README.md) | Flexural-torsional buckling load | 147 585 N | 147 682 N | Timoshenko and Gere cubic |
 | 05 | | Mid-span deflection up to 0.8 `P_v` | within 0.4 % | | secant formula |
@@ -25,11 +26,8 @@ script.
 | 10 | | Step load: final tip deflection / L | 0.30139 | 0.30172 | static elastica (Bisshopp and Drucker 1945) |
 | 11 | [2D section stresses of a blade section](/examples/blade/11_blade_section_2d/README.md) | Largest interlaminar shear, pressure-side cap by the rear web | 2.75 MPa | 3.00 MPa | CalculiX `C3D20` prism of the same mesh, committed in `validation/iea15mw_sections/reference` |
 
-A run on `main` on 9 December 2026 ([#168](https://github.com/samhughes-fea/1d-fem/issues/168))
-reproduces these rows except 03, whose factors are now 4 to 13 % higher, and 11, whose
-largest interlaminar shear in the 2D section is 2.74 MPa (README 2.75) and whose cap stress
-difference is −4.0 % (README −5.2 %). Examples 09 and 10 have drifted by about 2 × 10⁻⁵ in
-quantities these rows do not list.
+A run on `main` on 10 December 2026 reproduces these rows. Example 11 was last run against
+the blade database on 9 December ([#168](https://github.com/samhughes-fea/1d-fem/issues/168)):
+its largest interlaminar shear in the 2D section is 2.74 MPa (README 2.75) and its cap stress
+difference −4.0 % (README −5.2 %).
 
-Example 03 checks the thin-walled model against the 2D section model of the same beam,
-both from the section provider; it has no independent reference yet.

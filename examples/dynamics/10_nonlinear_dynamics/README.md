@@ -53,7 +53,7 @@ per step shown and never joined; the dashed lines are the references.
 | Swing, linear transient: tip drop at 2.4 s | 42 L (falls without bound) |
 | Step: final tip deflection / L, nonlinear (elastica 0.30172) | 0.30139 |
 | Step: final tip shortening / L, nonlinear (elastica 0.05643) | 0.05631 |
-| Step: final tip deflection / L, linear (`P L^3 / 3 EI`: 0.33333) | 0.33331 |
+| Step: final tip deflection / L, linear (`P L^3 / 3 EI`: 0.33333) | 0.33300 (still settling at the end time) |
 
 About its reference configuration the linear model can only move the nodes downward, so the
 swinging beam falls straight down and stretches without bound, and the step-loaded cantilever
