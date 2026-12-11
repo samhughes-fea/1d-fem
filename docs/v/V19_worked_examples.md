@@ -15,7 +15,7 @@ with `≤` bounds a value that is already an error.
 | 01 | [Composite box spar](/examples/thin_walled/01_box_spar/README.md) | Tip deflection, Timoshenko | 95.09 mm | 95.13 mm | ± 0.1 % | pass | Saint-Venant beam: unit-load integral of the section's 6×6 flexibility |
 | | | Tip twist, Timoshenko | 5.071 mrad | 5.071 mrad | ± 0.1 % | pass | Saint-Venant beam: unit-load integral of the section's 6×6 flexibility |
 | | | Torque shear flow in the caps | 13.88 kN/m | 13.89 kN/m | ± 0.2 % | pass | Bredt-Batho, q = T / 2A |
-| 02 | [Three-cell blade section](/examples/thin_walled/02_three_cell_blade/README.md) | Tip deflection, Timoshenko | 729.7 mm | 730.1 mm | ± 0.1 % | pass | Saint-Venant beam: unit-load integral of the section's 6×6 flexibility |
+| 02 | [Three-cell blade section](/examples/thin_walled/02_three_cell_blade/README.md) | Tip deflection, Timoshenko | 729.6 mm | 730 mm | ± 0.1 % | pass | Saint-Venant beam: unit-load integral of the section's 6×6 flexibility |
 | | | Tip twist, Timoshenko | 12.16 mrad | 12.16 mrad | ± 0.1 % | pass | Saint-Venant beam: unit-load integral of the section's 6×6 flexibility |
 | | | Torque shear flows, largest difference over the 40 walls | 0.132 % |  | ≤ 0.2 % | pass | multi-cell Bredt-Batho |
 | 03 | [Ply failure margins at the Gauss points](/examples/thin_walled/03_ply_failure/README.md) | Maximum stress exposure, rear web at the root, thin-walled | 0.1404 | 0.1421 | ± 2 % | pass | hand calculation: thin-walled shear flows and classical laminate theory |
