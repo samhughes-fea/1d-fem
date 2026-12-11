@@ -49,40 +49,25 @@ WEBS = (0.25, 0.5)        # web chord positions; the spar caps run between them
 N_LE, N_CAP, N_TE = 7, 4, 8
 
 
-def naca4(m: float, p: float, t: float):
-    """Upper (``side = 1``) and lower (``side = -1``) surface ``(x, z)`` of a NACA 4-digit
-    airfoil at chord parameter ``xc``, with the closed trailing edge (last coefficient -0.1036)."""
+def skins() -> Tuple[List[Tuple[float, float]], List[Tuple[float, float]]]:
+    """Upper and lower skin points ``(x, z)`` / chord, leading edge to trailing edge, with points
+    at the webs: the NACA 4418 (closed trailing edge) of implicit-geometry-kernel's ``Airfoil``.
 
-    def surface(xc: float, side: int) -> Tuple[float, float]:
-        yt = 5 * t * (0.2969 * np.sqrt(xc) - 0.1260 * xc - 0.3516 * xc ** 2 + 0.2843 * xc ** 3 - 0.1036 * xc ** 4)
-        if xc < p:
-            yc, dyc = m / p ** 2 * (2 * p * xc - xc ** 2), 2 * m / p ** 2 * (p - xc)
-        else:
-            yc, dyc = m / (1 - p) ** 2 * (1 - 2 * p + 2 * p * xc - xc ** 2), 2 * m / (1 - p) ** 2 * (p - xc)
-        th = np.arctan(dyc)
-        return float(xc - side * yt * np.sin(th)), float(yc + side * yt * np.cos(th))
+    The leading-edge point is the kernel's (its upper surface at ``x = 0``, as in
+    ``Airfoil.contour_points``), shared by both skins, and so is the trailing-edge point.
+    """
+    from implicit_geometry_kernel.blade.airfoil import Airfoil
 
-    return surface
-
-
-def _surface_points(surface, side: int) -> List[Tuple[float, float]]:
-    """Points of one skin from the leading edge to the trailing edge, with points at the webs."""
-    from scipy.optimize import brentq
-
-    def at_x(x: float) -> Tuple[float, float]:
-        if x <= 0.0:
-            return 0.0, 0.0
-        if x >= 1.0:
-            return 1.0, 0.0
-        xc = brentq(lambda q: surface(q, side)[0] - x, 1e-9, 1.0 - 1e-9)
-        return surface(xc, side)
-
+    foil = Airfoil.naca4("4418")
     # cosine spacing toward the leading edge, even spacing on the cap and aft panel
     le = WEBS[0] * (1 - np.cos(np.linspace(0, np.pi / 2, N_LE + 1)))
     cap = np.linspace(WEBS[0], WEBS[1], N_CAP + 1)
     te = np.linspace(WEBS[1], 1.0, N_TE + 1)
     xs = np.concatenate([le, cap[1:], te[1:]])
-    return [at_x(x) for x in xs]
+    up = [(float(x), float(z)) for x, z in zip(xs, foil.surface("upper", xs))]
+    lo = [(float(x), float(z)) for x, z in zip(xs, foil.surface("lower", xs))]
+    lo[0], lo[-1] = up[0], up[-1]
+    return up, lo
 
 
 GROUPS = ("LE upper skin", "upper cap", "TE upper skin", "TE lower skin", "lower cap", "LE lower skin",
@@ -91,9 +76,7 @@ GROUPS = ("LE upper skin", "upper cap", "TE upper skin", "TE lower skin", "lower
 
 def section_layout():
     """Points, walls and the wall groups of the NACA 4418 three-cell section."""
-    surf = naca4(0.04, 0.4, 0.18)
-    up = _surface_points(surf, 1)
-    lo = _surface_points(surf, -1)
+    up, lo = skins()
     pts: Dict[int, Tuple[float, float]] = {}
     pid = 1
     up_id, lo_id = [], []

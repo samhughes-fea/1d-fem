@@ -14,7 +14,7 @@ what, is collected in [V19](../v/V19_worked_examples.md).
 | | 14 | [A coupled 6 × 6 stiffness table](/examples/beam_theory/14_coupled_stiffness_input/README.md) | unit-load integral of the coupled beam; Maxwell-Betti | ASM, LCM |
 | | 15 | [A space truss of bars](/examples/beam_theory/15_space_truss/README.md) | method of joints; virtual work | none |
 | Thin-walled composite beams | 01 | [Composite box spar](/examples/thin_walled/01_box_spar/README.md) | Saint-Venant beam; Bredt-Batho | ASM, LCM |
-| | 02 | [Three-cell blade section](/examples/thin_walled/02_three_cell_blade/README.md) | Saint-Venant beam; multi-cell Bredt-Batho | ASM, LCM |
+| | 02 | [Three-cell blade section](/examples/thin_walled/02_three_cell_blade/README.md) | Saint-Venant beam; multi-cell Bredt-Batho | ASM, LCM, IGK |
 | | 03 | [Ply failure margins](/examples/thin_walled/03_ply_failure/README.md) | thin-walled against 2D sections | ASM, LCM |
 | | 04 | [Layup sensitivities](/examples/thin_walled/04_layup_sensitivity/README.md) | central differences | ASM, LCM |
 | Buckling | 05 | [Channel buckling and P-delta](/examples/buckling/05_channel_buckling/README.md) | Timoshenko and Gere; secant formula | ASM, LCM |

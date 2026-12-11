@@ -7,8 +7,7 @@
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | the four beam theories and the section fields along the span |
 | [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input, reference | v0.19.0 | the multi-cell thin-walled section and `SaintVenantRecovery` for the exact Saint-Venant reference |
 | [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.8.0 | GFRP and CFRP ply cards (`Ply`) |
-
-The NACA 4418 outline is built in the script, not by implicit-geometry-kernel; moving it there is part of [#169](https://github.com/samhughes-fea/1d-fem/issues/169).
+| [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel) | input | v0.9.9 | the NACA 4418 outline (`Airfoil.naca4`), sampled at the skin points |
 
 ## The example
 
@@ -20,7 +19,7 @@ skins and webs, CFRP spar caps) under a 10 kN flapwise tip force and a
 python examples/thin_walled/02_three_cell_blade/run.py
 ```
 
-It takes about 2.5 minutes. The script writes the job inputs to `jobs/` and
+It needs implicit-geometry-kernel (`pip install -r requirements/geometry.txt`) and takes about 1.5 minutes. The script writes the job inputs to `jobs/` and
 the 1d-fem results to `results/` (neither is tracked), then `summary.json` and
 the figures here.
 
@@ -28,7 +27,7 @@ the figures here.
 
 | | |
 |---|---|
-| Outline | NACA 4418 with a closed trailing edge, 15 points per skin (cosine spacing toward the leading edge), points on both skins at the webs; 40 straight walls |
+| Outline | NACA 4418 with a closed trailing edge from implicit-geometry-kernel's `Airfoil.naca4`, 15 points per skin (cosine spacing toward the leading edge), points on both skins at the webs; 40 straight walls |
 | Webs | at 25 % and 50 % chord |
 | Skins | GFRP `[0, 45, -45, -45, 45, 0]`, 0.5 mm plies, 3 mm |
 | Spar caps (between the webs, 4 walls per skin) | `[45, -45]` GFRP, 16 × 0° CFRP, `[-45, 45]` GFRP, 10 mm |
@@ -54,11 +53,11 @@ The shear centre is at y = 0.059 m, z = 0.046 m from the reference axis
 
 | Case | Tip w (mm) | Tip twist (mrad) |
 |---|---|---|
-| Saint-Venant beam, exact (unit-load integral of the 6×6 flexibility) | 730.15 | 12.164 |
-| Euler-Bernoulli | 723.81 | 17.242 |
-| Timoshenko | 729.70 | 12.164 |
-| Benscoter | 729.70 | 12.137 |
-| GBT | 729.66 | 12.167 |
+| Saint-Venant beam, exact (unit-load integral of the 6×6 flexibility) | 730.02 | 12.162 |
+| Euler-Bernoulli | 723.68 | 17.249 |
+| Timoshenko | 729.57 | 12.162 |
+| Benscoter | 729.57 | 12.135 |
+| GBT | 729.53 | 12.166 |
 
 - Euler-Bernoulli carries no shear force, so it misses the twist from the
   flapwise force acting 59 mm ahead of the shear centre (589 N·m against the
