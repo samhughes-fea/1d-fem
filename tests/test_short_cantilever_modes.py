@@ -1,0 +1,78 @@
+"""Short box cantilevers with section modes against the ``C3D20`` solid.
+
+The references (``validation/short_cantilever_modes/reference_*.json``) are CalculiX
+``C3D20`` models of the thin aluminium box of ``test_gbt_2d_sections.py``, extruded from
+the same 2D section mesh; the harness and the findings are in that directory's README.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+import numpy as np
+import pytest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CASES_DIR = os.path.join(HERE, "..", "validation", "short_cantilever_modes")
+if CASES_DIR not in sys.path:
+    sys.path.insert(0, CASES_DIR)
+
+pytest.importorskip("anisotropic_section_model")
+
+
+def _ref(name):
+    with open(os.path.join(CASES_DIR, f"reference_{name}.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def test_solid_references_carry_the_case_loads():
+    """The tip traction and the web load add up to the loads of each case."""
+    import cases as C
+
+    for name, case in C.CASES.items():
+        applied = np.array(_ref(name)["applied_resultants"])
+        N, My, Mz, Vy, Vz, T = case.tip
+        want = np.array([N, Vy, Vz, T, My, Mz], dtype=float)
+        if case.web_load:
+            P = case.web_load * C.DEPTH * case.length
+            want[2] += P
+            want[3] += P * C.WIDTH / 2
+        np.testing.assert_allclose(applied, want, rtol=2e-2, atol=1e-6 * np.abs(want).max())
+
+
+def test_solid_torque_twists_as_saint_venant():
+    """The circulation twist of the clamped box under a tip torque is ``T L / GJ`` within 0.2 %:
+    its root does not stiffen it, because the box distorts instead of warping."""
+    from anisotropic_section_model.solid.section_analysis import SolidSectionAnalysis
+
+    import cases as C
+
+    ref = _ref("torque")
+    GJ = SolidSectionAnalysis(C.box_mesh()).stiffness[5, 5]
+    assert ref["layers"][-1]["theta"] == pytest.approx(1000.0 * 0.6 / GJ, rel=2e-3)
+    assert abs(ref["layers"][-1]["psi"]) < 0.1 * 1000.0 / GJ
+
+
+@pytest.mark.slow
+def test_gbt_with_distortion_follows_the_solid_in_torsion(tmp_path):
+    """Thin-walled GBT with four distortional modes: tip twist within 1 % and tip
+    distortion within 0.5 % of the solid; the warping-only beam misses the distortion."""
+    import beams as B
+    import cases as C
+
+    case = C.CASES["torque"]
+    mesh = C.box_mesh()
+    pts = C.midline_points(mesh, C.box_section())
+    om = C.torsional_warping(mesh, pts)
+    fun = C.Functionals(pts, om)
+    tip = _ref("torque")["layers"][-1]
+    gbt = next(m for m in B.MODELS if m.key == "gbt_m4")
+    r = B.run_model(case, gbt, str(tmp_path), fun, pts, om)
+    assert r["nodes"]["theta"][-1] == pytest.approx(tip["theta"], rel=1e-2)
+    assert r["nodes"]["chi"][-1] == pytest.approx(tip["chi"], rel=5e-3)
+    m0 = next(m for m in B.MODELS if m.key == "gbt_m0")
+    r0 = B.run_model(case, m0, str(tmp_path), fun, pts, om)
+    assert abs(r0["nodes"]["chi"][-1]) < 1e-12
+    assert r0["nodes"]["psi"][-1] > 10 * tip["psi"]
