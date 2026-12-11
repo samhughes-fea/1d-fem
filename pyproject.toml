@@ -35,8 +35,10 @@ classifiers = [
 sections = []
 # figures: the visualisers in post_processing.graphical_visualisers and the other *vis* modules
 plot = ["matplotlib>=3.7"]
-# blade geometry from implicit-geometry-kernel
-geometry = ["implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@v0.9.11"]
+# blade geometry from implicit-geometry-kernel; the blade examples also bind windIO layers
+# with plybook (never imported in src)
+geometry = ["implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@v0.9.11",
+            "plybook @ git+https://github.com/samhughes-fea/plybook@v0.2.0"]
 # the suite also checks the visualisers, so it needs the plot extra
 test = ["pytest>=7.0", "pytest-xdist>=3.5", "matplotlib>=3.7"]
 # the documentation site: Sphinx, its extensions and the docstring-coverage report
