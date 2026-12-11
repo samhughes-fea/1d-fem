@@ -154,7 +154,7 @@ def test_converges_with_the_span_mesh(box):
 def test_rigid_motions_and_mass(box):
     sa = SectionAnalysis.from_solid(box, mode_basis="solid_gbt", mode_basis_modes=4)
     with _Job() as jr:
-        (el,), dpn = _elements(MB, sa, 1.5, 1, jr)
+        (el,), _ = _elements(MB, sa, 1.5, 1, jr)
         K = el.element_stiffness_matrix().K_e
         M = el.element_mass_matrix().M_e
         n = el._n_dof

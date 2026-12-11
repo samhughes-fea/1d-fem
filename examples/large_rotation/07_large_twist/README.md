@@ -5,7 +5,7 @@
 | Repository | Role | Version | What the example takes from it |
 |---|---|---|---|
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | nonlinear static jobs with corotational Benscoter and GBT elements; linear Benscoter and GBT jobs |
-| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.20.0 | the open I-section with its warping constant and, for GBT, its cross-section modes |
+| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.21.0 | the open I-section with its warping constant and, for GBT, its cross-section modes |
 | [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.8.0 | the steel walls as isotropic ply cards (`Ply`) |
 
 ## The example
