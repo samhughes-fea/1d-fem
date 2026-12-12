@@ -37,6 +37,7 @@ what, is collected in [V19](../v/V19_worked_examples.md).
 | Design | 27 | [Ply checks over load cases and their envelope](/examples/design/27_load_case_envelopes/README.md) | each case's own ply check; the envelope by hand; finite differences | ASM, LCM |
 | | 28 | [Sizing ply thicknesses to a first-ply-failure target](/examples/design/28_strength_driven_layup/README.md) | finite differences; the KS bound | ASM, LCM |
 | Blades | 11 | [2D section stresses of a blade section](/examples/blade/11_blade_section_2d/README.md) | CalculiX `C3D20` prism | ASM, LCM, IGK, the blade database |
+| | 29 | [The IEA 15 MW blade as a beam, built ply by ply](/examples/blade/29_iea15_blade_beam/README.md) | the windIO file's published beam properties | ASM, LCM, IGK, plybook, the blade database |
 
 ASM is anisotropic-section-model, LCM laminate-constitutive-model and IGK
 implicit-geometry-kernel. The shared code the examples use is described in
@@ -116,6 +117,7 @@ implicit-geometry-kernel. The shared code the examples use is described in
 :caption: Blades
 
 /examples/blade/11_blade_section_2d/README
+/examples/blade/29_iea15_blade_beam/README
 ```
 
 ```{toctree}
