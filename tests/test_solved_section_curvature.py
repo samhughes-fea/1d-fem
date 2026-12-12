@@ -10,7 +10,7 @@ truncate.
 import numpy as np
 import pytest
 
-from onedfem.pre_processing.element_library.section_curvature import with_curvature
+from onedfem.sections import element_curvature as with_curvature
 from onedfem.pre_processing.parsing.precurvature_parser import parse_precurvature
 from onedfem.sections import element_pretwist, element_solved_section, section_import, to_element_section
 

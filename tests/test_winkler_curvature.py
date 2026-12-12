@@ -1,4 +1,4 @@
-"""Winkler curvature correction of curved elements' sections (``section_curvature.with_curvature``).
+"""Winkler curvature correction of curved elements' sections (``sections.element_curvature``).
 
 On a curved axis the fibres inside the bend are shorter than those outside, so the
 section's axial and bending block is ``int E a a^T / g dA`` with ``g = 1 - z k_y - y k_z``.
@@ -16,7 +16,7 @@ from scipy.integrate import quad
 
 from anisotropic_section_model.section_analysis import SectionAnalysis
 
-from onedfem.pre_processing.element_library.section_curvature import with_curvature
+from onedfem.sections import element_curvature as with_curvature
 from onedfem.sections import from_provider
 
 E, G = 70e9, 26e9
@@ -98,3 +98,54 @@ def test_thick_curved_bar_follows_winkler_bach(tmp_path):
     straight = M * L / (E * I_z)
     assert U[n, 5] == pytest.approx(winkler, rel=2e-3)
     assert abs(winkler / straight - 1.0) > 0.01                 # the correction is what is measured
+
+
+def _solid_rect():
+    from anisotropic_section_model.solid.material import SolidMaterial
+    from anisotropic_section_model.solid.mesh import SectionMesh
+    from anisotropic_section_model.solid.section_analysis import SolidSectionAnalysis
+
+    mesh = SectionMesh.rectangle(0.1, 0.03, 12, 4, SolidMaterial.isotropic(E, 0.3, 2700.0))
+    return SectionAnalysis.from_solid(SolidSectionAnalysis(mesh))
+
+
+@pytest.mark.parametrize("k", [(0.7, 0.0), (0.0, 1.3), (0.4, -0.9)])
+def test_provider_correction_is_the_local_one_bit_for_bit(k):
+    """Contract 3.7 moved the correction into the provider (``SectionAnalysis.with_curvature``);
+    through the frame maps it is this package's former integral, number for number."""
+    from onedfem.sections import _winkler
+    from onedfem.sections import to_element_section
+
+    for sb in (_solid_rect(), to_provider_iso()):
+        if not hasattr(sb, "with_curvature"):
+            pytest.skip("the pinned provider is older than contract 3.7")
+        el = to_element_section(sb)
+        new, old = with_curvature(el, *k), _winkler(el, *k)
+        for name in ("stiffness", "classical_stiffness", "benscoter_stiffness"):
+            if getattr(old, name) is not None:
+                np.testing.assert_array_equal(getattr(new, name), getattr(old, name))
+
+
+def to_provider_iso():
+    return SectionAnalysis.from_isotropic(E=E, G=G, A=0.003, J_t=1e-6, I_XX=2.5e-6, I_YY=2.25e-7)
+
+
+def test_frames_round_trip():
+    """The correction is the same section in B, the beam axes and the element frame."""
+    from onedfem.sections import to_element_section, to_provider
+
+    sb = _solid_rect()
+    el = with_curvature(to_element_section(sb), 0.4, -0.9)
+    np.testing.assert_allclose(to_provider(el).stiffness, to_provider(with_curvature(sb, 0.4, -0.9)).stiffness,
+                               rtol=0, atol=1e-12 * np.abs(el.stiffness).max())
+    np.testing.assert_allclose(to_provider(with_curvature(from_provider(sb), 0.4, -0.9)).stiffness,
+                               to_provider(el).stiffness, rtol=0, atol=1e-12 * np.abs(el.stiffness).max())
+
+
+def test_the_old_name_is_deprecated():
+    from onedfem.pre_processing.element_library.section_curvature import with_curvature as old
+
+    sa = _rect(0.05, 0.1)
+    with pytest.warns(DeprecationWarning, match="element_curvature"):
+        out = old(sa, 0.0, 1.0)
+    np.testing.assert_array_equal(out.stiffness, with_curvature(sa, 0.0, 1.0).stiffness)

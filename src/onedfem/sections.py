@@ -435,6 +435,116 @@ def element_pretwist(sa, rate: float):
     return out if frame == B_FRAME else from_provider(out)
 
 
+def element_curvature(sa, k_y: float, k_z: float):
+    """The Winkler-Bach correction of a section on a beam curved at ``(k_y, k_z)`` (1/m,
+    element axes), in the section's own frame.
+
+    The provider's ``SectionAnalysis.with_curvature`` (contract 3.7) does the section integral
+    in B, with ``(k_X, k_Y) = (-k_z, k_y)``; the round trip through B is exact. A provider
+    older than 3.7 has no such method, and the correction is then done here, on the same
+    points and with the same numbers (``section_curvature``); that path goes when the pins
+    reach contract 3.7.
+    """
+    if not k_y and not k_z:
+        return sa
+    frame = getattr(sa, "frame", B_FRAME)
+    provider = to_provider(sa)
+    if not hasattr(provider, "with_curvature"):
+        el = sa if frame == ELEMENT_FRAME else _resign(from_provider(sa), ELEMENT_FRAME)
+        out_el = _winkler(el, k_y, k_z)
+        if frame == ELEMENT_FRAME:
+            return out_el
+        return to_provider(out_el) if frame == B_FRAME else _resign(out_el, ENGINE_FRAME)
+    out = provider.with_curvature(-float(k_z), float(k_y))
+    if frame == ELEMENT_FRAME:
+        return _resign(from_provider(out), ELEMENT_FRAME)
+    return out if frame == B_FRAME else from_provider(out)
+
+
+# --- the Winkler integral for a provider older than contract 3.7 (goes with the pin bump) ---
+
+def _winkler(section, k_y: float, k_z: float):
+    """``section`` (element frame) on a beam curved at ``(k_y, k_z)`` (1/m, element axes).
+
+    The axial and bending block of every stiffness (the 6 × 6, classical, Benscoter,
+    third-order and GBT ones) gains::
+
+        D[i, j] += ∫ E a_i a_j (1/g - 1) dA,    a = (1, -z, -y),
+        g = 1 - z k_y - y k_z,    i, j in (eps_x, kappa_y, kappa_z)
+
+    This is the Winkler-Bach curved beam. To first order it couples extension and
+    bending by ``-k EI`` and is otherwise a ``(k h)²`` change. The integrals use the
+    section's ``axial_points``. An isotropic ``section.txt`` rectangle is stored on
+    3 × 3 points (exact for the pretwist polynomials); those are rebuilt here on
+    5 × 5 points, which is what ``1/g`` needs. Shear, torsion, warping and mass are
+    not corrected. A curvature that puts the centre of curvature inside the section
+    is refused. Zero curvature returns ``section`` itself.
+    """
+    if not k_y and not k_z:
+        return section
+    points = _winkler_points(section)
+    y, z, wE = np.asarray(points, dtype=np.float64).T
+    g = 1.0 - z * float(k_y) - y * float(k_z)
+    if np.any(g <= 0.0):
+        raise ValueError(
+            f"curvature ({k_y:g}, {k_z:g}) 1/m puts the centre of curvature inside "
+            "the section (1 - z k_y - y k_z <= 0 at a section point)"
+        )
+    a = np.stack([np.ones_like(y), -z, -y])
+    dD = (a * (wE * (1.0 / g - 1.0))) @ a.T
+    dD = 0.5 * (dD + dD.T)
+
+    def add(K):
+        if K is None:
+            return None
+        K = np.array(K, dtype=np.float64, copy=True)
+        K[:3, :3] += dD
+        return K
+
+    return dataclasses.replace(
+        section,
+        stiffness=add(section.stiffness),
+        classical_stiffness=add(section.classical_stiffness),
+        benscoter_stiffness=add(section.benscoter_stiffness),
+        third_order_stiffness=add(section.third_order_stiffness),
+        gbt_stiffness=add(section.gbt_stiffness),
+    )
+
+
+def _winkler_points(section) -> np.ndarray:
+    pts = section.axial_points
+    if pts is None:
+        raise ValueError(
+            "the curvature correction needs the section's axial_points "
+            "(a section with area and inertias)"
+        )
+    pts = np.asarray(pts, dtype=np.float64)
+    if getattr(section, "source", None) == "isotropic" and pts.shape == (9, 3):
+        return _winkler_rectangle_5x5(pts)
+    return pts
+
+
+def _winkler_rectangle_5x5(points: np.ndarray) -> np.ndarray:
+    """5 × 5 Gauss points of the uniform rectangle implied by a 3 × 3 set.
+
+    The weights are ``E dA``. The 3 × 3 rule is exact for ``∫ y²``, ``∫ z²`` and
+    ``∫ 1``, so the extents and ``EA`` recovered here are the rectangle's own.
+    """
+    y, z, w = points.T
+    wsum = float(w.sum())
+    if wsum == 0.0:
+        return points
+    b = float(np.sqrt(max(12.0 * float(w @ (y * y)) / wsum, 0.0)))
+    h = float(np.sqrt(max(12.0 * float(w @ (z * z)) / wsum, 0.0)))
+    if b == 0.0 or h == 0.0:
+        return points
+    xi, gw = np.polynomial.legendre.leggauss(5)
+    return np.array(
+        [[0.5 * b * yi, 0.5 * h * zi, wsum * 0.25 * wy * wz]
+         for yi, wy in zip(xi, gw) for zi, wz in zip(xi, gw)]
+    )
+
+
 #: sections solved on a curved, twisted beam, by (mesh, rates in B, taper, section id)
 _solved: dict = {}
 
@@ -444,7 +554,7 @@ def element_solved_section(solid, rate: float, k_y: float, k_z: float, taper=Non
 
     ``solid`` is the provider's ``SolidSectionAnalysis`` of the straight section, ``rate`` the
     pretwist rate about 1d-fem's beam axis ``x`` and ``(k_y, k_z)`` the curvatures in element
-    axes (``section_curvature.with_curvature``'s). The provider solves the section with
+    axes (``element_curvature``'s). The provider solves the section with
     ``initial_curvature`` in B (contract 3.3): the element axes are the engine's with
     ``kappa_y`` re-signed, and the engine is a reflection of B, so
     ``(k_X, k_Y, k_Z) = (-k_z, k_y, -rate)``. Unlike the modifiers it replaces
@@ -479,6 +589,7 @@ __all__ = [
     "SectionProviderError",
     "check_api_version",
     "check_section_provider",
+    "element_curvature",
     "element_pretwist",
     "element_solved_section",
     "from_provider",

@@ -87,7 +87,9 @@ The curvature also acts on the section itself: fibres on the inside of the bend 
 shorter than those outside. A fibre at `(y, z)` has length `g = 1 − z k_y − y k_z` per length
 of the axis and strain `a·e / g`, with `a = (1, −z, −y)` the fibre strain operator of
 `(ε, κ_y, κ_z)`. Its energy per length of the axis is `½ ∫ E (a·e)² / g dA`, so the
-sub-elements' sections take (`section_curvature.with_curvature`):
+sub-elements' sections take (`sections.element_curvature`, which calls the section provider's
+`SectionAnalysis.with_curvature` from contract 3.7, with `(k_X, k_Y) = (−k_z, k_y)` in B; with an
+older provider 1d-fem does the same integral itself, to the same numbers):
 
     D[i, j] += ∫ E a_i a_j (1/g − 1) dA,    i, j ∈ (ε, κ_y, κ_z)
 
@@ -99,7 +101,7 @@ This is the Winkler-Bach curved beam. To first order it couples extension and be
 keep their straight-beam values. The integrals use the section's `axial_points`: the wall
 quadrature of a thin-walled section, the 2D section's quadrature, or for `section.txt`
 inputs a 5 × 5 Gauss rule on the rectangle with the same `A`, `I_y` and `I_z` (the
-provider still stores that rectangle on 3 × 3 points, which is exact for the pretwist
+provider stores that rectangle on 3 × 3 points, which is exact for the pretwist
 polynomials and is what pretwist keeps using). A curvature
 that puts the centre of curvature inside the section is refused. `[winkler] 0` leaves the
 correction out, so a curved element is again exactly its chain of straight sub-elements.
