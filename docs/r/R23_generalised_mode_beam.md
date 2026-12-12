@@ -90,9 +90,14 @@ amplitudes; the element reads `section_analysis.mode_basis` (ASM contract 3.5,
 without one, precurvature and wall loads. Job input (step 3, E2): `element_section.txt`
 takes `[basis] [modes]` on 2D sections ([U6](../u/U6_thin_walled_section_input.md)), one
 section per job until `align_mode_basis`; clamp (`Q*`) and warping-free supports are
-prescribed displacements. Still to come: the diaphragm and fork rows (combinations of
-amplitudes, so multi-point constraints in assembly), the decay-length mesh check, the
-geometric tensor. Planned beside it: a corotational
+prescribed displacements. Diaphragm and fork rows (E2b, `mode_basis_support.txt`,
+`pre_processing/mode_basis_supports.py`): at a supported node the extra amplitudes are
+turned to an orthogonal support frame `q_extra = Q z` whose last `k` coordinates are the
+provider's rows (`R_extra = U S V^T`, `Q = [V_null, V_k]`); the element builds its
+matrices in that frame and the held coordinates join the prescribed displacements, so
+every solver sees plain held DOFs and no assembly change is needed. A fork also holds the
+plane-section motions its rows involve (the in-plane rigid motions). The decay-length mesh
+check warns at supports and prescribed nodes. Still to come: the geometric tensor. Planned beside it: a corotational
 version through `CorotationalMixin` (the frame takes the rigid motion out of the first six
 DOFs; the other amplitudes pass through as scalars, with ASM's `brazier` terms on all
 non-rigid fields). The existing GBT, Benscoter, Timoshenko and corotational elements, their
