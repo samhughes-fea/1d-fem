@@ -30,5 +30,6 @@ the pull request where the changelog records one.
 | FD-021 | Mode-basis beams from job files: `[basis] [modes]` in `element_section.txt` (beam, solid GBT, spectral) | [R23](../r/R23_generalised_mode_beam.md), [U6](../u/U6_thin_walled_section_input.md) | `tests/test_mode_basis_job.py` | #234 | Unreleased |
 | FD-022 | Blade beam jobs with one laminate per wall segment from the geometry kernel's layer extents (`blade_beam_job(..., laminate_for=, layers_for=)`) | [U6](../u/U6_thin_walled_section_input.md) | `tests/test_blade_beam_job.py` | #223 | Unreleased |
 | FD-023 | Diaphragm and fork supports of mode-basis beams (`mode_basis_support.txt`, support frames) and the decay-length mesh check | [R23](../r/R23_generalised_mode_beam.md), [U6](../u/U6_thin_walled_section_input.md) | `tests/test_mode_basis_job.py` | #237 | Unreleased |
+| FD-024 | Blade beam jobs from the geometry kernel's section jets: stations by arc length, pretwist and initial curvature from the Darboux vector, sections on the field, `z` or normal plane (`blade_beam_job(..., probe=, axis=, plane=)`) | [R6](../r/R6_element_frames.md), [U6](../u/U6_thin_walled_section_input.md) | `tests/test_blade_beam_job_jets.py` | #245 | Unreleased |
 
 Earlier features, in 0.1.0 and 0.2.0, are in the [changelog](../../CHANGELOG.md).

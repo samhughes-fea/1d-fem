@@ -30,15 +30,17 @@ an element along the span has `y = Y` and `z = Z`, so:
 
 | Blade term | What it is | 1d-fem quantity | How `blade_beam_job` builds it |
 |---|---|---|---|
-| Twist | the section's angle about the span | `[twist]` column of `element.txt` (degrees) | not used: the cuts are already twisted |
-| Pretwist | the rate of twist along the span | `k_x0` (rad/m) | `precurvature.txt`, one rate per element |
-| Prebend | out-of-plane (flapwise) curvature of the reference axis | `k_y0` (1/m); `k_y0 > 0` bends the axis towards `−Z`, the pressure side | node offsets, a chain of straight elements |
-| Presweep | in-plane (edgewise) curvature of the reference axis | `k_z0` (1/m); `k_z0 > 0` bends the axis towards `+Y`, the trailing edge | node offsets, a chain of straight elements |
+| Twist | the section's angle about the span | `[twist]` column of `element.txt` (degrees) | not used: the cuts are already twisted (section jets on the normal plane: turns the element onto the plane's basis) |
+| Pretwist | the rate of twist along the span | `k_x0` (rad/m) | `precurvature.txt`, one rate per element (section jets: the Darboux vector's twist rate) |
+| Prebend | out-of-plane (flapwise) curvature of the reference axis | `k_y0` (1/m); `k_y0 > 0` bends the axis towards `−Z`, the pressure side | node offsets, a chain of straight elements (section jets: also the Darboux vector, curved elements) |
+| Presweep | in-plane (edgewise) curvature of the reference axis | `k_z0` (1/m); `k_z0 > 0` bends the axis towards `+Y`, the trailing edge | node offsets, a chain of straight elements (section jets: also the Darboux vector, curved elements) |
 
 The signs follow from the frame `R(s) = R_mid exp(s [k]×)`: the axis turns as
 `dx/ds = k × x`. A prebent or swept blade can be given either way: as node offsets on
-straight elements (what `blade_beam_job` does), or as curved elements with `k_y0`,
-`k_z0` in `precurvature.txt`. Nodes on the curve give the same geometry in both, and
+straight elements (what `blade_beam_job` does from cuts), or as curved elements with `k_y0`,
+`k_z0` in `precurvature.txt` (what it does from the geometry kernel's section jets:
+`k = R_e^T F^T kappa`, the jet's Darboux vector `kappa` in its frame `F` turned into the
+element's axes `R_e`, U6). Nodes on the curve give the same geometry in both, and
 the curved elements' chords then run between those nodes.
 
 ## Straight elements in any direction

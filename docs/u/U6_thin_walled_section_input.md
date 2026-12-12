@@ -292,7 +292,8 @@ job = blade_beam_job("jobs/my_blade", geometry, {"skin": skin, "cap": cap, "web"
   `blade_to_job` and `job_to_blade` convert vectors and force-moment 6-vectors.
 - **Reference axis.** Nodes lie on the pitch axis, at the station offsets (presweep
   edgewise, prebend flapwise). A prebent or swept blade is a chain of straight elements,
-  so `k_y0` and `k_z0` of `precurvature.txt` stay zero. How pretwist, prebend and
+  so `k_y0` and `k_z0` of `precurvature.txt` stay zero (with section jets they come from
+  the jet, below). How pretwist, prebend and
   presweep map to `k_x0`, `k_y0` and `k_z0` is in
   [element_frames.md](../r/R6_element_frames.md#blade-terms).
 - **Sections.** Element `e` takes the cut at its mid-span as section `e + 1`, written to
@@ -315,6 +316,40 @@ job = blade_beam_job("jobs/my_blade", geometry, {"skin": skin, "cap": cap, "web"
 
 Cuts lie in planes of constant `z`, not normal to a bent axis; the difference is second
 order in the axis slope.
+
+### Sections, frames and curvature from the kernel's section jets
+
+The geometry kernel gives a section as a probe of one blade field: `probe(field, s,
+plane)` returns the *section jet* at arc length `s` along the reference axis (kernel
+decisions 0041 and 0044). Pass a probe and the reference axis, and the job reads its
+stations, pretwist, curvature, sections and taper from the jets:
+
+```python
+import functools
+from implicit_geometry_kernel.blade import BladeField, probe, reference_axis
+
+job = blade_beam_job("jobs/my_blade", geometry, laminates, n_elements=24,
+                     probe=functools.partial(probe, BladeField(geometry)),
+                     axis=reference_axis(geometry),
+                     plane="z")                     # or "normal": normal to the axis
+```
+
+- **Stations by arc length.** `n_elements` are equal in `s`; `z_nodes` and `breaks` are
+  span positions, converted to `s` once (`axis.arc_length`). `job.s` holds the nodes'
+  arc lengths; nodes sit on the axis (`axis.point`).
+- **Pretwist and curvature from the Darboux vector.** Each element reads the jet at the
+  middle of its arc. The jet's Darboux vector (per metre of arc, in its frame
+  `d1, d2, d3`) turned into element axes gives `k_x0`, `k_y0` and `k_z0`
+  (`job.curvature`), so a prebent or swept blade is a chain of arcs that leave each
+  node along the axis's tangent. `initial_curvature=False` keeps `k_y0 = k_z0 = 0`.
+- **Sections on the field.** Thin-walled sections are built from the jet's
+  mid-surface, every vertex on the field. On the `"normal"` plane the section's
+  coordinates run along the plane's basis `u1, u2`, and the `[twist]` column of
+  `element.txt` turns the element's `y` onto `u1` (`job.section_twist`).
+- **Taper.** Differenced from two jets either side of the element's middle, a rate per
+  metre of arc.
+- `kind="2d"` meshes the builder's walls at the jet's span position, on the `"z"` plane
+  only. The kernel is read by duck typing and never imported in `src/`.
 
 ### Layered sections from layer extents
 
