@@ -455,4 +455,10 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
             else:
                 per_load.append(analyses[sid].wall_load_resultant(loads[e]))
         out["wall_load_per_element"] = tuple(per_load)
+    if mb_rows:
+        from onedfem.pre_processing.mode_basis_supports import attach_mode_basis_supports
+
+        out = attach_mode_basis_supports(job_dir, out, per_element)
+    elif os.path.exists(os.path.join(job_dir, "mode_basis_support.txt")):
+        raise ValueError("mode_basis_support.txt needs mode-basis elements (LinearGeneralisedModeBeamElement3D)")
     return out

@@ -43,12 +43,8 @@ def _mix(c: str, w: float) -> Tuple[float, float, float]:
 
 
 def _same_material(m, card) -> bool:
-    """Whether ``m`` (a laminate-constitutive-model card, or a deprecated ``PlyMaterial``) is
-    the ply's card."""
-    if m == card:
-        return True
-    to_card = getattr(m, "to_material_card", None)
-    return to_card is not None and to_card() == card
+    """Whether ``m`` (a laminate-constitutive-model card) is the ply's card."""
+    return m == card
 
 
 def _material_colour(mat, materials: Sequence[Tuple[str, object]], seen: Dict[int, str]) -> str:
