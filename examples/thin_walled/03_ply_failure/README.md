@@ -5,8 +5,8 @@
 | Repository | Role | Version | What the example takes from it |
 |---|---|---|---|
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | the beam job and its ply failure check at every Gauss point (`ply_strength.txt`) |
-| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.19.0 | the four criteria and ply strengths (`ply_failure.CRITERIA`, `material_strength`), the thin-walled and 2D sections (`SectionMesh`) |
-| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.8.0 | ply cards (`Ply`) |
+| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.21.0 | the four criteria and ply strengths (`ply_failure.CRITERIA`, `material_strength`), the thin-walled and 2D sections (`SectionMesh`) |
+| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.9.0 | ply cards (`Ply`) |
 
 ## The example
 
