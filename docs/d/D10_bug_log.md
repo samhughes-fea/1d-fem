@@ -19,6 +19,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-003](#ex-003) | examples | `blade_section_2d` stopped with an `AttributeError` on laminate-constitutive-model 0.7.0's `MaterialCard` | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-004](#ex-004) | examples | The CalculiX prism references ran multithreaded SPOOLES, which is not repeatable | Fixed | [#214](https://github.com/samhughes-fea/1d-fem/issues/214) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
+| [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
 
 Areas: `EL` elements, `SC` sections, `SV` solvers, `PP` post-processing, `JI` job
 input, `EX` examples, `PK` packaging and releases.
@@ -169,7 +170,32 @@ mapped to the element's `xi` as `local_state` maps back.
 `test_curved_elements_are_checked_at_their_sub_element_gauss_points` checks the points
 and, on a gently curved cantilever, the exposures against a straight twin with one element
 per sub-element (1 %). The Gauss-point strain, stress and energy files of curved elements
-are still empty ([#229](https://github.com/samhughes-fea/1d-fem/issues/229)).
+were still empty: PP-002.
+
+### PP-002
+
+**Status:** Fixed, found 2026-12-12.
+
+**Symptom.** For a curved element (a framed type with `precurvature.txt`, so every element
+of a prebent blade) the `secondary_results/gaussian` strain, stress and energy-density files
+held only a header, and the Gauss-point and nodal section forces were `nan` or zero. Found
+with PP-001 on the IEA 15 MW blade. Issue
+[#229](https://github.com/samhughes-fea/1d-fem/issues/229).
+
+**Evidence.** The results pipeline evaluates `B U_e` and `D B U_e` at the Gauss points cached
+on each element's stiffness object. A curved element's object (`framed_element._curved`)
+had `gauss_data=[]`: it integrates a chain of straight sub-elements and kept none of their
+points.
+
+**Fix.** `_Chain.gauss_data` gives the curved element the Gauss points of every
+sub-element, each operator turned to act on the element's own DOFs (`B T_i Phi[g_i]`, as
+`_rotate_gauss_data` does for a straight rotated element), `xi` mapped as `local_state`
+maps back, and weight and Jacobian scaled so their product keeps the sub-element's length.
+The sub-element's stiffness object is kept from the chain's set-up, so no second call is
+made. PP-001's fallback in the ply checks is no longer needed and is removed.
+`test_curved_gauss_point_section_forces_match_a_straight_twin` checks the Gauss-point
+section forces of a gently curved cantilever against a straight twin with one element per
+sub-element.
 
 ## Packaging (PK)
 
