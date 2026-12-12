@@ -63,7 +63,8 @@ def parse_ply_strength_file(path: str) -> Dict[int, Any]:
 
 
 def strength_columns(st: Any) -> Dict[str, Any]:
-    """The file's columns of a ``MaterialStrength`` (or a deprecated ``PlyStrength``)."""
+    """The file's columns of a ``MaterialStrength``, or of an object carrying the columns as
+    attributes (``Xt``, ``Xc``, ...)."""
     if not hasattr(st, "strength"):
         return {c: getattr(st, c) for c in _REQUIRED[1:] + _OPTIONAL}
     s, puck, interaction = st.strength, st.puck, st.tsai_wu_interaction
