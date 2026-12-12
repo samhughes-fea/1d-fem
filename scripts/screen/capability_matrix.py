@@ -134,15 +134,17 @@ def _thin_walled_files(job):
 
 def _solid_files(job):
     sys.path.insert(0, str(ROOT / "src"))
-    from onedfem.pre_processing.section_integration.solid.from_geometry import write_section_mesh_2d
-    from onedfem.pre_processing.section_integration.solid.mesh import SectionMesh
-    from onedfem.pre_processing.section_integration.thin_walled import ThinWalledSection, Wall, WallLaminate
-    from onedfem.pre_processing.section_integration.thin_walled.laminate import Ply, PlyMaterial
+    from anisotropic_section_model.solid import SectionMesh
+    from anisotropic_section_model.thin_walled import MidlineGeometry, MidlineWall, WallLaminate
+    from anisotropic_section_model.thin_walled.laminate import card_from_constants, make_ply
 
-    mat = PlyMaterial(E, E2, G, NU, G, G, RHO)
-    lam = WallLaminate([Ply(mat, 30.0, T / 2), Ply(mat, -30.0, T / 2)])
+    from onedfem.interfaces.blade.solid_sections import write_section_mesh_2d
+
+    mat = card_from_constants(E, E2, G, NU, G, G, RHO)
+    lam = WallLaminate([make_ply(mat, T / 2, 30.0), make_ply(mat, T / 2, -30.0)])
     pts = {1: (-B / 2, -H / 2), 2: (B / 2, -H / 2), 3: (B / 2, H / 2), 4: (-B / 2, H / 2)}
-    sec = ThinWalledSection(pts, [Wall(1, 1, 2, 1), Wall(2, 2, 3, 1), Wall(3, 3, 4, 1), Wall(4, 4, 1, 1)])
+    walls = [MidlineWall(1, 1, 2, 1), MidlineWall(2, 2, 3, 1), MidlineWall(3, 3, 4, 1), MidlineWall(4, 4, 1, 1)]
+    sec = MidlineGeometry(pts, walls)
     mesh = SectionMesh.from_thin_walled(sec, {1: lam}, elements_along=4)
     write_section_mesh_2d(str(job / "section_mesh_2d.txt"), {1: mesh})
 
