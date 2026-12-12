@@ -36,3 +36,10 @@ plybook's windIO ply book ([#169](https://github.com/samhughes-fea/1d-fem/issues
   the job writer (lag plane held at every node, unit tip force; the caller gives
   `simulation_settings.txt`), `run_job`, and the exact flap frequencies, tip participation
   `4/(ρAL)` and Rayleigh damping ratios used by their exact references.
+- `windio_blade.py`: a blade from its windIO file through the suite's chain. `blade(windio)`
+  lofts it with implicit-geometry-kernel and returns the document, the geometry, the windIO layers as
+  layer extents and plybook's ply book; `binder(book)` gives `blade_beam_job` its
+  `laminate_for` and `layers_for`, which stack each wall segment's layers into its laminate.
+  Used by [example 29](../blade/29_iea15_blade_beam/README.md) and
+  [example 30](../blade/30_iea15_blade_ply_failure/README.md); it needs
+  `requirements/geometry.txt` (the kernel and plybook).
