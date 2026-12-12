@@ -4,7 +4,8 @@
 With ``ply_strength.txt`` in the job (``pre_processing/parsing/ply_strength_parser.py``),
 a static job writes ``secondary_results/ply_failure/ply_failure.csv``. For every element
 with a thin-walled or 2D section, at each Gauss point of its stiffness integration (the
-``xi`` of the cached element object's ``gauss_data``), the section stresses are recovered
+``xi`` of the cached element object's ``gauss_data``; a curved element's at those of its
+straight sub-elements), the section stresses are recovered
 and every ply point with a strength is checked by the four criteria of
 ``anisotropic_section_model/ply_failure.py``:
 
@@ -61,9 +62,22 @@ def _ply_material_keys(job_dir: str, strengths: Mapping[int, Any]) -> Dict[objec
     return out
 
 
-def _gauss_xi(element_object) -> List[float]:
+def _gauss_xi(element_object, element=None) -> List[float]:
+    """The ``xi`` of the element's stiffness Gauss points.
+
+    A curved element (precurvature on a framed type) integrates a chain of straight
+    sub-elements and caches no Gauss points of its own (PP-001): its points are those of
+    every sub-element, mapped to the element's ``xi`` the way ``local_state`` maps back.
+    """
     data = getattr(element_object, "gauss_data", None) or []
-    return [float(g.xi) for g in data]
+    if data or element is None or not getattr(element, "_frame_mesh", False) \
+            or getattr(element, "_frame_arc", None) is None:
+        return [float(g.xi) for g in data]
+    from onedfem.pre_processing.element_library.framed_element import chain
+
+    c = chain(element)
+    sub = getattr(c.sub.element_stiffness_matrix(), "gauss_data", None) or []
+    return [-1.0 + (2 * i + 1 + float(g.xi)) / c.m for i in range(c.m) for g in sub]
 
 
 def _thin_walled_points(element, U_e, xi, analysis, keys, points_per_wall):
@@ -133,7 +147,7 @@ def write_ply_failure(job_dir: str, job_results_dir: str, elements: Sequence, el
             stresses: list = []
             _where: list = []
             try:
-                for g, xi in enumerate(_gauss_xi(element_objects[i])):
+                for g, xi in enumerate(_gauss_xi(element_objects[i], el)):
                     x = float(axis_point(el, xi)[0])
                     if tw is not None:
                         n = points_per_wall or (2 if len(tw.section.walls) > MANY_WALLS else 5)
