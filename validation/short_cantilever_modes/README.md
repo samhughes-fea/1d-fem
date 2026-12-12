@@ -14,6 +14,16 @@ The section is the thin aluminium box of `tests/test_gbt_2d_sections.py`: 0.3 m 
 Two variants of its walls are used: the same aluminium with `nu = 0`, and a CFRP laminate
 `[45/-45/0]s` (six 0.333 mm plies, one element row per ply, angles in each wall's own axes).
 
+Two other sections are used. The **channel** is the box without its right web, with
+0.1 m flanges and the same 0.12 m web and 2 mm walls. The **tapered box** keeps the
+width and the wall thickness and halves the depth linearly from root to tip. The solid
+maps the nodes of each layer in `z`, and the beams get one thin-walled section per
+element at the element's mid depth, joined by `section_taper.txt` (ASM's
+`thin_walled.taper.section_taper`). 1d-fem turns each element's GBT basis to the root's
+(`align_gbt_sections`); the harness takes those turns back before it maps the amplitudes
+to the section, so every element is measured in its own modes. 2D GBT is not run on the
+tapered box: the harness builds no tapered 2D sections.
+
 | case | span | load | what it shows |
 |---|---|---|---|
 | `torque` | 0.6 m (2b) | 1 kN m at the tip | restrained warping, twist slope at the clamp, distortion |
@@ -23,6 +33,9 @@ Two variants of its walls are used: the same aluminium with `nu = 0`, and a CFRP
 | `torque_rigid_tip`, `flap_shear_rigid_tip` | 0.6 m | as `torque` and `flap_shear`, through a rigid tip plate | tip end effects |
 | `flap_shear_nu0` | 0.6 m | as `flap_shear`, walls with `nu = 0` | the clamp's Poisson restraint |
 | `torque_cfrp`, `flap_shear_cfrp` | 0.6 m | as `torque` and `flap_shear`, CFRP walls | laminated walls |
+| `torque_channel` | 0.6 m | 20 N m at the tip, channel section | Saint-Venant tip traction on an open section |
+| `torque_channel_rigid_tip`, `flap_shear_channel_rigid_tip` | 0.6 m | 20 N m and 200 N flapwise through a rigid tip plate, channel section | open section: restrained warping at both ends |
+| `torque_tapered`, `flap_shear_tapered` | 0.6 m | 1 kN m and 5 kN flapwise at the tip, box depth 0.12 m to 0.06 m | linear taper |
 | frequencies | 0.6 m | free vibration, 24 modes | the frequency range in which a beam with section modes holds (P8) |
 | rotating frequencies | 0.6 m | spinning at 0, 40, 70 and 100 rad/s about `z` through a hub 2 m inboard | centrifugal prestress of the section modes (P8) |
 
@@ -63,6 +76,12 @@ points of the 2D mesh (`cases.Functionals`):
   Saint-Venant torsional warping `omega` (it equals `theta'` where the section warps
   freely);
 - **distortion**: `(d13 - d24) / 2`, the elongations of the two box diagonals.
+
+The channel has no circulation, so its **twist** is the rotation of the rigid in-plane fit
+of the midline points, and its **distortion** is the mean rotation of the two flanges
+relative to the web (each wall's rotation is the least-squares slope of its normal
+displacement along the wall). The tapered box is measured with the functionals of its own
+section at each node layer.
 
 The solid gives each quantity exactly at its node layers. Inside a brick the quantity is
 quadratic in `x`, so it is drawn through the brick's own shape functions. A beam is
@@ -153,6 +172,36 @@ measuring points.
   2.2 % low.
 
 ![Rotating](rotating.png)
+
+- **Open channel: the Saint-Venant traction is not a fair tip load.** Under the
+  Saint-Venant traction of a tip torque the channel's solid twists 27 mrad, and every beam
+  is 34 to 60 % low. The solid's twist rate rises towards the tip while its warping does not
+  follow. The channel's warping decay length, `sqrt(E Iw / G J)`, is about 2.3 m, almost four
+  times the span. A tip traction that carries no bimoment therefore leaves the tip far from
+  the free-warping state the beams assume, and the solid's tip zone deforms in a way none of
+  them represents. With a rigid tip plate, which holds the warping at both ends, the
+  comparison is fair. Thin-walled GBT is then within 0.3 % in tip twist and 1 % in warping
+  at L/4, and 9 % low in twist rate at the clamp (2D GBT 22 % low, Benscoter 25 % low). The
+  root flange edge stress is 11 % low with GBT and 3 % low with 8 shear-lag modes. Under
+  flap shear through the plate (the load passes off the shear centre, so the channel also
+  twists) GBT's tip deflection is within 0.4 %. Near the root, its flange stress is 11 to 13 %
+  high at the flange centre and 18 to 26 % low at the edge; at mid-span it is within 1 %.
+  The 2D GBT channel is 3 to 5 % stiff throughout.
+- **Tapered box: taper turns torque into distortion, and no beam carries it.** Under the
+  tip torque the tapered solid twists 9.2 mrad at the tip. Bredt's integral,
+  `int T / (4 A^2 G) (closed perimeter / t) dx` with the section at each `x`, gives 3.3 mrad, and
+  every beam lands there (−64 %). The solid distorts by 2.1 mm at the tip, 13 times the
+  prismatic box under the same torque, and has 32 MPa of axial stress at the root flange
+  edge. Thin-walled GBT with 4 or 8 modes picks up only 7 % of that distortion. The
+  likely cause is that the shear flow `q = T / 2A` grows along the span as the area shrinks.
+  Equilibrium of each wall then needs a change of hoop force along `x`, and that loads
+  the box in distortion all along the span. 1d-fem's taper couples the area and stiffness
+  derivatives to the six beam strains only (Resal), not to the distortional amplitudes, so
+  this load path is missing (#219). Under flap shear the taper is carried well: tip deflection
+  within 3.6 % (GBT) and 4.3 % (plane sections), GBT flange stress near the root within −9
+  to +6 %.
+
+![Channel and taper](channel_taper.png)
 
 `summary.json` holds every value and error, and `run.py` prints the full table.
 

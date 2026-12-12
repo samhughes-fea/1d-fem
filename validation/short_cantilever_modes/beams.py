@@ -74,10 +74,10 @@ def _thin_section(model: Model, kind: str = "aluminium"):
     return replace(sec, n_sub=model.n_sub)
 
 
-def _analysis(model: Model, kind: str = "aluminium"):
+def _analysis(model: Model, kind: str = "aluminium", spec=None):
     from anisotropic_section_model.thin_walled import ThinWalledSectionAnalysis
 
-    tw = common.build_analysis(_thin_section(model, kind))
+    tw = common.build_analysis(_thin_section(model, kind) if spec is None else spec)
     return ThinWalledSectionAnalysis(tw.section, tw.laminates, hoop="restrained", n_sub=tw.n_sub)
 
 
@@ -202,7 +202,7 @@ def _tip_load(forces) -> List[float]:
 class SectionMap:
     """Displacement of the midline points per generalised displacement of a model."""
 
-    def __init__(self, model: Model, pts: C.MidlinePoints, omega: np.ndarray, kind: str = "aluminium"):
+    def __init__(self, model: Model, pts: C.MidlinePoints, omega: np.ndarray, kind: str = "aluminium", spec=None):
         n = len(pts.yz)
         y, z = pts.yz[:, 0], pts.yz[:, 1]
         self.p = self.m = 0
@@ -219,7 +219,7 @@ class SectionMap:
         if model.section == "thin":
             from anisotropic_section_model.thin_walled.cross_section_modes import CrossSectionModes
 
-            tw = _analysis(model, kind)
+            tw = _analysis(model, kind, spec)
             cs = CrossSectionModes(tw)
             X, Om = cs._check(model.modes), cs._check_warping(model.shear_modes)
             rows = []

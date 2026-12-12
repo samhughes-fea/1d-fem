@@ -73,6 +73,8 @@ class Case:
     title: str = ""
     section: str = "aluminium"
     tip_kind: str = "traction"
+    edge_y: float = 0.12                       # y of the flange "edge" point compared (centre: y = 0)
+    taper: float = 1.0                         # tip depth over root depth (``taper.py``)
 
 
 CASES: Dict[str, Case] = {
@@ -92,11 +94,25 @@ CASES: Dict[str, Case] = {
              section="cfrp", title="Tip torque, L = 2b, CFRP [45/-45/0]s walls"),
         Case("flap_shear_cfrp", 0.6, 48, tip=(0, 0, 0, 0, 5000.0, 0), stations=(1 / 96, 0.125, 0.25, 0.5),
              section="cfrp", title="Tip flapwise shear, L = 2b, CFRP [45/-45/0]s walls"),
+        Case("torque_channel", 0.6, 48, tip=(0, 0, 0, 0, 0, 20.0), stations=(1 / 96, 0.125), section="channel",
+             edge_y=0.04, title="Tip torque, open channel 0.1 x 0.12 m, L = 0.6 m"),
+        Case("torque_tapered", 0.6, 48, tip=(0, 0, 0, 0, 0, 1000.0), stations=(1 / 96, 0.125), taper=0.5,
+             title="Tip torque, box tapering to half its depth, L = 2b"),
+        Case("flap_shear_tapered", 0.6, 48, tip=(0, 0, 0, 0, 5000.0, 0), stations=(1 / 96, 0.125, 0.25, 0.5),
+             taper=0.5, title="Tip flapwise shear, box tapering to half its depth, L = 2b"),
+        Case("torque_channel_rigid_tip", 0.6, 48, tip=(0, 0, 0, 0, 0, 20.0), stations=(1 / 96, 0.125),
+             section="channel", tip_kind="rigid", edge_y=0.04,
+             title="Tip torque through a rigid tip plate, open channel, L = 0.6 m"),
+        Case("flap_shear_channel_rigid_tip", 0.6, 48, tip=(0, 0, 0, 0, 200.0, 0), stations=(1 / 96, 0.125, 0.25, 0.5),
+             section="channel", tip_kind="rigid", edge_y=0.04,
+             title="Tip flapwise shear through a rigid tip plate, open channel, L = 0.6 m"),
     )
 }
 
 #: wall materials and layups of the box (all walls alike, angles in each wall's own axes)
-SECTIONS = ("aluminium", "aluminium_nu0", "cfrp")
+SECTIONS = ("aluminium", "aluminium_nu0", "cfrp", "channel")
+#: the open channel: web at y = -CHANNEL_B / 2, flanges (walls 1 and 3) towards +y, 2 mm aluminium
+CHANNEL_B = 0.1
 CFRP_LAYUP = (45.0, -45.0, 0.0, 0.0, -45.0, 45.0)
 
 
@@ -110,6 +126,10 @@ def box_section(kind: str = "aluminium"):
         return sec
     if kind == "aluminium_nu0":
         return replace(sec, materials={1: common.Material(70e9, 70e9, 35e9, 0.0, 35e9, 35e9, 2700.0)})
+    if kind == "channel":
+        b, h = CHANNEL_B, DEPTH
+        pts = {1: (b / 2, -h / 2), 2: (-b / 2, -h / 2), 3: (-b / 2, h / 2), 4: (b / 2, h / 2)}
+        return replace(sec, points=pts, walls=[(1, 1, 2, 1), (2, 2, 3, 1), (3, 3, 4, 1)])
     if kind == "cfrp":
         mat = common.Material(135e9, 10e9, 5e9, 0.3, 5e9, 3.8e9, 1550.0)
         t = THICK / len(CFRP_LAYUP)
@@ -140,7 +160,10 @@ class MidlinePoints:
     yz: np.ndarray                    # (n, 2) mid-thickness coordinates
     wall: np.ndarray                  # (n,) wall id the point lies on
     s: np.ndarray                     # (n,) arc length from the wall's start
-    corners: List[int] = field(default_factory=list)   # point index of each box corner (CORNERS order)
+    corners: List[int] = field(default_factory=list)   # point index at each junction of two walls
+    corner_yz: Optional[np.ndarray] = None             # (k, 2) junction coordinates, in that order
+    closed: bool = True                                # the walls close a single cell
+    walls: List[tuple] = field(default_factory=list)   # (wall_id, start yz, end yz) of the section
 
 
 def _midline_distance(yz: np.ndarray, section) -> np.ndarray:
@@ -186,11 +209,21 @@ def midline_points(mesh, section) -> MidlinePoints:
                 best = (d, wid, s)
         walls.append(best[1])
         ss.append(best[2])
-    corners = [int(np.argmin(np.linalg.norm(yz - c, axis=1))) for c in CORNERS]
-    off = [float(np.linalg.norm(yz[i] - c)) for i, c in zip(corners, CORNERS)]
+    count: Dict[int, int] = {}
+    for _, a, b, _ in section.walls:
+        count[a] = count.get(a, 0) + 1
+        count[b] = count.get(b, 0) + 1
+    junction_ids = [p for _, a, _, _ in section.walls for p in (a,) if count[p] == 2]
+    if not junction_ids or len(junction_ids) < sum(1 for v in count.values() if v == 2):
+        junction_ids = [p for p, v in count.items() if v == 2]
+    cyz = np.array([pts[p] for p in junction_ids], dtype=float)
+    corners = [int(np.argmin(np.linalg.norm(yz - c, axis=1))) for c in cyz]
+    off = [float(np.linalg.norm(yz[i] - c)) for i, c in zip(corners, cyz)]
     if max(off) > 1e-9:
-        raise ValueError(f"no mid-thickness point at a box corner (off by {max(off):.2e} m)")
-    return MidlinePoints(pairs_arr, yz, np.array(walls), np.array(ss), corners)
+        raise ValueError(f"no mid-thickness point at a wall junction (off by {max(off):.2e} m)")
+    closed = all(v == 2 for v in count.values())
+    wl = [(wid, np.array(pts[a], dtype=float), np.array(pts[b], dtype=float)) for wid, a, b, _ in section.walls]
+    return MidlinePoints(pairs_arr, yz, np.array(walls), np.array(ss), corners, cyz, closed, wl)
 
 
 def _cross(a, b) -> float:
@@ -214,12 +247,11 @@ class Functionals:
         A[:n, 0], A[:n, 2] = 1.0, -zc
         A[n:, 1], A[n:, 2] = 1.0, yc
         self.inplane = np.linalg.pinv(A)              # (3, 2n) on [u_y; u_z]
-        # circulation twist: theta = (1 / 2 A_c) * closed integral of u_s ds (trapezoid along
-        # each wall), the rotation that does work with a uniform (Bredt) shear flow
+        # per wall: its points in order of s, and their trapezoid weights
+        self.wall_rot = {}
         self.circ = np.zeros((n, 2))
         area = 0.0
-        for k in range(4):
-            a, b = CORNERS[k], CORNERS[(k + 1) % 4]
+        for wid, a, b in pts.walls:
             t = (b - a) / np.linalg.norm(b - a)
             on = [i for i in range(n) if abs(_cross(t, pts.yz[i] - a)) < 1e-9
                   and -1e-9 <= (pts.yz[i] - a) @ t <= np.linalg.norm(b - a) + 1e-9]
@@ -231,7 +263,20 @@ class Functionals:
             for i, wi in zip(on, w):
                 self.circ[i] += wi * t
             area += 0.5 * _cross(a, b)
-        self.circ /= 2.0 * area
+            # the wall's in-plane rotation: slope of its normal displacement u_n along s
+            # (n = t turned +90 degrees, so a rigid rotation gives every wall the same slope)
+            nrm = np.array([-t[1], t[0]])
+            sc = s - s.mean()
+            row = np.zeros((n, 2))
+            for i, si in zip(on, sc):
+                row[i] = si / float(sc @ sc) * nrm
+            self.wall_rot[wid] = row
+        if pts.closed:
+            # circulation twist: theta = (1 / 2 A_c) * closed integral of u_s ds, the rotation
+            # that does work with a uniform (Bredt) shear flow
+            self.circ /= 2.0 * area
+        else:
+            self.circ = None                           # open: the twist is the rigid fit
         # axial plane fit: u_x = u0 + theta_y zc - theta_z yc
         P = np.column_stack([np.ones(n), zc, -yc])
         self.plane = np.linalg.pinv(P)                 # (3, n) on u_x
@@ -240,21 +285,39 @@ class Functionals:
         self.omega = om
         self.warp = om / float(om @ om)                # (n,) on u_x
         self.diagonals = []
-        c = pts.corners
-        for i, j in ((0, 2), (1, 3)):
-            d = CORNERS[j] - CORNERS[i]
-            self.diagonals.append((c[i], c[j], d / np.linalg.norm(d)))
+        c, cyz = pts.corners, pts.corner_yz
+        if pts.closed and len(c) == 4:
+            for i, j in ((0, 2), (1, 3)):
+                d = cyz[j] - cyz[i]
+                self.diagonals.append((c[i], c[j], d / np.linalg.norm(d)))
+        # open: flanges (walls with a free end) against the wall between the junctions (web)
+        ends: Dict[tuple, int] = {}
+        for wid, a, b in pts.walls:
+            for q in (a, b):
+                ends[tuple(np.round(q, 12))] = ends.get(tuple(np.round(q, 12)), 0) + 1
+        self.web = [wid for wid, a, b in pts.walls if ends[tuple(np.round(a, 12))] == 2 and ends[tuple(np.round(b, 12))] == 2]
+        self.flanges = [wid for wid, a, b in pts.walls if wid not in self.web]
 
     def evaluate(self, U: np.ndarray) -> Dict[str, float]:
         """Span quantities of one state ``U`` (n_points, 3)."""
         U = np.asarray(U, dtype=np.float64)
         v0, w0, th_fit = self.inplane @ np.concatenate([U[:, 1], U[:, 2]])
-        theta = float(np.sum(self.circ * U[:, 1:]))
+        theta = float(np.sum(self.circ * U[:, 1:])) if self.circ is not None else float(th_fit)
         u0, thy, thz = self.plane @ U[:, 0]
         psi = float(self.warp @ (self.residual @ U[:, 0]))
-        ext = [float((U[j, 1:] - U[i, 1:]) @ d) for i, j, d in self.diagonals]
+        if self.diagonals:
+            ext = [float((U[j, 1:] - U[i, 1:]) @ d) for i, j, d in self.diagonals]
+            chi = 0.5 * (ext[0] - ext[1])
+        elif len(self.web) == 1 and len(self.flanges) == 2:
+            # open: the mean rotation of the two flanges relative to the web (both flanges
+            # swinging the same way about their corners, the distortion torsion drives in a channel)
+            rot = {wid: float(np.sum(r * U[:, 1:])) for wid, r in self.wall_rot.items()}
+            f1, f2 = self.flanges
+            chi = 0.5 * ((rot[f2] - rot[self.web[0]]) + (rot[f1] - rot[self.web[0]]))
+        else:
+            chi = 0.0
         return {"theta": theta, "theta_fit": float(th_fit), "v": float(v0), "w": float(w0), "u": float(u0),
-                "theta_y": float(thy), "theta_z": float(thz), "psi": psi, "chi": 0.5 * (ext[0] - ext[1])}
+                "theta_y": float(thy), "theta_z": float(thz), "psi": psi, "chi": chi}
 
 
 def torsional_warping(mesh, pts: MidlinePoints) -> np.ndarray:
