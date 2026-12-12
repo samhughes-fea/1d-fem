@@ -156,9 +156,9 @@ def test_refusals(tmp_path, box_mesh):
 # --------------------------------------------------------------------------- #
 # mode_basis_support.txt: clamp, warping_free, diaphragm and fork (support frames)
 
-def _with_supports(rows):
-    return lambda jd: open(os.path.join(jd, "mode_basis_support.txt"), "w", encoding="utf-8").write(
-        "[Mode_Basis_Support]\n[node_id] [kind]\n" + "".join(f"{n} {k}\n" for n, k in rows))
+def _write_supports(jd, rows):
+    with open(os.path.join(jd, "mode_basis_support.txt"), "w", encoding="utf-8") as f:
+        f.write("[Mode_Basis_Support]\n[node_id] [kind]\n" + "".join(f"{n} {k}\n" for n, k in rows))
 
 
 def _run_supported(tmp_path, name, mesh, basis, modes, rows, tip=TIP):
@@ -169,7 +169,7 @@ def _run_supported(tmp_path, name, mesh, basis, modes, rows, tip=TIP):
     with open(os.path.join(jd, "point_load.txt"), "w", encoding="utf-8") as f:
         f.write("[Point load]\n[x] [y] [z] [F_x] [F_y] [F_z] [M_x] [M_y] [M_z]\n"
                 f"{L} 0 0 " + " ".join(f"{v:.9g}" for v in tip) + "\n")
-    _with_supports(rows)(jd)
+    _write_supports(jd, rows)
     res = common.results_dir(str(tmp_path / "res" / name))
     logging.getLogger().setLevel(logging.WARNING)
     process_job(jd, res, {}, {}, force_serial=True, max_processes_per_job=1)
