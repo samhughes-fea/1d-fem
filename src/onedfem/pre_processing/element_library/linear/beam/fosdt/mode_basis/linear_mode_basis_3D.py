@@ -81,6 +81,30 @@ class LinearGeneralisedModeBeamElement3D(LinearTimoshenkoBeamElement3D):
                                       "LinearGeneralisedModeBeamElement3D yet")
         self._D_q = np.asarray(mb.stiffness, dtype=np.float64)
         self._M_q = np.asarray(mb.mass, dtype=np.float64)
+        self._T = self._support_frames(kwargs["element_dictionary"])
+
+    def _support_frames(self, element_dictionary: dict) -> np.ndarray:
+        """``T`` (n_dof, n_dof): element DOFs from support-frame coordinates (identity without one).
+
+        At a node with a support frame ``Q`` (``mode_basis_supports``) the extra DOFs are ``z``
+        and the amplitudes ``q_extra = Q z``.
+        """
+        from onedfem.pre_processing.mode_basis_supports import NODE_FRAMES_KEY
+
+        T = np.eye(self._n_dof)
+        frames = element_dictionary.get(NODE_FRAMES_KEY) or {}
+        e = self.n_fields - 6
+        for end, node in enumerate((int(self.element_array[1]), int(self.element_array[2]))):
+            Q = frames.get(node)
+            if Q is None:
+                continue
+            Q = np.asarray(Q, dtype=np.float64)
+            if Q.shape != (e, e):
+                raise ValueError(f"Element {self.element_id}: support frame at node {node} is {Q.shape}, "
+                                 f"the basis has {e} extra fields")
+            c = _N_STD + end * e
+            T[c:c + e, c:c + e] = Q
+        return T
 
     # ------------------------------------------------------------------ #
     def field_columns(self, k: int):
@@ -99,7 +123,10 @@ class LinearGeneralisedModeBeamElement3D(LinearTimoshenkoBeamElement3D):
         return self._columns_cache
 
     def interpolation(self, xi: float) -> np.ndarray:
-        """``N`` (n, n_dof): ``q`` at ``xi`` from the element DOFs."""
+        """``N`` (n, n_dof): ``q`` at ``xi`` from the element DOFs (support frames included)."""
+        return self._interpolation(xi) @ self._T
+
+    def _interpolation(self, xi: float) -> np.ndarray:
         n = self.n_fields
         N = np.zeros((n, self._n_dof))
         c = self._columns
@@ -114,8 +141,8 @@ class LinearGeneralisedModeBeamElement3D(LinearTimoshenkoBeamElement3D):
         c = self._columns
         G[np.arange(n), c[:, 0]] = -1.0 / self.L
         G[np.arange(n), c[:, 1]] = 1.0 / self.L
-        G[n:] = self.interpolation(xi)
-        return G
+        G[n:] = self._interpolation(xi)
+        return G @ self._T
 
     def D_matrix(self) -> np.ndarray:
         return self._D_q
