@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0833",
+  "module": "src/onedfem/processing/eigen",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/processing/eigen)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/processing/eigen/added_mass.py",
+            "b": "src/onedfem/processing/eigen/assembly.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen/added_mass.py",
+            "b": "src/onedfem/processing/eigen/boundary_conditions.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen/added_mass.py",
+            "b": "src/onedfem/processing/eigen/hydrostatic.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen/added_mass.py",
+            "b": "src/onedfem/processing/eigen/metrics",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen/added_mass.py",
+            "b": "src/onedfem/processing/eigen/rotating_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen/added_mass.py",
+            "b": "src/onedfem/processing/eigen/smallest_generalized_eigenpairs.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen/assembly.py",
+            "b": "src/onedfem/processing/eigen/boundary_conditions.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen/assembly.py",
+            "b": "src/onedfem/processing/eigen/hydrostatic.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen/assembly.py",
+            "b": "src/onedfem/processing/eigen/metrics",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen/assembly.py",
+            "b": "src/onedfem/processing/eigen/rotating_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen/assembly.py",
+            "b": "src/onedfem/processing/eigen/smallest_generalized_eigenpairs.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen/boundary_conditions.py",
+            "b": "src/onedfem/processing/eigen/hydrostatic.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen/boundary_conditions.py",
+            "b": "src/onedfem/processing/eigen/metrics",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen/boundary_conditions.py",
+            "b": "src/onedfem/processing/eigen/rotating_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen/boundary_conditions.py",
+            "b": "src/onedfem/processing/eigen/smallest_generalized_eigenpairs.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen/hydrostatic.py",
+            "b": "src/onedfem/processing/eigen/metrics",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen/hydrostatic.py",
+            "b": "src/onedfem/processing/eigen/rotating_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen/hydrostatic.py",
+            "b": "src/onedfem/processing/eigen/smallest_generalized_eigenpairs.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen/metrics",
+            "b": "src/onedfem/processing/eigen/rotating_frame.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen/metrics",
+            "b": "src/onedfem/processing/eigen/smallest_generalized_eigenpairs.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/eigen/rotating_frame.py",
+            "b": "src/onedfem/processing/eigen/smallest_generalized_eigenpairs.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/eigen, max_tokens=8000)",
+    "bundle_hash": "sha256:1bc7befd5a951c007a74964c14c9d0e4afda97482a76b3e353b9629b41bf03f9",
+    "tokens": 7756
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0690",
+  "module": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/integrated_section_forces",
+            "b": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/mohrs_circle_3d",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/integrated_section_forces",
+            "b": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/principal_stress",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/integrated_section_forces",
+            "b": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/section_forces",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/integrated_section_forces",
+            "b": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/total_strain_energy",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/mohrs_circle_3d",
+            "b": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/principal_stress",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/mohrs_circle_3d",
+            "b": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/section_forces",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/mohrs_circle_3d",
+            "b": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/total_strain_energy",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/principal_stress",
+            "b": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/section_forces",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/principal_stress",
+            "b": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/total_strain_energy",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/section_forces",
+            "b": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/total_strain_energy",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers, max_tokens=8000)",
+    "bundle_hash": "sha256:7ef3d46a8fa36d5dae6290c0134595f27a6c4bd820d2bbc5c5b5273d835aa73b",
+    "tokens": 5718
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

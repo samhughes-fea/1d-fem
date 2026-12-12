@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0826",
+  "module": "src/onedfem/processing",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "processing",
+        "dependency_components": [
+          [
+            "src/onedfem/processing/boundary_supports"
+          ],
+          [
+            "src/onedfem/processing/buckling",
+            "src/onedfem/processing/common",
+            "src/onedfem/processing/eigen",
+            "src/onedfem/processing/harmonic",
+            "src/onedfem/processing/spectral",
+            "src/onedfem/processing/static",
+            "src/onedfem/processing/transient"
+          ],
+          [
+            "src/onedfem/processing/modal"
+          ],
+          [
+            "src/onedfem/processing/solver_registry.py"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing, max_tokens=8000)",
+    "bundle_hash": "sha256:54ad6a4d43de750aaa368e23ff774c575c48d5601473f974a5645d8388bcbeea",
+    "tokens": 7805
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

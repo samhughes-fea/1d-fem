@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0693",
+  "module": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/mohrs_circle_3d",
+  "domain": "documentation",
+  "subclass": "orphan_directory",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "orphans().modules covering the directory",
+      "result": {
+        "modules": [
+          "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.mohrs_circle_3d.mohrs_circle_3d_visualisation"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/mohrs_circle_3d, max_tokens=8000)",
+    "bundle_hash": "sha256:d0683f351fb771c63e1fa9249e03a7a75827814cc03826ae79d0a8881283f20a",
+    "tokens": 1831
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

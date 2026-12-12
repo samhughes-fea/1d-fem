@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0945",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli_with_warp/utilities/__init__.py",
+  "domain": "documentation",
+  "subclass": "deep_nesting",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path depth",
+      "result": {
+        "depth": 9,
+        "max": 5
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli_with_warp/utilities/__init__.py, max_tokens=8000)",
+    "bundle_hash": "sha256:d872476ac51eab38e05e020d4f2b690022b20b40a9fe75a0034465e1dcab6a1b",
+    "tokens": 913,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

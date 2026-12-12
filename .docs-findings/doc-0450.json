@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0450",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/k0_timoshenko.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/test_k0_timoshenko.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/k0_timoshenko.py, max_tokens=8000)",
+    "bundle_hash": "sha256:1f692ad4d2854bc8cb229c0c4f9172c79e21e7722be849af6ae19cde22971e20",
+    "tokens": 2205,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

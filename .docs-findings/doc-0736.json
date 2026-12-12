@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0736",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/B_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/D_matrix.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/B_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/interpolate_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/B_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/k0_timoshenko.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/B_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/shape_functions.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/D_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/interpolate_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/D_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/k0_timoshenko.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/D_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/shape_functions.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/interpolate_loads.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/k0_timoshenko.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/interpolate_loads.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/shape_functions.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/k0_timoshenko.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/shape_functions.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities, max_tokens=8000)",
+    "bundle_hash": "sha256:0b1b9582616c45aea8898adac37e2fd7da0c7a0a317f6afdedb9e46a8502871c",
+    "tokens": 6843
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

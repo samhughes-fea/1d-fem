@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-1054",
+  "module": "src/onedfem/paths.py",
+  "domain": "documentation",
+  "subclass": "context_fragmentation",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "graphify(scope=src/onedfem/paths.py) files",
+      "result": {
+        "files": [
+          "src/onedfem/paths.py",
+          "src/onedfem/post_processing/graphical_visualisers/primary_visualisers/deformation/deformation_visualisation.py",
+          "src/onedfem/post_processing/graphical_visualisers/primary_visualisers/load/load_visualisation.py",
+          "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers/energy_density/energy_density_visualisation.py",
+          "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers/strain/strain_visualisation.py",
+          "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers/stress/stress_tensor_visualisation.py",
+          "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/integrated_section_forces/integrated_section_forces_visualisation.py",
+          "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/mohrs_circle_3d/mohrs_circle_3d_visualisation.py",
+          "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/principal_stress/principal_stress_visualisation.py",
+          "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/section_forces/section_forces_visualisation.py",
+          "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/total_strain_energy/total_strain_energy_visualisation.py",
+          "src/onedfem/workflow_orchestrator/review_job_logs.py",
+          "src/onedfem/workflow_orchestrator/run_job.py"
+        ],
+        "limit": 12,
+        "fan_in": 12,
+        "fan_out": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    },
+    "measurement": {
+      "metric": "files",
+      "value": 13,
+      "unit": "files",
+      "threshold": 12
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/paths.py, max_tokens=8000)",
+    "bundle_hash": "sha256:9600140f4e678f83ec61c93b4beeaf6ed03dfce356838717a55808fe125c976e",
+    "tokens": 4277,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

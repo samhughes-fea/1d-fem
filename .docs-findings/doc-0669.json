@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0669",
+  "module": "src/onedfem/post_processing",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/post_processing)",
+      "result": {
+        "cohesion": 0.048,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/post_processing/failure",
+            "b": "src/onedfem/post_processing/graphical_visualisers",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/failure",
+            "b": "src/onedfem/post_processing/limit_states.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/failure",
+            "b": "src/onedfem/post_processing/sensitivity",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/failure",
+            "b": "src/onedfem/post_processing/solid",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/failure",
+            "b": "src/onedfem/post_processing/stations.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/failure",
+            "b": "src/onedfem/post_processing/thin_walled",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers",
+            "b": "src/onedfem/post_processing/limit_states.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers",
+            "b": "src/onedfem/post_processing/sensitivity",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers",
+            "b": "src/onedfem/post_processing/solid",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers",
+            "b": "src/onedfem/post_processing/stations.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers",
+            "b": "src/onedfem/post_processing/thin_walled",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/limit_states.py",
+            "b": "src/onedfem/post_processing/sensitivity",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/limit_states.py",
+            "b": "src/onedfem/post_processing/solid",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/limit_states.py",
+            "b": "src/onedfem/post_processing/stations.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/limit_states.py",
+            "b": "src/onedfem/post_processing/thin_walled",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/sensitivity",
+            "b": "src/onedfem/post_processing/solid",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/sensitivity",
+            "b": "src/onedfem/post_processing/stations.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/sensitivity",
+            "b": "src/onedfem/post_processing/thin_walled",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/solid",
+            "b": "src/onedfem/post_processing/stations.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/solid",
+            "b": "src/onedfem/post_processing/thin_walled",
+            "jaccard": 1
+          },
+          {
+            "a": "src/onedfem/post_processing/stations.py",
+            "b": "src/onedfem/post_processing/thin_walled",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing, max_tokens=8000)",
+    "bundle_hash": "sha256:47fbc0be88e8600ce9fa9ad5d54cf42ebde53adf4cfeba3d71e673c6a275e617",
+    "tokens": 4750
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

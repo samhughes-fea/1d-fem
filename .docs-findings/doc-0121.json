@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0121",
+  "module": "src/onedfem/pre_processing/element_library/removed_element_types.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.removed_element_types",
+          "onedfem.pre_processing.element_library.removed_element_types.ensure_element_type_allowed"
+        ],
+        "coverage": 0.182,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/removed_element_types.py, max_tokens=8000)",
+    "bundle_hash": "sha256:495965f3524a1a6371777c58fb8e6d89f0ae1125a96223d514378cab7853454b",
+    "tokens": 654,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

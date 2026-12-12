@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0858",
+  "module": "src/onedfem/processing/static/results/compute_tertiary",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/processing/static/results/compute_tertiary)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary/element_error_estimate.py",
+            "b": "src/onedfem/processing/static/results/compute_tertiary/integrated_elemental_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary/element_error_estimate.py",
+            "b": "src/onedfem/processing/static/results/compute_tertiary/nodal_section_forces_projector.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary/element_error_estimate.py",
+            "b": "src/onedfem/processing/static/results/compute_tertiary/principal_stress.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary/element_error_estimate.py",
+            "b": "src/onedfem/processing/static/results/compute_tertiary/section_force.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary/element_error_estimate.py",
+            "b": "src/onedfem/processing/static/results/compute_tertiary/tertiary_results_orchestrator.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary/integrated_elemental_results.py",
+            "b": "src/onedfem/processing/static/results/compute_tertiary/nodal_section_forces_projector.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary/integrated_elemental_results.py",
+            "b": "src/onedfem/processing/static/results/compute_tertiary/principal_stress.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary/integrated_elemental_results.py",
+            "b": "src/onedfem/processing/static/results/compute_tertiary/section_force.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary/integrated_elemental_results.py",
+            "b": "src/onedfem/processing/static/results/compute_tertiary/tertiary_results_orchestrator.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary/nodal_section_forces_projector.py",
+            "b": "src/onedfem/processing/static/results/compute_tertiary/principal_stress.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary/nodal_section_forces_projector.py",
+            "b": "src/onedfem/processing/static/results/compute_tertiary/section_force.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary/nodal_section_forces_projector.py",
+            "b": "src/onedfem/processing/static/results/compute_tertiary/tertiary_results_orchestrator.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary/principal_stress.py",
+            "b": "src/onedfem/processing/static/results/compute_tertiary/section_force.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary/principal_stress.py",
+            "b": "src/onedfem/processing/static/results/compute_tertiary/tertiary_results_orchestrator.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/compute_tertiary/section_force.py",
+            "b": "src/onedfem/processing/static/results/compute_tertiary/tertiary_results_orchestrator.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/results/compute_tertiary, max_tokens=8000)",
+    "bundle_hash": "sha256:0e76e84aa5cd5ba21479dc2d09a3a0c1d21bbc90801f5a13da6e707dcc8f6e92",
+    "tokens": 4724
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

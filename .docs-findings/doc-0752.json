@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0752",
+  "module": "src/onedfem/pre_processing/element_library/linear/truss/utilities",
+  "domain": "documentation",
+  "subclass": "flat_namespace",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "units and dependency components of the directory",
+      "result": {
+        "files": 5,
+        "dependency_components": 5,
+        "units": [
+          "src/onedfem/pre_processing/element_library/linear/truss/utilities/B_matrix.py",
+          "src/onedfem/pre_processing/element_library/linear/truss/utilities/D_matrix.py",
+          "src/onedfem/pre_processing/element_library/linear/truss/utilities/interpolate_loads.py",
+          "src/onedfem/pre_processing/element_library/linear/truss/utilities/local_frame.py",
+          "src/onedfem/pre_processing/element_library/linear/truss/utilities/shape_functions.py"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/truss/utilities, max_tokens=8000)",
+    "bundle_hash": "sha256:080de38cb8a454968b23f8618648f0d18593b08925977dff7b2b30513be68336",
+    "tokens": 4521
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

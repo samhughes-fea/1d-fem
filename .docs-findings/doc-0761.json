@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0761",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/updated_lagrangian",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/updated_lagrangian)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/updated_lagrangian/updated_lagrangian_euler_bernoulli_3D.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/updated_lagrangian/utilities",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/updated_lagrangian, max_tokens=8000)",
+    "bundle_hash": "sha256:45ff91ea69e00005daf9cde5ac7cc793eaf17a906617def06e7df638dbac4da7",
+    "tokens": 6190
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0807",
+  "module": "src/onedfem/pre_processing/load_library/schemes",
+  "domain": "documentation",
+  "subclass": "orphan_directory",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "orphans().modules covering the directory",
+      "result": {
+        "modules": [
+          "onedfem.pre_processing.load_library.schemes.distributed_loads",
+          "onedfem.pre_processing.load_library.schemes.equivalent_lineload",
+          "onedfem.pre_processing.load_library.schemes.generate_load_for_tidal_benchmark"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/load_library/schemes, max_tokens=8000)",
+    "bundle_hash": "sha256:d03d4f90d8221ed09397ec00d26bb1d1aa881a56e23480c08f6d395080d0627f",
+    "tokens": 2075
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

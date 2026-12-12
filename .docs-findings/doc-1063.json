@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-1063",
+  "module": "src/onedfem/simulation_runner/transient/dynamic_simulation.py",
+  "domain": "documentation",
+  "subclass": "context_fragmentation",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "graphify(scope=src/onedfem/simulation_runner/transient/dynamic_simulation.py) files",
+      "result": {
+        "files": [
+          "src/onedfem/pre_processing/element_library/dof_layout.py",
+          "src/onedfem/pre_processing/parsing/simulation_settings_resolution.py",
+          "src/onedfem/processing/boundary_supports/__init__.py",
+          "src/onedfem/processing/common/primary_artifact_manifest.py",
+          "src/onedfem/processing/eigen/added_mass.py",
+          "src/onedfem/processing/static/diagnostics/runtime_monitor_telemetry.py",
+          "src/onedfem/processing/transient/assembly.py",
+          "src/onedfem/processing/transient/diagnostics/transient_run_diagnostic.py",
+          "src/onedfem/processing/transient/operations/__init__.py",
+          "src/onedfem/processing/transient/primary_summary.py",
+          "src/onedfem/processing/transient/transient_forcing.py",
+          "src/onedfem/simulation_runner/transient/__init__.py",
+          "src/onedfem/simulation_runner/transient/dynamic_simulation.py"
+        ],
+        "limit": 12,
+        "fan_in": 1,
+        "fan_out": 11
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    },
+    "measurement": {
+      "metric": "files",
+      "value": 13,
+      "unit": "files",
+      "threshold": 12
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/simulation_runner/transient/dynamic_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:6216a02ea6df65e3c45419f2a6545ed6cee81447e2edc2c12dc5d40b44d86396",
+    "tokens": 5302,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

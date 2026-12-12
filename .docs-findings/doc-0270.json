@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0270",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/k0_timoshenko.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/r/R12_geometrically_exact_beam.md)",
+      "result": {
+        "doc": "docs/r/R12_geometrically_exact_beam.md",
+        "broken": [
+          {
+            "ref": "gesdb_kinematics.gesdb_director_voigt_strain_timoshenko_12",
+            "line": 23
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/r/R12_geometrically_exact_beam.md#L23"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/k0_timoshenko.py, max_tokens=8000)",
+    "bundle_hash": "sha256:1f692ad4d2854bc8cb229c0c4f9172c79e21e7722be849af6ae19cde22971e20",
+    "tokens": 2205,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

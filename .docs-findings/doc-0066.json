@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0066",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/second_order.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.linear.beam.second_order",
+          "onedfem.pre_processing.element_library.linear.beam.second_order.GeometricStiffnessMixin",
+          "onedfem.pre_processing.element_library.linear.beam.second_order.GeometricStiffnessMixin.linear_geometric_stiffness_matrix",
+          "onedfem.pre_processing.element_library.linear.beam.second_order.GeometricStiffnessMixin.section_geometric_terms",
+          "onedfem.pre_processing.element_library.linear.beam.second_order.geometric_section_matrix"
+        ],
+        "coverage": 0.182,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/second_order.py, max_tokens=8000)",
+    "bundle_hash": "sha256:e637257f211a4599bab52595ce146d5b86bb54ed50ee22e575095a66f85a470d",
+    "tokens": 2004,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

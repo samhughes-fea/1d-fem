@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0741",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/B_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/D_matrix.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/B_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/interpolate_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/B_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/shape_functions.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/D_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/interpolate_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/D_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/shape_functions.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/interpolate_loads.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/shape_functions.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities, max_tokens=8000)",
+    "bundle_hash": "sha256:ff73f2ab100def02d18c073122a05b457d2ce0e0b78b2758decb6cdc7d0e9bb0",
+    "tokens": 3493
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

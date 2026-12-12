@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0179",
+  "module": "src/onedfem/processing/harmonic/complex_displacement_recovery.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.harmonic.complex_displacement_recovery"
+        ],
+        "coverage": 0.182,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/harmonic/complex_displacement_recovery.py, max_tokens=8000)",
+    "bundle_hash": "sha256:089a4cfeb11f62e6e8d2bf5405d91308238f860deebc99f68af2fa85f4ae9ad0",
+    "tokens": 322,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

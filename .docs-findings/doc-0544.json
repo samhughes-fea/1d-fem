@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0544",
+  "module": "src/onedfem/pre_processing/parsing/region_laminate_parser.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/pre_processing/parsing/test_region_laminate_parser.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/parsing/region_laminate_parser.py, max_tokens=8000)",
+    "bundle_hash": "sha256:7cf48dabbb1eeb2b6e48792407b2d7aa9dd0fb4d566edf7dd405dcb35dcb4e18",
+    "tokens": 1539,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

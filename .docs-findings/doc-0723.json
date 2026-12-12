@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0723",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/benscoter",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/linear/beam/fosdt/benscoter)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/benscoter/linear_benscoter_3D.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/benscoter/utilities",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/fosdt/benscoter, max_tokens=8000)",
+    "bundle_hash": "sha256:728b9b8e147b4053b83bc8ba9666323fe92bbad99792505e147f9c32cda36820",
+    "tokens": 3956
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

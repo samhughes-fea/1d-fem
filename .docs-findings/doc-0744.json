@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0744",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/linear_euler_bernoulli_3D.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/utilities",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli, max_tokens=8000)",
+    "bundle_hash": "sha256:440134b2830e789789205ae42d57da98c21eeac025c61423d4d8d6015e1de226",
+    "tokens": 6532
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

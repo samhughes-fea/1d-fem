@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-1057",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/corotational_section.py",
+  "domain": "documentation",
+  "subclass": "context_fragmentation",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/corotational_section.py) files",
+      "result": {
+        "files": [
+          "src/onedfem/pre_processing/element_library/linear/beam/fosdt/benscoter/linear_benscoter_3D.py",
+          "src/onedfem/pre_processing/element_library/linear/beam/fosdt/gbt/linear_gbt_3D.py",
+          "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/linear_timoshenko_3D.py",
+          "src/onedfem/pre_processing/element_library/linear/beam/second_order.py",
+          "src/onedfem/pre_processing/element_library/linear/beam/tosdt/levinson/linear_levinson_3D.py",
+          "src/onedfem/pre_processing/element_library/linear/beam/tosdt/reddy/linear_reddy_3D.py",
+          "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/linear_euler_bernoulli_3D.py",
+          "src/onedfem/pre_processing/element_library/nonlinear/__init__.py",
+          "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/__init__.py",
+          "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/corotational_section.py",
+          "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/frame.py",
+          "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/local_energy.py",
+          "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/local_map.py",
+          "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/rotation.py"
+        ],
+        "limit": 12,
+        "fan_in": 2,
+        "fan_out": 11
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    },
+    "measurement": {
+      "metric": "files",
+      "value": 14,
+      "unit": "files",
+      "threshold": 12
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/corotational_section.py, max_tokens=8000)",
+    "bundle_hash": "sha256:231ce942af48b8dd7e0592989871fb98535aa14e9cd3a5980198f8a1d7257803",
+    "tokens": 6270,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

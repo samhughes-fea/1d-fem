@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0258",
+  "module": "src/onedfem/simulation_runner/static/nonlinear_static_simulation.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.simulation_runner.static.nonlinear_static_simulation",
+          "onedfem.simulation_runner.static.nonlinear_static_simulation.NonlinearStaticSimulationRunner.assemble_global_system",
+          "onedfem.simulation_runner.static.nonlinear_static_simulation.NonlinearStaticSimulationRunner.compute_primary_results",
+          "onedfem.simulation_runner.static.nonlinear_static_simulation.NonlinearStaticSimulationRunner.compute_secondary_results",
+          "onedfem.simulation_runner.static.nonlinear_static_simulation.NonlinearStaticSimulationRunner.compute_tertiary_results",
+          "onedfem.simulation_runner.static.nonlinear_static_simulation.NonlinearStaticSimulationRunner.condense_modified_system",
+          "onedfem.simulation_runner.static.nonlinear_static_simulation.NonlinearStaticSimulationRunner.modify_global_system",
+          "onedfem.simulation_runner.static.nonlinear_static_simulation.NonlinearStaticSimulationRunner.prepare_local_system",
+          "onedfem.simulation_runner.static.nonlinear_static_simulation.NonlinearStaticSimulationRunner.reconstruct_global_system",
+          "onedfem.simulation_runner.static.nonlinear_static_simulation.NonlinearStaticSimulationRunner.run",
+          "onedfem.simulation_runner.static.nonlinear_static_simulation.NonlinearStaticSimulationRunner.setup_simulation",
+          "onedfem.simulation_runner.static.nonlinear_static_simulation.NonlinearStaticSimulationRunner.solve_condensed_system"
+        ],
+        "coverage": 0.182,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/simulation_runner/static/nonlinear_static_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:1e500a9a7a2439f4f7bfaf30e8192167b84c85f221ecdaaccfd75485e8492849",
+    "tokens": 7807,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

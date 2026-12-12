@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0004",
+  "module": "src/onedfem/interfaces/blade/thin_walled_sections.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.interfaces.blade.thin_walled_sections.__dir__",
+          "onedfem.interfaces.blade.thin_walled_sections.__getattr__"
+        ],
+        "coverage": 0.182,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/interfaces/blade/thin_walled_sections.py, max_tokens=8000)",
+    "bundle_hash": "sha256:319ea6edf29ec08d6f6942dd8aa4044ee78b53dd37419e2e488fca49a5c6673e",
+    "tokens": 534,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

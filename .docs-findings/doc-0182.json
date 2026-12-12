@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0182",
+  "module": "src/onedfem/processing/harmonic/eigen_basis_io.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.harmonic.eigen_basis_io",
+          "onedfem.processing.harmonic.eigen_basis_io.load_modal_basis_from_modal_results_dir"
+        ],
+        "coverage": 0.182,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/harmonic/eigen_basis_io.py, max_tokens=8000)",
+    "bundle_hash": "sha256:5ba031e4d694c652dfd597bc0a038cf4255c74eaba48f9bb97f4ad1a9942189f",
+    "tokens": 488,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

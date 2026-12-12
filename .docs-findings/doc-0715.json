@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0715",
+  "module": "src/onedfem/pre_processing/element_library/linear",
+  "domain": "documentation",
+  "subclass": "flat_namespace",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "units and dependency components of the directory",
+      "result": {
+        "files": 3,
+        "dependency_components": 3,
+        "units": [
+          "src/onedfem/pre_processing/element_library/linear/bar",
+          "src/onedfem/pre_processing/element_library/linear/beam",
+          "src/onedfem/pre_processing/element_library/linear/truss"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear, max_tokens=8000)",
+    "bundle_hash": "sha256:876441b9a29a60ecb12b34363b5b4827f584530977765728d91e905e33f0db95",
+    "tokens": 8097
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

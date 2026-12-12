@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0122",
+  "module": "src/onedfem/pre_processing/element_library/rotating_frame.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.rotating_frame",
+          "onedfem.pre_processing.element_library.rotating_frame.RotatingFrameGaussPointData",
+          "onedfem.pre_processing.element_library.rotating_frame.RotatingFrameObject",
+          "onedfem.pre_processing.element_library.rotating_frame.Rotation",
+          "onedfem.pre_processing.element_library.rotating_frame.Rotation.W",
+          "onedfem.pre_processing.element_library.rotating_frame.Rotation.vector",
+          "onedfem.pre_processing.element_library.rotating_frame.Rotation.with_omega",
+          "onedfem.pre_processing.element_library.rotating_frame.element_rotating_frame",
+          "onedfem.pre_processing.element_library.rotating_frame.rotation_from_settings",
+          "onedfem.pre_processing.element_library.rotating_frame.section_point_masses"
+        ],
+        "coverage": 0.182,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/rotating_frame.py, max_tokens=8000)",
+    "bundle_hash": "sha256:400d56ee74dbf36586cf3f62373543e0974b9753881d7809ed7acafddfb23fe1",
+    "tokens": 4075,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

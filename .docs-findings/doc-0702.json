@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0702",
+  "module": "src/onedfem/post_processing/sensitivity",
+  "domain": "documentation",
+  "subclass": "orphan_directory",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "orphans().modules covering the directory",
+      "result": {
+        "modules": [
+          "onedfem.post_processing.sensitivity.layup_sensitivity",
+          "onedfem.post_processing.sensitivity.strength_sensitivity"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/sensitivity, max_tokens=8000)",
+    "bundle_hash": "sha256:2c43b4f7e83160b9928315afcd28860c3f25958975d092bd19911958b11c8fcd",
+    "tokens": 4602
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

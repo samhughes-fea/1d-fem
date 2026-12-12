@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0071",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli_with_warp/utilities/B_matrix.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.B_matrix.WarpingStrainDisplacementOperator",
+          "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.B_matrix.WarpingStrainDisplacementOperator.physical_coordinate_form"
+        ],
+        "coverage": 0.182,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli_with_warp/utilities/B_matrix.py, max_tokens=8000)",
+    "bundle_hash": "sha256:5ece453ae4e8c942fbcd6255c4b224e7b9d364c8d0933195f3ca33a33d9c71cf",
+    "tokens": 1679,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

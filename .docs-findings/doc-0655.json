@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0655",
+  "module": "src/onedfem/pre_processing/element_library/hydrostatic.py",
+  "domain": "documentation",
+  "subclass": "boundary_leak",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "hierarchy_conformance() where leak",
+      "result": [
+        {
+          "from": "onedfem.pre_processing.element_library.hydrostatic",
+          "to": "onedfem.pre_processing.element_library.rotating_frame",
+          "distance": 0,
+          "up": 0,
+          "down": 0,
+          "leak": true,
+          "symbol": "onedfem.pre_processing.element_library.rotating_frame._section_mass"
+        },
+        {
+          "from": "onedfem.pre_processing.element_library.hydrostatic",
+          "to": "onedfem.pre_processing.element_library.rotating_frame",
+          "distance": 0,
+          "up": 0,
+          "down": 0,
+          "leak": true,
+          "symbol": "onedfem.pre_processing.element_library.rotating_frame._skew"
+        },
+        {
+          "from": "onedfem.pre_processing.element_library.hydrostatic",
+          "to": "onedfem.pre_processing.element_library.rotating_frame",
+          "distance": 0,
+          "up": 0,
+          "down": 0,
+          "leak": true,
+          "symbol": "onedfem.pre_processing.element_library.rotating_frame._twist_rotation"
+        }
+      ],
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/hydrostatic.py, max_tokens=8000)",
+    "bundle_hash": "sha256:640eecabcfeeebe641e22071d60c6fa6ac94fa36fa83a9f3a04b0f7b35ada38c",
+    "tokens": 2977,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0069",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/D_matrix.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.linear.beam.tosdt.utilities.D_matrix.MaterialStiffnessOperator.assembly_form",
+          "onedfem.pre_processing.element_library.linear.beam.tosdt.utilities.D_matrix.MaterialStiffnessOperator.timoshenko_block"
+        ],
+        "coverage": 0.182,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities/D_matrix.py, max_tokens=8000)",
+    "bundle_hash": "sha256:6d2ae9718e9549ca04cf2209b825a927b893a3c70a08eeec00ed960cf4b821c4",
+    "tokens": 1086,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,979 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0816",
+  "module": "src/onedfem/pre_processing/parsing",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/parsing)",
+      "result": {
+        "cohesion": 0.021,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/parsing/distributed_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/element_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/distributed_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/element_section_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/distributed_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/grid_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/distributed_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/laminate_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/distributed_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/distributed_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/material_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/distributed_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/ply_strength_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/distributed_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/point_load_parser.py",
+            "jaccard": 1
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/distributed_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/precurvature_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/distributed_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/prescribed_displacement_parser.py",
+            "jaccard": 1
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/distributed_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/region_laminate_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/distributed_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_forces_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/distributed_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_geometry_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/distributed_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_matrix_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/distributed_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/distributed_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_taper_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/distributed_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/distributed_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_resolution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/distributed_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/wall_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/element_section_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/grid_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/laminate_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/material_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/ply_strength_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/point_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/precurvature_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/prescribed_displacement_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/region_laminate_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_forces_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_geometry_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_matrix_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_taper_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_resolution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/wall_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_section_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/grid_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_section_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/laminate_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_section_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_section_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/material_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_section_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/ply_strength_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_section_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/point_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_section_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/precurvature_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_section_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/prescribed_displacement_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_section_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/region_laminate_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_section_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_forces_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_section_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_geometry_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_section_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_matrix_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_section_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_section_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_taper_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_section_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_section_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_resolution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/element_section_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/wall_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/grid_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/laminate_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/grid_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/grid_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/material_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/grid_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/ply_strength_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/grid_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/point_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/grid_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/precurvature_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/grid_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/prescribed_displacement_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/grid_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/region_laminate_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/grid_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_forces_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/grid_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_geometry_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/grid_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_matrix_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/grid_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/grid_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_taper_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/grid_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/grid_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_resolution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/grid_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/wall_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/material_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/ply_strength_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/point_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/precurvature_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/prescribed_displacement_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/region_laminate_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_forces_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_geometry_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_matrix_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_taper_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_resolution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/wall_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/material_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/ply_strength_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/point_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/precurvature_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/prescribed_displacement_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/region_laminate_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_forces_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_geometry_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_matrix_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_taper_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_resolution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/wall_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/material_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/ply_strength_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/material_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/point_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/material_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/precurvature_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/material_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/prescribed_displacement_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/material_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/region_laminate_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/material_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_forces_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/material_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_geometry_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/material_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_matrix_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/material_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/material_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_taper_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/material_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/material_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_resolution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/material_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/wall_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/ply_strength_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/point_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/ply_strength_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/precurvature_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/ply_strength_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/prescribed_displacement_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/ply_strength_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/region_laminate_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/ply_strength_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_forces_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/ply_strength_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_geometry_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/ply_strength_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_matrix_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/ply_strength_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/ply_strength_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_taper_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/ply_strength_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/ply_strength_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_resolution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/ply_strength_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/wall_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/point_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/precurvature_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/point_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/prescribed_displacement_parser.py",
+            "jaccard": 1
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/point_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/region_laminate_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/point_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_forces_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/point_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_geometry_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/point_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_matrix_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/point_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/point_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_taper_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/point_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/point_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_resolution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/point_load_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/wall_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/precurvature_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/prescribed_displacement_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/precurvature_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/region_laminate_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/precurvature_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_forces_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/precurvature_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_geometry_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/precurvature_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_matrix_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/precurvature_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/precurvature_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_taper_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/precurvature_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/precurvature_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_resolution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/precurvature_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/wall_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/prescribed_displacement_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/region_laminate_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/prescribed_displacement_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_forces_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/prescribed_displacement_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_geometry_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/prescribed_displacement_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_matrix_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/prescribed_displacement_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/prescribed_displacement_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_taper_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/prescribed_displacement_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/prescribed_displacement_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_resolution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/prescribed_displacement_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/wall_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/region_laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_forces_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/region_laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_geometry_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/region_laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_matrix_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/region_laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/region_laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_taper_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/region_laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/region_laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_resolution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/region_laminate_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/wall_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_forces_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_geometry_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_forces_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_matrix_parser.py",
+            "jaccard": 1
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_forces_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_forces_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_taper_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_forces_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_forces_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_resolution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_forces_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/wall_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_geometry_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_matrix_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_geometry_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_geometry_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_taper_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_geometry_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_geometry_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_resolution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_geometry_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/wall_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_matrix_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_matrix_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_taper_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_matrix_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_matrix_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_resolution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_matrix_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/wall_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/section_taper_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_resolution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/wall_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_taper_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_taper_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_resolution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/section_taper_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/wall_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/simulation_settings_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/simulation_settings_resolution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/simulation_settings_parser.py",
+            "b": "src/onedfem/pre_processing/parsing/wall_load_parser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing/simulation_settings_resolution.py",
+            "b": "src/onedfem/pre_processing/parsing/wall_load_parser.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/parsing, max_tokens=8000)",
+    "bundle_hash": "sha256:1736ececeaab4474fc576f8973ec9d38b762ecec0548d509a311a0ad8a87ab4b",
+    "tokens": 5288
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

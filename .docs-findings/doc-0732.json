@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0732",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/mode_basis",
+  "domain": "documentation",
+  "subclass": "over_partitioning",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "contains(directory)",
+      "result": {
+        "children": 1,
+        "module": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/mode_basis/linear_mode_basis_3D.py"
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/fosdt/mode_basis, max_tokens=8000)",
+    "bundle_hash": "sha256:e9c28a70864adf2b89e30bdf3f7e7e251ea1d3eb586a6fe8b0dd3519f1318f6c",
+    "tokens": 2468
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0709",
+  "module": "src/onedfem/pre_processing",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "pre_processing",
+        "dependency_components": [
+          [
+            "src/onedfem/pre_processing/containers"
+          ],
+          [
+            "src/onedfem/pre_processing/element_library",
+            "src/onedfem/pre_processing/load_library",
+            "src/onedfem/pre_processing/parsing",
+            "src/onedfem/pre_processing/mode_basis_supports.py",
+            "src/onedfem/pre_processing/section_job.py"
+          ],
+          [
+            "src/onedfem/pre_processing/mesh_library"
+          ],
+          [
+            "src/onedfem/pre_processing/section_integration"
+          ]
+        ],
+        "cohesion": 0.039
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing, max_tokens=8000)",
+    "bundle_hash": "sha256:b675e46087e91c8e98307d1214a24d2f9539fa7448e74a2d2c220246cf9e3d94",
+    "tokens": 13881
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

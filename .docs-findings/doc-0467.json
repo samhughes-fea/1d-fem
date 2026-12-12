@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0467",
+  "module": "src/onedfem/pre_processing/element_library/linear/truss/linear_truss_3D.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/pre_processing/element_library/linear/truss/test_linear_truss_3D.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/truss/linear_truss_3D.py, max_tokens=8000)",
+    "bundle_hash": "sha256:49644daae238676add84131b4035991570f8e8fc81d754bbf882e65011ad2d6b",
+    "tokens": 3012,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

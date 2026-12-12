@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0275",
+  "module": "src/onedfem/post_processing/failure/ply_failure.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/r/R20_ply_failure.md)",
+      "result": {
+        "doc": "docs/r/R20_ply_failure.md",
+        "broken": [
+          {
+            "ref": "ply_failure.csv",
+            "line": 78
+          },
+          {
+            "ref": "wall_stresses.csv",
+            "line": 91
+          },
+          {
+            "ref": "section_force_checks.csv",
+            "line": 124
+          },
+          {
+            "ref": "ply_failure.csv",
+            "line": 131
+          },
+          {
+            "ref": "ply_failure.csv",
+            "line": 133
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/r/R20_ply_failure.md#L78"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/failure/ply_failure.py, max_tokens=8000)",
+    "bundle_hash": "sha256:7a9f90557f5bf1a6d56d38383c27786600ced63d44de89981f469ad405678573",
+    "tokens": 1158,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

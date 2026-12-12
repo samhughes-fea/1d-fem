@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0060",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/linear_timoshenko_3D.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.A",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.B_matrix",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.D_matrix",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.E",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.G",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.Gamma",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.I_y",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.I_z",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.J_t",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.element_force_vector",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.element_mass_matrix",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.element_stiffness_matrix",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.integration_points",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.jacobian_determinant",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.kappa",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.recovery_B",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.shape_functions",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.y_sc",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D.LinearTimoshenkoBeamElement3D.z_sc"
+        ],
+        "coverage": 0.182,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/linear_timoshenko_3D.py, max_tokens=8000)",
+    "bundle_hash": "sha256:89d75898da7e9bb82827e91e3ce66dde6fbcd188af4365dae144f046525cfd8d",
+    "tokens": 6191,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

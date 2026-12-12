@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0055",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/gbt/linear_gbt_3D.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.linear_gbt_3D",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.linear_gbt_3D.LinearGBTBeamElement3D.D_matrix",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.linear_gbt_3D.LinearGBTBeamElement3D.element_mass_matrix",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.linear_gbt_3D.LinearGBTBeamElement3D.element_stiffness_matrix",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.linear_gbt_3D.LinearGBTBeamElement3D.linear_geometric_stiffness_matrix",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.linear_gbt_3D.LinearGBTBeamElement3D.section_geometric_terms"
+        ],
+        "coverage": 0.182,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/fosdt/gbt/linear_gbt_3D.py, max_tokens=8000)",
+    "bundle_hash": "sha256:16cf41e1a6b6c7289f329561080014811966af0b9f81ebd1dbf9e20fd9d11244",
+    "tokens": 4417,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

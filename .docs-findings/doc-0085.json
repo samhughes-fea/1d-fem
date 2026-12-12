@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0085",
+  "module": "src/onedfem/pre_processing/element_library/linear/truss/utilities/shape_functions.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.linear.truss.utilities.shape_functions.ShapeFunctionOperator.d2ξ_dx2",
+          "onedfem.pre_processing.element_library.linear.truss.utilities.shape_functions.ShapeFunctionOperator.dξ_dx",
+          "onedfem.pre_processing.element_library.linear.truss.utilities.shape_functions.ShapeFunctionOperator.physical_coordinate_form"
+        ],
+        "coverage": 0.182,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/truss/utilities/shape_functions.py, max_tokens=8000)",
+    "bundle_hash": "sha256:64c98840e2b44d13839d9706c78583ec7226a5549bac8586688c98973eee3cbc",
+    "tokens": 1137,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

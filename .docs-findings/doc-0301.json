@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0301",
+  "module": "src/onedfem/pre_processing/element_library/element_frame.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          {
+            "id": "onedfem.pre_processing.element_library.element_frame.ArcGeometry.R0",
+            "summary_source": "derived"
+          },
+          {
+            "id": "onedfem.pre_processing.element_library.element_frame.ArcGeometry.R1",
+            "summary_source": "derived"
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/element_frame.py, max_tokens=8000)",
+    "bundle_hash": "sha256:aae617534bc5df9afb4ba3a872e6c4fe8a1b4a4cfd1cb1fb6dd2a5cb6dacea70",
+    "tokens": 3200,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

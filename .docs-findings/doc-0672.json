@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0672",
+  "module": "src/onedfem/post_processing/graphical_visualisers/primary_visualisers/deformation",
+  "domain": "documentation",
+  "subclass": "orphan_directory",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "orphans().modules covering the directory",
+      "result": {
+        "modules": [
+          "onedfem.post_processing.graphical_visualisers.primary_visualisers.deformation.deformation_visualisation"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/primary_visualisers/deformation, max_tokens=8000)",
+    "bundle_hash": "sha256:605f79c0543529564e0bfcb8cc704b649b4768267fbbc88a9a7e4fb638ad3b3e",
+    "tokens": 2970
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}
