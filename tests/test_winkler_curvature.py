@@ -113,7 +113,7 @@ def _solid_rect():
 def test_provider_correction_is_the_local_one_bit_for_bit(k):
     """Contract 3.6 moved the correction into the provider (``SectionAnalysis.with_curvature``);
     through the frame maps it is this package's former integral, number for number."""
-    from onedfem.pre_processing.element_library.section_curvature import _winkler
+    from onedfem.sections import _winkler
     from onedfem.sections import to_element_section
 
     for sb in (_solid_rect(), to_provider_iso()):
