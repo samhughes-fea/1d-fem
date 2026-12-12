@@ -84,7 +84,7 @@ from __future__ import annotations
 import os
 import shutil
 from dataclasses import dataclass, field
-from typing import Dict, Mapping, Optional, Sequence
+from typing import Callable, Dict, Mapping, Optional, Sequence
 
 import numpy as np
 from onedfem.pre_processing.parsing.region_laminate_parser import region_laminates
@@ -248,6 +248,40 @@ def _with_breaks(z: np.ndarray, breaks: Sequence[float]) -> np.ndarray:
     return z
 
 
+def _layered_from_cut(cut, layers_for, laminate_for, thickness_tol, section_id):
+    """The cut's ``GeometrySection`` with one laminate per mid-surface segment (``laminate_for``).
+
+    The layer keys and thicknesses come from ``layers_for(cut)`` (the geometry kernel's
+    ``cut_layer_assignment``) and the stacks, placed on the outer mould line, from the
+    section model (``segment_laminates``); this only numbers them as
+    ``thin_walled_from_cut`` numbers its walls, from the pitch-axis point.
+    """
+    segment_laminates, GeometrySection = section_import("thin_walled.from_geometry", "segment_laminates",
+                                                        "GeometrySection")
+    MidlineGeometry, MidlineWall = section_import("thin_walled.thin_walled_geometry", "MidlineGeometry", "MidlineWall")
+    WallLaminate = section_import("thin_walled.laminate", "WallLaminate")
+    mid = cut.mid_surface()
+    stacks = segment_laminates(cut, layers_for(cut), laminate_for, thickness_tol)
+    o = np.asarray(cut.offset, float)
+    ids: Dict[int, int] = {}
+    lams: Dict[int, object] = {}
+    stack_names: Dict[int, str] = {}
+    walls, names, layers, used = [], {}, {}, set()
+    for k, (seg, (keys, lam)) in enumerate(zip(mid.segments, stacks), start=1):
+        if id(lam) not in ids:
+            lid = len(ids) + 1
+            ids[id(lam)] = lid
+            lams[lid] = WallLaminate(list(lam.plies), offset=float(lam.offset))
+            stack_names[lid] = "+".join(keys)
+        walls.append(MidlineWall(k, seg.start + 1, seg.end + 1, ids[id(lam)]))
+        names[k] = seg.name
+        layers[k] = tuple(keys)
+        used.update((seg.start + 1, seg.end + 1))
+    points = {k + 1: tuple(p - o) for k, p in enumerate(np.asarray(mid.points, float)) if k + 1 in used}
+    section = MidlineGeometry(points, walls, lams.keys(), section_id=section_id)
+    return GeometrySection(section, lams, names, layers, stack_names, (float(o[0]), float(o[1])), float(cut.z))
+
+
 def _laminate_key(lam):
     return (tuple((p.material, float(p.angle), float(p.thickness)) for p in lam.lcm_plies), float(lam.shear_correction),
             float(getattr(lam, "offset", 0.0)))
@@ -273,6 +307,8 @@ def blade_beam_job(
     settings: Optional[str] = None,
     gbt_modes: int = 0,
     breaks: Sequence[float] = (),
+    laminate_for: Optional[Callable[..., object]] = None,
+    layers_for: Optional[Callable[[object], object]] = None,
 ) -> BladeBeamJob:
     """Write a cantilever beam job for ``geometry`` into ``job_dir`` (replaced).
 
@@ -332,6 +368,20 @@ def blade_beam_job(
         drop_stations(extents, z0, z1)``), so no element straddles a change of
         laminate. Each becomes a node: the nearest interior node moves onto it when
         within a tenth of the element, otherwise a node is added.
+    laminate_for : callable, optional
+        ``laminate_for(keys, thicknesses, z)``, a ply book's laminate (plybook's
+        ``PlyBook.laminate``): each wall segment of every cut then takes the stack of the
+        layers the geometry kernel places on it (``layers_for``), through the section model's ``segment_laminates``, instead of one
+        laminate per wall label. A segment no extent reaches keeps its wall labels as
+        keys, so ``laminate_for`` must also answer those. Thin-walled sections only;
+        ``laminates`` may be empty and ``taper`` must be off (the taper coupling reads
+        per-wall laminates).
+    layers_for : callable, optional
+        ``layers_for(cut)``, the layer keys and thicknesses of each mid-surface segment of
+        a cut, with ``laminate_for``: the geometry kernel's
+        ``lambda cut: cut_layer_assignment(cut, geometry, extents)`` for its layer extents
+        (``layer_extents_from_windio``, or built by hand). This package does not import
+        the kernel.
 
     Returns
     -------
@@ -340,6 +390,13 @@ def blade_beam_job(
     laminates = region_laminates(laminates)
     if kind not in ("thin_walled", "2d"):
         raise ValueError(f"kind must be 'thin_walled' or '2d', got {kind!r}")
+    if (laminate_for is None) != (layers_for is None):
+        raise ValueError("laminate_for and layers_for go together: give both or neither")
+    if laminate_for is not None:
+        if kind != "thin_walled":
+            raise ValueError("laminate_for (one laminate per wall segment) needs kind='thin_walled'")
+        if taper:
+            raise ValueError("taper reads one laminate per wall label; pass taper=False with laminate_for")
     from onedfem.pre_processing.element_library.element_factory import ElementFactory
 
     types = framed_types()
@@ -383,7 +440,10 @@ def blade_beam_job(
         renumbered: Dict[int, MidlineGeometry] = {}
         for e, cut in enumerate(cuts):
             sid = e + 1
-            g = thin_walled_from_cut(cut, laminates, library, thickness_tol=thickness_tol, section_id=sid)
+            if laminate_for is not None:
+                g = _layered_from_cut(cut, layers_for, laminate_for, thickness_tol, sid)
+            else:
+                g = thin_walled_from_cut(cut, laminates, library, thickness_tol=thickness_tol, section_id=sid)
             local = {}
             for lid, lam in g.laminates.items():
                 key = _laminate_key(lam)

@@ -1,0 +1,46 @@
+name: suite-latest
+
+# The tests on the newest tag of every suite package 1d-fem uses
+# (anisotropic-section-model, laminate-constitutive-model, implicit-geometry-kernel),
+# whatever requirements/ pins and even past the ranges in pyproject.toml, so a release
+# that breaks 1d-fem shows the night it ships. The pinned run is tests.yml.
+on:
+  schedule:
+    - cron: "45 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  newest-tags:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgeos-dev
+      - name: Install the newest tag of each suite package
+        run: |
+          set -euo pipefail
+          for repo in laminate-constitutive-model anisotropic-section-model implicit-geometry-kernel; do
+            tag=$(git ls-remote --tags --refs "https://github.com/samhughes-fea/$repo" 'v*' \
+                  | awk -F/ '{print $3}' | sort -V | tail -1)
+            echo "$repo $tag" | tee -a "$GITHUB_STEP_SUMMARY"
+            pip install "$repo @ git+https://github.com/samhughes-fea/$repo@$tag"
+          done
+          pip install pyyaml -r requirements/ci.txt
+          # no-deps: the newest tags may lie past the declared ranges on purpose
+          pip install --no-deps -e .
+      - name: Tests not marked slow
+        run: python -m pytest -q -n auto -m "not slow" -p no:cacheprovider
