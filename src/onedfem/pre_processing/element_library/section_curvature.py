@@ -7,9 +7,9 @@ axial and bending block of the section stiffness becomes ``∫ E a aᵀ / g dA``
 ``a = (1, -z, -y)``.
 
 The correction is a section integral, so it belongs to the section provider: its
-``SectionAnalysis.with_curvature`` (contract 3.6) does it, and elements call it through
+``SectionAnalysis.with_curvature`` (contract 3.7) does it, and elements call it through
 ``onedfem.sections.element_curvature``. This module keeps the same numbers for a provider
-older than 3.6 (``sections._winkler``) and goes once the pins reach it. ``with_curvature`` is
+older than 3.7 (``sections._winkler``) and goes once the pins reach it. ``with_curvature`` is
 deprecated.
 """
 
@@ -26,7 +26,7 @@ def with_curvature(section, k_y: float, k_z: float):
     warnings.warn(
         "section_curvature.with_curvature is deprecated and will be removed in 0.9.0; use "
         "onedfem.sections.element_curvature, which calls the section provider's "
-        "SectionAnalysis.with_curvature (contract 3.6)",
+        "SectionAnalysis.with_curvature (contract 3.7)",
         DeprecationWarning,
         stacklevel=2,
     )

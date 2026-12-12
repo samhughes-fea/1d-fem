@@ -439,11 +439,11 @@ def element_curvature(sa, k_y: float, k_z: float):
     """The Winkler-Bach correction of a section on a beam curved at ``(k_y, k_z)`` (1/m,
     element axes), in the section's own frame.
 
-    The provider's ``SectionAnalysis.with_curvature`` (contract 3.6) does the section integral
+    The provider's ``SectionAnalysis.with_curvature`` (contract 3.7) does the section integral
     in B, with ``(k_X, k_Y) = (-k_z, k_y)``; the round trip through B is exact. A provider
-    older than 3.6 has no such method, and the correction is then done here, on the same
+    older than 3.7 has no such method, and the correction is then done here, on the same
     points and with the same numbers (``section_curvature``); that path goes when the pins
-    reach contract 3.6.
+    reach contract 3.7.
     """
     if not k_y and not k_z:
         return sa
@@ -461,7 +461,7 @@ def element_curvature(sa, k_y: float, k_z: float):
     return out if frame == B_FRAME else from_provider(out)
 
 
-# --- the Winkler integral for a provider older than contract 3.6 (goes with the pin bump) ---
+# --- the Winkler integral for a provider older than contract 3.7 (goes with the pin bump) ---
 
 def _winkler(section, k_y: float, k_z: float):
     """``section`` (element frame) on a beam curved at ``(k_y, k_z)`` (1/m, element axes).

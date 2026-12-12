@@ -111,14 +111,14 @@ def _solid_rect():
 
 @pytest.mark.parametrize("k", [(0.7, 0.0), (0.0, 1.3), (0.4, -0.9)])
 def test_provider_correction_is_the_local_one_bit_for_bit(k):
-    """Contract 3.6 moved the correction into the provider (``SectionAnalysis.with_curvature``);
+    """Contract 3.7 moved the correction into the provider (``SectionAnalysis.with_curvature``);
     through the frame maps it is this package's former integral, number for number."""
     from onedfem.sections import _winkler
     from onedfem.sections import to_element_section
 
     for sb in (_solid_rect(), to_provider_iso()):
         if not hasattr(sb, "with_curvature"):
-            pytest.skip("the pinned provider is older than contract 3.6")
+            pytest.skip("the pinned provider is older than contract 3.7")
         el = to_element_section(sb)
         new, old = with_curvature(el, *k), _winkler(el, *k)
         for name in ("stiffness", "classical_stiffness", "benscoter_stiffness"):
