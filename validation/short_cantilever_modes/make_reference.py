@@ -40,6 +40,7 @@ for _p in (HERE, REPO, os.path.join(REPO, "validation", "iea15mw_sections")):
         sys.path.insert(0, _p)
 
 import cases as C  # noqa: E402
+import taper as TP  # noqa: E402
 
 GAUSS = 1.0 / np.sqrt(3.0)
 ELEMENT = "C3D20"
@@ -95,6 +96,8 @@ def write_deck(case: C.Case, mesh, path: str) -> Dict:
     book = prism.write_deck(mesh, L, n_al, path, (0, n_al), steps=[], element=ELEMENT)
     with open(path, encoding="utf-8") as f:
         text = f.read()
+    if case.taper != 1.0:
+        text = _taper_nodes(text, case)
     rigid = case.tip_kind == "rigid"
     if not rigid:
         # free tip: drop the rigid tip body; the two reference nodes are held
@@ -130,8 +133,9 @@ def write_deck(case: C.Case, mesh, path: str) -> Dict:
         lines += [f"{book['ref']}, {d + 1}, {_fmt(v)}" for d, v in enumerate((N, Vy, Vz)) if v]
         lines += [f"{book['rot']}, {d + 1}, {_fmt(v)}" for d, v in enumerate((T, My, Mz)) if v]
     elif any(case.tip):
-        f = tip_traction_forces(mesh, case.tip)
-        applied += resultants(mesh.nodes, f)
+        tip_mesh = mesh if case.taper == 1.0 else TP.mesh_at(case.section, float(TP.depth(case, L)))
+        f = tip_traction_forces(tip_mesh, case.tip)
+        applied += resultants(tip_mesh.nodes, f)
         lines.append("*CLOAD")
         top = 2 * n_al
         for i in range(n2):
@@ -168,6 +172,18 @@ def write_deck(case: C.Case, mesh, path: str) -> Dict:
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(body_text)
     return {"nid": nid, "n2": n2, "flange": flange, "rows": rows, "applied": applied.tolist()}
+
+
+def _taper_nodes(text: str, case: C.Case) -> str:
+    """Move every node of the prism deck to the tapered box's height at its ``x``."""
+    head, rest = text.split("*NODE\n", 1)
+    body, tail = rest.split("\n*", 1)
+    lines = []
+    for ln in body.splitlines():
+        nid, x, y, z = (v.strip() for v in ln.split(","))
+        zz = float(TP.map_z(float(z), float(TP.depth(case, float(x)))))
+        lines.append(f"{nid}, {x}, {y}, {_fmt(zz)}")
+    return head + "*NODE\n" + "\n".join(lines) + "\n*" + tail
 
 
 def _area(mesh, e: int) -> float:
@@ -222,6 +238,8 @@ def extract(case: C.Case, mesh, book: Dict, U: Dict, S: Dict) -> Dict:
     layers = []
     for k in range(2 * n_al + 1):
         x = L * k / (2 * n_al)
+        if case.taper != 1.0:                     # the measure of the box at this layer's depth
+            fun, pts, _ = TP.measures_at(case.section, float(TP.depth(case, x)))
         disp = np.array([0.5 * (U[nid[(k, a)]] + U[nid[(k, b)]]) for a, b in pts.pairs])
         layers.append({"x": x, **fun.evaluate(disp)})
     gauss = []
