@@ -6,7 +6,6 @@ import importlib
 import os
 import shutil
 import tempfile
-import warnings
 
 import numpy as np
 import pytest
@@ -29,14 +28,12 @@ TIM = "LinearTimoshenkoBeamElement3D"
 
 
 def _solid(angle: float = 0.0, rho: float = 2700.0) -> SolidSectionAnalysis:
-    from anisotropic_section_model.thin_walled.laminate import Ply, PlyMaterial
+    from anisotropic_section_model.thin_walled.laminate import card_from_constants, make_ply
 
     E, nu = 70e9, 0.3
     G = E / (2.0 * (1.0 + nu))
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", DeprecationWarning)
-        mat = PlyMaterial(E1=E, E2=0.1 * E if angle else E, G12=G, nu12=nu, G13=G, G23=G, rho=rho)
-        lam = WallLaminate([Ply(mat, angle, 1e-3), Ply(mat, angle, 1e-3)])
+    mat = card_from_constants(E, 0.1 * E if angle else E, G, nu, G, G, rho)
+    lam = WallLaminate([make_ply(mat, 1e-3, angle), make_ply(mat, 1e-3, angle)])
     b, h = 0.3, 0.12
     pts = {1: (-b / 2, -h / 2), 2: (b / 2, -h / 2), 3: (b / 2, h / 2), 4: (-b / 2, h / 2)}
     walls = [MidlineWall(1, 1, 2, 1), MidlineWall(2, 2, 3, 1), MidlineWall(3, 3, 4, 1), MidlineWall(4, 4, 1, 1)]
