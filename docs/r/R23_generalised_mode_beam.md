@@ -77,7 +77,7 @@ interpolation and no slaving.
   when an element at a support or point load is longer than a quarter of the shortest decay
   length kept.
 - **Input.** `element_section.txt` gains `[basis]` (`beam`, `thin_gbt`, `solid_gbt`,
-  `spectral`) and `[modes]` or `[decay_cut]`.
+  `spectral`) and `[modes]` or `[decay_cut]`. Built for the 2D bases with `[modes]`.
 
 ## Implementation
 
@@ -86,10 +86,13 @@ Built (step 2, element core): `LinearGeneralisedModeBeamElement3D` in
 linear amplitudes and a one-point rule on the `[q', q]` terms (stiffness) and a two-point
 rule on the mass. Node DOFs are the six plane-section motions followed by the basis' other
 amplitudes; the element reads `section_analysis.mode_basis` (ASM contract 3.5,
-`from_solid(..., mode_basis="beam" | "solid_gbt")`) and refuses a section without one,
-precurvature and wall loads. Support rows `R q = 0` are applied by the job through a
-null-space transform; job input (`[basis]`), multi-point supports in assembly, the geometric
-tensor and the spectral basis come in later steps. Planned beside it: a corotational
+`from_solid(..., mode_basis="beam" | "solid_gbt" | "spectral")`) and refuses a section
+without one, precurvature and wall loads. Job input (step 3, E2): `element_section.txt`
+takes `[basis] [modes]` on 2D sections ([U6](../u/U6_thin_walled_section_input.md)), one
+section per job until `align_mode_basis`; clamp (`Q*`) and warping-free supports are
+prescribed displacements. Still to come: the diaphragm and fork rows (combinations of
+amplitudes, so multi-point constraints in assembly), the decay-length mesh check, the
+geometric tensor. Planned beside it: a corotational
 version through `CorotationalMixin` (the frame takes the rigid motion out of the first six
 DOFs; the other amplitudes pass through as scalars, with ASM's `brazier` terms on all
 non-rigid fields). The existing GBT, Benscoter, Timoshenko and corotational elements, their

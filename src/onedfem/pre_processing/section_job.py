@@ -181,6 +181,36 @@ def align_gbt_sections(per_element, connectivity, gbt_elements=None):
             at_node.setdefault(int(nd), []).append(e)
     return tuple(out), info
 
+def _mode_basis_kinds(mb_rows, assignment, basis_of, modes_of, needs_basis, type_of, solid) -> dict:
+    """``{section_id: (basis, modes)}`` of the sections that mode-basis rows use (R23).
+
+    A row of a mode-basis element without a ``[basis]`` column takes the ``beam`` basis. Each
+    such section is a 2D one (``section_mesh_2d.txt`` or ``[Section_Mesh_2D]``) and carries one
+    basis. Until the provider aligns the bases of neighbouring sections (``align_mode_basis``,
+    R23 step 4), the rows of a job share one section.
+    """
+    if not mb_rows:
+        return {}
+    wrong_type = sorted(e for e in mb_rows if type_of and not needs_basis(e))
+    if wrong_type:
+        raise ValueError(f"element_section.txt gives a [basis] to elements whose type carries no mode basis "
+                         f"(LinearGeneralisedModeBeamElement3D does): {wrong_type}")
+    not_2d = sorted(e for e in mb_rows if assignment[e] not in solid)
+    if not_2d:
+        raise ValueError(f"mode-basis elements need 2D sections (section_mesh_2d.txt or [Section_Mesh_2D]); "
+                         f"elements {not_2d} have other sections")
+    kinds: dict = {}
+    for e in sorted(mb_rows):
+        kind = (basis_of[e] or "beam", int(modes_of[e]))
+        sid = assignment[e]
+        if kinds.setdefault(sid, kind) != kind:
+            raise ValueError(f"section {sid} is given two mode bases {kinds[sid]} and {kind}; one per section")
+    if len(kinds) > 1:
+        raise ValueError(f"mode-basis elements on more than one section ({sorted(kinds)}) need the provider to "
+                         "align the bases of neighbouring sections, which is planned (R23 step 4)")
+    return kinds
+
+
 def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = "free") -> dict:
     """Return ``element_dictionary`` with per-element ``SectionAnalysis`` entries when the job has thin-walled sections.
 
@@ -239,7 +269,10 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
 
     import numpy as np
 
-    from onedfem.pre_processing.parsing.element_section_parser import parse_element_section_modes
+    from onedfem.pre_processing.parsing.element_section_parser import (
+        parse_element_section_bases,
+        parse_element_section_modes,
+    )
     from onedfem.pre_processing.parsing.section_matrix_parser import SECTION_MATRIX_FILE, section_matrix_analyses
 
     paths = [os.path.join(job_dir, f) for f in (LAMINATE_FILE, SECTION_GEOMETRY_FILE, ELEMENT_SECTION_FILE)]
@@ -286,6 +319,7 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
     assignment = {e: v[0] for e, v in assignment_modes.items()}
     modes_of = {e: v[1] for e, v in assignment_modes.items()}
     shear_of = {e: v[2] for e, v in assignment_modes.items()}
+    basis_of = parse_element_section_bases(paths[2])
     ids = [int(i) for i in np.asarray(element_dictionary["ids"]).ravel()]
     unknown_el = sorted(set(assignment) - set(ids))
     if unknown_el:
@@ -301,7 +335,13 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
         t = type_of.get(e, "")
         return bool(t) and bool(ElementFactory.capability(t, "cross_section_modes", False))
 
-    gbt_rows = {e for e in assignment if has_modes(e) or modes_of[e] or shear_of[e]}
+    def needs_basis(e):
+        t = type_of.get(e, "")
+        return bool(t) and bool(ElementFactory.capability(t, "needs_mode_basis", False))
+
+    mb_rows = {e for e in assignment if needs_basis(e) or basis_of[e]}
+    mb_kind = _mode_basis_kinds(mb_rows, assignment, basis_of, modes_of, needs_basis, type_of, solid)
+    gbt_rows = {e for e in assignment if e not in mb_rows and (has_modes(e) or modes_of[e] or shear_of[e])}
     gbt_matrix = sorted(e for e in gbt_rows if assignment[e] in matrices)
     if gbt_matrix:
         raise ValueError(f"table sections (section_matrix.txt) have no cross-section modes; elements {gbt_matrix} "
@@ -333,7 +373,10 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
         for sid, a in analyses.items()
     }
     per_section.update({
-        sid: SectionAnalysis.from_solid(a, sid, gbt_modes=max_modes[sid], gbt=sid in gbt_sections)
+        sid: SectionAnalysis.from_solid(
+            a, sid, gbt_modes=max_modes[sid], gbt=sid in gbt_sections,
+            **({"mode_basis": mb_kind[sid][0], "mode_basis_modes": mb_kind[sid][1]} if sid in mb_kind else {}),
+        )
         for sid, a in solid.items()
     })
     per_section.update(matrices)
@@ -371,15 +414,17 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
     if tapers:
         out[TAPER_KEY] = tuple(tapers.get(e) for e in ids)
     if gbt_rows:
-        out["gbt_modes"] = np.array([modes_of.get(e, 0) for e in ids], dtype=int)
-        out["gbt_shear_modes"] = np.array([shear_of.get(e, 0) for e in ids], dtype=int)
-        out["extra_dofs"] = np.array(
-            [
-                per_section[assignment[e]].gbt_sv_modes + shear_of[e] + 2 * modes_of[e] if e in gbt_rows else 0
-                for e in ids
-            ],
-            dtype=int,
-        )
+        out["gbt_modes"] = np.array([modes_of.get(e, 0) if e in gbt_rows else 0 for e in ids], dtype=int)
+        out["gbt_shear_modes"] = np.array([shear_of.get(e, 0) if e in gbt_rows else 0 for e in ids], dtype=int)
+    if gbt_rows or mb_rows:
+        def extra(e):
+            if e in gbt_rows:
+                return per_section[assignment[e]].gbt_sv_modes + shear_of[e] + 2 * modes_of[e]
+            if e in mb_rows:
+                return per_section[assignment[e]].mode_basis.n - 6
+            return 0
+
+        out["extra_dofs"] = np.array([extra(e) for e in ids], dtype=int)
 
     wl_path = os.path.join(job_dir, WALL_LOAD_FILE)
     if os.path.exists(wl_path):
