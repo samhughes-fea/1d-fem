@@ -125,6 +125,13 @@ with `≤` bounds a value that is already an error.
 | | | Newton residual at the sized design, max |KS − 0.5| | 6.62 × 10⁻⁹ |  | ≤ 1 × 10⁻⁷ | pass | the target |
 | | | flap: KS − f_max − ln(n) / 2ρ at the sized design, so KS − f_max lies in [0, 0.0185] | -0.003689 |  | ≤ 0.0092 | pass | the KS bound |
 | | | torsion: KS − f_max − ln(n) / 2ρ at the sized design, so KS − f_max lies in [0, 0.0185] | 0.003382 |  | ≤ 0.0092 | pass | the KS bound |
+| 29 | [The IEA 15 MW blade as a beam, built ply by ply](/examples/blade/29_iea15_blade_beam/README.md) | Root section mass per length | 3028 kg/m | 3026 kg/m | ± 1 % | pass | IEA 15 MW windIO elastic properties |
+| | | Root section smaller principal EI | 145.1 GN m² | 145 GN m² | ± 1 % | pass | IEA 15 MW windIO elastic properties |
+| | | Root section GJ | 84.95 GN m² | 84.86 GN m² | ± 1 % | pass | IEA 15 MW windIO elastic properties |
+| | | Blade mass | 67.4 t | 66.92 t | ± 1.5 % | pass | IEA 15 MW windIO elastic properties |
+| | | First flap frequency | 0.5115 Hz | 0.5065 Hz | ± 2 % | pass | 1d-fem beam on the IEA 15 MW windIO elastic properties |
+| | | First edge frequency | 0.6893 Hz | 0.6931 Hz | ± 2 % | pass | 1d-fem beam on the IEA 15 MW windIO elastic properties |
+| | | First flap frequency, 40 against 80 elements | 0.5101 Hz | 0.5115 Hz | ± 0.5 % | pass | the same blade on the finer mesh |
 <!-- checks:end -->
 
 Example 11 reads the blade database, so CI skips it; it was last run against
