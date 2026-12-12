@@ -346,8 +346,12 @@ job = blade_beam_job("jobs/my_blade", geometry, laminates, n_elements=24,
   mid-surface, every vertex on the field. On the `"normal"` plane the section's
   coordinates run along the plane's basis `u1, u2`, and the `[twist]` column of
   `element.txt` turns the element's `y` onto `u1` (`job.section_twist`).
-- **Taper.** Differenced from two jets either side of the element's middle, a rate per
-  metre of arc.
+- **Taper.** From the jet's own span rates (`jet.rates()`, per metre of arc): each
+  wall's normal rate at its points (a rate at fixed `t` also slides along the wall, which
+  no material point does), the velocity that meets both walls' normal rates where walls
+  meet, less the rate of the point the section is measured from. A jet without
+  rates (protocol below 0.3) is differenced with two jets either side of the element's
+  middle.
 - `kind="2d"` meshes the builder's walls at the jet's span position, on the `"z"` plane
   only. The kernel is read by duck typing and never imported in `src/`.
 
