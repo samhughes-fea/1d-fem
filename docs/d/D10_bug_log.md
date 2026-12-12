@@ -18,6 +18,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-002](#ex-002) | examples | The blade examples looked for the IEA 15 MW data at a path the blade database does not use | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-003](#ex-003) | examples | `blade_section_2d` stopped with an `AttributeError` on laminate-constitutive-model 0.7.0's `MaterialCard` | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-004](#ex-004) | examples | The CalculiX prism references ran multithreaded SPOOLES, which is not repeatable | Fixed | [#214](https://github.com/samhughes-fea/1d-fem/issues/214) |
+| [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 
 Areas: `EL` elements, `SC` sections, `SV` solvers, `PP` post-processing, `JI` job
 input, `EX` examples, `PK` packaging and releases.
@@ -144,6 +145,31 @@ raises; `process_job` catches the error. Issue
 **Fix.** The rotating branch stores the frequencies and modes on the runner, as the
 still-beam branch does. `test_eigen_job_with_rotation` now also asserts that the job writes
 no `traceback.log` and does write its run manifest; it failed before the fix.
+
+## Post-processing (PP)
+
+### PP-001
+
+**Status:** Fixed, found 2026-12-12.
+
+**Symptom.** A static job with `ply_strength.txt` wrote `ply_failure.csv` with a header and
+no rows for every curved element (a framed type with `precurvature.txt`), so a prebent
+blade from `blade_beam_job` had no ply checks at all, and nothing was logged. Found while
+building worked example 30 on the IEA 15 MW blade. Issue
+[#228](https://github.com/samhughes-fea/1d-fem/issues/228).
+
+**Evidence.** `write_ply_failure` checks each element at the `xi` of its cached
+`gauss_data`. A curved element integrates a chain of straight sub-elements
+(`framed_element._curved`) and returns an `ElementObject` with `gauss_data=[]`, so the loop
+had no points. The wall-stress recovery itself handles curved elements (`local_state` maps
+`xi` to the sub-element).
+
+**Fix.** A curved element is checked at the Gauss points of each of its sub-elements,
+mapped to the element's `xi` as `local_state` maps back.
+`test_curved_elements_are_checked_at_their_sub_element_gauss_points` checks the points
+and, on a gently curved cantilever, the exposures against a straight twin with one element
+per sub-element (1 %). The Gauss-point strain, stress and energy files of curved elements
+are still empty ([#229](https://github.com/samhughes-fea/1d-fem/issues/229)).
 
 ## Packaging (PK)
 
