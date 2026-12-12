@@ -7,7 +7,7 @@
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | the section mesher and thin-walled cut (`interfaces.blade`) and the Gauss-point drawing |
 | [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.21.0 | the 2D layered section (`SolidSectionAnalysis`, interface stresses) and the thin-walled ply stresses it is compared with |
 | [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.9.0 | ply cards (`Ply`) for the station's laminates |
-| [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel) | input | v0.9.11 | the station's section geometry (`Airfoil`, `Station`, `BladeGeometry`) and its cut |
+| [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel) | input | v0.9.12 | the station's section geometry (`Airfoil`, `Station`, `BladeGeometry`) and its cut |
 | blade database (private) | data | catalogue key `iea15` | the IEA Wind 15 MW station profiles, layups and materials (`precomp_sections`), looked up by `examples/_shared/private_data.py` |
 
 This example solves one section under given forces, which is anisotropic-section-model's scope, and reads the blade's derived PreComp file rather than building it from windIO through the kernel and plybook. It stays here until 1d-fem's section mesher moves down and plybook can build the blade ([#169](https://github.com/samhughes-fea/1d-fem/issues/169)).

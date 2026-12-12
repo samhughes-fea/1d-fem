@@ -5,7 +5,7 @@
 | Repository | Role | Version | What the example takes from it |
 |---|---|---|---|
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | the blade job (`blade_beam_job` with `laminate_for`, `layers_for` and `line_loads`), whose section provider (anisotropic-section-model) stacks each segment's laminate; the static solver, the Gauss-point section forces and the ply check (`ply_strength.txt`, `ply_failure.csv`) |
-| [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel) | input | v0.9.11 | the blade lofted from windIO, the windIO layers as layer extents and each cut's layers, as in [example 29](../29_iea15_blade_beam/README.md) |
+| [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel) | input | v0.9.12 | the blade lofted from windIO, the windIO layers as layer extents and each cut's layers, as in [example 29](../29_iea15_blade_beam/README.md) |
 | [plybook](https://github.com/samhughes-fea/plybook) | input | v0.2.0 | the ply book of the windIO materials and layers (`book_from_windio`) |
 | blade database (private) | data | catalogue key `iea15` | the IEA Wind 15 MW windIO file (geometry, layup, material strengths) and the turbine's published rotor performance table (`reference_results/performance.csv`), looked up by `examples/_shared/private_data.py` |
 
