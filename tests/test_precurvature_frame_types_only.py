@@ -10,6 +10,8 @@ import pytest
 from onedfem.pre_processing.element_library.element_factory import ElementFactory
 
 NON_FRAME = sorted(set(ElementFactory.ELEMENT_CLASS_MAP) - set(ElementFactory.types_with("supports_element_frame")))
+# Types built from the plain A/I section used here (a mode-basis beam needs a provider section).
+NON_FRAME_PLAIN = [t for t in NON_FRAME if not ElementFactory.capability(t, "needs_mode_basis", False)]
 
 
 def _dicts(type_name, k):
@@ -53,7 +55,7 @@ def test_nonzero_precurvature_is_refused_on_non_frame_types(type_name, k, tmp_pa
         _build(type_name, k, tmp_path)
 
 
-@pytest.mark.parametrize("type_name", NON_FRAME)
+@pytest.mark.parametrize("type_name", NON_FRAME_PLAIN)
 def test_zero_precurvature_is_accepted_on_non_frame_types(type_name, tmp_path):
     element = _build(type_name, (0.0, 0.0, 0.0), tmp_path)
     assert not np.any(element._E_0_voigt)

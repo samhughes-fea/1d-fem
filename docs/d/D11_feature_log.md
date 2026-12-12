@@ -26,5 +26,6 @@ the pull request where the changelog records one.
 | FD-017 | Weight and buoyancy prestress for eigen jobs (`[Hydrostatic]`) | – | – | – | Unreleased |
 | FD-018 | Arc-length continuation through limit points (Crisfield, bordered corrector) for nonlinear buckling jobs | [U13](../u/U13_nonlinear_buckling.md) | [V11](../v/V11_nonlinear_buckling_benchmarks.md) | #197 | Unreleased |
 | FD-019 | Bars in any direction (`supports_rotated_frame`): pin-jointed space trusses | [R1](../r/R1_bar_truss.md) | `tests/test_bar_rotated.py` | #205 | Unreleased |
+| FD-020 | General mode-basis beam element, core: stiffness and mass on any ASM mode basis (`LinearGeneralisedModeBeamElement3D`) | [R23](../r/R23_generalised_mode_beam.md) | `tests/test_mode_basis_element.py` | #211 | Unreleased |
 
 Earlier features, in 0.1.0 and 0.2.0, are in the [changelog](../../CHANGELOG.md).
