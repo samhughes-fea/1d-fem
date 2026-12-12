@@ -39,7 +39,7 @@ sections = []
 plot = ["matplotlib>=3.7"]
 # blade geometry from implicit-geometry-kernel; the blade examples also bind windIO layers
 # with plybook (never imported in src)
-geometry = ["implicit-geometry-kernel>=0.9.11,<0.10", "plybook>=0.2.0,<0.3"]
+geometry = ["implicit-geometry-kernel>=0.9.12,<0.10", "plybook>=0.2.0,<0.3"]
 # the suite also checks the visualisers, so it needs the plot extra
 test = ["pytest>=7.0", "pytest-xdist>=3.5", "matplotlib>=3.7"]
 # the documentation site: Sphinx, its extensions and the docstring-coverage report

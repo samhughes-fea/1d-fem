@@ -5,7 +5,7 @@
 | Repository | Role | Version | What the example takes from it |
 |---|---|---|---|
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | the blade job (`blade_beam_job` with `laminate_for` and `layers_for`), whose section provider (anisotropic-section-model) stacks each segment's laminate; the eigen solver and the 6 × 6 table sections (`section_matrix.txt`) |
-| [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel) | input | v0.9.11 | the blade lofted from windIO (`blade_from_windio`), the windIO layers as layer extents (`layer_extents_from_windio`) and each cut's layers (`cut_layer_assignment`) |
+| [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel) | input | v0.9.12 | the blade lofted from windIO (`blade_from_windio`), the windIO layers as layer extents (`layer_extents_from_windio`) and each cut's layers (`cut_layer_assignment`) |
 | [plybook](https://github.com/samhughes-fea/plybook) | input | v0.2.0 | the ply book of the windIO materials and layers (`book_from_windio`), which binds each segment's layers to its laminate (`PlyBook.laminate`) |
 | blade database (private) | data | catalogue key `iea15` | the IEA Wind 15 MW windIO file and its published beam properties (`structure.elastic_properties`), looked up by `examples/_shared/private_data.py`; the definition report's Table 2-1 (`reference_results/reference_results.yaml`) |
 
