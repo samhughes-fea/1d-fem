@@ -75,6 +75,15 @@ Parser: `onedfem.pre_processing.parsing.section_geometry_parser.parse_section_ge
 1  1  2  1
 ```
 
+- `LinearGeneralisedModeBeamElement3D` rows carry a basis of section fields from the section provider ([../r/R23_generalised_mode_beam.md](../r/R23_generalised_mode_beam.md)). The columns `[basis] [modes]` name it: `beam` (Saint-Venant warping only, `modes` 0), `solid_gbt` (`modes` distortional modes with their warping and Poisson companions) or `spectral` (`modes` decaying modes of the section's exact spectrum). A row without the columns takes `beam`. The section must be 2D (`section_mesh_2d.txt` or `[Section_Mesh_2D]`) and carries one basis; until the provider aligns the bases of neighbouring sections, a job's mode-basis rows share one section. Each node has the basis' `n - 6` extra DOFs `Q1 … Q(n-6)` after the six plane-section motions. Holding `UX … RZ` leaves the warping free; adding `Q*` clamps every field.
+
+```text
+[Element_Section]
+[element_id] [section_id] [basis] [modes]
+0  1  spectral  8
+1  1  spectral  8
+```
+
 ## `section_matrix.txt` (optional)
 
 Sections given only as their 6 x 6 stiffness and 6 x 6 mass per length: a BeamDyn blade

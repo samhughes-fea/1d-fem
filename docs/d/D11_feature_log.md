@@ -26,6 +26,8 @@ the pull request where the changelog records one.
 | FD-017 | Weight and buoyancy prestress for eigen jobs (`[Hydrostatic]`) | – | – | – | Unreleased |
 | FD-018 | Arc-length continuation through limit points (Crisfield, bordered corrector) for nonlinear buckling jobs | [U13](../u/U13_nonlinear_buckling.md) | [V11](../v/V11_nonlinear_buckling_benchmarks.md) | #197 | Unreleased |
 | FD-019 | Bars in any direction (`supports_rotated_frame`): pin-jointed space trusses | [R1](../r/R1_bar_truss.md) | `tests/test_bar_rotated.py` | #205 | Unreleased |
-| FD-020 | Blade beam jobs with one laminate per wall segment from the geometry kernel's layer extents (`blade_beam_job(..., laminate_for=, layers_for=)`) | [U6](../u/U6_thin_walled_section_input.md) | `tests/test_blade_beam_job.py` | #223 | Unreleased |
+| FD-020 | General mode-basis beam element, core: stiffness and mass on any ASM mode basis (`LinearGeneralisedModeBeamElement3D`) | [R23](../r/R23_generalised_mode_beam.md) | `tests/test_mode_basis_element.py` | #211 | Unreleased |
+| FD-021 | Mode-basis beams from job files: `[basis] [modes]` in `element_section.txt` (beam, solid GBT, spectral) | [R23](../r/R23_generalised_mode_beam.md), [U6](../u/U6_thin_walled_section_input.md) | `tests/test_mode_basis_job.py` | #234 | Unreleased |
+| FD-022 | Blade beam jobs with one laminate per wall segment from the geometry kernel's layer extents (`blade_beam_job(..., laminate_for=, layers_for=)`) | [U6](../u/U6_thin_walled_section_input.md) | `tests/test_blade_beam_job.py` | #223 | Unreleased |
 
 Earlier features, in 0.1.0 and 0.2.0, are in the [changelog](../../CHANGELOG.md).

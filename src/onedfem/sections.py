@@ -70,7 +70,7 @@ import numpy as np
 DEFAULT_SECTION_PROVIDER = "anisotropic_section_model"
 
 #: the section-provider contract this 1d-fem needs: (major, minor)
-SECTION_API = (3, 3)
+SECTION_API = (3, 5)
 
 #: 1d-fem's element sign on the right-handed strains (``kappa_y = -theta_y'``)
 ELEMENT_SIGN = np.diag([1.0, -1.0, 1.0, 1.0, 1.0, 1.0])
@@ -303,6 +303,9 @@ _FIELDS = {
     "beam_strains": lambda P, b: None if P is None else tuple(_mat(x, B_FROM_BEAM, to_b=b) for x in P),
     "warping_fields": lambda W, b: None if W is None else tuple(
         _mat(x, np.eye(np.shape(x)[0]), B_FROM_BEAM, to_b=b) for x in W),
+    # contract 3.5: amplitudes of a basis of section fields; the first six are displacements
+    # and rotations (D6), the others scalars. Displacements carry no element sign.
+    "mode_basis": lambda mb, b: None if mb is None else mb.mapped(_D6 if b else _D6.T, B_FRAME if b else ENGINE_FRAME),
 }
 
 

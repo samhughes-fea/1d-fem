@@ -811,6 +811,18 @@
   "kind": "function",
   "signature": "(xi: 'float', L: 'float')"
  },
+ "onedfem.pre_processing.element_library.linear.beam.fosdt.mode_basis.LinearGeneralisedModeBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "D_matrix": "(self) -> 'np.ndarray'",
+   "element_mass_matrix": "(self)",
+   "element_stiffness_matrix": "(self)",
+   "field_columns": "(self, k: 'int')",
+   "interpolation": "(self, xi: 'float') -> 'np.ndarray'",
+   "strain_operator": "(self, xi: 'float' = 0.0) -> 'np.ndarray'"
+  },
+  "signature": "(**kwargs)"
+ },
  "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.LinearTimoshenkoBeamElement3D": {
   "kind": "class",
   "members": {
@@ -1871,6 +1883,10 @@
    "parse": "(self) -> Dict[str, Dict[str, NDArray]]"
   },
   "signature": "(filepath: str, job_results_dir: str) -> None"
+ },
+ "onedfem.pre_processing.parsing.element_section_parser.parse_element_section_bases": {
+  "kind": "function",
+  "signature": "(filepath: 'str') -> 'Dict[int, Optional[str]]'"
  },
  "onedfem.pre_processing.parsing.element_section_parser.parse_element_section_file": {
   "kind": "function",

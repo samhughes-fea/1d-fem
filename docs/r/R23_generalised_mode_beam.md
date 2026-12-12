@@ -1,7 +1,7 @@
-# R23 · General mode-basis beam element (planned)
+# R23 · General mode-basis beam element (partly built)
 
-**Status: planned.** Nothing here is implemented yet. This page is the formulation agreed
-before any code (#208), with the section side specified in anisotropic-section-model's
+**Status: partly built.** The element core (stiffness and mass) is implemented (#210); the
+rest is planned. This page is the formulation agreed before any code (#208), with the section side specified in anisotropic-section-model's
 [D10](https://github.com/samhughes-fea/anisotropic-section-model/blob/main/docs/d/D10_package_boundary.md)
 ("Planned: the mode basis").
 
@@ -77,11 +77,22 @@ interpolation and no slaving.
   when an element at a support or point load is longer than a quarter of the shortest decay
   length kept.
 - **Input.** `element_section.txt` gains `[basis]` (`beam`, `thin_gbt`, `solid_gbt`,
-  `spectral`) and `[modes]` or `[decay_cut]`.
+  `spectral`) and `[modes]` or `[decay_cut]`. Built for the 2D bases with `[modes]`.
 
 ## Implementation
 
-Planned: `LinearGeneralisedModeBeamElement3D` beside the GBT element, and a corotational
+Built (step 2, element core): `LinearGeneralisedModeBeamElement3D` in
+`pre_processing/element_library/linear/beam/fosdt/mode_basis/`, a 2-node element with
+linear amplitudes and a one-point rule on the `[q', q]` terms (stiffness) and a two-point
+rule on the mass. Node DOFs are the six plane-section motions followed by the basis' other
+amplitudes; the element reads `section_analysis.mode_basis` (ASM contract 3.5,
+`from_solid(..., mode_basis="beam" | "solid_gbt" | "spectral")`) and refuses a section
+without one, precurvature and wall loads. Job input (step 3, E2): `element_section.txt`
+takes `[basis] [modes]` on 2D sections ([U6](../u/U6_thin_walled_section_input.md)), one
+section per job until `align_mode_basis`; clamp (`Q*`) and warping-free supports are
+prescribed displacements. Still to come: the diaphragm and fork rows (combinations of
+amplitudes, so multi-point constraints in assembly), the decay-length mesh check, the
+geometric tensor. Planned beside it: a corotational
 version through `CorotationalMixin` (the frame takes the rigid motion out of the first six
 DOFs; the other amplitudes pass through as scalars, with ASM's `brazier` terms on all
 non-rigid fields). The existing GBT, Benscoter, Timoshenko and corotational elements, their
@@ -101,7 +112,7 @@ inputs and their golden numbers stay unchanged.
 |---|---|---|
 | 1 | Rigid motions and constant-strain patch, any basis | exact |
 | 2 | Beam-only basis, tip loads | the Timoshenko element on ASM's 6 x 6 |
-| 3 | Thin and solid GBT bases with the slaving map imposed | `LinearGBTBeamElement3D`: `K_e`, `M_e`, `K_sigma` to 1e-10 |
+| 3 | Thin and solid GBT bases | `LinearGBTBeamElement3D` as a bound: ASM's solid GBT basis carries Poisson companions in place of GBT's slaving (`sigma_nn = 0`, `N_ss = 0`), so it is a kinematic superset and is softer or equal, not equal to 1e-10 |
 | 4 | Clamped prismatic member, spectral basis | exact sum-of-exponentials solution of the projected equation; decay lengths |
 | 5 | Restrained torsion of a box | the Benscoter element and its closed form |
 | 6 | Shear lag in a wide-flange cantilever and a box | closed forms; C3D20; shell-fem |

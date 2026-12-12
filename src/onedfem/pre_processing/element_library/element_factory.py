@@ -127,6 +127,8 @@ class ElementFactory:
             "onedfem.pre_processing.element_library.linear.beam.fosdt.benscoter.linear_benscoter_3D",
         "LinearGBTBeamElement3D":
             "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.linear_gbt_3D",
+        "LinearGeneralisedModeBeamElement3D":
+            "onedfem.pre_processing.element_library.linear.beam.fosdt.mode_basis.linear_mode_basis_3D",
         "LinearLevinsonBeamElement3D":
             "onedfem.pre_processing.element_library.linear.beam.tosdt.levinson.linear_levinson_3D",
         "LinearReddyBeamElement3D":

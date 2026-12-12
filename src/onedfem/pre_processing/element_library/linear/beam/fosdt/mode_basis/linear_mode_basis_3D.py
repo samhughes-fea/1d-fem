@@ -1,0 +1,157 @@
+# pre_processing/element_library/linear/beam/fosdt/mode_basis/linear_mode_basis_3D.py
+"""
+2-node 3D beam on any basis of section fields from the section provider ([R23](docs/r/R23_generalised_mode_beam.md)).
+
+**Kinematics:** the section displacement is ``U(x) = Phi q(x)``, with ``Phi`` the provider's
+fields (never seen here) and ``q`` their ``n`` amplitudes. The first six fields are the
+plane-section motions, so a node carries ``[u, v, w, theta_x, theta_y, theta_z, q_7, ..., q_n]``
+and supports, point loads and distributed loads act on the first six as for every beam.
+
+**DOFs:** per node the six standard DOFs, then the ``n - 6`` other amplitudes. Element order:
+the 12 standard DOFs (node 1, node 2), then the extra DOFs of node 1, then those of node 2
+(as ``LinearGBTBeamElement3D``).
+
+**Strains:** ``[q', q]`` (``2n``); ``D`` is ``SectionAnalysis.mode_basis.stiffness``
+``[[A, B], [B^T, C]]`` in the element frame. Only first derivatives appear, so the
+amplitudes are linear Lagrange (C0): no Hermite interpolation and no slaving.
+
+**Quadrature:** one point at the centre for the whole energy. ``q'`` is constant on the
+element, so the ``q'q'`` block is exact; the terms with ``q`` are reduced, as the shear of
+the Timoshenko element, so the element does not lock. ``A`` is positive definite for any
+basis and, with ``q' = 0``, ``q^T C q`` vanishes only for rigid motion, so the element has no
+spurious zero-energy modes.
+
+**Mass:** ``int N^T M_q N dx`` (two-point rule, exact) with ``M_q = mode_basis.mass``.
+
+**Limits (first version):** no precurvature or pretwist frame, no wall loads, no geometric
+stiffness, no corotational version; supports other than whole-node clamps come with the
+job input.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+from onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.shape_functions import gbt_modes_of_row
+from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D import (
+    LinearTimoshenkoBeamElement3D,
+)
+
+_N_STD = 12
+
+
+class LinearGeneralisedModeBeamElement3D(LinearTimoshenkoBeamElement3D):
+    """Beam whose nodes carry the amplitudes of a provider's mode basis (``SectionAnalysis.mode_basis``).
+
+    ``element_dictionary["extra_dofs"]`` gives ``n - 6`` per element (the basis' fields after
+    the six plane-section motions).
+    """
+
+    supports_element_frame = False
+    needs_mode_basis = True          # built only on a provider section with a mode basis
+    element_type_name = "GeneralisedMode-3D"
+    _thin_walled_warping_dof = True
+
+    @classmethod
+    def _nodal_dof_count(cls, element_dictionary: dict, idx: int, warp_mesh: bool) -> int:
+        n = gbt_modes_of_row(element_dictionary, idx, "extra_dofs")
+        if n < 0:
+            raise ValueError("LinearGeneralisedModeBeamElement3D needs element_dictionary['extra_dofs'] >= 0")
+        return 6 + n
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        eid = self.element_id
+        if not self.has_thin_walled_section:
+            raise ValueError(f"Element {eid}: LinearGeneralisedModeBeamElement3D needs a provider section")
+        mb = getattr(self.section_analysis, "mode_basis", None)
+        if mb is None:
+            raise ValueError(f"Element {eid}: the section carries no mode_basis (contract 3.5; "
+                             "SectionAnalysis.from_solid(mode_basis=...))")
+        self.mode_basis = mb
+        self.n_fields = int(mb.n)
+        if self.dof_per_node != self.n_fields:
+            raise ValueError(f"Element {eid}: {self.dof_per_node} DOFs per node, the mode basis has "
+                             f"{self.n_fields} fields")
+        if np.any(self._E_0_voigt):
+            raise NotImplementedError(f"Element {eid}: precurvature and pretwist frames are not available "
+                                      "for LinearGeneralisedModeBeamElement3D yet")
+        if self._wall_load_q is not None:
+            raise NotImplementedError(f"Element {eid}: wall loads are not available for "
+                                      "LinearGeneralisedModeBeamElement3D yet")
+        self._D_q = np.asarray(mb.stiffness, dtype=np.float64)
+        self._M_q = np.asarray(mb.mass, dtype=np.float64)
+
+    # ------------------------------------------------------------------ #
+    def field_columns(self, k: int):
+        """Element columns of amplitude ``k`` at node 1 and node 2."""
+        if k < 6:
+            return k, 6 + k
+        e = self.n_fields - 6
+        c1 = _N_STD + (k - 6)
+        return c1, c1 + e
+
+    @property
+    def _columns(self) -> np.ndarray:
+        """``(n, 2)``: the element columns of each amplitude at the two nodes."""
+        if not hasattr(self, "_columns_cache"):
+            self._columns_cache = np.array([self.field_columns(k) for k in range(self.n_fields)])
+        return self._columns_cache
+
+    def interpolation(self, xi: float) -> np.ndarray:
+        """``N`` (n, n_dof): ``q`` at ``xi`` from the element DOFs."""
+        n = self.n_fields
+        N = np.zeros((n, self._n_dof))
+        c = self._columns
+        N[np.arange(n), c[:, 0]] = 0.5 * (1.0 - xi)
+        N[np.arange(n), c[:, 1]] = 0.5 * (1.0 + xi)
+        return N
+
+    def strain_operator(self, xi: float = 0.0) -> np.ndarray:
+        """``G`` (2n, n_dof): ``[q'; q]`` at ``xi``."""
+        n = self.n_fields
+        G = np.zeros((2 * n, self._n_dof))
+        c = self._columns
+        G[np.arange(n), c[:, 0]] = -1.0 / self.L
+        G[np.arange(n), c[:, 1]] = 1.0 / self.L
+        G[n:] = self.interpolation(xi)
+        return G
+
+    def D_matrix(self) -> np.ndarray:
+        return self._D_q
+
+    # ------------------------------------------------------------------ #
+    def element_stiffness_matrix(self):
+        from onedfem.pre_processing.element_library.gauss_point_data import ElementObject, StiffnessGaussPointData
+
+        self._assert_logging_ready()
+        G = self.strain_operator(0.0)
+        detJ = self.jacobian_determinant
+        Ke = G.T @ self._D_q @ G * (2.0 * detJ)
+        Ke = 0.5 * (Ke + Ke.T)
+        N = self.interpolation(0.0)
+        gauss = [StiffnessGaussPointData(xi=0.0, weight=2.0, B_matrix=G.copy(), D_matrix=self._D_q.copy(),
+                                         jacobian=float(detJ), shape_functions=N.copy(),
+                                         shape_derivatives=G[:self.n_fields].copy())]
+        if self.logger_operator:
+            self.logger_operator.log_text("stiffness", f"\n=== Element {self.element_id} {self.element_type_name} K_e {Ke.shape} ===")
+            self.logger_operator.log_matrix("stiffness", Ke, {"name": "Element Stiffness Matrix"})
+            self.logger_operator.flush("stiffness")
+        return ElementObject(element_id=self.element_id, element_type=self.element_type_name, K_e=Ke,
+                             gauss_data=gauss, integration_scheme="Gauss-Legendre, one point")
+
+    def element_mass_matrix(self):
+        from onedfem.pre_processing.element_library.gauss_point_data import MassObject
+
+        self._assert_logging_ready()
+        M_e = np.zeros((self._n_dof, self._n_dof))
+        for xi_g, w_g in zip(*np.polynomial.legendre.leggauss(2)):
+            N = self.interpolation(float(xi_g))
+            M_e += N.T @ self._M_q @ N * (w_g * self.jacobian_determinant)
+        return MassObject(element_id=self.element_id, element_type=self.element_type_name, M_e=0.5 * (M_e + M_e.T))
+
+    def _precurvature_equivalent_load(self) -> np.ndarray:
+        return np.zeros(self._n_dof)
+
+    def _wall_load_vector(self) -> np.ndarray:
+        return np.zeros(self._n_dof)
