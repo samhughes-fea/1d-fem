@@ -219,7 +219,10 @@ def test_supports_order_the_root_stiffness(tmp_path, box_mesh):
     assert clamp[-1, 3] < free[-1, 3]
     qstar = _run(tmp_path, "qstar", MB, box_mesh, _rows("solid_gbt", 2))
     assert np.abs(qstar[-1, 3] - _run_supported(tmp_path, "clamp_tip", box_mesh, "solid_gbt", 2,
-                                                [(0, "clamp")])[-1, 3]) < 1e-7 * abs(qstar[-1, 3])  # penalty BCs
+                                                [(0, "clamp")])[-1, 3]) < 1e-6 * abs(qstar[-1, 3])
+    # The same clamp two ways: Q* removes the amplitudes, the file holds them with the 1e36 penalty.
+    # They agree to the solve's round-off on a penalty-scaled matrix, which varies between runs and
+    # BLAS threads (1.7e-8 to 1.2e-7 seen), so the bound is 1e-6, still far below any modelling term.
 
 
 def test_a_rib_at_mid_span_restrains_distortion(tmp_path, box_mesh):
