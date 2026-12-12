@@ -19,10 +19,12 @@ dependencies = [
     "psutil>=5.9",
     "pathvalidate>=3.2",
     # the section provider (onedfem.sections): composite thin-walled, 2D and table sections
-    # come from it. Neither is on PyPI yet, so both come from GitHub.
-    "laminate-constitutive-model @ git+https://github.com/samhughes-fea/laminate-constitutive-model@v0.9.0",
-    # section contract 2.2 (ASM 0.9.0: MidlineGeometry names; includes 0.8.x and the 0.6.1 shear-centre coupling)
-    "anisotropic-section-model @ git+https://github.com/samhughes-fea/anisotropic-section-model@v0.21.0",
+    # come from it. These are the ranges this 1d-fem works with; the exact tags are in
+    # requirements/sections.txt, and an orchestrator pins its own. Neither is on PyPI yet,
+    # so install requirements/sections.txt first (README, Install).
+    "laminate-constitutive-model>=0.9.0,<0.10",
+    # section contract 3.5 (ASM 0.21.0: mode_basis); 0.22.0 removes names 1d-fem may still read
+    "anisotropic-section-model>=0.21.0,<0.22",
 ]
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -36,7 +38,7 @@ sections = []
 # figures: the visualisers in post_processing.graphical_visualisers and the other *vis* modules
 plot = ["matplotlib>=3.7"]
 # blade geometry from implicit-geometry-kernel
-geometry = ["implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@v0.9.11"]
+geometry = ["implicit-geometry-kernel>=0.9.11,<0.10"]
 # the suite also checks the visualisers, so it needs the plot extra
 test = ["pytest>=7.0", "pytest-xdist>=3.5", "matplotlib>=3.7"]
 # the documentation site: Sphinx, its extensions and the docstring-coverage report

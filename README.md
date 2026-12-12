@@ -31,14 +31,21 @@ displacements down to ply stresses and failure margins at every Gauss point.
 
 ## Install
 
-Python 3.11 or later. 1d-fem is the `onedfem` package (`src/onedfem`). There is no release
-on PyPI yet; install it from GitHub:
+Python 3.11 or later. 1d-fem is the `onedfem` package (`src/onedfem`). Neither it nor its
+section provider is on PyPI yet. `pyproject.toml` declares the range of each neighbour this
+1d-fem works with (anisotropic-section-model, laminate-constitutive-model and, for blades,
+implicit-geometry-kernel); `requirements/` holds the exact tags it is tested on. Install those
+first, then 1d-fem from GitHub:
 
 ```bash
-pip install "onedfem @ git+https://github.com/samhughes-fea/1d-fem"            # with its section provider
-pip install "onedfem[geometry] @ git+https://github.com/samhughes-fea/1d-fem"  # and blade geometry
-pip install "onedfem[plot] @ git+https://github.com/samhughes-fea/1d-fem"      # and figures (matplotlib)
+R=https://raw.githubusercontent.com/samhughes-fea/1d-fem/main/requirements
+pip install -r $R/sections.txt                                                 # its section provider
+pip install -r $R/geometry.txt                                                 # and blade geometry (optional)
+pip install "onedfem[plot] @ git+https://github.com/samhughes-fea/1d-fem"      # 1d-fem, with figures (matplotlib)
 ```
+
+An orchestrator that runs several of these packages together pins the exact version of each
+itself, within these ranges.
 
 The solvers need no plotting library. The visualisers need matplotlib, which comes with the
 `plot` extra; without it they stop with a message naming the extra.
