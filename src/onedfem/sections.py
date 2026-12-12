@@ -450,7 +450,7 @@ def element_curvature(sa, k_y: float, k_z: float):
     frame = getattr(sa, "frame", B_FRAME)
     provider = to_provider(sa)
     if not hasattr(provider, "with_curvature"):
-        from onedfem.pre_processing.element_library.section_curvature import _winkler
+        from onedfem._section_winkler import _winkler
 
         el = sa if frame == ELEMENT_FRAME else _resign(from_provider(sa), ELEMENT_FRAME)
         out_el = _winkler(el, k_y, k_z)
