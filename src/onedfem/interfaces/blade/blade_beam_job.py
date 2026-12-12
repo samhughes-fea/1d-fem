@@ -34,7 +34,8 @@ Nodes sit on the pitch axis: node ``i`` at ``(z_i, offset_x(z_i), offset_y(z_i))
 the station offsets (presweep edgewise, prebend flapwise) interpolated as the geometry
 interpolates them. A prebent or swept blade is a chain of straight elements along that
 polyline, so only the pretwist rate ``k_x0`` goes into ``precurvature.txt``; its bending
-curvatures ``k_y0`` (prebend) and ``k_z0`` (presweep) stay zero. The
+curvatures ``k_y0`` (prebend) and ``k_z0`` (presweep) stay zero (from section jets they
+do not: see Section jets). The
 sections are measured from the pitch-axis point of their cut, so they ride on the
 axis.
 
@@ -73,6 +74,38 @@ section's taper also carries its rates per ply of the mesh (``[Section_Taper_Ply
 so tapered 2D blades take layup sensitivities. Both write
 ``element_section.txt``, section ``e + 1`` for element ``e``.
 
+Section jets
+------------
+With ``probe`` (and ``axis``) the job reads the geometry kernel's blade field instead
+(kernel decisions 0041 and 0044): ``probe(s, plane)`` returns the *section jet* at arc
+length ``s`` along the reference axis. The span position is then ``s``: ``n_elements``
+are equal in arc length, and ``z_nodes`` and ``breaks`` (span positions, the input
+format) are converted to ``s`` once, by ``axis.arc_length``. Nodes sit on the axis,
+``axis.point(z)``. Each element reads the jet at the middle of its arc:
+
+- its pretwist rate and bending curvatures from the jet's Darboux vector ``kappa`` (per
+  metre of arc, in the jet's frame ``d1, d2, d3``), turned into the element's axes::
+
+      k = R_e^T  J  F^T kappa,      (k_x0, k_y0, k_z0) = k
+
+  with ``F`` the jet's frame (rows in the kernel's Cartesian order), ``J`` the map to job
+  axes (``blade_to_job``, a rotation) and ``R_e`` the element frame. ``k_x0`` is the
+  twist rate the cut path differences from the nodes' twist; ``k_y0`` and ``k_z0``
+  (prebend and presweep) make the element an arc, so the chain of elements follows the
+  axis's slope as well as its points (``initial_curvature=False`` leaves them zero);
+- its thin-walled section from the jet's mid-surface, every vertex on the field. On the
+  ``"z"`` plane the section is the constant-``z`` cut, as before; on the ``"normal"``
+  plane it lies normal to the axis, its coordinates along the plane's basis ``u1, u2``,
+  and the element's ``[twist]`` column turns its axes onto that basis;
+- its taper coupling from two jets ``1e-3`` of the element's arc either side of its
+  middle (a rate per metre of arc).
+
+``kind="2d"`` meshes the builder's walls at the jet's span position (``jet.cut``), on
+the ``"z"`` plane only, and keeps the taper of two builder cuts. The kernel is read by
+duck typing: ``probe`` is ``functools.partial(implicit_geometry_kernel.blade.probe,
+BladeField(geometry))`` and ``axis`` is ``implicit_geometry_kernel.blade.reference_axis(
+geometry)``, or anything with the same members.
+
 Loads are nodal point loads (``loads``) and line loads per length of the axis
 (``line_loads``, written to ``distributed_load.txt`` against span position). The
 classical ``material.txt`` and ``section.txt`` rows the parsers need are placeholders:
@@ -88,6 +121,7 @@ from typing import Callable, Dict, Mapping, Optional, Sequence
 
 import numpy as np
 from onedfem.pre_processing.parsing.region_laminate_parser import region_laminates
+from onedfem.pre_processing.element_library.element_frame import straight_frame
 from onedfem.sections import section_import
 
 __all__ = ["BladeBeamJob", "blade_beam_job", "b_to_job", "job_to_b", "blade_to_job", "job_to_blade",
@@ -175,6 +209,14 @@ class BladeBeamJob:
     element_type : str
     tapers : dict
         Element id to its ``SectionTaper`` (empty with ``taper=False``).
+    s : ndarray (n + 1,) or None
+        Arc length of each node along the reference axis (with ``probe``).
+    curvature : ndarray (n, 3) or None
+        ``(k_x0, k_y0, k_z0)`` of each element in its own axes (with ``probe``).
+    section_twist : ndarray (n,) or None
+        The ``[twist]`` column of each element, degrees (with ``probe``).
+    jets : list
+        The section jet at the middle of each element (with ``probe``).
     """
 
     job_dir: str
@@ -188,6 +230,10 @@ class BladeBeamJob:
     element_type: str
     loads: Dict[int, np.ndarray] = field(default_factory=dict)
     tapers: Dict[int, object] = field(default_factory=dict)
+    s: Optional[np.ndarray] = None
+    curvature: Optional[np.ndarray] = None
+    section_twist: Optional[np.ndarray] = None
+    jets: list = field(default_factory=list)
 
     @property
     def n_elements(self) -> int:
@@ -248,6 +294,76 @@ def _with_breaks(z: np.ndarray, breaks: Sequence[float]) -> np.ndarray:
     return z
 
 
+class _JetCut:
+    """A section jet read as a cut by the section provider's ``thin_walled_from_cut``.
+
+    The jet's own members (``mid_surface()``, ``wall(label)``, ...) answer; ``offset``,
+    the point section coordinates are measured from, is the pitch-axis point of the
+    builder's cut on the ``"z"`` plane and the plane's origin (the axis point) on the
+    ``"normal"`` plane.
+    """
+
+    def __init__(self, jet) -> None:
+        self.jet = jet
+        self.z = float(jet.z)
+        if jet.plane == "z":
+            self.offset = tuple(float(v) for v in jet.cut.offset)
+        else:
+            self.offset = (0.0, 0.0)
+
+    def __getattr__(self, name):
+        return getattr(self.jet, name)
+
+
+class _JetGeometry:
+    """``section_at(s)``: the jet at arc length ``s``, read as a cut (for the taper's two cuts)."""
+
+    def __init__(self, probe, plane: str) -> None:
+        self.probe, self.plane = probe, plane
+
+    def section_at(self, s: float) -> _JetCut:
+        return _JetCut(self.probe(float(s), self.plane))
+
+
+def _jet_stations(geometry, axis, n_elements, z_nodes, breaks):
+    """Node arc lengths ``s`` and span positions ``z`` of a job read from section jets."""
+    z0, z1 = geometry.stations[0].z, geometry.stations[-1].z
+
+    def arc(z):
+        return np.asarray(axis.arc_length(np.asarray(z, dtype=np.float64)), dtype=np.float64).reshape(-1)
+
+    if z_nodes is not None:
+        s = arc(_span_nodes(geometry, None, z_nodes))
+    else:
+        if n_elements is None or int(n_elements) < 1:
+            raise ValueError("give n_elements (>= 1) or z_nodes")
+        s_root, s_tip = arc([z0, z1])
+        s = np.linspace(s_root, s_tip, int(n_elements) + 1)
+    b = np.asarray(breaks, dtype=np.float64).ravel()
+    if b.size and not np.all(np.isfinite(b)):
+        raise ValueError("breaks must be finite span positions")
+    b = b[(b > z0) & (b < z1)]
+    s = _with_breaks(s, arc(b) if b.size else ())
+    z = np.asarray(axis.z_at(s), dtype=np.float64).reshape(-1)
+    z[[0, -1]] = np.clip(z[[0, -1]], z0, z1)
+    return s, z
+
+
+def _jet_element(jet, p0, p1):
+    """The ``[twist]`` column (degrees) and ``(k_x0, k_y0, k_z0)`` of the element from ``p0`` to
+    ``p1`` (job axes) that reads ``jet`` at its middle (module notes, Section jets)."""
+    pl = jet.placement
+    beta = 0.0
+    if jet.plane == "normal":
+        # turn the element's y onto the plane's u1, so its (y, z) are the section's (u1, u2)
+        R0 = straight_frame(p0, p1, 0.0)
+        u1 = blade_to_job(np.asarray(pl.basis, dtype=np.float64)[0])
+        beta = float(np.degrees(np.arctan2(u1 @ R0[:, 2], u1 @ R0[:, 1])))
+    R = straight_frame(p0, p1, beta)
+    omega = blade_to_job(np.asarray(pl.frame, dtype=np.float64).T @ np.asarray(pl.kappa, dtype=np.float64))
+    return beta, R.T @ omega
+
+
 def _layered_from_cut(cut, layers_for, laminate_for, thickness_tol, section_id):
     """The cut's ``GeometrySection`` with one laminate per mid-surface segment (``laminate_for``).
 
@@ -261,7 +377,9 @@ def _layered_from_cut(cut, layers_for, laminate_for, thickness_tol, section_id):
     MidlineGeometry, MidlineWall = section_import("thin_walled.thin_walled_geometry", "MidlineGeometry", "MidlineWall")
     WallLaminate = section_import("thin_walled.laminate", "WallLaminate")
     mid = cut.mid_surface()
-    stacks = segment_laminates(cut, layers_for(cut), laminate_for, thickness_tol)
+    # a jet's segments are its builder cut's, in the same order, so the cut's layers bind
+    layers = layers_for(cut.jet.cut if isinstance(cut, _JetCut) else cut)
+    stacks = segment_laminates(cut, layers, laminate_for, thickness_tol)
     o = np.asarray(cut.offset, float)
     ids: Dict[int, int] = {}
     lams: Dict[int, object] = {}
@@ -309,6 +427,10 @@ def blade_beam_job(
     breaks: Sequence[float] = (),
     laminate_for: Optional[Callable[..., object]] = None,
     layers_for: Optional[Callable[[object], object]] = None,
+    probe: Optional[Callable[[float, str], object]] = None,
+    axis: Optional[object] = None,
+    plane: str = "z",
+    initial_curvature: bool = True,
 ) -> BladeBeamJob:
     """Write a cantilever beam job for ``geometry`` into ``job_dir`` (replaced).
 
@@ -382,6 +504,20 @@ def blade_beam_job(
         ``lambda cut: cut_layer_assignment(cut, geometry, extents)`` for its layer extents
         (``layer_extents_from_windio``, or built by hand). This package does not import
         the kernel.
+    probe : callable, optional
+        ``probe(s, plane)``, the geometry kernel's section jet at arc length ``s``
+        (``functools.partial(implicit_geometry_kernel.blade.probe, BladeField(geometry))``):
+        stations, pretwist, curvature, sections and taper are then read from the blade
+        field (module notes, Section jets). Needs ``axis``.
+    axis : object, optional
+        The reference axis, with ``arc_length(z)``, ``z_at(s)`` and ``point(z)``
+        (``implicit_geometry_kernel.blade.reference_axis(geometry)``), with ``probe``.
+    plane : {"z", "normal"}
+        The plane each jet is read in, with ``probe``: of constant ``z`` (default) or
+        normal to the reference axis.
+    initial_curvature : bool
+        With ``probe``, write the jet's bending curvatures as each element's ``k_y0`` and
+        ``k_z0`` (default). Off, only the twist rate is written, as on the cut path.
 
     Returns
     -------
@@ -410,15 +546,45 @@ def blade_beam_job(
         raise ValueError(f"{element_type} (restrained warping) needs thin-walled sections")
     if gbt_modes and not gbt:
         raise ValueError(f"gbt_modes needs an element type with cross-section modes, got {element_type!r}")
-    z = _span_nodes(geometry, n_elements, z_nodes, breaks)
+    jets: list = []
+    s_nodes = curvature = section_twist = None
+    if probe is not None:
+        if axis is None:
+            raise ValueError("probe needs axis (the reference axis: arc_length, z_at, point)")
+        if plane not in ("z", "normal"):
+            raise ValueError(f"plane must be 'z' or 'normal', got {plane!r}")
+        if kind == "2d" and plane != "z":
+            raise ValueError("kind='2d' meshes the builder's walls at the jet's span position; use plane='z'")
+        s_nodes, z = _jet_stations(geometry, axis, n_elements, z_nodes, breaks)
+    elif plane != "z":
+        raise ValueError("plane='normal' reads section jets: give probe and axis")
+    else:
+        z = _span_nodes(geometry, n_elements, z_nodes, breaks)
     n = z.size - 1
     stations = [geometry.interpolate(float(zi)) for zi in z]
     twist = np.array([s[1] for s in stations])
-    nodes = np.array([[zi, s[3][0], s[3][1]] for zi, s in zip(z, stations)], dtype=np.float64)
-    L = np.linalg.norm(np.diff(nodes, axis=0), axis=1)
-    k_x0 = -np.radians(np.diff(twist)) / L if pretwist else np.zeros(n)
-    z_cut = 0.5 * (z[:-1] + z[1:])
-    cuts = [geometry.section_at(float(zc)) for zc in z_cut]
+    if probe is None:
+        nodes = np.array([[zi, s[3][0], s[3][1]] for zi, s in zip(z, stations)], dtype=np.float64)
+        L = np.linalg.norm(np.diff(nodes, axis=0), axis=1)
+        k_x0 = -np.radians(np.diff(twist)) / L if pretwist else np.zeros(n)
+        z_cut = 0.5 * (z[:-1] + z[1:])
+        cuts = [geometry.section_at(float(zc)) for zc in z_cut]
+    else:
+        points = np.asarray(axis.point(z), dtype=np.float64).reshape(-1, 3)
+        nodes = np.array([blade_to_job(p) for p in points])
+        L = np.diff(s_nodes)                      # arc length of each element
+        jets = [probe(float(sm), plane) for sm in 0.5 * (s_nodes[:-1] + s_nodes[1:])]
+        z_cut = np.array([float(j.z) for j in jets])
+        section_twist = np.zeros(n)
+        curvature = np.zeros((n, 3))
+        for e, jet in enumerate(jets):
+            section_twist[e], curvature[e] = _jet_element(jet, nodes[e], nodes[e + 1])
+        if not pretwist:
+            curvature[:, 0] = 0.0
+        if not initial_curvature:
+            curvature[:, 1:] = 0.0
+        k_x0 = curvature[:, 0].copy()
+        cuts = [_JetCut(j) if kind == "thin_walled" else j.cut for j in jets]
 
     if os.path.isdir(job_dir):
         shutil.rmtree(job_dir)
@@ -482,13 +648,17 @@ def blade_beam_job(
     write("grid.txt", "[Grid]\n[node_id] [x] [y] [z]\n"
           + "".join(f"{i} {x!r} {y!r} {zz!r}\n" for i, (x, y, zz) in enumerate(nodes.tolist())))
     warp_col, warp = (" [warping]", " 1") if benscoter or gbt else ("", "")
+    turned = section_twist is not None and bool(np.any(section_twist != 0.0))
+    twist_col = " [twist]" if turned else ""
     write("element.txt",
           "[Element]\n[element_id] [node1] [node2] [element_type] [axial_order] [bending_y_order] "
-          f"[bending_z_order] [shear_y_order] [shear_z_order] [torsion_order] [load_order]{warp_col}\n"
-          + "".join(f"{e} {e} {e + 1} {element_type} 2 2 2 2 2 2 2{warp}\n" for e in range(n)))
-    if np.any(k_x0 != 0.0):
+          f"[bending_z_order] [shear_y_order] [shear_z_order] [torsion_order] [load_order]{warp_col}{twist_col}\n"
+          + "".join(f"{e} {e} {e + 1} {element_type} 2 2 2 2 2 2 2{warp}"
+                    + (f" {float(section_twist[e])!r}" if turned else "") + "\n" for e in range(n)))
+    k_all = curvature if curvature is not None else np.column_stack([k_x0, np.zeros((n, 2))])
+    if np.any(k_all != 0.0):
         write("precurvature.txt", "[Precurvature]\n[element_id] [k_x0] [k_y0] [k_z0]\n"
-              + "".join(f"{e} {float(k)!r} 0.0 0.0\n" for e, k in enumerate(k_x0)))
+              + "".join(f"{e} " + " ".join(repr(float(v)) for v in k) + "\n" for e, k in enumerate(k_all)))
     write("material.txt", "[Material]\n[element_id] [E] [G] [nu] [rho]\n" + "".join(f"{e} 7e10 2.7e10 0.3 0\n" for e in range(n)))
     write("section.txt", "[Section]\n[element_id] [A] [I_x] [I_y] [I_z] [J_t] [kappa] [alpha]\n"
           + "".join(f"{e} 1e-3 0.0 1e-8 1e-8 1e-9 0.8333 0.0\n" for e in range(n)))
@@ -506,10 +676,16 @@ def blade_beam_job(
         for e, zc in enumerate(z_cut):
             # a 2D section's taper also carries its rates in the mesh's ply numbering (contract 3.2)
             plies = {"ply_laminates": sections[e + 1].laminates} if kind == "2d" else {}
-            tapers[e] = section_taper_from_geometry(geometry, float(zc), laminates, 1e-3 * float(L[e]), library,
+            if probe is not None and kind == "thin_walled":
+                # two jets either side of the element's middle, in arc length: a rate per metre of arc
+                source, at = _JetGeometry(probe, plane), 0.5 * float(s_nodes[e] + s_nodes[e + 1])
+            else:
+                source, at = geometry, float(zc)
+            tapers[e] = section_taper_from_geometry(source, at, laminates, 1e-3 * float(L[e]), library,
                                                     thickness_tol=thickness_tol, **plies)
         write("section_taper.txt", format_section_taper_file(tapers))
-    job = BladeBeamJob(job_dir, kind, z, nodes, z_cut, twist, k_x0, sections, element_type, tapers=tapers)
+    job = BladeBeamJob(job_dir, kind, z, nodes, z_cut, twist, k_x0, sections, element_type, tapers=tapers,
+                       s=s_nodes, curvature=curvature, section_twist=section_twist, jets=jets)
     rows = []
     for zl, f in (loads or {}).items():
         i = job.node_at(float(zl))
