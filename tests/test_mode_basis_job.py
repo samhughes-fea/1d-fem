@@ -151,3 +151,120 @@ def test_refusals(tmp_path, box_mesh):
         f.write(_rows("beam", 0))
     with pytest.raises(ValueError, match="need 2D sections"):
         attach_section_analyses(jd, ed)
+
+
+# --------------------------------------------------------------------------- #
+# mode_basis_support.txt: clamp, warping_free, diaphragm and fork (support frames)
+
+def _write_supports(jd, rows):
+    with open(os.path.join(jd, "mode_basis_support.txt"), "w", encoding="utf-8") as f:
+        f.write("[Mode_Basis_Support]\n[node_id] [kind]\n" + "".join(f"{n} {k}\n" for n, k in rows))
+
+
+def _run_supported(tmp_path, name, mesh, basis, modes, rows, tip=TIP):
+    from onedfem.workflow_orchestrator.run_job import process_job
+
+    jd = str(tmp_path / "jobs" / name)
+    _write(jd, MB, mesh, _rows(basis, modes), supports=())       # UX ... RZ held at the root
+    with open(os.path.join(jd, "point_load.txt"), "w", encoding="utf-8") as f:
+        f.write("[Point load]\n[x] [y] [z] [F_x] [F_y] [F_z] [M_x] [M_y] [M_z]\n"
+                f"{L} 0 0 " + " ".join(f"{v:.9g}" for v in tip) + "\n")
+    _write_supports(jd, rows)
+    res = common.results_dir(str(tmp_path / "res" / name))
+    logging.getLogger().setLevel(logging.WARNING)
+    process_job(jd, res, {}, {}, force_serial=True, max_processes_per_job=1)
+    with open(os.path.join(res, "primary_results", "global", "U_global.csv"), newline="", encoding="utf-8") as f:
+        U = np.array([float(r[1]) for r in list(csv.reader(f))[1:]])
+    return U.reshape(N_EL + 1, -1)
+
+
+@pytest.fixture(scope="module")
+def gbt_basis(box_mesh):
+    from anisotropic_section_model.section_analysis import SectionAnalysis
+    from anisotropic_section_model.solid.section_analysis import SolidSectionAnalysis
+
+    return SectionAnalysis.from_solid(SolidSectionAnalysis(box_mesh), 1, mode_basis="solid_gbt",
+                                      mode_basis_modes=2).mode_basis
+
+
+@pytest.mark.parametrize("kind", ["diaphragm", "fork"])
+def test_support_frame_holds_exactly_the_providers_rows(gbt_basis, kind):
+    from onedfem.pre_processing.mode_basis_supports import support_frame
+
+    Q, holds = support_frame(gbt_basis, kind)
+    n = gbt_basis.n
+    e = n - 6
+    np.testing.assert_allclose(Q.T @ Q, np.eye(e), atol=1e-12)
+    R = gbt_basis.support_rows(kind)
+    held_extra = [h - 6 for h in holds if h >= 6]
+    held_plane = [h for h in holds if h < 6]
+    rng = np.random.default_rng(1)
+    for _ in range(5):                             # any z with the held coordinates zero satisfies R q = 0
+        z = rng.standard_normal(e)
+        z[held_extra] = 0.0
+        q = np.zeros(n)
+        q[6:] = Q @ z
+        q[[j for j in range(6) if j not in held_plane]] = rng.standard_normal(6 - len(held_plane))
+        assert np.abs(R @ q).max() < 1e-9 * np.abs(R).max() * np.abs(q).max()
+    assert len(held_extra) + len(held_plane) >= np.linalg.matrix_rank(R, tol=1e-10 * np.abs(R).max())
+
+
+def test_supports_order_the_root_stiffness(tmp_path, box_mesh):
+    """With the six plane-section motions held at the root: warping_free <= diaphragm <= clamp in
+    stiffness; the file's clamp is the Q* clamp."""
+    tip = [0.0, 0.0, 0.0, 500.0, 0.0, 0.0]                  # torque: distortion and warping both act
+    run = lambda k: _run_supported(tmp_path, k, box_mesh, "solid_gbt", 2, [(0, k)], tip)  # noqa: E731
+    free, diaph, clamp = run("warping_free"), run("diaphragm"), run("clamp")
+    assert free[-1, 3] >= diaph[-1, 3] * (1 - 1e-9) >= clamp[-1, 3] * (1 - 1e-9)
+    assert clamp[-1, 3] < free[-1, 3]
+    qstar = _run(tmp_path, "qstar", MB, box_mesh, _rows("solid_gbt", 2))
+    assert np.abs(qstar[-1, 3] - _run_supported(tmp_path, "clamp_tip", box_mesh, "solid_gbt", 2,
+                                                [(0, "clamp")])[-1, 3]) < 1e-7 * abs(qstar[-1, 3])  # penalty BCs
+
+
+def test_a_rib_at_mid_span_restrains_distortion(tmp_path, box_mesh):
+    tip = [0.0, 0.0, 0.0, 500.0, 0.0, 0.0]
+    plain = _run_supported(tmp_path, "norib", box_mesh, "solid_gbt", 2, [(0, "clamp")], tip)
+    rib = _run_supported(tmp_path, "rib", box_mesh, "solid_gbt", 2, [(0, "clamp"), (N_EL // 2, "diaphragm")], tip)
+    assert rib[-1, 3] <= plain[-1, 3] * (1 + 1e-9)
+    from onedfem.pre_processing.mode_basis_supports import support_frame
+    from anisotropic_section_model.section_analysis import SectionAnalysis
+    from anisotropic_section_model.solid.section_analysis import SolidSectionAnalysis
+
+    mb = SectionAnalysis.from_solid(SolidSectionAnalysis(box_mesh), 1, mode_basis="solid_gbt",
+                                    mode_basis_modes=2).mode_basis
+    Q, holds = support_frame(mb, "diaphragm")
+    z = rib[N_EL // 2]
+    assert np.abs(z[holds]).max() == 0.0
+    q = np.concatenate([z[:6], Q @ z[6:]])
+    R = mb.support_rows("diaphragm")
+    assert np.abs(R @ q).max() <= 1e-9 * max(np.abs(q).max(), 1e-30) * np.abs(R).max()
+
+
+def test_mode_basis_support_file_refusals(tmp_path, box_mesh):
+    from onedfem.pre_processing.mode_basis_supports import parse_mode_basis_support
+
+    p = tmp_path / "s.txt"
+    p.write_text("[Mode_Basis_Support]\n[node_id] [kind]\n0 hinge\n")
+    with pytest.raises(ValueError, match="kind"):
+        parse_mode_basis_support(str(p))
+    p.write_text("[Mode_Basis_Support]\n[node_id] [kind]\n0 fork\n0 clamp\n")
+    with pytest.raises(ValueError, match="Duplicate"):
+        parse_mode_basis_support(str(p))
+
+
+def test_mesh_check_flags_elements_longer_than_a_quarter_decay_length(tmp_path, box_mesh):
+    from onedfem.pre_processing.mode_basis_supports import mesh_warnings
+    from onedfem.pre_processing.section_job import attach_section_analyses
+
+    jd = str(tmp_path / "spec")
+    _write(jd, MB, box_mesh, _rows("spectral", 4))
+    ed = {"ids": np.arange(N_EL), "types": np.array([MB] * N_EL),
+          "connectivity": np.column_stack([np.arange(N_EL), np.arange(1, N_EL + 1)])}
+    ed = attach_section_analyses(jd, ed)
+    x = np.linspace(0.0, L, N_EL + 1)
+    grid = {"coordinates": np.column_stack([x, 0 * x, 0 * x])}
+    msgs = mesh_warnings(ed, grid, {0})
+    assert len(msgs) == 1 and "element 0" in msgs[0]          # 0.5 m elements, decay lengths of centimetres
+    fine = {"coordinates": np.column_stack([x * 1e-3, 0 * x, 0 * x])}
+    assert mesh_warnings(ed, fine, {0}) == []
