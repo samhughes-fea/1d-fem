@@ -6,7 +6,7 @@
 |---|---|---|---|
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | static jobs on a `section_matrix.txt` table (`engine` and `beamdyn` frames) and on the thin-walled section the table came from |
 | [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.21.0 | `ThinWalledSectionAnalysis` of the box: the 6 × 6 stiffness written into the table, and its flexibility for the reference |
-| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.8.0 | ply cards (`Ply`) |
+| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.9.0 | ply cards (`Ply`) |
 
 ## The example
 

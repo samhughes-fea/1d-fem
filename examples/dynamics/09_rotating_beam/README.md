@@ -6,7 +6,7 @@
 |---|---|---|---|
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | eigen jobs in the rotating frame (`[Rotation]`) and the Campbell table; isotropic `section.txt` sections for cases 1 and 2, a thin-walled composite section for case 3 |
 | [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.21.0 | `ThinWalledSectionAnalysis` of the composite box (case 3): its 6 × 6 stiffness, mass and Wagner term for the Ritz reference |
-| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.8.0 | ply cards (`Ply`) of the composite box |
+| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.9.0 | ply cards (`Ply`) of the composite box |
 
 ## The example
 
