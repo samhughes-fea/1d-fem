@@ -394,7 +394,8 @@ class _Chain:
         self.n_dof = n_dof
         self.dpn = n_dof // 2
         self.n_ext = self.dpn - 6
-        self.K_sub = np.asarray(self.sub.element_stiffness_matrix().K_e, dtype=np.float64)
+        self._sub_stiffness = self.sub.element_stiffness_matrix()
+        self.K_sub = np.asarray(self._sub_stiffness.K_e, dtype=np.float64)
         slopes = getattr(type(element), "frame_slope_dofs", ())
         if slopes:
             # chain node frames: the element's node frames at its ends, the sub-element frames inside
@@ -465,6 +466,30 @@ class _Chain:
                 F[g[:Fd.size]] += Fd
         return self.Phi.T @ F if any_load else np.zeros(self.n_dof)
 
+    def gauss_data(self) -> list:
+        """The sub-elements' stiffness Gauss points, as points of the curved element.
+
+        Each sub-element's cached operators act on its own displacements, ``T_i (Phi U_e)[g_i]``;
+        here they act on the element's ``U_e`` (``B T_i Phi[g_i]``, as ``_rotate_gauss_data`` does
+        for a straight element). ``xi`` is mapped to the element as ``local_state`` maps back,
+        and ``weight * jacobian`` keeps the sub-element's length: weight ``w / m``, jacobian
+        ``J m``.
+        """
+        import copy
+
+        sub = getattr(self._sub_stiffness, "gauss_data", None) or []
+        out = []
+        for i, (T, g) in enumerate(zip(self.T, self.maps)):
+            E = T @ self.Phi[g]
+            for gp in sub:
+                q = copy.deepcopy(gp)
+                _rotate_gauss_data(type("_G", (), {"gauss_data": [q]})(), E)
+                q.xi = -1.0 + (2 * i + 1 + float(gp.xi)) / self.m
+                q.weight = float(gp.weight) / self.m
+                q.jacobian = float(gp.jacobian) * self.m
+                out.append(q)
+        return out
+
     def sub_displacements(self, U_e: np.ndarray):
         """Each sub-element's displacements in its own axes."""
         U = self.Phi @ np.asarray(U_e, dtype=np.float64)
@@ -485,7 +510,8 @@ def _curved(self, name, fn, *args, **kwargs):
     c = chain(self)
     if name == "element_stiffness_matrix":
         return ElementObject(element_id=self.element_id, element_type=type(self).__name__, K_e=c.K.copy(),
-                             gauss_data=[], integration_scheme=f"curved: {c.m} condensed sub-elements")
+                             gauss_data=c.gauss_data(),
+                             integration_scheme=f"curved: {c.m} condensed sub-elements")
     if name == "element_force_vector":
         F = np.zeros(c.n_dof, dtype=np.result_type(float, self._frame_nodal_load))
         F[:12] += self._frame_nodal_load
