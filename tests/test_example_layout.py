@@ -3,7 +3,7 @@
 Every example is ``examples/<group>/NN_name/`` with a ``run.py`` and a ``README.md``; the
 number ``NN`` is unique in the repository. Each README opens with a **Repositories used**
 table, and the table names exactly the suite repositories the example's code imports
-(followed through the local modules it imports), at the versions ``pyproject.toml`` pins.
+(followed through the local modules it imports), at the tags ``requirements/`` pins.
 A blade looked up in the blade database needs a ``data`` row. Each example has a page in
 the worked-examples part of the site and a row in V19.
 """
@@ -45,8 +45,8 @@ def _examples() -> list[Path]:
 
 
 def _pins() -> dict[str, str]:
-    """Repository -> the tag ``pyproject.toml`` pins it at."""
-    text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    """Repository -> the tag ``requirements/*.txt`` pins it at (``pyproject.toml`` holds ranges)."""
+    text = "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "requirements").glob("*.txt")))
     return {m.group(1): m.group(2) for m in
             re.finditer(r"github\.com/samhughes-fea/([\w-]+)@(v[\d.]+)", text)}
 
@@ -169,7 +169,7 @@ def test_repositories_used_versions_are_the_pins(example):
             assert r["version"] == "this checkout"
         elif r["role"] != "data":
             assert r["version"] == pins.get(r["repository"]), (
-                f"{example}: {r['repository']} at {r['version']}, pyproject.toml pins {pins.get(r['repository'])}")
+                f"{example}: {r['repository']} at {r['version']}, requirements/ pins {pins.get(r['repository'])}")
 
 
 @pytest.mark.parametrize("example", EXAMPLE_DIRS, ids=IDS)

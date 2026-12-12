@@ -28,6 +28,7 @@ the pull request where the changelog records one.
 | FD-019 | Bars in any direction (`supports_rotated_frame`): pin-jointed space trusses | [R1](../r/R1_bar_truss.md) | `tests/test_bar_rotated.py` | #205 | Unreleased |
 | FD-020 | General mode-basis beam element, core: stiffness and mass on any ASM mode basis (`LinearGeneralisedModeBeamElement3D`) | [R23](../r/R23_generalised_mode_beam.md) | `tests/test_mode_basis_element.py` | #211 | Unreleased |
 | FD-021 | Mode-basis beams from job files: `[basis] [modes]` in `element_section.txt` (beam, solid GBT, spectral) | [R23](../r/R23_generalised_mode_beam.md), [U6](../u/U6_thin_walled_section_input.md) | `tests/test_mode_basis_job.py` | #234 | Unreleased |
-| FD-022 | Diaphragm and fork supports of mode-basis beams (`mode_basis_support.txt`, support frames) and the decay-length mesh check | [R23](../r/R23_generalised_mode_beam.md), [U6](../u/U6_thin_walled_section_input.md) | `tests/test_mode_basis_job.py` | #237 | Unreleased |
+| FD-022 | Blade beam jobs with one laminate per wall segment from the geometry kernel's layer extents (`blade_beam_job(..., laminate_for=, layers_for=)`) | [U6](../u/U6_thin_walled_section_input.md) | `tests/test_blade_beam_job.py` | #223 | Unreleased |
+| FD-023 | Diaphragm and fork supports of mode-basis beams (`mode_basis_support.txt`, support frames) and the decay-length mesh check | [R23](../r/R23_generalised_mode_beam.md), [U6](../u/U6_thin_walled_section_input.md) | `tests/test_mode_basis_job.py` | #237 | Unreleased |
 
 Earlier features, in 0.1.0 and 0.2.0, are in the [changelog](../../CHANGELOG.md).

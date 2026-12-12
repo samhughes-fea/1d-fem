@@ -315,3 +315,35 @@ job = blade_beam_job("jobs/my_blade", geometry, {"skin": skin, "cap": cap, "web"
 
 Cuts lie in planes of constant `z`, not normal to a bent axis; the difference is second
 order in the axis slope.
+
+### Layered sections from layer extents
+
+A reference design described ply by ply (a windIO blade: layers with their own span and
+arc-length ranges) gives every wall segment its own stack. Pass the geometry kernel's
+layer extents and a ply book's binder instead of one laminate per wall label:
+
+```python
+from implicit_geometry_kernel.blade import cut_layer_assignment
+from implicit_geometry_kernel.blade.windio_blade import (blade_from_windio,
+    layer_extents_from_windio, read_windio_document)
+from plybook.windio import book_from_windio      # examples only: plybook is not imported in src
+
+doc = read_windio_document("IEA-15-240-RWT.yaml")
+geometry = blade_from_windio(doc)
+extents, skipped = layer_extents_from_windio(doc, geometry)
+book = book_from_windio(doc["materials"], doc["components"]["blade"]["structure"]["layers"])
+job = blade_beam_job("jobs/iea15", geometry, {}, n_elements=40, taper=False,
+                     laminate_for=book.laminate,
+                     layers_for=lambda cut: cut_layer_assignment(cut, geometry, extents))
+```
+
+- Each cut's segments take the layer keys and thicknesses the kernel places on them
+  (`layers_for(cut)`, here the kernel's `cut_layer_assignment`), and anisotropic-section-model stacks
+  them (`thin_walled.from_geometry.segment_laminates`): skins and caps keep their outer
+  face on the outer mould line, webs stay centred. `laminate_for(keys, thicknesses, z)`
+  returns the whole stack, innermost ply first.
+- A segment no extent reaches keeps its wall labels and thicknesses as keys (a capped
+  skin: the cap, then the skin), so `laminate_for` must answer those too, or the extents
+  must cover every wall.
+- Thin-walled sections only, and `taper=False`: the taper coupling reads one laminate per
+  wall label. `laminates` may be empty.

@@ -29,9 +29,9 @@ STANDARD_DOFS = ("UX", "UY", "UZ", "RX", "RY", "RZ")
 def section_analysis(sec: ShellSection, n_sub: int = 2):
     """1d-fem's ``ThinWalledSectionAnalysis`` of a shell-model section."""
     from anisotropic_section_model.thin_walled import (
-        ThinWalledSection,
+        MidlineGeometry,
+        MidlineWall,
         ThinWalledSectionAnalysis,
-        Wall,
         WallLaminate,
     )
     from laminate_constitutive_model import Ply
@@ -48,8 +48,8 @@ def section_analysis(sec: ShellSection, n_sub: int = 2):
                 mats[m.name] = card_from_constants(m.E1, m.E2, m.G12, m.nu12, m.G13, m.G23, m.rho, name=m.name)
             plies.append(Ply(mats[m.name], p.thickness, p.angle_deg))
         lams[lid] = WallLaminate(plies)
-    walls = [Wall(wid, a, b, lid) for wid, a, b, lid in sec.walls]
-    return ThinWalledSectionAnalysis(ThinWalledSection(dict(sec.points), walls), lams, n_sub=n_sub)
+    walls = [MidlineWall(wid, a, b, lid) for wid, a, b, lid in sec.walls]
+    return ThinWalledSectionAnalysis(MidlineGeometry(dict(sec.points), walls), lams, n_sub=n_sub)
 
 
 def tension_centre(sec: ShellSection) -> Tuple[float, float]:
