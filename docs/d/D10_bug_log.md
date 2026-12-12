@@ -17,6 +17,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [SV-004](#sv-004) | solvers | Eigen jobs with a `[Rotation]` block were logged as failed after writing their results, and skipped the steps after the solve | Fixed | [#201](https://github.com/samhughes-fea/1d-fem/issues/201) |
 | [EX-002](#ex-002) | examples | The blade examples looked for the IEA 15 MW data at a path the blade database does not use | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-003](#ex-003) | examples | `blade_section_2d` stopped with an `AttributeError` on laminate-constitutive-model 0.7.0's `MaterialCard` | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
+| [EX-004](#ex-004) | examples | The CalculiX prism references ran multithreaded SPOOLES, which is not repeatable | Fixed | [#214](https://github.com/samhughes-fea/1d-fem/issues/214) |
 
 Areas: `EL` elements, `SC` sections, `SV` solvers, `PP` post-processing, `JI` job
 input, `EX` examples, `PK` packaging and releases.
@@ -220,3 +221,25 @@ does. Verified by running the example against the blade database: it completes, 
 have drifted from the committed ones (cap stress difference −4.0 % against −5.2 %); that is
 left to [#168](https://github.com/samhughes-fea/1d-fem/issues/168) with the other stale
 examples.
+
+### EX-004
+
+**Status:** Fixed, found 2026-12-11.
+
+**Symptom.** `validation/iea15mw_sections/prism.py`'s `section_stiffness` and
+`make_interlaminar_reference.py` ran CalculiX on every core. On the short box section, two
+4-thread `section_stiffness` runs of the same deck agreed in EA, GJ, GA flap and EI edge but
+differed in GA edge by 5 % and in EI flap by a factor of 3.2.
+
+**Evidence.** CalculiX 2.21's multithreaded SPOOLES. Single-threaded runs of the same deck are
+identical and match the good multithreaded run. On the short-cantilever torque prism
+(`validation/short_cantilever_modes`) the warping amplitude moved by up to ten times between
+multithreaded runs, while one thread agreed with `SOLVER=ITERATIVE CHOLESKY` within 0.4 %.
+
+**Fix.** `prism.ccx_env()` sets `OMP_NUM_THREADS` and `CCX_NPROC_EQUATION_SOLVER` to 1, and
+every prism run in `validation/iea15mw_sections` and `validation/short_cantilever_modes` uses
+it. `tests/test_short_cantilever_modes.py` checks that `section_stiffness` hands ccx one thread.
+The committed IEA 15 MW prism references were made multithreaded. The root station matches
+the 2D section within 2e-5. The 70 % span two-chord prism's +19.5 % GJ and +22.7 % edge
+shear are put down to end restraint (the four-chord prism converges), and still need a
+single-threaded rerun to confirm, which needs the blade database.

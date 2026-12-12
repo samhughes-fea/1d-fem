@@ -226,6 +226,17 @@ def energy_flexibility(cases: np.ndarray, energies: np.ndarray, length: float, x
     return S + S.T - np.diag(np.diag(S))
 
 
+def ccx_env() -> Dict[str, str]:
+    """Environment for a ``ccx`` run: one solver thread.
+
+    CalculiX 2.21's multithreaded SPOOLES gives different answers on identical decks (on the
+    short-cantilever torque prism the warping amplitude moved by up to ten times between runs);
+    one thread is repeatable and agrees with ``*STATIC, SOLVER=ITERATIVE CHOLESKY`` within 0.4 %
+    (``validation/short_cantilever_modes``).
+    """
+    return dict(os.environ, OMP_NUM_THREADS="1", CCX_NPROC_EQUATION_SOLVER="1")
+
+
 def section_stiffness(mesh: SectionMesh, length: float, n_along: int, work_dir: str, ccx: str = "ccx",
                       stations=None) -> Dict:
     """Run the prism and return its 6 x 6 stiffness (``FORCES`` / ``STRAINS`` order) and details."""
@@ -233,9 +244,8 @@ def section_stiffness(mesh: SectionMesh, length: float, n_along: int, work_dir: 
     s1, s2 = stations or (int(round(n_along / 3)), int(round(2 * n_along / 3)))
     inp = os.path.join(work_dir, "prism.inp")
     book = write_deck(mesh, length, n_along, inp, (s1, s2))
-    env = dict(os.environ, OMP_NUM_THREADS=str(os.cpu_count() or 1))
     with open(os.path.join(work_dir, "ccx.log"), "w", encoding="utf-8") as log:
-        subprocess.run([ccx, "-i", "prism"], cwd=work_dir, check=True, env=env, stdout=log, stderr=subprocess.STDOUT)
+        subprocess.run([ccx, "-i", "prism"], cwd=work_dir, check=True, env=ccx_env(), stdout=log, stderr=subprocess.STDOUT)
     cases = load_cases()
     energies = read_energies(os.path.join(work_dir, "prism.dat"))
     if energies.size != len(cases):
