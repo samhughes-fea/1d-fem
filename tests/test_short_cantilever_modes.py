@@ -76,3 +76,64 @@ def test_gbt_with_distortion_follows_the_solid_in_torsion(tmp_path):
     r0 = B.run_model(case, m0, str(tmp_path), fun, pts, om)
     assert abs(r0["nodes"]["chi"][-1]) < 1e-12
     assert r0["nodes"]["psi"][-1] > 10 * tip["psi"]
+
+
+def test_prism_runs_hand_calculix_one_thread(monkeypatch, tmp_path):
+    """Multithreaded SPOOLES is not repeatable (EX-004): every prism run pins ccx to one thread."""
+    sys.path.insert(0, os.path.join(HERE, "..", "validation", "iea15mw_sections"))
+    import cases as C
+    import prism
+
+    seen = {}
+
+    class _Stop(Exception):
+        pass
+
+    def fake_run(cmd, cwd=None, check=None, env=None, **kw):
+        seen.update(env or {})
+        raise _Stop
+
+    monkeypatch.setenv("OMP_NUM_THREADS", "8")
+    monkeypatch.setattr(prism.subprocess, "run", fake_run)
+    with pytest.raises(_Stop):
+        prism.section_stiffness(C.box_mesh(), 0.6, 4, str(tmp_path))
+    assert seen.get("OMP_NUM_THREADS") == "1"
+    assert seen.get("CCX_NPROC_EQUATION_SOLVER") == "1"
+
+
+def test_solid_variants_behave():
+    """A rigid tip plate stiffens the short box in torsion; spin raises the local frequencies."""
+    free, rigid = _ref("torque")["layers"][-1], _ref("torque_rigid_tip")["layers"][-1]
+    assert 0.9 < rigid["theta"] / free["theta"] < 1.0
+    assert abs(rigid["chi"]) < 1e-6 * abs(free["chi"]) + 1e-12
+    rot = _ref("frequencies_rotating")
+    f = np.array(rot["frequencies_hz"])
+    assert rot["omegas"][0] == 0.0
+    assert np.allclose(f[0], _ref("frequencies")["frequencies_hz"], rtol=1e-6)
+    assert np.all(np.diff(f[:, :6], axis=0) > 0.0)
+    for name in ("torque_cfrp", "flap_shear_cfrp", "flap_shear_nu0"):
+        applied = np.array(_ref(name)["applied_resultants"])
+        assert abs(applied).max() > 0.0
+
+
+def test_open_and_tapered_solids_behave():
+    """The channel twists far less with a rigid tip than with the Saint-Venant traction; the
+    tapered box twists well beyond Bredt's integral, because taper loads it in distortion."""
+    from anisotropic_section_model.solid.section_analysis import SolidSectionAnalysis
+
+    import cases as C
+    import taper as TP
+
+    sv, rigid = _ref("torque_channel")["layers"][-1], _ref("torque_channel_rigid_tip")["layers"][-1]
+    assert rigid["theta_fit"] < 0.2 * sv["theta_fit"]
+
+    case = C.CASES["torque_tapered"]
+    GJ0 = SolidSectionAnalysis(C.box_mesh()).stiffness[5, 5]
+    x = np.linspace(0.0, case.length, 2001)
+    h = TP.depth(case, x)
+    scale = (h / C.DEPTH) ** 2 * (C.WIDTH + C.DEPTH) / (C.WIDTH + h)
+    f = case.tip[5] / (GJ0 * scale)
+    bredt = float(np.sum(0.5 * (f[1:] + f[:-1]) * np.diff(x)))
+    tip = _ref("torque_tapered")["layers"][-1]
+    assert tip["theta"] > 2.5 * bredt
+    assert abs(tip["chi"]) > 10.0 * abs(_ref("torque")["layers"][-1]["chi"])
