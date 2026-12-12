@@ -10,7 +10,7 @@ design change, such as a breaking section-contract release, is not a bug.
 |---|---|---|---|---|
 | [EL-001](#el-001) | elements | The Euler-Bernoulli element's mass on isotropic sections was not the consistent beam mass | Fixed | [#183](https://github.com/samhughes-fea/1d-fem/issues/183) |
 | [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
-| [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Open | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
+| [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Fixed | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
 | [SV-001](#sv-001) | solvers | The runtime telemetry slept 0.2 s per snapshot, about 2.4 s per Newton iteration | Fixed | [#175](https://github.com/samhughes-fea/1d-fem/issues/175) |
 | [SV-003](#sv-003) | solvers | Nonlinear buckling jobs ran clamped at their first node, dropped their `[Buckling]` continuation keys and restarted every increment from zero | Fixed | [#195](https://github.com/samhughes-fea/1d-fem/issues/195) |
@@ -201,7 +201,7 @@ sub-element.
 
 ### PK-001
 
-**Status:** Open, found 2026-12-03.
+**Status:** Fixed, found 2026-12-03.
 
 **Symptom.** A consumer that locks anisotropic-section-model, laminate-constitutive-model
 or implicit-geometry-kernel by commit cannot install `onedfem[sections]` or
@@ -213,6 +213,21 @@ anisotropic-section-model with `onedfem[sections]` from `main` fails with
 "Cannot install ... because these package versions have conflicting dependencies".
 Installs without the extras are not affected. Issue
 [#106](https://github.com/samhughes-fea/1d-fem/issues/106).
+
+Since the section provider became a core dependency the core install had the same
+conflict: a pin of anisotropic-section-model v0.21.0 beside laminate-constitutive-model v0.8.0
+could not be installed at all, because ASM 0.20.0 and later require laminate-constitutive-model
+0.9.0 or later, and an orchestrator pinning the kernel at v0.9.11 could not take
+`onedfem[geometry]` at v0.9.9.
+
+**Fix.** `pyproject.toml` declares each suite package by range (floor: the release that
+brought what 1d-fem uses; cap: the next minor that may break it) and no direct URL;
+`requirements/sections.txt` and `requirements/geometry.txt` keep the exact tags CI and a
+development install use, installed before onedfem (CI `setup`, README, CONTRIBUTING). The
+runtime check in `onedfem.sections` stays the gate on the section contract.
+`tests/test_dependency_ranges.py` fails on any direct URL in `pyproject.toml`, on a suite
+package without a floor and a cap, and on a tag in `requirements/` outside its range; it
+failed before the fix.
 
 ## Examples (EX)
 

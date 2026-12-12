@@ -444,3 +444,96 @@ def test_breaks_put_a_node_at_every_ply_drop(tmp_path):
     geo = geometry([Station(0.0, 1.0, AF, pitch_axis=0.3), Station(4.0, 1.0, AF, pitch_axis=0.3)])
     job = blade_beam_job(str(tmp_path / "job"), geo, LAMS, n_elements=4, breaks=(1.3, 2.95))
     np.testing.assert_allclose(job.nodes[:, 0], [0.0, 1.0, 1.3, 2.0, 2.95, 4.0])
+
+
+def _kind(key):
+    return "cap" if "cap" in key else "web" if "web" in key else "skin"
+
+
+def _section_file(job):
+    from onedfem.pre_processing.parsing.laminate_parser import parse_laminate_file
+    from onedfem.pre_processing.parsing.section_geometry_parser import parse_section_geometry_file
+
+    lams = parse_laminate_file(os.path.join(job.job_dir, "laminate.txt"))
+    return parse_section_geometry_file(os.path.join(job.job_dir, "section_geometry.txt"), lams.keys()), lams
+
+
+def test_layered_cuts_without_extents_keep_the_wall_laminates(tmp_path):
+    """With no layer extents every segment keeps its wall label, so ``laminate_for`` by label gives the same job."""
+    from anisotropic_section_model.thin_walled.section_analysis import ThinWalledSectionAnalysis
+
+    st = [Station(0.0, 1.2, AF, twist=6.0, pitch_axis=0.3), Station(4.0, 0.8, AF, twist=0.0, pitch_axis=0.3)]
+    geo = geometry(st)
+    calls = []
+
+    def laminate_for(keys, thicknesses, z):
+        # a capped skin keeps both labels, cap inside: stack them as the wall laminates are merged
+        calls.append(keys)
+        return WallLaminate([p for k in keys for p in LAMS[_kind(k)].lcm_plies])
+
+    from implicit_geometry_kernel.blade import cut_layer_assignment
+
+    def no_extents(cut):
+        return cut_layer_assignment(cut, geo, [])
+
+    base = blade_beam_job(str(tmp_path / "base"), geo, LAMS, 3, taper=False)
+    layered = blade_beam_job(str(tmp_path / "layered"), geo, {}, 3, taper=False, laminate_for=laminate_for, layers_for=no_extents)
+    assert ("spar_cap_suction_surface", "skin_suction_surface:bay_0") in calls
+    (s0, l0), (s1, l1) = _section_file(base), _section_file(layered)
+    assert sorted(s0) == sorted(s1) == [1, 2, 3]
+    for sid in s0:
+        K0 = ThinWalledSectionAnalysis(s0[sid], l0).classical_stiffness
+        K1 = ThinWalledSectionAnalysis(s1[sid], l1).classical_stiffness
+        np.testing.assert_allclose(K1, K0, rtol=1e-9, atol=1e-9 * np.abs(K0).max())
+    with open(os.path.join(base.job_dir, "precurvature.txt"), encoding="utf-8") as f0, \
+            open(os.path.join(layered.job_dir, "precurvature.txt"), encoding="utf-8") as f1:
+        assert f0.read() == f1.read()
+
+
+def test_layered_cuts_take_the_plies_of_each_segment(tmp_path):
+    """Extents give each segment its own stack: the job's sections are the section model's layered cuts."""
+    from implicit_geometry_kernel.blade import cut_layer_assignment
+    from implicit_geometry_kernel.structure import LayerExtent
+    from laminate_constitutive_model.laminate_mechanics import Laminate
+    from anisotropic_section_model import ThinWalledSection
+    from anisotropic_section_model.thin_walled.section_analysis import ThinWalledSectionAnalysis
+
+    geo = geometry([Station(0.0, 1.0, AF, pitch_axis=0.3), Station(4.0, 1.0, AF, pitch_axis=0.3)])
+    graph = geo.section_at(1.0).shell_graph()
+    loop = [r.name for r in graph.loop]
+    webs = [r.name for r in graph.webs]
+    ext = [LayerExtent(f"skin@{h}", h, (0.0, 1.0), 0.002, layer="skin", position=0) for h in loop]
+    ext += [LayerExtent(f"cap@{h}", h, (0.0, 1.0), 0.006, layer="cap", position=1) for h in loop if "spar_cap" in h]
+    ext += [LayerExtent(f"web@{h}", h, (0.0, 1.0), 0.002, layer="web", z_range=(0.0, 2.0)) for h in webs]
+    book = {"skin": (GLASS, 45.0), "cap": (CARBON, 0.0), "web": (GLASS, -45.0)}
+
+    def laminate_for(keys, thicknesses, z):
+        return Laminate([ply(book[_kind(k)][0], book[_kind(k)][1], t) for k, t in zip(keys, thicknesses)])
+
+    job = blade_beam_job(str(tmp_path / "job"), geo, {}, 4, taper=False, laminate_for=laminate_for,
+                         layers_for=lambda cut: cut_layer_assignment(cut, geo, ext))
+    secs, lams = _section_file(job)
+    for e, z in enumerate((0.5, 3.5)):
+        cut = geo.section_at(z)
+        np.testing.assert_allclose(cut.offset, 0.0, atol=1e-15)   # the job measures from the pitch axis
+        direct = ThinWalledSection.from_layered_cut(cut, cut_layer_assignment(cut, geo, ext), laminate_for,
+                                                    wall_bending="free")
+        K = ThinWalledSectionAnalysis(secs[1 + 3 * e], lams).classical_stiffness
+        np.testing.assert_allclose(K, direct.analysis.classical_stiffness, rtol=1e-9,
+                                   atol=1e-9 * np.abs(K).max())
+
+
+def test_layered_cuts_refusals(tmp_path):
+    geo = geometry([Station(0.0, 1.0, AF), Station(1.0, 1.0, AF)])
+
+    def lf(keys, thicknesses, z):
+        return LAMS[_kind(keys[0])]
+
+    with pytest.raises(ValueError, match="go together"):
+        blade_beam_job(str(tmp_path / "x"), geo, {}, 1, taper=False, laminate_for=lf)
+    with pytest.raises(ValueError, match="go together"):
+        blade_beam_job(str(tmp_path / "x"), geo, {}, 1, taper=False, layers_for=lf)
+    with pytest.raises(ValueError, match="kind='thin_walled'"):
+        blade_beam_job(str(tmp_path / "x"), geo, {}, 1, kind="2d", taper=False, laminate_for=lf, layers_for=lf)
+    with pytest.raises(ValueError, match="taper=False"):
+        blade_beam_job(str(tmp_path / "x"), geo, {}, 1, laminate_for=lf, layers_for=lf)
