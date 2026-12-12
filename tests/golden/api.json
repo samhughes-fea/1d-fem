@@ -1884,6 +1884,10 @@
   },
   "signature": "(filepath: str, job_results_dir: str) -> None"
  },
+ "onedfem.pre_processing.parsing.element_section_parser.parse_element_section_bases": {
+  "kind": "function",
+  "signature": "(filepath: 'str') -> 'Dict[int, Optional[str]]'"
+ },
  "onedfem.pre_processing.parsing.element_section_parser.parse_element_section_file": {
   "kind": "function",
   "signature": "(filepath: 'str') -> 'Dict[int, int]'"
