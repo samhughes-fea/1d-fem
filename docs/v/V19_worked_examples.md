@@ -132,6 +132,13 @@ with `≤` bounds a value that is already an error.
 | | | First flap frequency | 0.5115 Hz | 0.5065 Hz | ± 2 % | pass | 1d-fem beam on the IEA 15 MW windIO elastic properties |
 | | | First edge frequency | 0.6893 Hz | 0.6931 Hz | ± 2 % | pass | 1d-fem beam on the IEA 15 MW windIO elastic properties |
 | | | First flap frequency, 40 against 80 elements | 0.5101 Hz | 0.5115 Hz | ± 0.5 % | pass | the same blade on the finer mesh |
+| 30 | [Ply failure along the IEA 15 MW blade at rated wind](/examples/blade/30_iea15_blade_ply_failure/README.md) | Flap shear at the root element's centre (z = 2.92 m) | 820.4 kN | 818.7 kN | ± 0.5 % | pass | statics of the applied load, in the section frame |
+| | | Edge shear at the root element's centre (z = 2.92 m) | -79.24 kN | -79.4 kN | ± 0.5 % | pass | statics of the applied load, in the section frame |
+| | | Flap moment near the root (z = 0.37 m) | 65.32 MN m | 65.15 MN m | ± 0.5 % | pass | statics of the applied load, in the section frame |
+| | | Edge moment near the root (z = 0.37 m) | -6.485 MN m | -6.468 MN m | ± 0.5 % | pass | statics of the applied load, in the section frame |
+| | | Torsion near the root, from the prebent axis (z = 0.37 m) | -176.5 kN m | -175.9 kN m | ± 1 % | pass | statics of the applied load, in the section frame |
+| | | Flap moment at mid-span (z = 58.87 m) | 20.77 MN m | 20.71 MN m | ± 0.5 % | pass | statics of the applied load, in the section frame |
+| | | Fibre stress of the most-stressed carbon ply (z = 99.60 m) | -356.2 MPa | -353.5 MPa | ± 2 % | pass | hand calculation: classical laminated-beam theory |
 <!-- checks:end -->
 
 Example 11 reads the blade database, so CI skips it; it was last run against
