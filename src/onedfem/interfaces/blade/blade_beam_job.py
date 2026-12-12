@@ -97,8 +97,11 @@ format) are converted to ``s`` once, by ``axis.arc_length``. Nodes sit on the ax
   ``"z"`` plane the section is the constant-``z`` cut, as before; on the ``"normal"``
   plane it lies normal to the axis, its coordinates along the plane's basis ``u1, u2``,
   and the element's ``[twist]`` column turns its axes onto that basis;
-- its taper coupling from two jets ``1e-3`` of the element's arc either side of its
-  middle (a rate per metre of arc).
+- its taper coupling from the jet's span rates (``jet.rates()``, a rate per metre of
+  arc): each wall's normal rate ``v_n`` at its points, the velocity that meets every
+  wall's normal rate where walls meet, less the rate of the point coordinates are
+  measured from. A jet without rates (protocol below 0.3) is differenced with two jets ``1e-3`` of
+  the element's arc either side of its middle.
 
 ``kind="2d"`` meshes the builder's walls at the jet's span position (``jet.cut``), on
 the ``"z"`` plane only, and keeps the taper of two builder cuts. The kernel is read by
@@ -323,6 +326,87 @@ class _JetGeometry:
 
     def section_at(self, s: float) -> _JetCut:
         return _JetCut(self.probe(float(s), self.plane))
+
+
+class _RateCut:
+    """A jet's cut carried a distance ``ds`` along the span at the jet's own rates.
+
+    Each mid-surface vertex moves by ``ds`` times its span rate (``_vertex_rates``), less
+    the rate of the point coordinates are measured from: on the ``"z"`` plane
+    that is the pitch-axis point, which moves at the axis tangent's in-plane part
+    ``d3[:2]`` per metre of arc; on the ``"normal"`` plane coordinates are measured from
+    the axis point already.
+    """
+
+    def __init__(self, cut: "_JetCut", velocity: np.ndarray, ds: float) -> None:
+        self._cut = cut
+        self._velocity, self._ds = velocity, float(ds)
+        self.z, self.offset = cut.z, cut.offset
+
+    def mid_surface(self):
+        import dataclasses
+
+        mid = self._cut.mid_surface()
+        return dataclasses.replace(mid, points=np.asarray(mid.points, float) + self._ds * self._velocity)
+
+    def __getattr__(self, name):
+        return getattr(self._cut, name)
+
+
+class _RateGeometry:
+    """``section_at(x)``: the jet's cut carried ``x - at`` along the span at its rates.
+
+    The provider's ``section_taper`` reads two sections only through their midpoints and
+    ``(end - start) / distance``, so cuts at ``at -+ h`` built this way give it the jet's
+    rates exactly, whatever ``h``.
+    """
+
+    def __init__(self, jet, at: float) -> None:
+        self.cut, self.at = _JetCut(jet), float(at)
+        self.velocity = _vertex_rates(jet)
+
+    def section_at(self, x: float) -> _RateCut:
+        return _RateCut(self.cut, self.velocity, float(x) - self.at)
+
+
+def _vertex_rates(jet) -> np.ndarray:
+    """Span rate of each mid-surface vertex of ``jet`` in its coordinates, per metre of arc.
+
+    A wall point's rate at fixed ``t`` carries a slide along the wall that no material
+    point has (kernel decision 0041), so each run that holds a vertex gives only its
+    normal rate ``v_n``: the vertex moves at ``v_n n`` on one run, and where runs meet (a
+    web foot, the trailing edge) at the velocity that meets every run's normal rate
+    (least squares).
+    """
+    rates = jet.rates()
+    pts = np.asarray(jet.mid_surface().points, float)
+    scale = max(1.0, float(np.abs(pts).max()))
+    tol = 1e-7 * scale
+    rows: list = [[] for _ in range(len(pts))]
+    for name, run in jet.runs.items():
+        rp = np.asarray(run.points, float)
+        t = np.asarray(run.tangent, float)
+        normal = np.column_stack([-t[:, 1], t[:, 0]])
+        vn = np.asarray(rates.runs[name].normal, float)
+        d = np.linalg.norm(pts[:, None, :] - rp[None, :, :], axis=2)
+        for i in np.flatnonzero(d.min(1) <= tol):
+            k = int(d[i].argmin())
+            rows[i].append((normal[k], vn[k]))
+    velocity = np.zeros_like(pts)
+    for i, r in enumerate(rows):
+        if not r:
+            raise ValueError(f"mid-surface vertex {i} of the jet at s = {jet.placement.s:g} lies on no run")
+        N = np.array([n for n, _ in r])
+        b = np.array([v for _, v in r])
+        velocity[i] = np.linalg.lstsq(N, b, rcond=1e-6)[0]
+    if jet.plane == "z":
+        velocity = velocity - np.asarray(jet.placement.frame, float)[2][:2]
+    return velocity
+
+
+def _has_rates(jet) -> bool:
+    """The jet gives its span rates (protocol 0.3 and later)."""
+    return hasattr(jet, "rates") and tuple(getattr(jet, "version", (0, 0))) >= (0, 3)
 
 
 def _jet_stations(geometry, axis, n_elements, z_nodes, breaks):
@@ -677,8 +761,10 @@ def blade_beam_job(
             # a 2D section's taper also carries its rates in the mesh's ply numbering (contract 3.2)
             plies = {"ply_laminates": sections[e + 1].laminates} if kind == "2d" else {}
             if probe is not None and kind == "thin_walled":
-                # two jets either side of the element's middle, in arc length: a rate per metre of arc
-                source, at = _JetGeometry(probe, plane), 0.5 * float(s_nodes[e] + s_nodes[e + 1])
+                # a rate per metre of arc: the jet's own span rates, or two jets either side of
+                # the element's middle for a jet that has none
+                at = 0.5 * float(s_nodes[e] + s_nodes[e + 1])
+                source = _RateGeometry(jets[e], at) if _has_rates(jets[e]) else _JetGeometry(probe, plane)
             else:
                 source, at = geometry, float(zc)
             tapers[e] = section_taper_from_geometry(source, at, laminates, 1e-3 * float(L[e]), library,

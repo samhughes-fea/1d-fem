@@ -203,15 +203,16 @@ def _from_field(geo):
 
 @pytest.mark.slow
 def test_kernel_jets_on_the_tapered_twisted_wing(tmp_path):
-    """On a straight axis the field's jets give the cut path's beam: the tip within 0.1 % of
-    it, and the shell's edgewise tip within the cut path's 1 %."""
+    """On a straight axis the field's jets give the cut path's beam: the tip within 1 % of
+    it (the taper reads the jet's normal rates, the cut path differences two cuts), and the
+    shell's edgewise tip within the cut path's 1 %."""
     geo = geometry(WINGS["tapered"])
     tips = {}
     for name, kw in (("cut", {}), ("jet", _from_field(geo))):
         job = blade_beam_job(str(tmp_path / name), geo, LAMS, 8, loads={6.0: blade_to_job([1000.0, 0, 0, 0, 0, 0])},
                              **kw)
         tips[name] = job_to_blade(run(job, tmp_path)[-1, :6])
-    np.testing.assert_allclose(tips["jet"][:3], tips["cut"][:3], rtol=1e-3, atol=1e-3 * abs(tips["cut"][0]))
+    np.testing.assert_allclose(tips["jet"][:3], tips["cut"][:3], rtol=1e-2, atol=1e-2 * abs(tips["cut"][0]))
     assert tips["jet"][0] == pytest.approx(SHELL_TIP["tapered"]["edge"][0], rel=0.01)
     assert not np.any(job.curvature[:, 1:])
     assert all(j.provenance.source == "field" for j in job.jets)
@@ -243,3 +244,32 @@ def test_kernel_jets_on_a_prebent_blade(plane, tmp_path):
     if plane == "normal":
         assert np.any(job.section_twist != 0.0)
     assert run(job, tmp_path)[-1, 2] > 0.0
+
+
+def test_kernel_taper_reads_the_jet_rates(tmp_path):
+    """The taper comes from ``jet.rates()``, one probe per element; a prismatic wing has none."""
+    geo = geometry([Station(0.0, 1.0, AF, pitch_axis=0.3), Station(4.0, 1.0, AF, pitch_axis=0.3)])
+    kw = _from_field(geo)
+    probe, calls = kw.pop("probe"), []
+
+    def counted(s, pl):
+        calls.append(s)
+        return probe(s, pl)
+
+    job = blade_beam_job(str(tmp_path / "rates"), geo, LAMS, 3, probe=counted, **kw)
+    assert len(calls) == 3
+    for taper in job.tapers.values():
+        np.testing.assert_allclose(taper.coupling, 0.0, atol=1e-3)
+
+
+@pytest.mark.slow
+def test_kernel_taper_on_the_tapered_twisted_wing(tmp_path):
+    """The jet's normal rates (junctions from both walls' normals) put the tip within 0.3 %
+    (flap) and 0.2 % (edge) of the shell; the difference of two cuts is 0.5 % and 0.7 % off."""
+    geo = geometry(WINGS["tapered"])
+    kw = _from_field(geo)
+    for case, k, tol in (("flap", 1, 0.003), ("edge", 0, 0.002)):
+        F = [0, 1000.0, 0, 0, 0, 0] if case == "flap" else [1000.0, 0, 0, 0, 0, 0]
+        job = blade_beam_job(str(tmp_path / case), geo, LAMS, 8, loads={6.0: blade_to_job(F)}, **kw)
+        tip = job_to_blade(run(job, tmp_path)[-1, :6])
+        assert tip[k] == pytest.approx(SHELL_TIP["tapered"][case][k], rel=tol), case
