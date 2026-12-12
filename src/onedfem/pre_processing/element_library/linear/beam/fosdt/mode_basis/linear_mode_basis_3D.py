@@ -48,6 +48,7 @@ class LinearGeneralisedModeBeamElement3D(LinearTimoshenkoBeamElement3D):
     """
 
     supports_element_frame = False
+    needs_mode_basis = True          # built only on a provider section with a mode basis
     element_type_name = "GeneralisedMode-3D"
     _thin_walled_warping_dof = True
 
