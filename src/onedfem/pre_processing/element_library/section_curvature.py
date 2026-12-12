@@ -4,20 +4,40 @@
 On a curved axis the fibres inside the bend are shorter than those outside. A fibre
 at ``(y, z)`` has length ``g = 1 - z k_y - y k_z`` per length of the axis, so the
 axial and bending block of the section stiffness becomes ``∫ E a aᵀ / g dA`` with
-``a = (1, -z, -y)``. ``with_curvature`` applies that correction to a provider
-``SectionAnalysis`` (the class itself lives in the section provider; this is the
-1d-fem side of it, next to ``SectionAnalysis.with_pretwist``).
+``a = (1, -z, -y)``.
+
+The correction is a section integral, so it belongs to the section provider: its
+``SectionAnalysis.with_curvature`` (contract 3.6) does it, and elements call it through
+``onedfem.sections.element_curvature``. This module keeps the same numbers for a provider
+older than 3.6 (``_winkler``) and goes once the pins reach it. ``with_curvature`` is
+deprecated.
 """
 
 from __future__ import annotations
 
 import dataclasses
+import warnings
 
 import numpy as np
 
 
 def with_curvature(section, k_y: float, k_z: float):
-    """``section`` on a beam curved at ``(k_y, k_z)`` (1/m, element axes).
+    """Deprecated: use ``onedfem.sections.element_curvature`` (the provider's
+    ``SectionAnalysis.with_curvature``). Same arguments, same result."""
+    warnings.warn(
+        "section_curvature.with_curvature is deprecated and will be removed in 0.9.0; use "
+        "onedfem.sections.element_curvature, which calls the section provider's "
+        "SectionAnalysis.with_curvature (contract 3.6)",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    from onedfem.sections import element_curvature
+
+    return element_curvature(section, k_y, k_z)
+
+
+def _winkler(section, k_y: float, k_z: float):
+    """``section`` (element frame) on a beam curved at ``(k_y, k_z)`` (1/m, element axes).
 
     The axial and bending block of every stiffness (the 6 × 6, classical, Benscoter,
     third-order and GBT ones) gains::

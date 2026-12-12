@@ -38,7 +38,7 @@ def parse_precurvature(
 
     - ``0``: not at all;
     - ``1``: the station modifiers, ``with_pretwist`` and the Winkler correction
-      (``section_curvature.with_curvature``);
+      (``sections.element_curvature``, the provider's ``with_curvature``);
     - ``2``: a section meshed in 2D is solved again on the curved, twisted beam by the
       provider (``SolidSectionAnalysis(initial_curvature=)``, contract 3.3), its warping
       included; any other section takes the modifiers, as ``1``.

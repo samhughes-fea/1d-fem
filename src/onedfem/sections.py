@@ -435,6 +435,34 @@ def element_pretwist(sa, rate: float):
     return out if frame == B_FRAME else from_provider(out)
 
 
+def element_curvature(sa, k_y: float, k_z: float):
+    """The Winkler-Bach correction of a section on a beam curved at ``(k_y, k_z)`` (1/m,
+    element axes), in the section's own frame.
+
+    The provider's ``SectionAnalysis.with_curvature`` (contract 3.6) does the section integral
+    in B, with ``(k_X, k_Y) = (-k_z, k_y)``; the round trip through B is exact. A provider
+    older than 3.6 has no such method, and the correction is then done here, on the same
+    points and with the same numbers (``section_curvature``); that path goes when the pins
+    reach contract 3.6.
+    """
+    if not k_y and not k_z:
+        return sa
+    frame = getattr(sa, "frame", B_FRAME)
+    provider = to_provider(sa)
+    if not hasattr(provider, "with_curvature"):
+        from onedfem.pre_processing.element_library.section_curvature import _winkler
+
+        el = sa if frame == ELEMENT_FRAME else _resign(from_provider(sa), ELEMENT_FRAME)
+        out_el = _winkler(el, k_y, k_z)
+        if frame == ELEMENT_FRAME:
+            return out_el
+        return to_provider(out_el) if frame == B_FRAME else _resign(out_el, ENGINE_FRAME)
+    out = provider.with_curvature(-float(k_z), float(k_y))
+    if frame == ELEMENT_FRAME:
+        return _resign(from_provider(out), ELEMENT_FRAME)
+    return out if frame == B_FRAME else from_provider(out)
+
+
 #: sections solved on a curved, twisted beam, by (mesh, rates in B, taper, section id)
 _solved: dict = {}
 
@@ -444,7 +472,7 @@ def element_solved_section(solid, rate: float, k_y: float, k_z: float, taper=Non
 
     ``solid`` is the provider's ``SolidSectionAnalysis`` of the straight section, ``rate`` the
     pretwist rate about 1d-fem's beam axis ``x`` and ``(k_y, k_z)`` the curvatures in element
-    axes (``section_curvature.with_curvature``'s). The provider solves the section with
+    axes (``element_curvature``'s). The provider solves the section with
     ``initial_curvature`` in B (contract 3.3): the element axes are the engine's with
     ``kappa_y`` re-signed, and the engine is a reflection of B, so
     ``(k_X, k_Y, k_Z) = (-k_z, k_y, -rate)``. Unlike the modifiers it replaces
@@ -479,6 +507,7 @@ __all__ = [
     "SectionProviderError",
     "check_api_version",
     "check_section_provider",
+    "element_curvature",
     "element_pretwist",
     "element_solved_section",
     "from_provider",
