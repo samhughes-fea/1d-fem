@@ -84,6 +84,19 @@ Parser: `onedfem.pre_processing.parsing.section_geometry_parser.parse_section_ge
 1  1  spectral  8
 ```
 
+## `mode_basis_support.txt` (optional)
+
+Supports of a mode-basis beam that hold combinations of its fields, by the provider's support rows `R q = 0`:
+
+```text
+[Mode_Basis_Support]
+[node_id] [kind]
+0  diaphragm
+8  diaphragm
+```
+
+`clamp` holds every field and `warping_free` the six plane-section motions (the same as `Q*` and `UX … RZ` in `prescribed_displacement.txt`). `diaphragm` holds the section's in-plane shape, as a rib does, and leaves its rigid motion and the warping free; `fork` holds all in-plane motion and leaves the axial motion free. A row adds its held DOFs to the prescribed displacements at zero, so a `diaphragm` at a root still needs `UX … RZ` held there. At a `diaphragm` or `fork` node the extra DOFs are turned to a support frame `z` (`q_extra = Q z`, the held combinations last), and that node's results give `z`. The job warns when an element at a support is longer than a quarter of the shortest decay length its basis keeps (spectral bases).
+
 ## `section_matrix.txt` (optional)
 
 Sections given only as their 6 x 6 stiffness and 6 x 6 mass per length: a BeamDyn blade

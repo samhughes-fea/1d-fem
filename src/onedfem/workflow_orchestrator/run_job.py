@@ -392,6 +392,20 @@ def process_job(job_dir, job_results_dir, job_times, job_start_end_times, force_
             else:
                 prescribed_displacement_dict = None
 
+        from onedfem.pre_processing.mode_basis_supports import HOLDS_KEY, merge_holds, mesh_warnings
+
+        if element_dictionary.get(HOLDS_KEY):
+            prescribed_displacement_dict = merge_holds(
+                prescribed_displacement_dict, element_dictionary[HOLDS_KEY], mesh_dof_per_node(element_dictionary)
+            )
+        if "mode_basis_node_frames" in element_dictionary or element_dictionary.get("extra_dofs") is not None:
+            _dpn_w = mesh_dof_per_node(element_dictionary)
+            _nodes = set(element_dictionary.get(HOLDS_KEY) or {})
+            if prescribed_displacement_dict is not None:
+                _nodes |= {int(g) // _dpn_w for g in np.asarray(prescribed_displacement_dict["global_dof"])}
+            for _msg in mesh_warnings(element_dictionary, grid_dictionary, _nodes):
+                logger.warning(_msg)
+
         parsing_time = time.time() - step_start
         performance_data.append(["Parsing", parsing_time, *track_usage().values()])
 
