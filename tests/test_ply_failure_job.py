@@ -33,10 +33,10 @@ def _section():
         laminates={1: cap, 2: web})
 
 
-def _run(tmp_path, name, load, kind="thin_walled"):
+def _run(tmp_path, name, load, kind="thin_walled", k_y0=0.0, n_el=N_EL):
     from onedfem.workflow_orchestrator.run_job import process_job
 
-    spec = common.CantileverSpec(L, N_EL, "LinearTimoshenkoBeamElement3D", _section(), load)
+    spec = common.CantileverSpec(L, n_el, "LinearTimoshenkoBeamElement3D", _section(), load)
     job = os.path.join(str(tmp_path), "jobs", name)
     common.write_job(job, spec)
     common.write_supports(job, spec)
@@ -50,6 +50,10 @@ def _run(tmp_path, name, load, kind="thin_walled"):
         os.remove(os.path.join(job, "section_geometry.txt"))
     with open(os.path.join(job, "ply_strength.txt"), "w", encoding="utf-8") as f:
         f.write(format_ply_strength_file({1: STRENGTH}))
+    if k_y0:
+        with open(os.path.join(job, "precurvature.txt"), "w", encoding="utf-8") as f:
+            f.write("[Precurvature]\n[element_id] [k_x0] [k_y0] [k_z0]\n"
+                    + "".join(f"{e} 0.0 {k_y0} 0.0\n" for e in range(N_EL)))
     res = common.results_dir(os.path.join(str(tmp_path), "results", name))
     logging.getLogger().setLevel(logging.WARNING)
     process_job(job, res, {}, {}, force_serial=True, max_processes_per_job=1)
@@ -125,3 +129,29 @@ def test_2d_section_ply_failure_matches_thin_walled(tmp_path):
     worst = lambda summ: {s["criterion"]: float(s["exposure"]) for s in summ if s["element_id"] == "0"}  # noqa: E731
     wt, ws = worst(sum_t), worst(sum_s)
     assert ws["max_stress"] == pytest.approx(wt["max_stress"], rel=0.05)
+
+
+@pytest.mark.slow
+def test_curved_elements_are_checked_at_their_sub_element_gauss_points(tmp_path):
+    """PP-001: a curved element caches no Gauss points of its own; it is checked at those of
+    its straight sub-elements, and a gentle curvature changes the exposures only a little."""
+    from onedfem.pre_processing.element_library.framed_element import DEFAULT_SUB_ELEMENTS
+
+    m = DEFAULT_SUB_ELEMENTS
+    curved, summary = _run(tmp_path, "curved", [0, 0, P, 0, 0, 0], k_y0=1e-3)
+    # the straight twin: one element per sub-element, so its Gauss points are the same
+    straight, _ = _run(tmp_path, "straight", [0, 0, P, 0, 0, 0], n_el=N_EL * m)
+    n_g = len({r["gauss_point"] for r in straight})
+    gp = {(r["element_id"], r["gauss_point"]) for r in curved}
+    assert len(gp) == N_EL * DEFAULT_SUB_ELEMENTS * n_g
+    g, _ = np.polynomial.legendre.leggauss(n_g)
+    expected = sorted(-1.0 + (2 * i + 1 + x) / m for i in range(m) for x in g)
+    np.testing.assert_allclose(sorted({float(r["xi"]) for r in curved}), expected, atol=1e-12)
+    assert {s["element_id"] for s in summary} == {"0", "1"}
+    # k L = 0.006: point for point, the exposures are within a percent of the straight twin's
+    x_c = np.array(sorted({float(r["x"]) for r in curved}))
+    x_s = np.array(sorted({float(r["x"]) for r in straight}))
+    np.testing.assert_allclose(x_c, x_s, atol=0.02)
+    worst_c = [max(float(r["exposure"]) for r in curved if float(r["x"]) == x) for x in x_c]
+    worst_s = [max(float(r["exposure"]) for r in straight if float(r["x"]) == x) for x in x_s]
+    np.testing.assert_allclose(worst_c, worst_s, rtol=0.01)
