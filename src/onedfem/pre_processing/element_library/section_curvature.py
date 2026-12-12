@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import warnings
 
-from onedfem._section_winkler import _winkler  # noqa: F401  (kept for the comparison tests)
+from onedfem.sections import _winkler  # noqa: F401  (kept for the comparison tests)
 from onedfem.sections import element_curvature
 
 

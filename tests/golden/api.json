@@ -17,7 +17,7 @@
  },
  "onedfem.interfaces.blade.blade_beam_job.blade_beam_job": {
   "kind": "function",
-  "signature": "(job_dir: 'str', geometry, laminates: 'Mapping[str, object]', n_elements: 'Optional[int]' = None, kind: 'str' = 'thin_walled', *, z_nodes: 'Optional[Sequence[float]]' = None, library: 'Optional[Mapping[int, object]]' = None, element_type: 'str' = 'LinearTimoshenkoBeamElement3D', pretwist: 'bool' = True, taper: 'bool' = True, n_sub: 'int' = 1, mesh_options: 'Optional[Mapping[str, object]]' = None, loads: 'Optional[Mapping[float, Sequence[float]]]' = None, line_loads: 'Optional[Mapping[float, Sequence[float]]]' = None, thickness_tol: 'float' = 0.01, settings: 'Optional[str]' = None, gbt_modes: 'int' = 0, breaks: 'Sequence[float]' = ()) -> 'BladeBeamJob'"
+  "signature": "(job_dir: 'str', geometry, laminates: 'Mapping[str, object]', n_elements: 'Optional[int]' = None, kind: 'str' = 'thin_walled', *, z_nodes: 'Optional[Sequence[float]]' = None, library: 'Optional[Mapping[int, object]]' = None, element_type: 'str' = 'LinearTimoshenkoBeamElement3D', pretwist: 'bool' = True, taper: 'bool' = True, n_sub: 'int' = 1, mesh_options: 'Optional[Mapping[str, object]]' = None, loads: 'Optional[Mapping[float, Sequence[float]]]' = None, line_loads: 'Optional[Mapping[float, Sequence[float]]]' = None, thickness_tol: 'float' = 0.01, settings: 'Optional[str]' = None, gbt_modes: 'int' = 0, breaks: 'Sequence[float]' = (), laminate_for: 'Optional[Callable[..., object]]' = None, layers_for: 'Optional[Callable[[object], object]]' = None) -> 'BladeBeamJob'"
  },
  "onedfem.interfaces.blade.blade_beam_job.blade_to_job": {
   "kind": "function",
@@ -2601,6 +2601,10 @@
  "onedfem.sections.check_section_provider": {
   "kind": "function",
   "signature": "(provider: 'Union[str, ModuleType, None]' = None) -> 'List[str]'"
+ },
+ "onedfem.sections.element_curvature": {
+  "kind": "function",
+  "signature": "(sa, k_y: 'float', k_z: 'float')"
  },
  "onedfem.sections.element_pretwist": {
   "kind": "function",
