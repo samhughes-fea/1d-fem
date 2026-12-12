@@ -22,7 +22,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-import beams as B  # noqa: E402
+import beams as B
+import taper as TP  # noqa: E402
 import cases as C  # noqa: E402
 
 #: y of the flange point compared as "edge" (0.8 of the half-width, clear of the mitred corner)
@@ -100,7 +101,8 @@ def compare(name: str, ref: Dict, results: List[Dict]) -> Dict:
             x, y, s = (np.array(f[k]) for k in ("x", "y", "sigma_xx"))
             sel = np.abs(x - x[np.argmin(np.abs(x - xm))]) < 1e-9
             y, s = y[sel], s[sel]
-            i = int(np.argmin(np.abs(y - Y_EDGE))) if edge else int(np.argmin(np.abs(y)))
+            y_edge = case.edge_y if case is not None else Y_EDGE
+            i = int(np.argmin(np.abs(y - y_edge))) if edge else int(np.argmin(np.abs(y)))
             return float(s[i]), float(y[i])
 
         some = next((r for r in results if r["flange"]["x"]), None)
@@ -169,7 +171,10 @@ def main(work: str = "") -> Dict:
             measures[case.section] = (C.Functionals(pts, om), pts, om)
         fun, pts, om = measures[case.section]
         ref = load_reference(name)
-        res = [r for r in (B.run_model(case, mdl, work, fun, pts, om) for mdl in B.MODELS) if r is not None]
+        if case.taper != 1.0:
+            res = [r for r in (TP.run_model(case, mdl, work) for mdl in B.MODELS) if r is not None]
+        else:
+            res = [r for r in (B.run_model(case, mdl, work, fun, pts, om) for mdl in B.MODELS) if r is not None]
         allres[name] = (ref, res)
         summary[name] = {"title": case.title, "comparison": compare(name, ref, res)}
     summary["frequencies"] = frequencies(work)
@@ -464,6 +469,38 @@ def figures(allres: Dict) -> None:
     axs[1, 1].legend(loc="lower right", fontsize=6.0)
     fig.tight_layout()
     fs.save(fig, os.path.join(HERE, "variants.png"))
+
+    # 5. open channel and tapered box
+    if not all(k in allres for k in ("torque_channel", "torque_channel_rigid_tip", "torque_tapered")):
+        return
+    fig, axs = plt.subplots(2, 2, figsize=(9.2, 6.4))
+    ch_models = ("benscoter", "gbt_m8", "gbt2d_m8")
+    ax = axs[0, 0]
+    for case, ls in (("torque_channel", "-"), ("torque_channel_rigid_tip", "--")):
+        ref, res = allres[case]
+        xs, v, _ = solid_field(ref, "theta")
+        tag = "Saint-Venant traction" if case == "torque_channel" else "rigid tip"
+        fs.field(ax, xs, 1e3 * v, color=fs.INK, lw=0.9, ls=ls, label=f"C3D20 solid, {tag}")
+        for r in res:
+            if r["model"] in ("gbt_m8", "gbt2d_m8"):
+                sp = r["span"]
+                fs.field(ax, sp["x"], 1e3 * np.array(sp["theta"]), color=COLOURS[r["model"]], lw=1.1, ls=ls,
+                         label=f"{labels[r['model']]}, {tag}")
+    ax.set_xlabel("x (m)")
+    fs.panel_title(ax, "Channel twist, two tip loadings", "rigid fit twist (mrad), tip torque 20 N m")
+    ax.legend(loc="upper left", fontsize=6.0)
+    ref, res = allres["torque_channel_rigid_tip"]
+    span_panel(axs[0, 1], ref, res, "theta", d=True, scale=1e3, xmax=0.2, models=ch_models)
+    fs.panel_title(axs[0, 1], "Channel twist rate near the clamp", "rigid tip, d theta / dx (mrad/m)")
+    axs[0, 1].legend(loc="lower right", fontsize=6.0)
+    ref, res = allres["torque_tapered"]
+    span_panel(axs[1, 0], ref, res, "theta", scale=1e3, models=("timoshenko", "benscoter", "gbt_m8"))
+    fs.panel_title(axs[1, 0], "Tapered box twist", "depth 0.12 to 0.06 m, circulation twist (mrad)")
+    axs[1, 0].legend(loc="upper left", fontsize=6.0)
+    span_panel(axs[1, 1], ref, res, "chi", scale=1e3, models=("timoshenko", "benscoter", "gbt_m8"))
+    fs.panel_title(axs[1, 1], "Tapered box distortion", "(d13 - d24) / 2 (mm), tip torque 1 kN m")
+    fig.tight_layout()
+    fs.save(fig, os.path.join(HERE, "channel_taper.png"))
 
 
 if __name__ == "__main__":

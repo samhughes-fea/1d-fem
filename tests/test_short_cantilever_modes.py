@@ -114,3 +114,26 @@ def test_solid_variants_behave():
     for name in ("torque_cfrp", "flap_shear_cfrp", "flap_shear_nu0"):
         applied = np.array(_ref(name)["applied_resultants"])
         assert abs(applied).max() > 0.0
+
+
+def test_open_and_tapered_solids_behave():
+    """The channel twists far less with a rigid tip than with the Saint-Venant traction; the
+    tapered box twists well beyond Bredt's integral, because taper loads it in distortion."""
+    from anisotropic_section_model.solid.section_analysis import SolidSectionAnalysis
+
+    import cases as C
+    import taper as TP
+
+    sv, rigid = _ref("torque_channel")["layers"][-1], _ref("torque_channel_rigid_tip")["layers"][-1]
+    assert rigid["theta_fit"] < 0.2 * sv["theta_fit"]
+
+    case = C.CASES["torque_tapered"]
+    GJ0 = SolidSectionAnalysis(C.box_mesh()).stiffness[5, 5]
+    x = np.linspace(0.0, case.length, 2001)
+    h = TP.depth(case, x)
+    scale = (h / C.DEPTH) ** 2 * (C.WIDTH + C.DEPTH) / (C.WIDTH + h)
+    f = case.tip[5] / (GJ0 * scale)
+    bredt = float(np.sum(0.5 * (f[1:] + f[:-1]) * np.diff(x)))
+    tip = _ref("torque_tapered")["layers"][-1]
+    assert tip["theta"] > 2.5 * bredt
+    assert abs(tip["chi"]) > 10.0 * abs(_ref("torque")["layers"][-1]["chi"])
