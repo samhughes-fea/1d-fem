@@ -458,6 +458,14 @@ def _section_file(job):
     return parse_section_geometry_file(os.path.join(job.job_dir, "section_geometry.txt"), lams.keys()), lams
 
 
+def _jet_layers(geo, extents):
+    """``layers_for(cut)`` from the kernel's section jet at the cut's arc length (same builder cut)."""
+    from implicit_geometry_kernel.blade import BladeField, probe, reference_axis
+
+    field, axis = BladeField(geo, refine=False), reference_axis(geo)
+    return lambda cut: probe(field, float(axis.arc_length([float(cut.z)])[0])).layer_assignment(extents)
+
+
 def test_layered_cuts_without_extents_keep_the_wall_laminates(tmp_path):
     """With no layer extents every segment keeps its wall label, so ``laminate_for`` by label gives the same job."""
     from anisotropic_section_model.thin_walled.section_analysis import ThinWalledSectionAnalysis
@@ -471,10 +479,7 @@ def test_layered_cuts_without_extents_keep_the_wall_laminates(tmp_path):
         calls.append(keys)
         return WallLaminate([p for k in keys for p in LAMS[_kind(k)].lcm_plies])
 
-    from implicit_geometry_kernel.blade import cut_layer_assignment
-
-    def no_extents(cut):
-        return cut_layer_assignment(cut, geo, [])
+    no_extents = _jet_layers(geo, [])
 
     base = blade_beam_job(str(tmp_path / "base"), geo, LAMS, 3, taper=False)
     layered = blade_beam_job(str(tmp_path / "layered"), geo, {}, 3, taper=False, laminate_for=laminate_for, layers_for=no_extents)
@@ -492,7 +497,6 @@ def test_layered_cuts_without_extents_keep_the_wall_laminates(tmp_path):
 
 def test_layered_cuts_take_the_plies_of_each_segment(tmp_path):
     """Extents give each segment its own stack: the job's sections are the section model's layered cuts."""
-    from implicit_geometry_kernel.blade import cut_layer_assignment
     from implicit_geometry_kernel.structure import LayerExtent
     from laminate_constitutive_model.laminate_mechanics import Laminate
     from anisotropic_section_model import ThinWalledSection
@@ -510,13 +514,14 @@ def test_layered_cuts_take_the_plies_of_each_segment(tmp_path):
     def laminate_for(keys, thicknesses, z):
         return Laminate([ply(book[_kind(k)][0], book[_kind(k)][1], t) for k, t in zip(keys, thicknesses)])
 
+    layers_for = _jet_layers(geo, ext)
     job = blade_beam_job(str(tmp_path / "job"), geo, {}, 4, taper=False, laminate_for=laminate_for,
-                         layers_for=lambda cut: cut_layer_assignment(cut, geo, ext))
+                         layers_for=layers_for)
     secs, lams = _section_file(job)
     for e, z in enumerate((0.5, 3.5)):
         cut = geo.section_at(z)
         np.testing.assert_allclose(cut.offset, 0.0, atol=1e-15)   # the job measures from the pitch axis
-        direct = ThinWalledSection.from_layered_cut(cut, cut_layer_assignment(cut, geo, ext), laminate_for,
+        direct = ThinWalledSection.from_layered_cut(cut, layers_for(cut), laminate_for,
                                                     wall_bending="free")
         K = ThinWalledSectionAnalysis(secs[1 + 3 * e], lams).classical_stiffness
         np.testing.assert_allclose(K, direct.analysis.classical_stiffness, rtol=1e-9,

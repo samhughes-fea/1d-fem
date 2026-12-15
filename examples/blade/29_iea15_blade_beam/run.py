@@ -81,11 +81,10 @@ binder = windio_blade.binder
 
 
 def layered_job(job_dir: str, geo, extents, laminate_for, n: int):
-    from implicit_geometry_kernel.blade import cut_layer_assignment
     from onedfem.interfaces.blade.blade_beam_job import blade_beam_job
 
     job = blade_beam_job(job_dir, geo, {}, n, element_type=ELEMENT, taper=False, laminate_for=laminate_for,
-                         layers_for=lambda cut: cut_layer_assignment(cut, geo, extents),
+                         layers_for=windio_blade.layers_for(geo, extents),
                          settings=EIGEN.format(n=N_MODES))
     with open(os.path.join(job_dir, "stress_stations.txt"), "w", encoding="utf-8") as f:
         f.write(NO_STRESSES)
