@@ -196,7 +196,6 @@ def strengths(doc, job_dir: str) -> Tuple[Dict[int, object], Dict[int, str]]:
 
 # --------------------------------------------------------------------------- the job
 def build_job(job_dir: str):
-    from implicit_geometry_kernel.blade import cut_layer_assignment
     from onedfem.interfaces.blade.blade_beam_job import blade_beam_job
     from onedfem.pre_processing.parsing.ply_strength_parser import format_ply_strength_file
 
@@ -207,7 +206,7 @@ def build_job(job_dir: str):
     load = line_load(point, z0, z1, float(doc["components"]["hub"]["diameter"]) / 2.0)
     line = {float(z): [0.0, qy, qz, 0.0, 0.0, 0.0] for z, qy, qz in zip(load["z"], load["q_y"], load["q_z"])}
     job = blade_beam_job(job_dir, geo, {}, N_EL, element_type=ELEMENT, taper=False, laminate_for=laminate_for,
-                         layers_for=lambda cut: cut_layer_assignment(cut, geo, extents), line_loads=line)
+                         layers_for=windio_blade.layers_for(geo, extents), line_loads=line)
     with open(os.path.join(job_dir, "stress_stations.txt"), "w", encoding="utf-8") as f:
         f.write(NO_STRESSES)
     st, names = strengths(doc, job_dir)

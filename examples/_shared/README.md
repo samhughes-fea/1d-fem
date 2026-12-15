@@ -39,7 +39,8 @@ plybook's windIO ply book ([#169](https://github.com/samhughes-fea/1d-fem/issues
 - `windio_blade.py`: a blade from its windIO file through the suite's chain. `blade(windio)`
   lofts it with implicit-geometry-kernel and returns the document, the geometry, the windIO layers as
   layer extents and plybook's ply book; `binder(book)` gives `blade_beam_job` its
-  `laminate_for` and `layers_for`, which stack each wall segment's layers into its laminate.
+  `laminate_for` and `layers_for(geo, extents)` its `layers_for` (each cut's layers from the
+  kernel's section jet), which together stack each wall segment's layers into its laminate.
   Used by [example 29](../blade/29_iea15_blade_beam/README.md) and
   [example 30](../blade/30_iea15_blade_ply_failure/README.md); it needs
   `requirements/geometry.txt` (the kernel and plybook).

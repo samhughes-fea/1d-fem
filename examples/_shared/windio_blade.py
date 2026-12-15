@@ -25,6 +25,23 @@ def blade(windio):
     return doc, geo, extents, book
 
 
+def layers_for(geo, extents) -> Callable:
+    """``layers_for(cut)`` for ``blade_beam_job``: each cut's layers from the kernel's section jet.
+
+    The jet at the cut's arc length (``blade.probe``) carries the same builder cut, so its
+    ``layer_assignment(extents)`` binds to the cut's own mid-surface segments. The field is
+    built on the blade's own stations (``refine=False``): only its cuts are read here.
+    """
+    from implicit_geometry_kernel.blade import BladeField, probe, reference_axis
+
+    field, axis = BladeField(geo, refine=False), reference_axis(geo)
+
+    def layers(cut):
+        return probe(field, float(axis.arc_length([float(cut.z)])[0])).layer_assignment(extents)
+
+    return layers
+
+
 def binder(book) -> Tuple[Callable, Dict[str, list]]:
     """``laminate_for(keys, thicknesses, z)`` for ``blade_beam_job``, and a log of the stand-ins.
 

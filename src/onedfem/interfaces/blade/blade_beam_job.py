@@ -452,7 +452,7 @@ def _layered_from_cut(cut, layers_for, laminate_for, thickness_tol, section_id):
     """The cut's ``GeometrySection`` with one laminate per mid-surface segment (``laminate_for``).
 
     The layer keys and thicknesses come from ``layers_for(cut)`` (the geometry kernel's
-    ``cut_layer_assignment``) and the stacks, placed on the outer mould line, from the
+    section jet's ``layer_assignment``) and the stacks, placed on the outer mould line, from the
     section model (``segment_laminates``); this only numbers them as
     ``thin_walled_from_cut`` numbers its walls, from the pitch-axis point.
     """
@@ -584,10 +584,10 @@ def blade_beam_job(
         per-wall laminates).
     layers_for : callable, optional
         ``layers_for(cut)``, the layer keys and thicknesses of each mid-surface segment of
-        a cut, with ``laminate_for``: the geometry kernel's
-        ``lambda cut: cut_layer_assignment(cut, geometry, extents)`` for its layer extents
-        (``layer_extents_from_windio``, or built by hand). This package does not import
-        the kernel.
+        a cut, with ``laminate_for``: the geometry kernel's section jet at the cut's arc
+        length, ``lambda cut: probe(field, axis.arc_length([cut.z])[0]).layer_assignment(extents)``
+        for its layer extents (``layer_extents_from_windio``, or built by hand), whose cut is
+        the same builder cut. This package does not import the kernel.
     probe : callable, optional
         ``probe(s, plane)``, the geometry kernel's section jet at arc length ``s``
         (``functools.partial(implicit_geometry_kernel.blade.probe, BladeField(geometry))``):
