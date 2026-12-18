@@ -12,8 +12,11 @@ from typing import Callable, Dict, Tuple
 
 def blade(windio):
     """``(doc, geometry, extents, book)`` of the windIO file ``windio``."""
-    from implicit_geometry_kernel.blade.windio_blade import (blade_from_windio, layer_extents_from_windio,
-                                                             read_windio_document)
+    from implicit_geometry_kernel.blade import (
+        blade_from_windio,
+        layer_extents_from_windio,
+        read_windio_document,
+    )
     from plybook.windio import book_from_windio
 
     doc = read_windio_document(str(windio))

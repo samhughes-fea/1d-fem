@@ -5,6 +5,7 @@ All notable changes to this project are documented in this file. The format foll
 ## [Unreleased]
 
 - D9 roadmap: the layup-sensitivity need on every section ASM solves (F6): ASM contract 3.17 differentiates curved, twisted and tapered 2D sections, their mode bases and thermal loads, which 1d-fem's sensitivities still refuse (#256) (#257).
+- Kernel names are imported from the kernel's package doors, not from module paths below them, which kernel 0.9.15 marks internal: `Airfoil` from `implicit_geometry_kernel`; `blade_from_windio`, `layer_extents_from_windio` and `read_windio_document` from `implicit_geometry_kernel.blade` (two example files). No behaviour changes (#261).
 - Geometry kernel pin moved to v0.9.15, which makes `trailing_edge="medial"` the default of `BladeGeometry` and deprecates the renamed and internal names of its API freeze (gone in 0.9.16). The tests and examples pass `trailing_edge="pinch"` by name, the same section as on 0.9.14, so no result changes; the example READMEs name v0.9.15. (#259).
 - Geometry kernel pin moved to v0.9.14, which removes `section_normal_at` and `cut_layer_assignment` (nothing here calls them) (#255).
 - The geometry kernel is pinned at its v0.9.13 release (`requirements/geometry.txt`; was v0.9.12). 0.9.13 adds the section jet's regions and wall-gauge rates and deprecates `section_normal_at` and `cut_layer_assignment` (removed in 0.9.14), which this package does not call. The floor is unchanged (#253).

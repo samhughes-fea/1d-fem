@@ -56,7 +56,7 @@ def skins() -> Tuple[List[Tuple[float, float]], List[Tuple[float, float]]]:
     The leading-edge point is the kernel's (its upper surface at ``x = 0``, as in
     ``Airfoil.contour_points``), shared by both skins, and so is the trailing-edge point.
     """
-    from implicit_geometry_kernel.blade.airfoil import Airfoil
+    from implicit_geometry_kernel import Airfoil
 
     foil = Airfoil.naca4("4418")
     # cosine spacing toward the leading edge, even spacing on the cap and aft panel
