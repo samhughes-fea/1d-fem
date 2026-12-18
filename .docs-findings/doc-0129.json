@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0129",
+  "module": "src/onedfem/pre_processing/element_library/utilities/shape_function_coefficient_evaluator.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.utilities.shape_function_coefficient_evaluator"
+        ],
+        "coverage": 0.182,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/utilities/shape_function_coefficient_evaluator.py, max_tokens=8000)",
+    "bundle_hash": "sha256:b1ec02b2d9777f51c98b79515fe161d397d73fd406153fc6f85266cbf7e7bfcb",
+    "tokens": 458,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

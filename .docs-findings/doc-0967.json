@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0967",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/updated_lagrangian/utilities/current_chord.py",
+  "domain": "documentation",
+  "subclass": "deep_nesting",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path depth",
+      "result": {
+        "depth": 8,
+        "max": 5
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/updated_lagrangian/utilities/current_chord.py, max_tokens=8000)",
+    "bundle_hash": "sha256:d48d35fd162aba4d79dd94b776e80dde5cc26ddaedd9dbb702d459784b41ce43",
+    "tokens": 3543,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

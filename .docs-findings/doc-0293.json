@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0293",
+  "module": "src/onedfem/pre_processing/mesh_library/job_generation.py",
+  "domain": "documentation",
+  "subclass": "generic_bucket",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "symbol_count(public top-level symbols, call components)",
+      "result": {
+        "symbols": 13,
+        "limit": 10,
+        "components": 9
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/mesh_library/job_generation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:22e3677e649694233795aa6c101536238bf1397f2a57e151a2302b4f43a8272c",
+    "tokens": 3793,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

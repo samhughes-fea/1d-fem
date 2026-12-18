@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0830",
+  "module": "src/onedfem/processing/common",
+  "domain": "documentation",
+  "subclass": "flat_namespace",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "units and dependency components of the directory",
+      "result": {
+        "files": 5,
+        "dependency_components": 5,
+        "units": [
+          "src/onedfem/processing/common/harmonic_complex_post.py",
+          "src/onedfem/processing/common/nonlinear_buckling_continuation.py",
+          "src/onedfem/processing/common/nonlinear_equilibrium.py",
+          "src/onedfem/processing/common/primary_artifact_manifest.py",
+          "src/onedfem/processing/common/stage_logging.py"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/common, max_tokens=8000)",
+    "bundle_hash": "sha256:986de8358f0b81a40640b15d4e71309c3171f861c24e514f5343f10c73f97b7a",
+    "tokens": 5860
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

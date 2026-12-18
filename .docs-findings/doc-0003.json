@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0003",
+  "module": "src/onedfem/interfaces/blade/solid_sections.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.interfaces.blade.solid_sections.__dir__",
+          "onedfem.interfaces.blade.solid_sections.__getattr__"
+        ],
+        "coverage": 0.182,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/interfaces/blade/solid_sections.py, max_tokens=8000)",
+    "bundle_hash": "sha256:a57a4876ed5d69c08d7ead019517c8ee0e28f7dc7ad1954ba0805c2602b2540c",
+    "tokens": 435,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0146",
+  "module": "src/onedfem/pre_processing/parsing/distributed_load_parser.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.parsing.distributed_load_parser",
+          "onedfem.pre_processing.parsing.distributed_load_parser.parse_distributed_load"
+        ],
+        "coverage": 0.182,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/parsing/distributed_load_parser.py, max_tokens=8000)",
+    "bundle_hash": "sha256:b4c7faefb4e032627bfe32ef236f692e5cbe74e6a9c706e27f31f363ea7907da",
+    "tokens": 875,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

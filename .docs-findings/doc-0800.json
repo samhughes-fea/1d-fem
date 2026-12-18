@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0800",
+  "module": "src/onedfem/pre_processing/element_library/utilities",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/utilities)",
+      "result": {
+        "cohesion": 0.036,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/dof_mapping.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/gauss_quadrature.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/dof_mapping.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/interpolate_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/dof_mapping.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/jacobian.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/dof_mapping.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/logging_tensors.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/dof_mapping.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/shape_function_coefficient_evaluator.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/dof_mapping.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/shape_function_library",
+            "jaccard": 1
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/dof_mapping.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/total_lagrangian_beam.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/gauss_quadrature.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/interpolate_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/gauss_quadrature.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/jacobian.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/gauss_quadrature.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/logging_tensors.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/gauss_quadrature.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/shape_function_coefficient_evaluator.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/gauss_quadrature.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/shape_function_library",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/gauss_quadrature.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/total_lagrangian_beam.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/interpolate_loads.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/jacobian.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/interpolate_loads.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/logging_tensors.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/interpolate_loads.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/shape_function_coefficient_evaluator.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/interpolate_loads.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/shape_function_library",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/interpolate_loads.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/total_lagrangian_beam.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/jacobian.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/logging_tensors.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/jacobian.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/shape_function_coefficient_evaluator.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/jacobian.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/shape_function_library",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/jacobian.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/total_lagrangian_beam.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/logging_tensors.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/shape_function_coefficient_evaluator.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/logging_tensors.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/shape_function_library",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/logging_tensors.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/total_lagrangian_beam.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/shape_function_coefficient_evaluator.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/shape_function_library",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/shape_function_coefficient_evaluator.py",
+            "b": "src/onedfem/pre_processing/element_library/utilities/total_lagrangian_beam.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/utilities/shape_function_library",
+            "b": "src/onedfem/pre_processing/element_library/utilities/total_lagrangian_beam.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/utilities, max_tokens=8000)",
+    "bundle_hash": "sha256:1545465c31faa8ae218c412e66c4ba19c554929c2d1deb5b1f511395649f248e",
+    "tokens": 3913
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

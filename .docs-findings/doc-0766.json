@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0766",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/nonlinear/large_rotations)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/gebt_unshearable",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/geometrically_exact_shear_deformable_beam",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/gebt_unshearable",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/geometrically_exact_shear_deformable_beam",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/large_rotations, max_tokens=8000)",
+    "bundle_hash": "sha256:62472ff9878fadf75c172c72e663a0db5b7f1d3c88acfa24c41a179fcdd8c9e3",
+    "tokens": 5078
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

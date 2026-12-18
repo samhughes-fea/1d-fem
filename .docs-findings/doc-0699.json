@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0699",
+  "module": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/total_strain_energy",
+  "domain": "documentation",
+  "subclass": "orphan_directory",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "orphans().modules covering the directory",
+      "result": {
+        "modules": [
+          "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.total_strain_energy.total_strain_energy_visualisation"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/total_strain_energy, max_tokens=8000)",
+    "bundle_hash": "sha256:8b82efe89a0ab380d1dafb9e0a56e36f64ea40f28ed16a238c61f3c713ff3e8c",
+    "tokens": 2590
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

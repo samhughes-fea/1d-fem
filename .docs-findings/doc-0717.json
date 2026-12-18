@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0717",
+  "module": "src/onedfem/pre_processing/element_library/linear/bar",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/linear/bar)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/bar/linear_bar_3D.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/bar/utilities",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/bar, max_tokens=8000)",
+    "bundle_hash": "sha256:16378b4fe0462d64d42a34d034317f457f37aa76b211173f2b969b1843be753b",
+    "tokens": 3506
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

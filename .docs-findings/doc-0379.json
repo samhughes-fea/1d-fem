@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0379",
+  "module": "src/onedfem/processing/static/results/save_nonlinear_static_validation_summary.py",
+  "domain": "documentation",
+  "subclass": "name_content_mismatch",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "import_vs_path(module)",
+      "result": {
+        "directory": "src/onedfem/processing/static/results",
+        "siblings_shared": 0,
+        "depends_with": "src/onedfem/simulation_runner/static",
+        "modules": [
+          "onedfem.simulation_runner.static.nonlinear_static_simulation"
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/results/save_nonlinear_static_validation_summary.py, max_tokens=8000)",
+    "bundle_hash": "sha256:8acbd012ff4f2c503f063513fd6db279fd51191c23805c74708c95335d154062",
+    "tokens": 571,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

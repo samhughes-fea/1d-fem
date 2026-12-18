@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0247",
+  "module": "src/onedfem/processing/transient/operations/modify_transient_global.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.transient.operations.modify_transient_global",
+          "onedfem.processing.transient.operations.modify_transient_global.ModifyTransientGlobalSystem",
+          "onedfem.processing.transient.operations.modify_transient_global.ModifyTransientGlobalSystem.run"
+        ],
+        "coverage": 0.182,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/transient/operations/modify_transient_global.py, max_tokens=8000)",
+    "bundle_hash": "sha256:09051c04034e1be9ec13865a1861be30b5cd3edf77ae7bcd35ac66c841634422",
+    "tokens": 1049,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

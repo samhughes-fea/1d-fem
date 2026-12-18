@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0340",
+  "module": "src/onedfem/processing/static/results/compute_secondary/strain.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          {
+            "id": "onedfem.processing.static.results.compute_secondary.strain.ComputeStrainTensor.run",
+            "summary_source": "docstring"
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/results/compute_secondary/strain.py, max_tokens=8000)",
+    "bundle_hash": "sha256:a9ebc7194949fc8a187a09dad3e6db5a1965997d4f8afc34f822fe6c5f0a8240",
+    "tokens": 433,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

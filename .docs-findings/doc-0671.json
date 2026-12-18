@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0671",
+  "module": "src/onedfem/post_processing/graphical_visualisers",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/post_processing/graphical_visualisers)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/beam_field_sampling.py",
+            "b": "src/onedfem/post_processing/graphical_visualisers/figure_style.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/beam_field_sampling.py",
+            "b": "src/onedfem/post_processing/graphical_visualisers/job_discovery_utils.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/beam_field_sampling.py",
+            "b": "src/onedfem/post_processing/graphical_visualisers/primary_visualisers",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/beam_field_sampling.py",
+            "b": "src/onedfem/post_processing/graphical_visualisers/resolution_plotting_utils.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/beam_field_sampling.py",
+            "b": "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/beam_field_sampling.py",
+            "b": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/beam_field_sampling.py",
+            "b": "src/onedfem/post_processing/graphical_visualisers/thin_walled_drawing.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/figure_style.py",
+            "b": "src/onedfem/post_processing/graphical_visualisers/job_discovery_utils.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/figure_style.py",
+            "b": "src/onedfem/post_processing/graphical_visualisers/primary_visualisers",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/figure_style.py",
+            "b": "src/onedfem/post_processing/graphical_visualisers/resolution_plotting_utils.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/figure_style.py",
+            "b": "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/figure_style.py",
+            "b": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/figure_style.py",
+            "b": "src/onedfem/post_processing/graphical_visualisers/thin_walled_drawing.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/job_discovery_utils.py",
+            "b": "src/onedfem/post_processing/graphical_visualisers/primary_visualisers",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/job_discovery_utils.py",
+            "b": "src/onedfem/post_processing/graphical_visualisers/resolution_plotting_utils.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/job_discovery_utils.py",
+            "b": "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/job_discovery_utils.py",
+            "b": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/job_discovery_utils.py",
+            "b": "src/onedfem/post_processing/graphical_visualisers/thin_walled_drawing.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/primary_visualisers",
+            "b": "src/onedfem/post_processing/graphical_visualisers/resolution_plotting_utils.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/primary_visualisers",
+            "b": "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/primary_visualisers",
+            "b": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/primary_visualisers",
+            "b": "src/onedfem/post_processing/graphical_visualisers/thin_walled_drawing.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/resolution_plotting_utils.py",
+            "b": "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/resolution_plotting_utils.py",
+            "b": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/resolution_plotting_utils.py",
+            "b": "src/onedfem/post_processing/graphical_visualisers/thin_walled_drawing.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers",
+            "b": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/secondary_visualisers",
+            "b": "src/onedfem/post_processing/graphical_visualisers/thin_walled_drawing.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers",
+            "b": "src/onedfem/post_processing/graphical_visualisers/thin_walled_drawing.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers, max_tokens=8000)",
+    "bundle_hash": "sha256:692a02025e7bfdd52512aa787064fb922cc38c38911cbbac3f1e95f7f52cb1f6",
+    "tokens": 7082
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

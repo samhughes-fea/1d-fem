@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0737",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/tosdt",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/linear/beam/tosdt)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/levinson",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/reddy",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/levinson",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/third_order_beam.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/levinson",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/reddy",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/third_order_beam.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/reddy",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/third_order_beam.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/utilities",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/tosdt, max_tokens=8000)",
+    "bundle_hash": "sha256:a508a5cd89bc7cd7619b6878c819ceb02e862ec21a5af219c85897d86787c133",
+    "tokens": 5511
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

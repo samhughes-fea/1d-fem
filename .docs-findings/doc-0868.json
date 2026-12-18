@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0868",
+  "module": "src/onedfem/simulation_runner",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "simulation_runner",
+        "dependency_components": [
+          [
+            "src/onedfem/simulation_runner/buckling",
+            "src/onedfem/simulation_runner/eigen",
+            "src/onedfem/simulation_runner/spectral",
+            "src/onedfem/simulation_runner/static"
+          ],
+          [
+            "src/onedfem/simulation_runner/harmonic"
+          ],
+          [
+            "src/onedfem/simulation_runner/transient"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/simulation_runner, max_tokens=8000)",
+    "bundle_hash": "sha256:5b5800db09424a840c8ab9a0725455de46c9c3749f0623c4e0f6e04cdb875e16",
+    "tokens": 6296
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0282",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/linear_timoshenko_3D.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/u/U15_nonlinear_prestress_buckling.md)",
+      "result": {
+        "doc": "docs/u/U15_nonlinear_prestress_buckling.md",
+        "broken": [
+          {
+            "ref": "modal.buckling_prestress",
+            "line": 3
+          },
+          {
+            "ref": "modal.buckling_nonlinear_prestress_twins",
+            "line": 26
+          },
+          {
+            "ref": "modal.buckling_prestress",
+            "line": 34
+          },
+          {
+            "ref": "nonlinear.num_increments",
+            "line": 35
+          },
+          {
+            "ref": "modal.buckling_nonlinear_prestress_twins",
+            "line": 36
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/u/U15_nonlinear_prestress_buckling.md#L3"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/linear_timoshenko_3D.py, max_tokens=8000)",
+    "bundle_hash": "sha256:89d75898da7e9bb82827e91e3ce66dde6fbcd188af4365dae144f046525cfd8d",
+    "tokens": 6191,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

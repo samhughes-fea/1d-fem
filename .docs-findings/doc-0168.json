@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0168",
+  "module": "src/onedfem/processing/buckling/linear_buckling.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.buckling.linear_buckling",
+          "onedfem.processing.buckling.linear_buckling.apply_buckling_boundary_conditions"
+        ],
+        "coverage": 0.182,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/buckling/linear_buckling.py, max_tokens=8000)",
+    "bundle_hash": "sha256:8dfe30fcef024a8973ca9f38c7c723511ad4438dc8d6b78b4b475647a0ebb562",
+    "tokens": 1437,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

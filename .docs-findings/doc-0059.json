@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0059",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/mode_basis/linear_mode_basis_3D.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.mode_basis.linear_mode_basis_3D",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.mode_basis.linear_mode_basis_3D.LinearGeneralisedModeBeamElement3D.D_matrix",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.mode_basis.linear_mode_basis_3D.LinearGeneralisedModeBeamElement3D.element_mass_matrix",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.mode_basis.linear_mode_basis_3D.LinearGeneralisedModeBeamElement3D.element_stiffness_matrix",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.mode_basis.linear_mode_basis_3D.LinearGeneralisedModeBeamElement3D.field_columns",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.mode_basis.linear_mode_basis_3D.LinearGeneralisedModeBeamElement3D.interpolation",
+          "onedfem.pre_processing.element_library.linear.beam.fosdt.mode_basis.linear_mode_basis_3D.LinearGeneralisedModeBeamElement3D.strain_operator"
+        ],
+        "coverage": 0.182,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/fosdt/mode_basis/linear_mode_basis_3D.py, max_tokens=8000)",
+    "bundle_hash": "sha256:8ee396e716efe9ab6843a446063d7f0633522b44fab72f9bb91d6faec21d5d3f",
+    "tokens": 2587,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

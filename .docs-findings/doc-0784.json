@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0784",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities/geometric_stiffness.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities/green_lagrange_strain.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities/geometric_stiffness.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities/stress_resultant.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities/geometric_stiffness.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities/tl_green_lagrange_voigt.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities/green_lagrange_strain.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities/stress_resultant.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities/green_lagrange_strain.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities/tl_green_lagrange_voigt.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities/stress_resultant.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities/tl_green_lagrange_voigt.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities, max_tokens=8000)",
+    "bundle_hash": "sha256:87cb03f823eaeaa5bf70b86244501f8bad63ec6326d62497ac3d4869c35d277c",
+    "tokens": 4205
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

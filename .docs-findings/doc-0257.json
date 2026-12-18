@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0257",
+  "module": "src/onedfem/simulation_runner/static/linear_static_simulation.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.simulation_runner.static.linear_static_simulation",
+          "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.assemble_global_system",
+          "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.compute_model_totals",
+          "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.compute_primary_results",
+          "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.compute_secondary_results",
+          "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.compute_tertiary_results",
+          "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.condense_modified_system",
+          "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.modify_global_system",
+          "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.prepare_local_system",
+          "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.reconstruct_global_system",
+          "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.setup_simulation",
+          "onedfem.simulation_runner.static.linear_static_simulation.LinearStaticSimulationRunner.solve_condensed_system"
+        ],
+        "coverage": 0.182,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/simulation_runner/static/linear_static_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:0a6b102a18bfc39a35ec8fd2a23f5f833e667a5b69140468b7da3627858a343b",
+    "tokens": 7635,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

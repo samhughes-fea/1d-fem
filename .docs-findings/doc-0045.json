@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0045",
+  "module": "src/onedfem/pre_processing/element_library/hydrostatic.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.hydrostatic",
+          "onedfem.pre_processing.element_library.hydrostatic.Hydrostatic",
+          "onedfem.pre_processing.element_library.hydrostatic.Hydrostatic.buoyancy_per_length",
+          "onedfem.pre_processing.element_library.hydrostatic.Hydrostatic.centre_local",
+          "onedfem.pre_processing.element_library.hydrostatic.HydrostaticGaussPointData",
+          "onedfem.pre_processing.element_library.hydrostatic.HydrostaticObject",
+          "onedfem.pre_processing.element_library.hydrostatic.element_hydrostatic",
+          "onedfem.pre_processing.element_library.hydrostatic.hydrostatic_per_element"
+        ],
+        "coverage": 0.182,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/hydrostatic.py, max_tokens=8000)",
+    "bundle_hash": "sha256:640eecabcfeeebe641e22071d60c6fa6ac94fa36fa83a9f3a04b0f7b35ada38c",
+    "tokens": 2977,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

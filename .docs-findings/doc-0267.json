@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0267",
+  "module": "src/onedfem/pre_processing/element_library/element_1D_base.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/d/D3_formulation_docstrings.md)",
+      "result": {
+        "doc": "docs/d/D3_formulation_docstrings.md",
+        "broken": [
+          {
+            "ref": "help()",
+            "line": 26
+          },
+          {
+            "ref": "isotropic_section.nodal_mass_diagonal",
+            "line": 204
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/d/D3_formulation_docstrings.md#L26"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/element_1D_base.py, max_tokens=8000)",
+    "bundle_hash": "sha256:4c2cfff7bb90a6829f2ccead2e54b5cc3b3eb3f19b7e16be6a26102c525d759f",
+    "tokens": 4518,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-1059",
+  "module": "src/onedfem/sections.py",
+  "domain": "documentation",
+  "subclass": "context_fragmentation",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "graphify(scope=src/onedfem/sections.py) files",
+      "result": {
+        "files": [
+          "src/onedfem/interfaces/blade/blade_beam_job.py",
+          "src/onedfem/post_processing/failure/ply_failure.py",
+          "src/onedfem/post_processing/failure/section_force_checks.py",
+          "src/onedfem/post_processing/sensitivity/layup_sensitivity.py",
+          "src/onedfem/post_processing/solid/gauss_projection.py",
+          "src/onedfem/post_processing/thin_walled/element_recovery.py",
+          "src/onedfem/pre_processing/element_library/element_1D_base.py",
+          "src/onedfem/pre_processing/element_library/isotropic_section.py",
+          "src/onedfem/pre_processing/element_library/section_curvature.py",
+          "src/onedfem/pre_processing/parsing/laminate_parser.py",
+          "src/onedfem/pre_processing/parsing/layup_sensitivity_parser.py",
+          "src/onedfem/pre_processing/parsing/ply_strength_parser.py",
+          "src/onedfem/pre_processing/parsing/section_geometry_parser.py",
+          "src/onedfem/pre_processing/parsing/section_taper_parser.py",
+          "src/onedfem/pre_processing/section_job.py",
+          "src/onedfem/sections.py"
+        ],
+        "limit": 12,
+        "fan_in": 15,
+        "fan_out": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    },
+    "measurement": {
+      "metric": "files",
+      "value": 16,
+      "unit": "files",
+      "threshold": 12
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/sections.py, max_tokens=8000)",
+    "bundle_hash": "sha256:84658db4ab7ca50b4dfe47d3ff9b3bea26c67833e7a8964ef83f85043ec166ad",
+    "tokens": 6456,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}
