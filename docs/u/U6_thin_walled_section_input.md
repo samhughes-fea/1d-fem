@@ -223,7 +223,9 @@ typically cuts close either side of the element's own section. The coupling is t
 provider's `solid_section_taper` of the section midway between them (the same `C` and `Q`
 with the 2D axial modulus `E_x` in place of `A`). It is differentiated through the two
 meshes (`solid_section_derivative(taper=)`), so layup sensitivities of a tapered 2D section
-need this block, and ply thicknesses need meshes with node velocities. An element takes a
+need this block, and ply thicknesses need meshes with node velocities (which also say
+what a thickness change keeps fixed: the wall mid-lines on these meshes, the outer mould
+line on a section the geometry kernel meshed, [R21](../r/R21_layup_sensitivity.md)). An element takes a
 row in `[Section_Taper]` or `[Section_Taper_2D]`, not both, and the file may hold the 2D
 block alone.
 

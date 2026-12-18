@@ -4,6 +4,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+- R21 and U6: what a ply-thickness change keeps fixed on each kind of 2D section mesh. Meshes built from the walls hold the wall mid-lines; a section the geometry kernel meshed (the section model's `SectionMesh.from_kernel`, kernel 0.9.16) holds the outer mould line of skins and caps, so the two give different thickness derivatives of the same blade. Docs only; the blade job's move to the kernel's mesh is tracked in #263 (#PRNUM).
 - D10 bug log: SV-005, the nonlinear static runner writing an unconverged state after a failed Newton increment (#191), and EX-005, the blade-section example and two IEA 15 MW validation tests that #168 still holds open. Docs only (#262).
 - D9 roadmap: the layup-sensitivity need on every section ASM solves (F6): ASM contract 3.17 differentiates curved, twisted and tapered 2D sections, their mode bases and thermal loads, which 1d-fem's sensitivities still refuse (#256) (#257).
 - Kernel names are imported from the kernel's package doors, not from module paths below them, which kernel 0.9.15 marks internal: `Airfoil` from `implicit_geometry_kernel`; `blade_from_windio`, `layer_extents_from_windio` and `read_windio_document` from `implicit_geometry_kernel.blade` (two example files). No behaviour changes (#261).
