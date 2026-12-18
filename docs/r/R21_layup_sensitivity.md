@@ -100,8 +100,14 @@ The mass does not depend on ply angles.
 A `thickness` parameter moves the mesh nodes: with the node velocity \(V = \partial X/\partial t\)
 each quadrature point moves and its weight changes with \(\nabla\cdot V\), the tie weights of
 butt-jointed corners and T-junctions move with the nodes, and the Giavotto systems are
-differentiated through both. The wall mid-lines stay put and each stack stays centred on
-its mid-line, as for thin-walled sections. The mass changes too (the eigen and buckling
+differentiated through both. What stays put is the mesh's own choice, carried in its
+velocities. On a mesh built from the walls (`[Section_Mesh_2D]`, and the section
+model's `section_mesh_from_cut` of a blade cut) the wall mid-lines stay put and each
+stack stays centred on its mid-line, as for thin-walled sections. On a section the
+geometry kernel meshed (the section model's `SectionMesh.from_kernel`) a skin or a cap
+keeps its outer mould line and grows inward, and a web grows about its mid-line. Each
+is the exact derivative of its own family of sections, so the two give different
+thickness derivatives of the same blade. The mass changes too (the eigen and buckling
 derivatives carry \(\partial M\)). Only a mesh that knows \(V\) takes it, so the section is
 meshed from its walls by the job: list it in a `[Section_Mesh_2D]` block of
 `section_geometry.txt`,
@@ -277,7 +283,10 @@ reaches a target twist per unit flap deflection.
   `[Section_Taper_Laminate]`) or split by other laminates than the mesh's without ply rates, 2D meshes without ply tags
   (blade cuts from `section_mesh_from_cut`), nonlinear prestress, second-order static and
   rotating (centrifugal) jobs are refused.
-- Wall mid-lines are held fixed: a thickness change grows the stack about its mid-surface.
+- Wall mid-lines are held fixed on thin-walled sections and on meshes built from the
+  walls: a thickness change grows the stack about its mid-surface. A section mesh from
+  the geometry kernel holds the outer mould line of skins and caps instead ("Sections meshed in 2D"
+  above); the blade job's 2D sections are still the former (#263).
 - Eigenvalue derivatives assume simple eigenvalues. For repeated frequencies (a doubly
   symmetric section) the derivative of each of them depends on the chosen modes.
 - Loads are taken as independent of the layup, so gravity and inertial loads, whose
