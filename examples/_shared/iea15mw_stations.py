@@ -106,7 +106,7 @@ def geometry(index: int, length: float = 1.0):
     t = m.thickness
     kw = {} if not m.web_positions else {"web_positions": m.web_positions}
     return BladeGeometry(sts, m.layout, t["skin"], t.get("cap", 0.0), t.get("web", 0.0),
-                         pitch_axis=m.pitch_axis, **kw)
+                         pitch_axis=m.pitch_axis, trailing_edge="pinch", **kw)
 
 
 def ply_materials():
