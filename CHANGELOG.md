@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
-- D10 bug log: SV-005, the nonlinear static runner writing an unconverged state after a failed Newton increment (#191), and EX-005, the blade-section example and two IEA 15 MW validation tests that #168 still holds open. Docs only.
+- D10 bug log: SV-005, the nonlinear static runner writing an unconverged state after a failed Newton increment (#191), and EX-005, the blade-section example and two IEA 15 MW validation tests that #168 still holds open. Docs only (#262).
 - D9 roadmap: the layup-sensitivity need on every section ASM solves (F6): ASM contract 3.17 differentiates curved, twisted and tapered 2D sections, their mode bases and thermal loads, which 1d-fem's sensitivities still refuse (#256) (#257).
 - Kernel names are imported from the kernel's package doors, not from module paths below them, which kernel 0.9.15 marks internal: `Airfoil` from `implicit_geometry_kernel`; `blade_from_windio`, `layer_extents_from_windio` and `read_windio_document` from `implicit_geometry_kernel.blade` (two example files). No behaviour changes (#261).
 - Geometry kernel pin moved to v0.9.15, which makes `trailing_edge="medial"` the default of `BladeGeometry` and deprecates the renamed and internal names of its API freeze (gone in 0.9.16). The tests and examples pass `trailing_edge="pinch"` by name, the same section as on 0.9.14, so no result changes; the example READMEs name v0.9.15. (#259).
