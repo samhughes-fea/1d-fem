@@ -15,9 +15,11 @@ design change, such as a breaking section-contract release, is not a bug.
 | [SV-001](#sv-001) | solvers | The runtime telemetry slept 0.2 s per snapshot, about 2.4 s per Newton iteration | Fixed | [#175](https://github.com/samhughes-fea/1d-fem/issues/175) |
 | [SV-003](#sv-003) | solvers | Nonlinear buckling jobs ran clamped at their first node, dropped their `[Buckling]` continuation keys and restarted every increment from zero | Fixed | [#195](https://github.com/samhughes-fea/1d-fem/issues/195) |
 | [SV-004](#sv-004) | solvers | Eigen jobs with a `[Rotation]` block were logged as failed after writing their results, and skipped the steps after the solve | Fixed | [#201](https://github.com/samhughes-fea/1d-fem/issues/201) |
+| [SV-005](#sv-005) | solvers | The nonlinear static runner writes an unconverged state as the result after a failed Newton increment | Open | [#191](https://github.com/samhughes-fea/1d-fem/issues/191) |
 | [EX-002](#ex-002) | examples | The blade examples looked for the IEA 15 MW data at a path the blade database does not use | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-003](#ex-003) | examples | `blade_section_2d` stopped with an `AttributeError` on laminate-constitutive-model 0.7.0's `MaterialCard` | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-004](#ex-004) | examples | The CalculiX prism references ran multithreaded SPOOLES, which is not repeatable | Fixed | [#214](https://github.com/samhughes-fea/1d-fem/issues/214) |
+| [EX-005](#ex-005) | examples | `11_blade_section_2d` and two IEA 15 MW validation tests no longer match their committed numbers | Open | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
 
@@ -146,6 +148,28 @@ raises; `process_job` catches the error. Issue
 **Fix.** The rotating branch stores the frequencies and modes on the runner, as the
 still-beam branch does. `test_eigen_job_with_rotation` now also asserts that the job writes
 no `traceback.log` and does write its run manifest; it failed before the fix.
+
+### SV-005
+
+**Status:** Open, found 2026-12-10.
+
+**Symptom.** When a Newton increment fails to converge, the nonlinear static runner logs
+`Stopping after failed Newton at load increment ...` as a warning, leaves the load loop and
+writes that unconverged state to `U_global.csv` and the other results as if it were the
+solution at the full load. Nothing in the results says that the load was not reached. With
+worked example 20 (45-degree bend) and `[Newton] tolerance = 1e-8`, `norm_F_cond` stalls near
+3e-8, the first increment fails, and every load level from 100 to 600 returns the same tip
+position: the unconverged first increment at P = 50.
+
+**Evidence.** Found while building worked example 20 (#190). The warning and the `break` are in
+`simulation_runner/static/nonlinear_static_simulation.py`. Issue
+[#191](https://github.com/samhughes-fea/1d-fem/issues/191).
+
+**Workaround.** Example 20 reads `logs/newton_history.csv` itself and refuses such a job.
+
+**Intended fix.** Either raise, or return a failed status that `process_job` reports; or write
+the last converged increment with its load factor and mark the result as partial in the results
+and the log. The choice is open in the issue.
 
 ## Post-processing (PP)
 
@@ -310,3 +334,28 @@ The committed IEA 15 MW prism references were made multithreaded. The root stati
 the 2D section within 2e-5. The 70 % span two-chord prism's +19.5 % GJ and +22.7 % edge
 shear are put down to end restraint (the four-chord prism converges), and still need a
 single-threaded rerun to confirm, which needs the blade database.
+
+### EX-005
+
+**Status:** Open, found 2026-12-09.
+
+**Symptom.** Run against the blade database, `11_blade_section_2d` gives a cap stress
+difference of −4.0 % against its README's −5.2 %, a largest interlaminar shear of 2.28 MPa
+against 2.32 MPa, and a sandwich core's largest τxn of 18.7 against 41.2 (`summary.json`
+units). Two tests in `tests/test_iea15mw_validation.py` fail with the database found:
+`test_seventy_percent_span_2d_carbon` (2D to thin-walled carbon ratio 4.8 %, the test wants
+more than 5 %) and `test_max_chord_2d_section_meshes_and_matches_thin_walled` (GJ off by
+1.04 %, the test wants less than 1 %). Both fail the same way on `main` with the data at the
+old path, so the lookup fix of [EX-002](#ex-002) did not cause them.
+
+**Evidence.** Reported in [#168](https://github.com/samhughes-fea/1d-fem/issues/168) on
+2026-12-09 alongside [EX-001](#ex-001). These cases skip in CI without the private blade
+database, so they have not been re-run since. EX-001 fixed the `03_ply_failure` part of that
+issue and refreshed 09 and 10; this entry is what the issue still holds open.
+
+**Cause.** Not traced. The same reduced-rule shear recovery (#113) that moved EX-001 is the
+first suspect.
+
+**Intended fix.** Re-run against the blade database, trace the change, regenerate the README
+and `summary.json` (or fix the cause), and update the two test bounds only if the new
+numbers are shown right, with the `golden-change` label.
