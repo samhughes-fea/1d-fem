@@ -188,9 +188,10 @@ def build_and_solve(etype, sa, L, n_el, tip_load, modes=0, shear=0, root_free=()
         shutil.rmtree(os.path.dirname(jr), ignore_errors=True)
 
 
+@pytest.mark.parametrize("hoop", ["restrained", "deformable"])
 @pytest.mark.parametrize("etype", ["LinearEulerBernoulliBeamElement3D", "LinearTimoshenkoBeamElement3D"])
-def test_beam_element_recovery_matches_exact_section_forces(etype):
-    an = composite_box()
+def test_beam_element_recovery_matches_exact_section_forces(etype, hoop):
+    an = composite_box(hoop=hoop)
     sa = SectionAnalysis.from_thin_walled(an)
     L, n_el, P = 2.0, 8, 1e3
     els = build_and_solve(etype, sa, L, n_el, {2: P})
@@ -296,7 +297,7 @@ def test_process_job_writes_wall_stresses(tmp_path):
         rows = list(csv.DictReader(f))
     assert len(rows) == n_el * 4 * 5 * 4 * 2  # elements x walls x points x plies x faces
     # top flange, element 1 mid-point, centre of the wall: N_xx against the section forces
-    an = composite_box(hoop="free")   # the job default
+    an = composite_box(hoop="deformable")   # the job default
     x = 0.75
     exact = SaintVenantRecovery(an).at(3, b / 2, [0, P * (x - L), 0, 0, P, 0])
     r = [r for r in rows if r["element_id"] == "1" and r["wall_id"] == "3" and abs(float(r["s"]) - b / 2) < 1e-12][0]

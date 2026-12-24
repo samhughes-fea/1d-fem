@@ -5,8 +5,8 @@
 | Repository | Role | Version | What the example takes from it |
 |---|---|---|---|
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | static and eigen jobs with `layup_sensitivity.txt`, and the derivatives along the span |
-| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.21.0 | the section's derivatives with respect to ply angles and thicknesses (`LayupParameter`) |
-| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.9.0 | ply cards (`Ply`) |
+| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | 11a45f2 | the section's derivatives with respect to ply angles and thicknesses (`LayupParameter`) |
+| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.12.0 | ply cards (`Ply`) |
 
 ## The example
 
@@ -42,10 +42,10 @@ coupling, as in an aeroelastically tailored blade). The webs are `[45, -45, -45,
 | Response | Value at θ = 20° |
 |---|---|
 | tip flap deflection | 138.3 mm |
-| tip twist | −0.310° (−5.41 mrad) |
-| f1, f2, f3, f4 | 14.87, 18.40, 83.05, 108.99 Hz |
+| tip twist | −0.310° (−5.42 mrad) |
+| f1, f2, f3, f4 | 14.87, 18.40, 83.03, 108.98 Hz |
 
-All 63 derivatives agree with central differences to within 1.0 × 10⁻⁵ (relative); the
+All 63 derivatives agree with central differences to within 2 × 10⁻⁵ (relative); the
 largest difference is the step error of the differences themselves.
 
 ![adjoint against central differences](figures/check.png)
@@ -65,14 +65,14 @@ raises f1 by 0.02 %.
 At θ = 20° the coupling is close to its largest (about −0.224° per 100 mm), so the
 target is set below it. Grey: the ratio from a sweep of jobs at 5° steps. Blue: the Newton
 iterates from θ = 5°, each with its tangent from the adjoint gradient. The loop reaches the
-target at θ = 12.138° in four jobs.
+target at θ = 12.135° in four jobs.
 
 | Iteration | θ, deg | twist per flap deflection, deg / 100 mm |
 |---|---|---|
 | 0 | 5.000 | −0.0850 |
 | 1 | 10.920 | −0.1671 |
-| 2 | 12.070 | −0.1793 |
-| 3 | 12.138 | −0.18000 |
+| 2 | 12.067 | −0.1793 |
+| 3 | 12.134 | −0.18000 |
 
 ## Files
 

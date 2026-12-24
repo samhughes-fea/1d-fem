@@ -8,7 +8,8 @@ Code: `anisotropic_section_model/thin_walled/section_analysis.py`. Derivation: [
 
 The Giavotto (1983) Saint-Venant problem, restricted to thin-wall kinematics:
 
-- The section is rigid in its own plane.
+- The section moves in its own plane as a frame: its walls stretch and bend along \(s\) and
+  stay joined at the section points. The option `hoop="free"` keeps it rigid instead.
 - Each wall warps out of plane by \(w(s)\) and follows Kirchhoff plate kinematics through its thickness.
 - Warping is solved for, not assumed. Open branches, closed cells and any number of cells all come out of the same equations, with no cuts, Bredt loops or shear-flow bookkeeping.
 - All couplings from the wall laminates are kept: extension-twist, bending-twist, extension-shear, bending-shear.
@@ -30,7 +31,9 @@ The axial displacement is \(u_x = u - y\theta_z + z\theta_y + \text{warping}\). 
 
 ## Wall strains
 
-On a straight wall with tangent \(\mathbf t\), normal \(\mathbf n = (-t_z, t_y)\), \(h = y t_z - z t_y\) and \(r_n = y n_z - z n_y\):
+The strains below are those of a section rigid in its plane; the movement in the plane adds
+to them (the derivation is in anisotropic-section-model, decision 0010 and its reference
+pages). On a straight wall with tangent \(\mathbf t\), normal \(\mathbf n = (-t_z, t_y)\), \(h = y t_z - z t_y\) and \(r_n = y n_z - z n_y\):
 
 \[
 \begin{aligned}
@@ -48,16 +51,22 @@ On a straight wall with tangent \(\mathbf t\), normal \(\mathbf n = (-t_z, t_y)\
 
 | `hoop` | Hoop force \(N_{ss}\) | Hoop curvature \(\kappa_{ss}\) | Use |
 |---|---|---|---|
-| `"free"` (default) | 0 | free (\(M_{ss}=0\)) | Saint-Venant: walls bend freely in \(s\); the textbook thin-wall values such as \(Et^3/12\) |
+| `"deformable"` (default) | from the frame's equilibrium | from the frame's equilibrium | the section deforms in its own plane; full wall `ABD`, continuous walls |
+| `"free"` | 0 | free (\(M_{ss}=0\)) | Saint-Venant: walls bend freely in \(s\); the textbook thin-wall values such as \(Et^3/12\) |
 | `"restrained"` | 0 | 0 | the section keeps its shape, so walls do not bend in \(s\); plate stiffnesses such as \(Et^3/12(1-\nu^2)\). GBT sections always use it |
 
-The default is `"free"` because it is the Saint-Venant answer: the 2D section solver
-(`SolidSectionAnalysis`), which solves the in-plane deformation exactly, matches it
-(0.2 % on a CFRP I-section, 0.8 % on a CAS box), while `"restrained"` reads `D26`
-stiff and on a ±45° I-section gives a GJ 30 % higher. Until 2026-10 the default was
-`"restrained"`, after the anisotropic-section-model comparison where a finite shell
-segment of the IEA 15 MW blade, whose end constraints hold the section's shape, read
-GJ 16 % above `"free"`. Choose `"restrained"` for a section held in shape by
+The default is `"deformable"`, because a section does deform when a shear force acts: the
+Poisson bending of its walls changes along the beam, and the walls push on each other at the
+corners. Leaving that out makes the rigid options too stiff in shear. In
+anisotropic-section-model's benchmark of a two-cell box in ten layups, the deformable section
+is within 2.3 % of a 2D solid section on every shear stiffness, where `"free"` is up to 136 % too
+stiff on ±45° walls and more than 20 times on an unbalanced layup. `EA` and the bending
+stiffnesses of balanced thin-walled sections change little. The walls carry no core
+shear, so a sandwich section stays somewhat stiff in torsion (up to 4.6 % against OpenSG).
+
+`"free"` was the default until the section model gained the deformable one. It is the textbook
+rigid section, and it still gives hand formulas such as shear flow \(VQ/I\) for a section held
+in shape without holding its wall bending. Choose `"restrained"` for a section held in shape by
 diaphragms, ribs or close end constraints. GBT cross-section modes carry the hoop
 bending themselves, so sections used by GBT elements are analysed restrained.
 

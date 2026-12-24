@@ -63,7 +63,7 @@ PARAMS = [(LayupParameter(1, 3, "angle"), 1e-3), (LayupParameter(2, 1, "angle"),
           (LayupParameter(1, 4, "thickness"), 1e-8), (LayupParameter(2, 2, "thickness"), 1e-8)]
 
 
-@pytest.mark.parametrize("hoop", ["free", "restrained"])
+@pytest.mark.parametrize("hoop", ["deformable", "free", "restrained"])
 @pytest.mark.parametrize("prm, h", PARAMS, ids=[p.label for p, _ in PARAMS])
 def test_section_stiffness_derivative_matches_central_differences(prm, h, hoop):
     d = from_provider(section_derivative(_box(hoop=hoop), prm))      # the solver's beam axes
@@ -232,8 +232,8 @@ def _run(name, sec, kind, element="LinearTimoshenkoBeamElement3D", precurvature=
 
 @pytest.mark.parametrize("prm, h", PARAMS, ids=[p.label for p, _ in PARAMS])
 def test_benscoter_derivative_matches_central_differences(prm, h):
-    """The 8 x 8 Benscoter stiffness and the warping inertia, both hoop options."""
-    for hoop in ("free", "restrained"):
+    """The 8 x 8 Benscoter stiffness and the warping inertia, every hoop option."""
+    for hoop in ("deformable", "free", "restrained"):
         d = from_provider(section_derivative(_box(hoop=hoop), prm, benscoter=True))
         p, m = _box((prm, h), hoop), _box((prm, -h), hoop)
         fd = (p.benscoter_stiffness - m.benscoter_stiffness) / (2 * h)

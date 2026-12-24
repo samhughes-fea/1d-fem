@@ -5,7 +5,7 @@
    "n_elements": "",
    "node_at": "(self, z: 'float') -> 'int'"
   },
-  "signature": "(job_dir: 'str', kind: 'str', z: 'np.ndarray', nodes: 'np.ndarray', z_cut: 'np.ndarray', twist: 'np.ndarray', pretwist: 'np.ndarray', sections: 'Dict[int, object]', element_type: 'str', loads: 'Dict[int, np.ndarray]' = <factory>, tapers: 'Dict[int, object]' = <factory>) -> None"
+  "signature": "(job_dir: 'str', kind: 'str', z: 'np.ndarray', nodes: 'np.ndarray', z_cut: 'np.ndarray', twist: 'np.ndarray', pretwist: 'np.ndarray', sections: 'Dict[int, object]', element_type: 'str', loads: 'Dict[int, np.ndarray]' = <factory>, tapers: 'Dict[int, object]' = <factory>, s: 'Optional[np.ndarray]' = None, curvature: 'Optional[np.ndarray]' = None, section_twist: 'Optional[np.ndarray]' = None, jets: 'list' = <factory>) -> None"
  },
  "onedfem.interfaces.blade.blade_beam_job.NONLINEAR_SETTINGS": {
   "kind": "str",
@@ -17,7 +17,7 @@
  },
  "onedfem.interfaces.blade.blade_beam_job.blade_beam_job": {
   "kind": "function",
-  "signature": "(job_dir: 'str', geometry, laminates: 'Mapping[str, object]', n_elements: 'Optional[int]' = None, kind: 'str' = 'thin_walled', *, z_nodes: 'Optional[Sequence[float]]' = None, library: 'Optional[Mapping[int, object]]' = None, element_type: 'str' = 'LinearTimoshenkoBeamElement3D', pretwist: 'bool' = True, taper: 'bool' = True, n_sub: 'int' = 1, mesh_options: 'Optional[Mapping[str, object]]' = None, loads: 'Optional[Mapping[float, Sequence[float]]]' = None, line_loads: 'Optional[Mapping[float, Sequence[float]]]' = None, thickness_tol: 'float' = 0.01, settings: 'Optional[str]' = None, gbt_modes: 'int' = 0, breaks: 'Sequence[float]' = (), laminate_for: 'Optional[Callable[..., object]]' = None, layers_for: 'Optional[Callable[[object], object]]' = None) -> 'BladeBeamJob'"
+  "signature": "(job_dir: 'str', geometry, laminates: 'Mapping[str, object]', n_elements: 'Optional[int]' = None, kind: 'str' = 'thin_walled', *, z_nodes: 'Optional[Sequence[float]]' = None, library: 'Optional[Mapping[int, object]]' = None, element_type: 'str' = 'LinearTimoshenkoBeamElement3D', pretwist: 'bool' = True, taper: 'bool' = True, n_sub: 'int' = 1, mesh_options: 'Optional[Mapping[str, object]]' = None, loads: 'Optional[Mapping[float, Sequence[float]]]' = None, line_loads: 'Optional[Mapping[float, Sequence[float]]]' = None, thickness_tol: 'float' = 0.01, settings: 'Optional[str]' = None, gbt_modes: 'int' = 0, breaks: 'Sequence[float]' = (), laminate_for: 'Optional[Callable[..., object]]' = None, layers_for: 'Optional[Callable[[object], object]]' = None, probe: 'Optional[Callable[[float, str], object]]' = None, axis: 'Optional[object]' = None, plane: 'str' = 'z', initial_curvature: 'bool' = True) -> 'BladeBeamJob'"
  },
  "onedfem.interfaces.blade.blade_beam_job.blade_to_job": {
   "kind": "function",
@@ -42,7 +42,7 @@
  "onedfem.interfaces.blade.thin_walled_sections.GeometrySection": {
   "kind": "class",
   "members": {
-   "analysis": "(self, hoop: 'str' = 'free', n_sub: 'int' = 1)"
+   "analysis": "(self, hoop: 'str' = 'deformable', n_sub: 'int' = 1)"
   },
   "signature": "(section: 'MidlineGeometry', laminates: 'Dict[int, WallLaminate]', wall_names: 'Dict[int, str]', wall_layers: 'Dict[int, Tuple[str, ...]]', stack_names: 'Dict[int, str]', origin: 'Tuple[float, float]', z: 'float') -> None"
  },

@@ -15,6 +15,7 @@ from test_gbt_cross_section_modes import E, G, GBT, NU, box, i_beam
 def test_warping_modes_span_saint_venant_and_are_orthogonal():
     an = box(0.6, 0.15, n_sub=4)
     cm = CrossSectionModes(an)
+    an = cm.analysis   # the modes' own section, rigid in its plane
     n_sv, p = cm.n_sv_warping, cm.n_shear_modes
     assert n_sv == 3 and p > 3
     Om = np.column_stack([cm.warping_mode(j) for j in range(n_sv + p)])

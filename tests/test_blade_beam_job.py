@@ -522,7 +522,7 @@ def test_layered_cuts_take_the_plies_of_each_segment(tmp_path):
         cut = geo.section_at(z)
         np.testing.assert_allclose(cut.offset, 0.0, atol=1e-15)   # the job measures from the pitch axis
         direct = ThinWalledSection.from_layered_cut(cut, layers_for(cut), laminate_for,
-                                                    wall_bending="free")
+                                                    wall_bending="deformable")
         K = ThinWalledSectionAnalysis(secs[1 + 3 * e], lams).classical_stiffness
         np.testing.assert_allclose(K, direct.analysis.classical_stiffness, rtol=1e-9,
                                    atol=1e-9 * np.abs(K).max())

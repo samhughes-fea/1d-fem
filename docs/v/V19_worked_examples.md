@@ -17,11 +17,11 @@ with `≤` bounds a value that is already an error.
 | | | Torque shear flow in the caps | 13.88 kN/m | 13.89 kN/m | ± 0.2 % | pass | Bredt-Batho, q = T / 2A |
 | 02 | [Three-cell blade section](/examples/thin_walled/02_three_cell_blade/README.md) | Tip deflection, Timoshenko | 729.6 mm | 730 mm | ± 0.1 % | pass | Saint-Venant beam: unit-load integral of the section's 6×6 flexibility |
 | | | Tip twist, Timoshenko | 12.16 mrad | 12.16 mrad | ± 0.1 % | pass | Saint-Venant beam: unit-load integral of the section's 6×6 flexibility |
-| | | Torque shear flows, largest difference over the 40 walls | 0.132 % |  | ≤ 0.2 % | pass | multi-cell Bredt-Batho |
-| 03 | [Ply failure margins at the Gauss points](/examples/thin_walled/03_ply_failure/README.md) | Maximum stress exposure, rear web at the root, thin-walled | 0.1404 | 0.1421 | ± 2 % | pass | hand calculation: thin-walled shear flows and classical laminate theory |
+| | | Torque shear flows, largest difference over the 40 walls | 0.133 % |  | ≤ 0.2 % | pass | multi-cell Bredt-Batho |
+| 03 | [Ply failure margins at the Gauss points](/examples/thin_walled/03_ply_failure/README.md) | Maximum stress exposure, rear web at the root, thin-walled | 0.1406 | 0.1421 | ± 2 % | pass | hand calculation: thin-walled shear flows and classical laminate theory |
 | | | Tsai-Wu exposure, rear web at the root, thin-walled | 0.1863 | 0.188 | ± 2 % | pass | hand calculation: thin-walled shear flows and classical laminate theory |
 | | | Hashin exposure, rear web at the root, thin-walled | 0.1621 | 0.1638 | ± 2 % | pass | hand calculation: thin-walled shear flows and classical laminate theory |
-| 04 | [Sensitivities of a box spar to its layup](/examples/thin_walled/04_layup_sensitivity/README.md) | Largest relative difference over 63 derivatives | 8.5 × 10⁻⁶ |  | ≤ 0.0001 | pass | central differences of re-solved jobs |
+| 04 | [Sensitivities of a box spar to its layup](/examples/thin_walled/04_layup_sensitivity/README.md) | Largest relative difference over 63 derivatives | 1.7 × 10⁻⁵ |  | ≤ 0.0001 | pass | central differences of re-solved jobs |
 | | | Twist per flap deflection reached by the design loop | -0.18 | -0.18 | ± 0.01 % | pass | the design target, deg / 100 mm |
 | 05 | [Channel column, flexural-torsional buckling and P-delta](/examples/buckling/05_channel_buckling/README.md) | Flexural-torsional buckling load | 147.6 kN | 147.7 kN | ± 0.2 % | pass | Timoshenko and Gere cubic |
 | | | Mid-span deflection up to 0.8 P_v, largest difference | 0.415 % |  | ≤ 1 % | pass | secant formula |
@@ -55,8 +55,8 @@ with `≤` bounds a value that is already an error.
 | 13 | [One job at every level of resolution](/examples/beam_theory/13_resolution_levels/README.md) | 1 beam: tip deflection | 14.878 mm | 14.891 mm | ± 0.2 % | pass | unit-load integral of the section flexibility |
 | | | 2 Gauss points: M_y against P (L − x) at the element middles, / P L | 0 |  | ≤ 1 × 10⁻⁹ | pass | statics |
 | | | 2 Gauss points: V_z against P, worst | 0 |  | ≤ 1 × 10⁻⁹ | pass | statics |
-| | | 4 walls: N_xx around the section, worst / largest | 4.1 × 10⁻¹⁶ |  | ≤ 1 × 10⁻⁹ | pass | hoop-free wall stiffness by hand |
-| | | 5 plies: σ₁₁ through the bottom cap, worst / largest | 5.99 × 10⁻¹⁶ |  | ≤ 1 × 10⁻⁹ | pass | classical laminate theory by hand |
+| | | 4 walls: N_xx around the section, worst / largest | 8.5 × 10⁻⁷ |  | ≤ 1 × 10⁻⁵ | pass | hoop-free wall stiffness by hand |
+| | | 5 plies: σ₁₁ through the bottom cap, worst / largest | 0.000247 |  | ≤ 0.001 | pass | classical laminate theory by hand |
 | 14 | [A coupled section given as its 6 × 6 stiffness](/examples/beam_theory/14_coupled_stiffness_input/README.md) | flap: engine and beamdyn tables against the thin-walled section, max |ΔU| / max |U| | 0 |  | ≤ 1 × 10⁻¹² | pass | the same section |
 | | | torque: engine and beamdyn tables against the thin-walled section, max |ΔU| / max |U| | 0 |  | ≤ 1 × 10⁻¹² | pass | the same section |
 | | | Tip flap deflection under the flap force | 142.63 mm | 142.66 mm | ± 0.1 % | pass | unit-load integral of the table's inverse |
@@ -117,14 +117,14 @@ with `≤` bounds a value that is already an error.
 | | | Twist frequency in water / in air | 0.794968 | 0.794968 | ± 0.001 % | pass | √(I_p / (I_p + Iₐ)), strip theory |
 | | | Standing column, (f₁ / f₁ unloaded)², largest difference (at 97% of Greenhill) | 0.0251 % |  | ≤ 0.05 % | pass | exact column by shooting |
 | | | Greenhill's load used by the reference, q L³ / EI | 7.8373 | 7.8373 | ± 0.01 % | pass | Greenhill (1881), 7.837 |
-| 27 | [Ply checks over load cases, their envelope and its sensitivities](/examples/design/27_load_case_envelopes/README.md) | Each row's exposures against the case job's own ply_failure.csv, worst relative difference | 8.27 × 10⁻¹³ |  | ≤ 1 × 10⁻¹⁰ | pass | the five case jobs |
+| 27 | [Ply checks over load cases, their envelope and its sensitivities](/examples/design/27_load_case_envelopes/README.md) | Each row's exposures against the case job's own ply_failure.csv, worst relative difference | 4.45 × 10⁻¹³ |  | ≤ 1 × 10⁻¹⁰ | pass | the five case jobs |
 | | | Envelope against the largest exposure over the cases by hand, worst |difference| | 0 |  | ≤ 1 × 10⁻¹⁴ | pass | section_force_checks.csv by hand |
-| | | Envelope derivatives where it is smooth (42), worst relative difference | 0.000181 % |  | ≤ 0.01 % | pass | central differences |
-| | | Envelope derivatives at kinks (6), worst against the closer one-sided difference | 0.663 % |  | ≤ 1 % | pass | one-sided differences |
-| 28 | [Sizing ply thicknesses to a first-ply-failure target](/examples/design/28_strength_driven_layup/README.md) | KS derivatives at the start, 2 x 2, worst difference / largest entry | 3.31 × 10⁻⁸ |  | ≤ 1 × 10⁻⁶ | pass | central differences |
-| | | Newton residual at the sized design, max |KS − 0.5| | 6.62 × 10⁻⁹ |  | ≤ 1 × 10⁻⁷ | pass | the target |
-| | | flap: KS − f_max − ln(n) / 2ρ at the sized design, so KS − f_max lies in [0, 0.0185] | -0.003689 |  | ≤ 0.0092 | pass | the KS bound |
-| | | torsion: KS − f_max − ln(n) / 2ρ at the sized design, so KS − f_max lies in [0, 0.0185] | 0.003382 |  | ≤ 0.0092 | pass | the KS bound |
+| | | Envelope derivatives where it is smooth (41), worst relative difference | 0.000221 % |  | ≤ 0.01 % | pass | central differences |
+| | | Envelope derivatives at kinks (7), worst against the closer one-sided difference | 0.00689 % |  | ≤ 1 % | pass | one-sided differences |
+| 28 | [Sizing ply thicknesses to a first-ply-failure target](/examples/design/28_strength_driven_layup/README.md) | KS derivatives at the start, 2 x 2, worst difference / largest entry | 3.33 × 10⁻⁸ |  | ≤ 1 × 10⁻⁶ | pass | central differences |
+| | | Newton residual at the sized design, max |KS − 0.5| | 5.47 × 10⁻⁹ |  | ≤ 1 × 10⁻⁷ | pass | the target |
+| | | flap: KS − f_max − ln(n) / 2ρ at the sized design, so KS − f_max lies in [0, 0.0185] | -0.003746 |  | ≤ 0.0092 | pass | the KS bound |
+| | | torsion: KS − f_max − ln(n) / 2ρ at the sized design, so KS − f_max lies in [0, 0.0185] | 0.003172 |  | ≤ 0.0092 | pass | the KS bound |
 | 29 | [The IEA 15 MW blade as a beam, built ply by ply](/examples/blade/29_iea15_blade_beam/README.md) | Root section mass per length | 3028 kg/m | 3026 kg/m | ± 1 % | pass | IEA 15 MW windIO elastic properties |
 | | | Root section smaller principal EI | 145.1 GN m² | 145 GN m² | ± 1 % | pass | IEA 15 MW windIO elastic properties |
 | | | Root section GJ | 84.95 GN m² | 84.86 GN m² | ± 1 % | pass | IEA 15 MW windIO elastic properties |

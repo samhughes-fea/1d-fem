@@ -34,8 +34,9 @@ The section moves rigidly and warps in all three directions, `g = (g_x, g_y, g_z
 
 or `ε = Z ψ + B ĝ + N_x ĝ'`. The in-plane warping lets the section deform freely in its own
 plane (Poisson contraction, anticlastic bending of walls across their width). The
-thin-walled walls with `hoop="free"` do the same, and that is the option the 2D results
-match.
+thin-walled sections do the same by default (`hoop="deformable"`), and that is the option the
+2D results match in every stiffness; `hoop="free"` matches them in extension, bending and
+torsion.
 
 ## Solution
 

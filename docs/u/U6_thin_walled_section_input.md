@@ -244,7 +244,7 @@ from onedfem.interfaces.blade.thin_walled_sections import thin_walled_from_cut
 cut = BladeGeometry(stations, "2D-F-LC-0R", skin_thickness=0.003, spar_cap_thickness=0.008,
                     shear_web_thickness=0.002, pitch_axis=0.3).section_at(z)
 geo = thin_walled_from_cut(cut, {"skin": skin, "cap": cap, "web": web})
-analysis = geo.analysis()          # ThinWalledSectionAnalysis, hoop="free"
+analysis = geo.analysis()          # ThinWalledSectionAnalysis, hoop="deformable"
 ```
 
 - Each straight segment of the cut's mid-surface becomes a wall. A spar cap is merged

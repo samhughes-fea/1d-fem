@@ -103,30 +103,35 @@ def _iso_mat():
     return ply_material(E, E, G, NU, G, G, 0.0)
 
 
-def i_beam(h=0.2, tw=0.01, bf=0.002, tf=0.0005, n_sub=4):
+def i_beam(h=0.2, tw=0.01, bf=0.002, tf=0.0005, n_sub=4, hoop="deformable"):
     m = _iso_mat()
     pts = {1: (-bf / 2, -h / 2), 2: (0.0, -h / 2), 3: (bf / 2, -h / 2), 4: (-bf / 2, h / 2), 5: (0.0, h / 2),
            6: (bf / 2, h / 2)}
     walls = [MidlineWall(1, 1, 2, 2), MidlineWall(2, 2, 3, 2), MidlineWall(3, 4, 5, 2), MidlineWall(4, 5, 6, 2), MidlineWall(5, 2, 5, 1)]
     lams = {1: WallLaminate([ply(m, 0.0, tw)]), 2: WallLaminate([ply(m, 0.0, tf)])}
-    return ThinWalledSectionAnalysis(MidlineGeometry(pts, walls), lams, n_sub=n_sub)
+    return ThinWalledSectionAnalysis(MidlineGeometry(pts, walls), lams, n_sub=n_sub, hoop=hoop)
 
 
-def composite_box(angles_cap=(0, 0, 30, 30), angles_web=(45, -45), b=0.4, h=0.2):
+def composite_box(angles_cap=(0, 0, 30, 30), angles_web=(45, -45), b=0.4, h=0.2, hoop="deformable"):
     cf = ply_material(135e9, 10e9, 5e9, 0.3, 5e9, 3.8e9, 1550.0)
     pts = {1: (-b / 2, -h / 2), 2: (b / 2, -h / 2), 3: (b / 2, h / 2), 4: (-b / 2, h / 2)}
     walls = [MidlineWall(1, 1, 2, 1), MidlineWall(2, 2, 3, 2), MidlineWall(3, 3, 4, 1), MidlineWall(4, 4, 1, 2)]
     lams = {1: WallLaminate([ply(cf, a, 1e-3) for a in angles_cap]),
             2: WallLaminate([ply(cf, a, 1e-3) for a in angles_web])}
-    return ThinWalledSectionAnalysis(MidlineGeometry(pts, walls), lams, n_sub=2)
+    return ThinWalledSectionAnalysis(MidlineGeometry(pts, walls), lams, n_sub=2, hoop=hoop)
 
 
-def test_rectangle_web_gives_reddy_section_term():
-    """The slaved shear warping of a thin web is Reddy's cubic: chi_z stiffness E I / 84."""
-    an = i_beam()
+@pytest.mark.parametrize("hoop, factor", [("free", 1.0), ("deformable", (1 - NU / (2 * (1 + NU))) ** 2)])
+def test_rectangle_web_gives_reddy_section_term(hoop, factor):
+    """The slaved shear warping of a thin web is Reddy's cubic: chi_z stiffness E I / 84.
+
+    A section that deforms in its plane adds the web's Poisson (anticlastic) movement,
+    ``u_z = -nu kappa z^2 / 2``. Under a shear force it varies along the beam, which takes the
+    cubic warping down by ``1 - nu / (2 (1 + nu))`` and its stiffness by the square."""
+    an = i_beam(hoop=hoop)
     K8 = an.third_order_stiffness
     I_web = 0.01 * 0.2**3 / 12
-    assert K8[7, 7] == pytest.approx(E * I_web / 84, rel=5e-3)
+    assert K8[7, 7] == pytest.approx(E * I_web / 84 * factor, rel=5e-3)
     np.testing.assert_allclose(K8[:6, :6], an.stiffness, rtol=1e-12)
     # the slaved warping carries no N, M_y, M_z
     assert np.abs(K8[6:, :3]).max() < 1e-9 * K8[7, 7]
@@ -218,14 +223,18 @@ def test_thin_beam_limit_is_euler_bernoulli():
 # --------------------------------------------------------------------- #
 # Thin-walled sections
 # --------------------------------------------------------------------- #
-def test_thin_walled_box_free_slopes_is_saint_venant_and_clamp_stiffens():
-    an = composite_box(angles_cap=(0, 0, 0, 0), angles_web=(45, -45))
+@pytest.mark.parametrize("hoop, tol", [("free", 1e-9), ("deformable", 1e-5)])
+def test_thin_walled_box_free_slopes_is_saint_venant_and_clamp_stiffens(hoop, tol):
+    """With free slopes the third-order beams give the Saint-Venant answer: exactly for a section
+    rigid in its plane, and to a small part of the tip deflection for one that deforms, whose
+    third-order section terms couple weakly with the beam strains."""
+    an = composite_box(angles_cap=(0, 0, 0, 0), angles_web=(45, -45), hoop=hoop)
     sa = SectionAnalysis.from_thin_walled(an)
     L, P = 2.0, 1.0e4
     T = solve(TIMO, L, 8, tip={2: P}, sa=sa)
     for et in (REDDY, LEVINSON):
         U = solve(et, L, 8, tip={2: P}, sa=sa, clamp_slopes=False)
-        np.testing.assert_allclose(U[:, :6], T[:, :6], rtol=1e-9, atol=1e-15)
+        np.testing.assert_allclose(U[:, :6], T[:, :6], rtol=1e-9, atol=tol * np.abs(T).max())
     Uc = solve(REDDY, L, 8, tip={2: P}, sa=sa)
     assert 0.95 * T[-1, 2] < Uc[-1, 2] < T[-1, 2]
 

@@ -34,7 +34,8 @@ same for the mass moments \(\int \rho\, z^n\,dz\). The wall law is the laminate 
 the wall's strains, \(K_c = P^T \mathrm{ABD}\,P\) with \(P = [I;\ -K_{rr}^{-1}K_{rk}]\), so
 \(\partial K_c = P^T\,\partial \mathrm{ABD}\,P\) (the terms in \(\partial P\) cancel because
 the condensed resultants are zero). With `hoop = restrained` the same holds on the smaller
-set of condensed strains.
+set of condensed strains; a section that deforms in its plane (`hoop = deformable`, the
+default) keeps all six strains, so \(P = I\).
 
 ### Section stiffness and mass
 
@@ -54,8 +55,8 @@ matrix is linear in the mass moments, so its derivative is exact by construction
 `section_derivative(analysis, LayupParameter(laminate_id, ply, kind))`
 (`anisotropic_section_model/thin_walled/layup_sensitivity.py`) returns
 `SectionDerivative` with `stiffness`, `flexibility`, `mass` and `mass_matrix`. Against
-central differences the stiffness derivative agrees to about \(10^{-9}\), with the hoop
-free or restrained.
+central differences the stiffness derivative agrees to about \(10^{-9}\), with
+every hoop option.
 
 ### Benscoter stiffness and warping inertia
 

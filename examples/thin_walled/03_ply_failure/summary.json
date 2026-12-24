@@ -23,18 +23,18 @@
  },
  "thin_walled": {
   "max_stress": {
-   "exposure": 0.1403942328331556,
-   "load_factor": 7.12279970352058,
+   "exposure": 0.1406176373424187,
+   "load_factor": 7.111483444746658,
    "mode": "t12",
    "x": 0.052831216351296784,
-   "place": "rear web",
+   "place": "front web",
    "ply": "3",
-   "y": 0.3,
-   "z": 0.15
+   "y": -0.3,
+   "z": -0.15
   },
   "tsai_wu": {
-   "exposure": 0.18625699789899627,
-   "load_factor": 5.368925792212551,
+   "exposure": 0.1862619964931309,
+   "load_factor": 5.368781709783073,
    "mode": "",
    "x": 0.052831216351296784,
    "place": "rear web",
@@ -43,8 +43,8 @@
    "z": -0.15
   },
   "hashin": {
-   "exposure": 0.16207855044384328,
-   "load_factor": 6.169847874759211,
+   "exposure": 0.16209708457054972,
+   "load_factor": 6.169142416406439,
    "mode": "MT",
    "x": 0.052831216351296784,
    "place": "rear web",
@@ -53,8 +53,8 @@
    "z": -0.15
   },
   "puck": {
-   "exposure": 0.17321878143036282,
-   "load_factor": 5.773046038902073,
+   "exposure": 0.17324446591489026,
+   "load_factor": 5.77219015175509,
    "mode": "IFF-A",
    "x": 0.052831216351296784,
    "place": "rear web",
@@ -65,8 +65,8 @@
  },
  "2d": {
   "max_stress": {
-   "exposure": 0.13680180568850242,
-   "load_factor": 7.309845034333823,
+   "exposure": 0.1368018056764454,
+   "load_factor": 7.309845034978077,
    "mode": "t12",
    "x": 0.052831216351296784,
    "place": "section element 147",
@@ -75,8 +75,8 @@
    "z": -0.1471542829491737
   },
   "tsai_wu": {
-   "exposure": 0.22689883950034373,
-   "load_factor": 4.4072503949430075,
+   "exposure": 0.22689883949962042,
+   "load_factor": 4.407250394957057,
    "mode": "",
    "x": 0.052831216351296784,
    "place": "section element 201",
@@ -85,8 +85,8 @@
    "z": 0.14805635083268961
   },
   "hashin": {
-   "exposure": 0.16211848703798132,
-   "load_factor": 6.168327982025386,
+   "exposure": 0.16211848703771176,
+   "load_factor": 6.168327982035643,
    "mode": "MT",
    "x": 0.052831216351296784,
    "place": "section element 146",
@@ -95,8 +95,8 @@
    "z": -0.137375
   },
   "puck": {
-   "exposure": 0.17475904520891133,
-   "load_factor": 5.722164473973722,
+   "exposure": 0.17475904520811625,
+   "load_factor": 5.722164473999755,
    "mode": "IFF-A",
    "x": 0.052831216351296784,
    "place": "section element 133",
@@ -108,55 +108,55 @@
  "hand_check": {
   "max_stress": {
    "by_hand": 0.14206204895796806,
-   "thin_walled": 0.1403942328331556,
-   "difference": -0.01174005399081579
+   "thin_walled": 0.1406176373424187,
+   "difference": -0.010167469962204523
   },
   "tsai_wu": {
    "by_hand": 0.1879863453088075,
-   "thin_walled": 0.18625699789899627,
-   "difference": -0.009199324594402869
+   "thin_walled": 0.1862619964931309,
+   "difference": -0.009172734396447724
   },
   "hashin": {
    "by_hand": 0.1637653049378415,
-   "thin_walled": 0.16207855044384328,
-   "difference": -0.010299828126833277
+   "thin_walled": 0.16209708457054972,
+   "difference": -0.01018665319815426
   }
  },
  "checks": [
   {
    "check": "Maximum stress exposure, rear web at the root, thin-walled",
-   "value": 0.1403942328331556,
+   "value": 0.1406176373424187,
    "reference": 0.14206204895796806,
    "tolerance": 0.02,
    "source": "hand calculation: thin-walled shear flows and classical laminate theory",
    "unit": "",
    "scale": 1.0,
    "digits": 4,
-   "error": -0.01174005399081579,
+   "error": -0.010167469962204523,
    "passed": true
   },
   {
    "check": "Tsai-Wu exposure, rear web at the root, thin-walled",
-   "value": 0.18625699789899627,
+   "value": 0.1862619964931309,
    "reference": 0.1879863453088075,
    "tolerance": 0.02,
    "source": "hand calculation: thin-walled shear flows and classical laminate theory",
    "unit": "",
    "scale": 1.0,
    "digits": 4,
-   "error": -0.009199324594402869,
+   "error": -0.009172734396447724,
    "passed": true
   },
   {
    "check": "Hashin exposure, rear web at the root, thin-walled",
-   "value": 0.16207855044384328,
+   "value": 0.16209708457054972,
    "reference": 0.1637653049378415,
    "tolerance": 0.02,
    "source": "hand calculation: thin-walled shear flows and classical laminate theory",
    "unit": "",
    "scale": 1.0,
    "digits": 4,
-   "error": -0.010299828126833277,
+   "error": -0.01018665319815426,
    "passed": true
   }
  ]
