@@ -23,7 +23,7 @@ dependencies = [
     # requirements/sections.txt, and an orchestrator pins its own. Neither is on PyPI yet,
     # so install requirements/sections.txt first (README, Install).
     "laminate-constitutive-model>=0.12.0,<0.13",
-    # hoop="deformable" (ASM #382) is on its main and not in 0.21.0; the pin has the commit
+    # hoop="deformable" (ASM #382, fixed in #384 and #386) is on its main and not in 0.21.0; the pin has the commit
     "anisotropic-section-model>=0.21.0,<0.22",
 ]
 classifiers = [
