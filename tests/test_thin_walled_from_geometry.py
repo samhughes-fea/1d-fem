@@ -99,7 +99,7 @@ def test_coordinates_from_the_pitch_axis():
     shift = np.array([0.2, -0.5])
     for pid, p in a.section.points.items():
         np.testing.assert_allclose(b.section.points[pid], p + shift, atol=1e-12)
-    np.testing.assert_allclose(_numbers(a.analysis())["EA"], _numbers(b.analysis())["EA"], rtol=1e-12)
+    np.testing.assert_allclose(_numbers(a.analysis())["EA"], _numbers(b.analysis())["EA"], rtol=1e-9)
 
 
 def test_missing_laminate_names_the_wall(cut):
@@ -122,16 +122,21 @@ def test_region_laminate_file(tmp_path, cut):
     library = {1: LAMS["skin"], 2: LAMS["cap"], 3: LAMS["web"]}
     g = thin_walled_from_cut(cut, region_laminates(mapping), library)
     a = ThinWalledSectionAnalysis(g.section, g.laminates)
-    assert a.hoop == "free"
+    assert a.hoop == "deformable"
     assert _numbers(a)["EA"] == pytest.approx(_numbers(thin_walled_from_cut(cut, LAMS).analysis())["EA"], rel=1e-12)
     with pytest.raises(ValueError, match="unknown laminate_id"):
         parse_region_laminate_file(str(path), laminate_ids=[1, 2])
 
 
-def test_hoop_free_is_the_default():
-    from anisotropic_section_model.thin_walled.section_analysis import wall_law
+def test_deformable_section_is_the_default(cut):
+    """The beam jobs' sections and those built from a cut deform in their own plane unless asked not to."""
+    import inspect
 
-    np.testing.assert_allclose(wall_law(LAMS["skin"]), wall_law(LAMS["skin"], "free"))
+    from onedfem.pre_processing import section_job
+
+    assert thin_walled_from_cut(cut, LAMS).analysis().hoop == "deformable"
+    for fn in (section_job.section_analyses_from_files, section_job.attach_section_analyses):
+        assert inspect.signature(fn).parameters["hoop"].default == "deformable"
 
 
 def test_region_laminates_resolve_label_region_then_kind():

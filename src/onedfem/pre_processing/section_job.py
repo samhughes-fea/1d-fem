@@ -21,7 +21,7 @@ log = logging.getLogger(__name__)
 
 
 def section_analyses_from_files(
-    laminate_path: str, geometry_path: str, hoop: str = "free", n_sub: int = 1
+    laminate_path: str, geometry_path: str, hoop: str = "deformable", n_sub: int = 1
 ) -> Dict[int, ThinWalledSectionAnalysis]:
     """Return ``{section_id: ThinWalledSectionAnalysis}`` for every section in the files.
 
@@ -211,7 +211,7 @@ def _mode_basis_kinds(mb_rows, assignment, basis_of, modes_of, needs_basis, type
     return kinds
 
 
-def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = "free") -> dict:
+def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = "deformable") -> dict:
     """Return ``element_dictionary`` with per-element ``SectionAnalysis`` entries when the job has thin-walled sections.
 
     Looks for ``laminate.txt``, ``section_geometry.txt`` and ``element_section.txt``
@@ -229,8 +229,8 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
     ``"extra_dofs"`` (``n_sv + shear_modes + 2 modes`` for those rows, ``n_sv`` the
     section's Saint-Venant warping modes) for the mesh DOF layout.
 
-    Thin-walled sections use ``hoop`` (default ``"free"``, which the 2D and shell
-    models match), except sections that a GBT row uses: the cross-section modes carry
+    Thin-walled sections use ``hoop`` (default ``"deformable"``: the section deforms in its
+    own plane, as the 2D sections do; ``"free"`` keeps it rigid), except sections that a GBT row uses: the cross-section modes carry
     the hoop bending, so those are analysed with ``hoop="restrained"``.
 
     With ``section_mesh_2d.txt`` the sections it defines are analysed in 2D

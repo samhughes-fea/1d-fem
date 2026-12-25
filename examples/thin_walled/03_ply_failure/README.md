@@ -5,8 +5,8 @@
 | Repository | Role | Version | What the example takes from it |
 |---|---|---|---|
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | the beam job and its ply failure check at every Gauss point (`ply_strength.txt`) |
-| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.21.0 | the four criteria and ply strengths (`ply_failure.CRITERIA`, `material_strength`), the thin-walled and 2D sections (`SectionMesh`) |
-| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.9.0 | ply cards (`Ply`) |
+| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | a146a09 | the four criteria and ply strengths (`ply_failure.CRITERIA`, `material_strength`), the thin-walled and 2D sections (`SectionMesh`) |
+| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.12.0 | ply cards (`Ply`) |
 
 ## The example
 
@@ -39,13 +39,15 @@ margin is `1 / f − 1`.
 
 | First-ply failure | Thin-walled | 2D sections | Mode, place |
 |---|---|---|---|
-| Maximum stress | 7.12 × load | 7.31 × load | in-plane shear, rear web |
+| Maximum stress | 7.11 × load | 7.31 × load | in-plane shear, front web |
 | Tsai-Wu | 5.37 × load | 4.41 × load | rear web at the cap corner |
 | Hashin | 6.17 × load | 6.17 × load | matrix tension, rear web |
 | Puck | 5.77 × load | 5.72 × load | inter-fibre mode A, rear web |
 
-- All four criteria put first failure at the root, in the outer `±45` ply of the rear web
-  where it meets the bottom cap. There, the flapwise shear and the torque shear flow add up.
+- All four criteria put first failure at the root, in an outer `±45` ply of a web where it
+  meets a cap. For Tsai-Wu, Hashin and Puck it is the rear web, where the flapwise shear and
+  the torque shear flow add up. Maximum stress follows the ply shear that bending causes in
+  the `±45` plies, which is nearly the same in both webs; the front web leads by a hair.
 - The interactive criteria (Tsai-Wu, Hashin, Puck) fail the matrix at 4.4–6.2 times the
   load. Maximum stress, which ignores the interaction of transverse tension and shear,
   gives 7.1 times.
@@ -65,7 +67,7 @@ bending is left out.
 
 | Exposure at the root, rear web | By hand | 1d-fem, thin-walled | Difference |
 |---|---|---|---|
-| Maximum stress | 0.1421 | 0.1404 | −1.2 % |
+| Maximum stress | 0.1421 | 0.1406 | −1.0 % |
 | Tsai-Wu | 0.1880 | 0.1863 | −0.9 % |
 | Hashin, matrix tension | 0.1638 | 0.1621 | −1.0 % |
 

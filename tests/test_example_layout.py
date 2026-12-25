@@ -45,10 +45,11 @@ def _examples() -> list[Path]:
 
 
 def _pins() -> dict[str, str]:
-    """Repository -> the tag ``requirements/*.txt`` pins it at (``pyproject.toml`` holds ranges)."""
+    """Repository -> the tag ``requirements/*.txt`` pins it at (``pyproject.toml`` holds ranges), or
+    the first seven characters of a commit pinned until a release has the change."""
     text = "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "requirements").glob("*.txt")))
     return {m.group(1): m.group(2) for m in
-            re.finditer(r"github\.com/samhughes-fea/([\w-]+)@(v[\d.]+)", text)}
+            re.finditer(r"github\.com/samhughes-fea/([\w-]+)@(v[\d.]+|[0-9a-f]{7})", text)}
 
 
 def _table(readme: Path) -> list[dict[str, str]]:

@@ -19,10 +19,12 @@ checked against a reference worked out by hand:
 4. **Walls** (``wall_stresses.csv``). The axial stress resultant ``N_xx`` around the
    section at the root element's middle, against ``N_xx = (A_11 - A_12^2 / A_22) eps_x``
    with ``eps_x = eps - z kappa_y`` from the beam strains and ``A`` from classical laminate
-   theory of each wall (free hoop stress, balanced walls).
+   theory of each wall (free hoop stress, balanced walls). The section's walls are joined
+   at the corners and push on each other a little there, which the hand value leaves out.
 5. **Plies.** The fibre stress ``sigma_11`` through the bottom cap at its centre, against
    classical laminate theory by hand: the wall's mid-plane and bending strains (``N_ss =
-   M_ss = 0``) and each ply's reduced stiffness.
+   M_ss = 0``) and each ply's reduced stiffness. The corners hold the cap's cross-bending a
+   little, which again the hand value leaves out.
 
 Writes the job inputs to ``jobs/`` and results to ``results/`` (not tracked), and
 ``summary.json`` next to this file, with the figures in ``figures/``.
@@ -227,9 +229,9 @@ def checks(s: dict) -> list:
         Check("2 Gauss points: M_y against P (L − x) at the element middles, / P L", gauss_err, None, 1e-9, "statics",
               "", 1, 3),
         Check("2 Gauss points: V_z against P, worst", shear_err, None, 1e-9, "statics", "", 1, 3),
-        Check("4 walls: N_xx around the section, worst / largest", wall_err, None, 1e-9,
+        Check("4 walls: N_xx around the section, worst / largest", wall_err, None, 1e-5,
               "hoop-free wall stiffness by hand", "", 1, 3),
-        Check("5 plies: σ₁₁ through the bottom cap, worst / largest", ply_err, None, 1e-9,
+        Check("5 plies: σ₁₁ through the bottom cap, worst / largest", ply_err, None, 1e-3,
               "classical laminate theory by hand", "", 1, 3),
     ]
 

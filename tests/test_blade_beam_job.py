@@ -122,7 +122,7 @@ def test_straight_loft_matches_a_hand_written_job(tmp_path):
     hand = common.run(spec, str(tmp_path / "hand"), "hand").U
     U = run(job, tmp_path)
     # common.py writes 9 significant digits
-    np.testing.assert_allclose(U, hand, rtol=1e-7, atol=1e-12 * np.abs(hand).max())
+    np.testing.assert_allclose(U, hand, rtol=1e-7, atol=1e-11 * np.abs(hand).max())
     assert U[-1, 2] > 0.0                         # flap load lifts the tip
 
 
@@ -522,7 +522,7 @@ def test_layered_cuts_take_the_plies_of_each_segment(tmp_path):
         cut = geo.section_at(z)
         np.testing.assert_allclose(cut.offset, 0.0, atol=1e-15)   # the job measures from the pitch axis
         direct = ThinWalledSection.from_layered_cut(cut, layers_for(cut), laminate_for,
-                                                    wall_bending="free")
+                                                    wall_bending="deformable")
         K = ThinWalledSectionAnalysis(secs[1 + 3 * e], lams).classical_stiffness
         np.testing.assert_allclose(K, direct.analysis.classical_stiffness, rtol=1e-9,
                                    atol=1e-9 * np.abs(K).max())

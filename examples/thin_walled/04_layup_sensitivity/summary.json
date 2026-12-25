@@ -5,331 +5,331 @@
  "sensitivities": {
   "UZ@12": {
    "L1.p3.angle": {
-    "value": 0.13828805841826577,
-    "derivative": 0.0003410278165438638,
+    "value": 0.13827495165979875,
+    "derivative": 0.00034010744773035976,
     "relative_derivative": null
    },
    "L1.p4.angle": {
-    "value": 0.13828805841826577,
-    "derivative": 0.0003375904425496272,
+    "value": 0.13827495165979875,
+    "derivative": 0.00033702923680595606,
     "relative_derivative": null
    },
    "L3.p3.angle": {
-    "value": 0.13828805841826577,
-    "derivative": -0.0003411175783000108,
+    "value": 0.13827495165979875,
+    "derivative": -0.0003402193055724611,
     "relative_derivative": null
    },
    "L3.p4.angle": {
-    "value": 0.13828805841826577,
-    "derivative": -0.00033764774602686187,
+    "value": 0.13827495165979875,
+    "derivative": -0.0003371006861486964,
     "relative_derivative": null
    },
    "L2.p1.angle": {
-    "value": 0.13828805841826577,
-    "derivative": 2.5903140855962652e-05,
+    "value": 0.13827495165979875,
+    "derivative": 3.251348148632454e-05,
     "relative_derivative": null
    },
    "L2.p2.angle": {
-    "value": 0.13828805841826577,
-    "derivative": -2.5902664690915146e-05,
+    "value": 0.13827495165979875,
+    "derivative": -2.8220878125428062e-05,
     "relative_derivative": null
    },
    "L1.p5.thickness": {
-    "value": 0.13828805841826577,
-    "derivative": -23.126816425692653,
-    "relative_derivative": -0.08361827004521002
+    "value": 0.13827495165979875,
+    "derivative": -23.119432308691923,
+    "relative_derivative": -0.0835994951767303
    },
    "L3.p5.thickness": {
-    "value": 0.13828805841826577,
-    "derivative": -23.127052719524933,
-    "relative_derivative": -0.08361912439892279
+    "value": 0.13827495165979875,
+    "derivative": -23.119419217391826,
+    "relative_derivative": -0.08359944783879983
    },
    "L2.p1.thickness": {
-    "value": 0.13828805841826577,
-    "derivative": -2.4461384505398,
-    "relative_derivative": -0.008844358936406551
+    "value": 0.13827495165979875,
+    "derivative": -2.486268770030572,
+    "relative_derivative": -0.008990307861931494
    }
   },
   "RX@12": {
    "L1.p3.angle": {
-    "value": -0.005412927573199284,
-    "derivative": -2.0982040259582824e-05,
+    "value": -0.005418855665542265,
+    "derivative": -2.133724945764518e-05,
     "relative_derivative": null
    },
    "L1.p4.angle": {
-    "value": -0.005412927573199284,
-    "derivative": -2.1290009015673564e-05,
+    "value": -0.005418855665542265,
+    "derivative": -2.1496411008529862e-05,
     "relative_derivative": null
    },
    "L3.p3.angle": {
-    "value": -0.005412927573199284,
-    "derivative": 2.108335915057006e-05,
+    "value": -0.005418855665542265,
+    "derivative": 2.1403495752744247e-05,
     "relative_derivative": null
    },
    "L3.p4.angle": {
-    "value": -0.005412927573199284,
-    "derivative": 2.135646302673444e-05,
+    "value": -0.005418855665542265,
+    "derivative": 2.153974245311259e-05,
     "relative_derivative": null
    },
    "L2.p1.angle": {
-    "value": -0.005412927573199284,
-    "derivative": -1.0826453919522406e-06,
+    "value": -0.005418855665542265,
+    "derivative": -3.265059862748993e-07,
     "relative_derivative": null
    },
    "L2.p2.angle": {
-    "value": -0.005412927573199284,
-    "derivative": 1.0057175953800575e-06,
+    "value": -0.005418855665542265,
+    "derivative": 7.898881058457395e-07,
     "relative_derivative": null
    },
    "L1.p5.thickness": {
-    "value": -0.005412927573199284,
-    "derivative": 1.0385681517947816,
-    "relative_derivative": -0.09593405211414469
+    "value": -0.005418855665542265,
+    "derivative": 1.0393553736447199,
+    "relative_derivative": -0.09590173994242303
    },
    "L3.p5.thickness": {
-    "value": -0.005412927573199284,
-    "derivative": 1.03895586114632,
-    "relative_derivative": -0.09596986539136809
+    "value": -0.005418855665542265,
+    "derivative": 1.0393152084817916,
+    "relative_derivative": -0.09589803388662385
    },
    "L2.p1.thickness": {
-    "value": -0.005412927573199284,
-    "derivative": 0.04628267957398807,
-    "relative_derivative": -0.004275198489921132
+    "value": -0.005418855665542265,
+    "derivative": 0.04653484207489547,
+    "relative_derivative": -0.0042937886656406014
    }
   },
   "compliance": {
    "L1.p3.angle": {
-    "value": 2765.7611683653154,
-    "derivative": 6.820556330877198,
+    "value": 2765.499033195975,
+    "derivative": 6.8021489546076985,
     "relative_derivative": null
    },
    "L1.p4.angle": {
-    "value": 2765.7611683653154,
-    "derivative": 6.751808850992543,
+    "value": 2765.499033195975,
+    "derivative": 6.7405847361195725,
     "relative_derivative": null
    },
    "L3.p3.angle": {
-    "value": 2765.7611683653154,
-    "derivative": -6.82235156600014,
+    "value": 2765.499033195975,
+    "derivative": -6.804386111449793,
     "relative_derivative": null
    },
    "L3.p4.angle": {
-    "value": 2765.7611683653154,
-    "derivative": -6.752954920537211,
+    "value": 2765.499033195975,
+    "derivative": -6.742013722974442,
     "relative_derivative": null
    },
    "L2.p1.angle": {
-    "value": 2765.7611683653154,
-    "derivative": 0.5180628171192458,
+    "value": 2765.499033195975,
+    "derivative": 0.650269629726531,
     "relative_derivative": null
    },
    "L2.p2.angle": {
-    "value": 2765.7611683653154,
-    "derivative": -0.5180532938182878,
+    "value": 2765.499033195975,
+    "derivative": -0.5644175625086056,
     "relative_derivative": null
    },
    "L1.p5.thickness": {
-    "value": 2765.7611683653154,
-    "derivative": -462536.32851384656,
-    "relative_derivative": -0.08361827004520885
+    "value": 2765.499033195975,
+    "derivative": -462388.6461738731,
+    "relative_derivative": -0.08359949517673658
    },
    "L3.p5.thickness": {
-    "value": 2765.7611683653154,
-    "derivative": -462541.054390495,
-    "relative_derivative": -0.08361912439892212
+    "value": 2765.499033195975,
+    "derivative": -462388.3843478722,
+    "relative_derivative": -0.0835994478388063
    },
    "L2.p1.thickness": {
-    "value": 2765.7611683653154,
-    "derivative": -48922.76901079514,
-    "relative_derivative": -0.008844358936406395
+    "value": 2765.499033195975,
+    "derivative": -49725.37540061,
+    "relative_derivative": -0.008990307861931236
    }
   },
   "f1": {
    "L1.p3.angle": {
-    "value": 14.871103905727894,
-    "derivative": -0.017948050241863883,
+    "value": 14.871504183978477,
+    "derivative": -0.017900985335821615,
     "relative_derivative": null
    },
    "L1.p4.angle": {
-    "value": 14.871103905727894,
-    "derivative": -0.017763584576260046,
+    "value": 14.871504183978477,
+    "derivative": -0.017736063417811865,
     "relative_derivative": null
    },
    "L3.p3.angle": {
-    "value": 14.871103905727894,
-    "derivative": 0.017952847576080448,
+    "value": 14.871504183978477,
+    "derivative": 0.017908490773398785,
     "relative_derivative": null
    },
    "L3.p4.angle": {
-    "value": 14.871103905727894,
-    "derivative": 0.017766647966593243,
+    "value": 14.871504183978477,
+    "derivative": 0.017740865977436057,
     "relative_derivative": null
    },
    "L2.p1.angle": {
-    "value": 14.871103905727894,
-    "derivative": -0.0013845245571398484,
+    "value": 14.871504183978477,
+    "derivative": -0.0017315022679751122,
     "relative_derivative": null
    },
    "L2.p2.angle": {
-    "value": 14.871103905727894,
-    "derivative": 0.0013844072722626222,
+    "value": 14.871504183978477,
+    "derivative": 0.0015080420354583615,
     "relative_derivative": null
    },
    "L1.p5.thickness": {
-    "value": 14.871103905727894,
-    "derivative": 604.1516241097762,
-    "relative_derivative": 0.02031293802866496
+    "value": 14.871504183978477,
+    "derivative": 603.797655373205,
+    "relative_derivative": 0.020300490384277822
    },
    "L3.p5.thickness": {
-    "value": 14.871103905727894,
-    "derivative": 604.1643469162516,
-    "relative_derivative": 0.020313365798067824
+    "value": 14.871504183978477,
+    "derivative": 603.7995152335927,
+    "relative_derivative": 0.02030055291528897
    },
    "L2.p1.thickness": {
-    "value": 14.871103905727894,
-    "derivative": -447.27229923577175,
-    "relative_derivative": -0.015038301866194889
+    "value": 14.871504183978477,
+    "derivative": -444.6689392360945,
+    "relative_derivative": -0.014950368628990128
    }
   },
   "f2": {
    "L1.p3.angle": {
-    "value": 18.400682145576205,
-    "derivative": -0.01985378538948559,
+    "value": 18.400747516630464,
+    "derivative": -0.019830157580506106,
     "relative_derivative": null
    },
    "L1.p4.angle": {
-    "value": 18.400682145576205,
-    "derivative": -0.01978557901878905,
+    "value": 18.400747516630464,
+    "derivative": -0.019772664031710775,
     "relative_derivative": null
    },
    "L3.p3.angle": {
-    "value": 18.400682145576205,
-    "derivative": 0.019853883813322665,
+    "value": 18.400747516630464,
+    "derivative": 0.019830317050306193,
     "relative_derivative": null
    },
    "L3.p4.angle": {
-    "value": 18.400682145576205,
-    "derivative": 0.019785677356226345,
+    "value": 18.400747516630464,
+    "derivative": 0.01977278752827427,
     "relative_derivative": null
    },
    "L2.p1.angle": {
-    "value": 18.400682145576205,
-    "derivative": -0.01384535045621641,
+    "value": 18.400747516630464,
+    "derivative": -0.014429781661941673,
     "relative_derivative": null
    },
    "L2.p2.angle": {
-    "value": 18.400682145576205,
-    "derivative": 0.01379864164984733,
+    "value": 18.400747516630464,
+    "derivative": 0.01399352485069267,
     "relative_derivative": null
    },
    "L1.p5.thickness": {
-    "value": 18.400682145576205,
-    "derivative": 628.1808195719203,
-    "relative_derivative": 0.017069498146919087
+    "value": 18.400747516630464,
+    "derivative": 628.2162129773039,
+    "relative_derivative": 0.017070399243550475
    },
    "L3.p5.thickness": {
-    "value": 18.400682145576205,
-    "derivative": 628.1832178887483,
-    "relative_derivative": 0.017069563316155997
+    "value": 18.400747516630464,
+    "derivative": 628.2059509787705,
+    "relative_derivative": 0.0170701203962231
    },
    "L2.p1.thickness": {
-    "value": 18.400682145576205,
-    "derivative": -231.73077436297547,
-    "relative_derivative": -0.00629679847001452
+    "value": 18.400747516630464,
+    "derivative": -231.34475033521633,
+    "relative_derivative": -0.006286286742593707
    }
   },
   "f3": {
    "L1.p3.angle": {
-    "value": 83.05155894293365,
-    "derivative": -0.07165551617153657,
+    "value": 83.03172759884112,
+    "derivative": -0.07139918165328735,
     "relative_derivative": null
    },
    "L1.p4.angle": {
-    "value": 83.05155894293365,
-    "derivative": -0.07064405604838637,
+    "value": 83.03172759884112,
+    "derivative": -0.07051848756199168,
     "relative_derivative": null
    },
    "L3.p3.angle": {
-    "value": 83.05155894293365,
-    "derivative": 0.07167822373630098,
+    "value": 83.03172759884112,
+    "derivative": 0.07154725575502068,
     "relative_derivative": null
    },
    "L3.p4.angle": {
-    "value": 83.05155894293365,
-    "derivative": 0.07065863654743788,
+    "value": 83.03172759884112,
+    "derivative": 0.07061337552514432,
     "relative_derivative": null
    },
    "L2.p1.angle": {
-    "value": 83.05155894293365,
-    "derivative": -0.007122364782117759,
+    "value": 83.03172759884112,
+    "derivative": -0.008457892961195111,
     "relative_derivative": null
    },
    "L2.p2.angle": {
-    "value": 83.05155894293365,
-    "derivative": 0.007119930708771666,
+    "value": 83.03172759884112,
+    "derivative": 0.007712325706048726,
     "relative_derivative": null
    },
    "L1.p5.thickness": {
-    "value": 83.05155894293365,
-    "derivative": 1938.6089450018158,
-    "relative_derivative": 0.011671117132996095
+    "value": 83.03172759884112,
+    "derivative": 1930.3595307858004,
+    "relative_derivative": 0.011624228392019768
    },
    "L3.p5.thickness": {
-    "value": 83.05155894293365,
-    "derivative": 1938.6782347005123,
-    "relative_derivative": 0.0116715342816901
+    "value": 83.03172759884112,
+    "derivative": 1930.526630585815,
+    "relative_derivative": 0.011625234632675278
    },
    "L2.p1.thickness": {
-    "value": 83.05155894293365,
-    "derivative": 441.56975358514586,
-    "relative_derivative": 0.0026584073749209036
+    "value": 83.03172759884112,
+    "derivative": 486.8572425164343,
+    "relative_derivative": 0.002931754261868625
    }
   },
   "f4": {
    "L1.p3.angle": {
-    "value": 108.9862680341503,
-    "derivative": -0.09118548317771297,
+    "value": 108.98190640748355,
+    "derivative": -0.09057759258360434,
     "relative_derivative": null
    },
    "L1.p4.angle": {
-    "value": 108.9862680341503,
-    "derivative": -0.0907201293067398,
+    "value": 108.98190640748355,
+    "derivative": -0.09040547825511108,
     "relative_derivative": null
    },
    "L3.p3.angle": {
-    "value": 108.9862680341503,
-    "derivative": 0.09119349054239,
+    "value": 108.98190640748355,
+    "derivative": 0.09058288971686476,
     "relative_derivative": null
    },
    "L3.p4.angle": {
-    "value": 108.9862680341503,
-    "derivative": 0.09072813560755831,
+    "value": 108.98190640748355,
+    "derivative": 0.0904091684330082,
     "relative_derivative": null
    },
    "L2.p1.angle": {
-    "value": 108.9862680341503,
-    "derivative": -0.07521187273613328,
+    "value": 108.98190640748355,
+    "derivative": -0.07853666464065935,
     "relative_derivative": null
    },
    "L2.p2.angle": {
-    "value": 108.9862680341503,
-    "derivative": 0.07493190483590058,
+    "value": 108.98190640748355,
+    "derivative": 0.07606601526281108,
     "relative_derivative": null
    },
    "L1.p5.thickness": {
-    "value": 108.9862680341503,
-    "derivative": 3006.3218230266057,
-    "relative_derivative": 0.013792204638498997
+    "value": 108.98190640748355,
+    "derivative": 3008.497381007621,
+    "relative_derivative": 0.013802737904762117
    },
    "L3.p5.thickness": {
-    "value": 108.9862680341503,
-    "derivative": 3006.514160577987,
-    "relative_derivative": 0.013793087032009897
+    "value": 108.98190640748355,
+    "derivative": 3008.096527554371,
+    "relative_derivative": 0.013800898822172796
    },
    "L2.p1.thickness": {
-    "value": 108.9862680341503,
-    "derivative": -1771.9825956251282,
-    "relative_derivative": -0.008129384681150318
+    "value": 108.98190640748355,
+    "derivative": -1766.7742836614336,
+    "relative_derivative": -0.008105814726049394
    }
   }
  },
@@ -337,529 +337,529 @@
   {
    "parameter": "L1.p3.angle",
    "response": "UZ@12",
-   "adjoint": 0.0003410278165438638,
-   "central_difference": 0.0003410278143350931,
-   "relative_error": 6.476805166294597e-09
+   "adjoint": 0.00034010744773035976,
+   "central_difference": 0.00034010745444956747,
+   "relative_error": 1.9756131839663185e-08
   },
   {
    "parameter": "L1.p3.angle",
    "response": "RX@12",
-   "adjoint": -2.0982040259582824e-05,
-   "central_difference": -2.098204007761062e-05,
-   "relative_error": 8.672760321001518e-09
+   "adjoint": -2.133724945764518e-05,
+   "central_difference": -2.133724966634984e-05,
+   "relative_error": 9.78123528502087e-09
   },
   {
    "parameter": "L1.p3.angle",
    "response": "compliance",
-   "adjoint": 6.820556330877198,
-   "central_difference": 6.820556286811552,
-   "relative_error": 6.460711471327911e-09
+   "adjoint": 6.8021489546076985,
+   "central_difference": 6.802149089025988,
+   "relative_error": 1.9761150200168707e-08
   },
   {
    "parameter": "L1.p4.angle",
    "response": "UZ@12",
-   "adjoint": 0.0003375904425496272,
-   "central_difference": 0.0003375904262664653,
-   "relative_error": 4.8233482403213604e-08
+   "adjoint": 0.00033702923680595606,
+   "central_difference": 0.0003370292397802954,
+   "relative_error": 8.825167110081242e-09
   },
   {
    "parameter": "L1.p4.angle",
    "response": "RX@12",
-   "adjoint": -2.1290009015673564e-05,
-   "central_difference": -2.1290008353925388e-05,
-   "relative_error": 3.108257006427137e-08
+   "adjoint": -2.1496411008529862e-05,
+   "central_difference": -2.1496411127704118e-05,
+   "relative_error": 5.5439140635675245e-09
   },
   {
    "parameter": "L1.p4.angle",
    "response": "compliance",
-   "adjoint": 6.751808850992543,
-   "central_difference": 6.751808525450542,
-   "relative_error": 4.82155261424606e-08
+   "adjoint": 6.7405847361195725,
+   "central_difference": 6.740584795579707,
+   "relative_error": 8.821213054508873e-09
   },
   {
    "parameter": "L3.p3.angle",
    "response": "UZ@12",
-   "adjoint": -0.0003411175783000108,
-   "central_difference": -0.00034111758351329513,
-   "relative_error": 1.528295400699965e-08
+   "adjoint": -0.0003402193055724611,
+   "central_difference": -0.00034021931533123606,
+   "relative_error": 2.8683776939068945e-08
   },
   {
    "parameter": "L3.p3.angle",
    "response": "RX@12",
-   "adjoint": 2.108335915057006e-05,
-   "central_difference": 2.1083359343521818e-05,
-   "relative_error": 9.151850721004154e-09
+   "adjoint": 2.1403495752744247e-05,
+   "central_difference": 2.1403496103071518e-05,
+   "relative_error": 1.636775920911214e-08
   },
   {
    "parameter": "L3.p3.angle",
    "response": "compliance",
-   "adjoint": -6.82235156600014,
-   "central_difference": -6.8223516702801135,
-   "relative_error": 1.5285048050996697e-08
+   "adjoint": -6.804386111449793,
+   "central_difference": -6.804386306612287,
+   "relative_error": 2.868186556186127e-08
   },
   {
    "parameter": "L3.p4.angle",
    "response": "UZ@12",
-   "adjoint": -0.00033764774602686187,
-   "central_difference": -0.0003376477443473025,
-   "relative_error": 4.9742946783419855e-09
+   "adjoint": -0.0003371006861486964,
+   "central_difference": -0.0003371006980640301,
+   "relative_error": 3.5346511446754364e-08
   },
   {
    "parameter": "L3.p4.angle",
    "response": "RX@12",
-   "adjoint": 2.135646302673444e-05,
-   "central_difference": 2.1356462981750313e-05,
-   "relative_error": 2.1063472703977096e-09
+   "adjoint": 2.153974245311259e-05,
+   "central_difference": 2.153974283311544e-05,
+   "relative_error": 1.7641939946586186e-08
   },
   {
    "parameter": "L3.p4.angle",
    "response": "compliance",
-   "adjoint": -6.752954920537211,
-   "central_difference": -6.752954886906082,
-   "relative_error": 4.9802093388784974e-09
+   "adjoint": -6.742013722974442,
+   "central_difference": -6.742013961229532,
+   "relative_error": 3.533886028795212e-08
   },
   {
    "parameter": "L2.p1.angle",
    "response": "UZ@12",
-   "adjoint": 2.5903140855962652e-05,
-   "central_difference": 2.5903140243865863e-05,
-   "relative_error": 2.363021560709079e-08
+   "adjoint": 3.251348148632454e-05,
+   "central_difference": 3.251348489052841e-05,
+   "relative_error": 1.0470129193271454e-07
   },
   {
    "parameter": "L2.p1.angle",
    "response": "RX@12",
-   "adjoint": -1.0826453919522406e-06,
-   "central_difference": -1.0826453370957334e-06,
-   "relative_error": 5.0668954390742725e-08
+   "adjoint": -3.265059862748993e-07,
+   "central_difference": -3.265061393996349e-07,
+   "relative_error": 4.6897965200357285e-07
   },
   {
    "parameter": "L2.p1.angle",
    "response": "compliance",
-   "adjoint": 0.5180628171192458,
-   "central_difference": 0.5180628047583014,
-   "relative_error": 2.3859934310405135e-08
+   "adjoint": 0.650269629726531,
+   "central_difference": 0.6502696978714084,
+   "relative_error": 1.0479479150058591e-07
   },
   {
    "parameter": "L2.p2.angle",
    "response": "UZ@12",
-   "adjoint": -2.5902664690915146e-05,
-   "central_difference": -2.5902664430033084e-05,
-   "relative_error": 1.0071630367295529e-08
+   "adjoint": -2.8220878125428062e-05,
+   "central_difference": -2.822087399878548e-05,
+   "relative_error": 1.462266046001106e-07
   },
   {
    "parameter": "L2.p2.angle",
    "response": "RX@12",
-   "adjoint": 1.0057175953800575e-06,
-   "central_difference": 1.0057175834320142e-06,
-   "relative_error": 1.1880117690227558e-08
+   "adjoint": 7.898881058457395e-07,
+   "central_difference": 7.898879298036399e-07,
+   "relative_error": 2.2286971735596445e-07
   },
   {
    "parameter": "L2.p2.angle",
    "response": "compliance",
-   "adjoint": -0.5180532938182878,
-   "central_difference": -0.5180532887152367,
-   "relative_error": 9.850436632606728e-09
+   "adjoint": -0.5644175625086056,
+   "central_difference": -0.5644174798362656,
+   "relative_error": 1.4647374158014706e-07
   },
   {
    "parameter": "L1.p5.thickness",
    "response": "UZ@12",
-   "adjoint": -23.126816425692653,
-   "central_difference": -23.12681676580608,
-   "relative_error": 1.470645228194617e-08
+   "adjoint": -23.119432308691923,
+   "central_difference": -23.119432313034594,
+   "relative_error": 1.8783636919036537e-10
   },
   {
    "parameter": "L1.p5.thickness",
    "response": "RX@12",
-   "adjoint": 1.0385681517947816,
-   "central_difference": 1.0385681698758114,
-   "relative_error": 1.7409574363013057e-08
+   "adjoint": 1.0393553736447199,
+   "central_difference": 1.0393553802768434,
+   "relative_error": 6.3809969553145635e-09
   },
   {
    "parameter": "L1.p5.thickness",
    "response": "compliance",
-   "adjoint": -462536.32851384656,
-   "central_difference": -462536.3353170542,
-   "relative_error": 1.4708482564171474e-08
+   "adjoint": -462388.6461738731,
+   "central_difference": -462388.64626957366,
+   "relative_error": 2.069699480212564e-10
   },
   {
    "parameter": "L3.p5.thickness",
    "response": "UZ@12",
-   "adjoint": -23.127052719524933,
-   "central_difference": -23.12705181528596,
-   "relative_error": 3.9098756758881414e-08
+   "adjoint": -23.119419217391826,
+   "central_difference": -23.119420257400325,
+   "relative_error": 4.4984194555790366e-08
   },
   {
    "parameter": "L3.p5.thickness",
    "response": "RX@12",
-   "adjoint": 1.03895586114632,
-   "central_difference": 1.0389558247145962,
-   "relative_error": 3.506571019988051e-08
+   "adjoint": 1.0393152084817916,
+   "central_difference": 1.0393152452808223,
+   "relative_error": 3.540699597991331e-08
   },
   {
    "parameter": "L3.p5.thickness",
    "response": "compliance",
-   "adjoint": -462541.054390495,
-   "central_difference": -462541.0363132687,
-   "relative_error": 3.90824270243147e-08
+   "adjoint": -462388.3843478722,
+   "central_difference": -462388.40513979085,
+   "relative_error": 4.4966349480827976e-08
   },
   {
    "parameter": "L2.p1.thickness",
    "response": "UZ@12",
-   "adjoint": -2.4461384505398,
-   "central_difference": -2.4461384806606645,
-   "relative_error": 1.2313638294574847e-08
+   "adjoint": -2.486268770030572,
+   "central_difference": -2.4862693029370497,
+   "relative_error": 2.1433980501758203e-07
   },
   {
    "parameter": "L2.p1.thickness",
    "response": "RX@12",
-   "adjoint": 0.04628267957398807,
-   "central_difference": 0.04628267903476757,
-   "relative_error": 1.165058965532218e-08
+   "adjoint": 0.04653484207489547,
+   "central_difference": 0.046534863809566396,
+   "relative_error": 4.6706209376886475e-07
   },
   {
    "parameter": "L2.p1.thickness",
    "response": "compliance",
-   "adjoint": -48922.76901079514,
-   "central_difference": -48922.76961072639,
-   "relative_error": 1.2262822682459255e-08
+   "adjoint": -49725.37540061,
+   "central_difference": -49725.386043064645,
+   "relative_error": 2.14024575643698e-07
   },
   {
    "parameter": "L1.p3.angle",
    "response": "f1",
-   "adjoint": -0.017948050241863883,
-   "central_difference": -0.017948047280391677,
-   "relative_error": 1.6500247409023395e-07
+   "adjoint": -0.017900985335821615,
+   "central_difference": -0.017900953780625173,
+   "relative_error": 1.7627662094791848e-06
   },
   {
    "parameter": "L1.p3.angle",
    "response": "f2",
-   "adjoint": -0.01985378538948559,
-   "central_difference": -0.019853777809331064,
-   "relative_error": 3.8179910129432977e-07
+   "adjoint": -0.019830157580506106,
+   "central_difference": -0.019830128566766803,
+   "relative_error": 1.4631140290270307e-06
   },
   {
    "parameter": "L1.p3.angle",
    "response": "f3",
-   "adjoint": -0.07165551617153657,
-   "central_difference": -0.07165552318610935,
-   "relative_error": 9.789298119445642e-08
+   "adjoint": -0.07139918165328735,
+   "central_difference": -0.07139918243126431,
+   "relative_error": 1.0896160630127961e-08
   },
   {
    "parameter": "L1.p3.angle",
    "response": "f4",
-   "adjoint": -0.09118548317771297,
-   "central_difference": -0.09118546405062489,
-   "relative_error": 2.0976027571052153e-07
+   "adjoint": -0.09057759258360434,
+   "central_difference": -0.09057759301356327,
+   "relative_error": 4.746857531381849e-09
   },
   {
    "parameter": "L1.p4.angle",
    "response": "f1",
-   "adjoint": -0.017763584576260046,
-   "central_difference": -0.01776357504024162,
-   "relative_error": 5.368299120357134e-07
+   "adjoint": -0.017736063417811865,
+   "central_difference": -0.017736037007942684,
+   "relative_error": 1.4890513122310122e-06
   },
   {
    "parameter": "L1.p4.angle",
    "response": "f2",
-   "adjoint": -0.01978557901878905,
-   "central_difference": -0.019785588104781482,
-   "relative_error": 4.592227626765199e-07
+   "adjoint": -0.019772664031710775,
+   "central_difference": -0.019772653367056137,
+   "relative_error": 5.393638598008234e-07
   },
   {
    "parameter": "L1.p4.angle",
    "response": "f3",
-   "adjoint": -0.07064405604838637,
-   "central_difference": -0.07064406012347035,
-   "relative_error": 5.7684736288822795e-08
+   "adjoint": -0.07051848756199168,
+   "central_difference": -0.07051847864403271,
+   "relative_error": 1.264627249480165e-07
   },
   {
    "parameter": "L1.p4.angle",
    "response": "f4",
-   "adjoint": -0.0907201293067398,
-   "central_difference": -0.09072011872746089,
-   "relative_error": 1.1661447383044113e-07
+   "adjoint": -0.09040547825511108,
+   "central_difference": -0.09040547394789655,
+   "relative_error": 4.764329350199346e-08
   },
   {
    "parameter": "L3.p3.angle",
    "response": "f1",
-   "adjoint": 0.017952847576080448,
-   "central_difference": 0.017952865495551862,
-   "relative_error": 9.981399024073957e-07
+   "adjoint": 0.017908490773398785,
+   "central_difference": 0.017908468378458053,
+   "relative_error": 1.2505223930072292e-06
   },
   {
    "parameter": "L3.p3.angle",
    "response": "f2",
-   "adjoint": 0.019853883813322665,
-   "central_difference": 0.019853923458157396,
-   "relative_error": 1.9968262099222878e-06
+   "adjoint": 0.019830317050306193,
+   "central_difference": 0.019830316963620476,
+   "relative_error": 4.3713732761229475e-09
   },
   {
    "parameter": "L3.p3.angle",
    "response": "f3",
-   "adjoint": 0.07167822373630098,
-   "central_difference": 0.07167823197562484,
-   "relative_error": 1.1494875968580202e-07
+   "adjoint": 0.07154725575502068,
+   "central_difference": 0.07154725763314218,
+   "relative_error": 2.6250083758186993e-08
   },
   {
    "parameter": "L3.p3.angle",
    "response": "f4",
-   "adjoint": 0.09119349054239,
-   "central_difference": 0.09119348837316466,
-   "relative_error": 2.3787063963859348e-08
+   "adjoint": 0.09058288971686476,
+   "central_difference": 0.09058288448926533,
+   "relative_error": 5.771067532391305e-08
   },
   {
    "parameter": "L3.p4.angle",
    "response": "f1",
-   "adjoint": 0.017766647966593243,
-   "central_difference": 0.01776663339558837,
-   "relative_error": 8.201331421092821e-07
+   "adjoint": 0.017740865977436057,
+   "central_difference": 0.017740878972993812,
+   "relative_error": 7.325205123543226e-07
   },
   {
    "parameter": "L3.p4.angle",
    "response": "f2",
-   "adjoint": 0.019785677356226345,
-   "central_difference": 0.019785640372305124,
-   "relative_error": 1.8692304380727355e-06
+   "adjoint": 0.01977278752827427,
+   "central_difference": 0.019772752470004207,
+   "relative_error": 1.7730596748209387e-06
   },
   {
    "parameter": "L3.p4.angle",
    "response": "f3",
-   "adjoint": 0.07065863654743788,
-   "central_difference": 0.07065863376709558,
-   "relative_error": 3.9348939476730446e-08
+   "adjoint": 0.07061337552514432,
+   "central_difference": 0.07061338508407289,
+   "relative_error": 1.3536992390288893e-07
   },
   {
    "parameter": "L3.p4.angle",
    "response": "f4",
-   "adjoint": 0.09072813560755831,
-   "central_difference": 0.09072813816857206,
-   "relative_error": 2.822733718544932e-08
+   "adjoint": 0.0904091684330082,
+   "central_difference": 0.09040916006597399,
+   "relative_error": 9.254631055376505e-08
   },
   {
    "parameter": "L2.p1.angle",
    "response": "f1",
-   "adjoint": -0.0013845245571398484,
-   "central_difference": -0.0013845281454649694,
-   "relative_error": 2.5917314376992737e-06
+   "adjoint": -0.0017315022679751122,
+   "central_difference": -0.0017315325182565289,
+   "relative_error": 1.7470235815832597e-05
   },
   {
    "parameter": "L2.p1.angle",
    "response": "f2",
-   "adjoint": -0.01384535045621641,
-   "central_difference": -0.013845302063941745,
-   "relative_error": 3.4952126317942554e-06
+   "adjoint": -0.014429781661941673,
+   "central_difference": -0.014429774255475536,
+   "relative_error": 5.132766462902069e-07
   },
   {
    "parameter": "L2.p1.angle",
    "response": "f3",
-   "adjoint": -0.007122364782117759,
-   "central_difference": -0.0071223594702019,
-   "relative_error": 7.458084475593425e-07
+   "adjoint": -0.008457892961195111,
+   "central_difference": -0.008457900968039667,
+   "relative_error": 9.466704074316238e-07
   },
   {
    "parameter": "L2.p1.angle",
    "response": "f4",
-   "adjoint": -0.07521187273613328,
-   "central_difference": -0.07521187522030459,
-   "relative_error": 3.3028977217004646e-08
+   "adjoint": -0.07853666464065935,
+   "central_difference": -0.07853665704971036,
+   "relative_error": 9.665485239052244e-08
   },
   {
    "parameter": "L2.p2.angle",
    "response": "f1",
-   "adjoint": 0.0013844072722626222,
-   "central_difference": 0.0013844074278068774,
-   "relative_error": 1.1235439227359382e-07
+   "adjoint": 0.0015080420354583615,
+   "central_difference": 0.001508047082765529,
+   "relative_error": 3.346916170700215e-06
   },
   {
    "parameter": "L2.p2.angle",
    "response": "f2",
-   "adjoint": 0.01379864164984733,
-   "central_difference": 0.013798682291010778,
-   "relative_error": 2.9452930786895548e-06
+   "adjoint": 0.01399352485069267,
+   "central_difference": 0.013993504332177054,
+   "relative_error": 1.4662885813784935e-06
   },
   {
    "parameter": "L2.p2.angle",
    "response": "f3",
-   "adjoint": 0.007119930708771666,
-   "central_difference": 0.007119917192710545,
-   "relative_error": 1.8983452693598756e-06
+   "adjoint": 0.007712325706048726,
+   "central_difference": 0.0077123354103036945,
+   "relative_error": 1.2582770914258838e-06
   },
   {
    "parameter": "L2.p2.angle",
    "response": "f4",
-   "adjoint": 0.07493190483590058,
-   "central_difference": 0.07493191477436767,
-   "relative_error": 1.326332994544513e-07
+   "adjoint": 0.07606601526281108,
+   "central_difference": 0.07606602584075972,
+   "relative_error": 1.390627224847303e-07
   },
   {
    "parameter": "L1.p5.thickness",
    "response": "f1",
-   "adjoint": 604.1516241097762,
-   "central_difference": 604.1536995127217,
-   "relative_error": 3.435223432635047e-06
+   "adjoint": 603.797655373205,
+   "central_difference": 603.8002986485935,
+   "relative_error": 4.377731171160781e-06
   },
   {
    "parameter": "L1.p5.thickness",
    "response": "f2",
-   "adjoint": 628.1808195719203,
-   "central_difference": 628.1819354470031,
-   "relative_error": 1.77635652950161e-06
+   "adjoint": 628.2162129773039,
+   "central_difference": 628.2162843262995,
+   "relative_error": 1.1357393519018379e-07
   },
   {
    "parameter": "L1.p5.thickness",
    "response": "f3",
-   "adjoint": 1938.6089450018158,
-   "central_difference": 1938.6094706419499,
-   "relative_error": 2.7114286920016946e-07
+   "adjoint": 1930.3595307858004,
+   "central_difference": 1930.3581829888117,
+   "relative_error": 6.982108297912728e-07
   },
   {
    "parameter": "L1.p5.thickness",
    "response": "f4",
-   "adjoint": 3006.3218230266057,
-   "central_difference": 3006.321494325448,
-   "relative_error": 1.0933666221717917e-07
+   "adjoint": 3008.497381007621,
+   "central_difference": 3008.497620982098,
+   "relative_error": 7.97655532382969e-08
   },
   {
    "parameter": "L3.p5.thickness",
    "response": "f1",
-   "adjoint": 604.1643469162516,
-   "central_difference": 604.1626703812142,
-   "relative_error": 2.774972899842575e-06
+   "adjoint": 603.7995152335927,
+   "central_difference": 603.7971544969878,
+   "relative_error": 3.909817373863801e-06
   },
   {
    "parameter": "L3.p5.thickness",
    "response": "f2",
-   "adjoint": 628.1832178887483,
-   "central_difference": 628.184560191869,
-   "relative_error": 2.1367973772119066e-06
+   "adjoint": 628.2059509787705,
+   "central_difference": 628.2017780634419,
+   "relative_error": 6.642635335170951e-06
   },
   {
    "parameter": "L3.p5.thickness",
    "response": "f3",
-   "adjoint": 1938.6782347005123,
-   "central_difference": 1938.6779065655446,
-   "relative_error": 1.692570832006753e-07
+   "adjoint": 1930.526630585815,
+   "central_difference": 1930.5263009528062,
+   "relative_error": 1.7074774302202178e-07
   },
   {
    "parameter": "L3.p5.thickness",
    "response": "f4",
-   "adjoint": 3006.514160577987,
-   "central_difference": 3006.5150077973612,
-   "relative_error": 2.817944937133174e-07
+   "adjoint": 3008.096527554371,
+   "central_difference": 3008.0971868073902,
+   "relative_error": 2.1915948138658656e-07
   },
   {
    "parameter": "L2.p1.thickness",
    "response": "f1",
-   "adjoint": -447.27229923577175,
-   "central_difference": -447.2746130801397,
-   "relative_error": 5.1732074664983455e-06
+   "adjoint": -444.6689392360945,
+   "central_difference": -444.66614967930695,
+   "relative_error": 6.273373382613857e-06
   },
   {
    "parameter": "L2.p1.thickness",
    "response": "f2",
-   "adjoint": -231.73077436297547,
-   "central_difference": -231.72880911914717,
-   "relative_error": 8.480791990279457e-06
+   "adjoint": -231.34475033521633,
+   "central_difference": -231.34523488010927,
+   "relative_error": 2.0944667098619618e-06
   },
   {
    "parameter": "L2.p1.thickness",
    "response": "f3",
-   "adjoint": 441.56975358514586,
-   "central_difference": 441.5705213034471,
-   "relative_error": 1.7386085895570204e-06
+   "adjoint": 486.8572425164343,
+   "central_difference": 486.8578606931351,
+   "relative_error": 1.2697272667521683e-06
   },
   {
    "parameter": "L2.p1.thickness",
    "response": "f4",
-   "adjoint": -1771.9825956251282,
-   "central_difference": -1771.9818686146027,
-   "relative_error": 4.102810182930313e-07
+   "adjoint": -1766.7742836614336,
+   "central_difference": -1766.7753851924317,
+   "relative_error": 6.234697445509627e-07
   }
  ],
- "max_relative_error": 8.480791990279457e-06,
+ "max_relative_error": 1.7470235815832597e-05,
  "design": [
   {
    "iteration": 0,
    "theta": 5.0,
-   "twist_per_flap": -0.08500295221586059,
-   "gradient": -0.016045710426553374
+   "twist_per_flap": -0.08500370980043138,
+   "gradient": -0.016046461381098543
   },
   {
    "iteration": 1,
-   "theta": 10.920401481690257,
-   "twist_per_flap": -0.16707983728610046,
-   "gradient": -0.011235080184047633
+   "theta": 10.920077202283782,
+   "twist_per_flap": -0.16710056897866896,
+   "gradient": -0.011244867136047942
   },
   {
    "iteration": 2,
-   "theta": 12.07038550514605,
-   "twist_per_flap": -0.17932004230267917,
-   "gradient": -0.010043289203834974
+   "theta": 12.067216680702252,
+   "twist_per_flap": -0.17932533561424843,
+   "gradient": -0.010059513220890373
   },
   {
    "iteration": 3,
-   "theta": 12.13808819532261,
-   "twist_per_flap": -0.17999757043620784,
-   "gradient": -0.009971487467949349
+   "theta": 12.134283980176594,
+   "twist_per_flap": -0.17999762329304778,
+   "gradient": -0.009988611319510877
   },
   {
    "iteration": 4,
-   "theta": 12.138331846412775,
-   "twist_per_flap": -0.1799999994590523,
-   "gradient": -0.009971228824778612
+   "theta": 12.134521921855992,
+   "twist_per_flap": -0.1799999995537302,
+   "gradient": -0.009988359535819178
   }
  ],
  "sweep": [
   {
    "theta": 0,
-   "twist_per_flap": 4.643651084824108e-18,
-   "gradient": -0.01748546152126066
+   "twist_per_flap": 1.1780897686628922e-17,
+   "gradient": -0.017485397910495172
   },
   {
    "theta": 5,
-   "twist_per_flap": -0.08500295221586059,
-   "gradient": -0.016045710426553374
+   "twist_per_flap": -0.08500370980043138,
+   "gradient": -0.016046461381098543
   },
   {
    "theta": 10,
-   "twist_per_flap": -0.15631728736679967,
-   "gradient": -0.012144152007984596
+   "twist_per_flap": -0.15633404596311595,
+   "gradient": -0.012151314766212146
   },
   {
    "theta": 15,
-   "twist_per_flap": -0.20407702897200092,
-   "gradient": -0.006827368810878768
+   "twist_per_flap": -0.20416750234794523,
+   "gradient": -0.0068514098773004226
   },
   {
    "theta": 20,
-   "twist_per_flap": -0.22426947655615173,
-   "gradient": -0.0013084540141692514
+   "twist_per_flap": -0.22453637169948332,
+   "gradient": -0.0013548414763709213
   },
   {
    "theta": 25,
-   "twist_per_flap": -0.21846341192584065,
-   "gradient": 0.0034443687627558903
+   "twist_per_flap": -0.21900247183418275,
+   "gradient": 0.003384773697246512
   },
   {
    "theta": 30,
-   "twist_per_flap": -0.19203248469940767,
-   "gradient": 0.006886591189100171
+   "twist_per_flap": -0.1928564082704079,
+   "gradient": 0.006836767195650053
   },
   {
    "theta": 35,
-   "twist_per_flap": -0.15205088939304956,
-   "gradient": 0.008865562781354634
+   "twist_per_flap": -0.15304306001462709,
+   "gradient": 0.008852160978667305
   },
   {
    "theta": 40,
-   "twist_per_flap": -0.10563648223102938,
-   "gradient": 0.00949310938643172
+   "twist_per_flap": -0.10656345699180989,
+   "gradient": 0.009534450235737924
   }
  ],
  "checks": [
   {
    "check": "Largest relative difference over 63 derivatives",
-   "value": 8.480791990279457e-06,
+   "value": 1.7470235815832597e-05,
    "reference": null,
    "tolerance": 0.0001,
    "source": "central differences of re-solved jobs",
@@ -871,14 +871,14 @@
   },
   {
    "check": "Twist per flap deflection reached by the design loop",
-   "value": -0.1799999994590523,
+   "value": -0.1799999995537302,
    "reference": -0.18,
    "tolerance": 0.0001,
    "source": "the design target, deg / 100 mm",
    "unit": "",
    "scale": 1.0,
    "digits": 4,
-   "error": -3.005265036826188e-09,
+   "error": -2.479276672850972e-09,
    "passed": true
   }
  ]

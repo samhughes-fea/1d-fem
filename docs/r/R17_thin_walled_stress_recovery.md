@@ -28,14 +28,16 @@ strains are linear in the section forces and `T_RATE` is nilpotent, so
 ## 2. Full mid-surface strains
 
 The wall law is `[N; M] = ABD [eps0; kappa]` in the order
-`[eps_xx, eps_ss, gamma_xs, kappa_xx, kappa_ss, kappa_xs]`. The section is free
-to deform in its own plane, so `N_ss = 0`. For the hoop bending row:
+`[eps_xx, eps_ss, gamma_xs, kappa_xx, kappa_ss, kappa_xs]`. A section that
+deforms in its own plane (`hoop="deformable"`, the default for the Saint-Venant, Benscoter
+and third-order elements) gives all six strains itself. The rigid options give four; their
+walls are free to stretch along `s`, so `N_ss = 0`, and for the hoop bending row:
 
-- `hoop="free"` (Saint-Venant, Benscoter by default): `M_ss = 0`.
+- `hoop="free"`: `M_ss = 0`.
 - `hoop="restrained"`: `kappa_ss = 0`, or the GBT value. This adds the plate
   factor `1 / (1 - nu^2)` to wall bending.
 
-Solving the released rows gives the six strains, then the resultants
+Solving the released rows gives the other two strains, then the resultants
 `[N_xx, N_ss, N_xs, M_xx, M_ss, M_xs] = ABD e`.
 
 ## 3. Ply stresses

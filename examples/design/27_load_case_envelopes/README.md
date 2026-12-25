@@ -5,8 +5,8 @@
 | Repository | Role | Version | What the example takes from it |
 |---|---|---|---|
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | static jobs with `ply_strength.txt`; `section_forces.txt` checks, their envelope and its layup sensitivities (`layup_sensitivity.txt`) |
-| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.21.0 | the thin-walled box section, `SectionStrength` and the strengths (`material_strength`) |
-| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.9.0 | ply cards (`Ply`) |
+| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | a146a09 | the thin-walled box section, `SectionStrength` and the strengths (`material_strength`) |
+| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.12.0 | ply cards (`Ply`) |
 
 ## The example
 
@@ -55,10 +55,10 @@ About 2.5 minutes (22 jobs).
 
 | Check | difference |
 |---|---:|
-| 60 rows × 5 criteria against the case jobs' own `ply_failure.csv` | 8 × 10⁻¹³ |
+| 60 rows × 5 criteria against the case jobs' own `ply_failure.csv` | 4 × 10⁻¹³ |
 | envelope and its governing case against the cases by hand | 0 |
-| 42 derivatives where the envelope is smooth, against central differences | 2 × 10⁻⁶ |
-| 6 derivatives at kinks, against the closer one-sided difference | 0.7 % |
+| 41 derivatives where the envelope is smooth, against central differences | 2 × 10⁻⁶ |
+| 7 derivatives at kinks, against the closer one-sided difference | 7 × 10⁻⁵ |
 
 **Reproduction.** A section-force check is the job's own ply check with the forces given.
 Handing back a solved job's Gauss-point section forces reproduces its exposures to
@@ -72,12 +72,12 @@ x = 4.6 m the torsion case governs instead, at f = 0.112 in the front web, the t
 **Sensitivities** (right panel). Where the envelope is smooth, the derivatives match
 central differences to 2 × 10⁻⁶. At the root, a micrometre more of the bottom cap's 0° ply
 lowers the envelope by 4.9 × 10⁻⁵, and a degree on its outer +45° raises it by
-2.5 × 10⁻⁴. Where torsion governs, the two angle derivatives sit on a kink: the
-governing point is about to switch, so the forward and backward differences disagree. The job's derivative is one of the two one-sided slopes and matches
-the closer difference to 0.7 %, which is the step's own first-order error on a derivative
-as small as 4 × 10⁻⁷ per degree.
+3.1 × 10⁻⁴. In the seven elements nearest the root, the derivative to the rear web's angle
+sits on a kink: the governing point is about to switch, so the forward and backward
+differences disagree. The job's derivative is one of the two one-sided slopes and matches
+the closer difference to 7 × 10⁻⁵.
 
-`near_tie` is true for all 48 envelope derivatives, not only the 6 at kinks. The 0° plies of
+`near_tie` is true for all 48 envelope derivatives, not only the 7 at kinks. The 0° plies of
 a cap carry identical stresses, so the bottom of one 0° ply and the top of the next tie
 exactly. Such ties leave the derivative unchanged, because the tied points move together.
 A sizing loop should read `near_tie` as a warning, not as a verdict.
