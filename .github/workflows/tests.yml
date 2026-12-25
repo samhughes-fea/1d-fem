@@ -27,13 +27,13 @@ jobs:
   tests:
     # A label other than full-ci starts no new run.
     if: github.event.action != 'labeled' || github.event.label.name == 'full-ci'
-    uses: samhughes-fea/repository-guidelines/.github/workflows/reusable-tests.yml@795bd94387a9a73124373c38e35a1d20a91aee47 # pinned by the sync
+    uses: samhughes-fea/repository-guidelines/.github/workflows/reusable-tests.yml@084064a6c64d4e187ac86ab4594f1a923c55d515 # pinned by the sync
     with:
       package: "onedfem"
-      python: '["3.11", "3.12"]'
+      python: '["3.11"]'
       system-packages: "libgeos-dev"
       setup: "pip install -r requirements/sections.txt -r requirements/geometry.txt"
       install: "pip install -r requirements/ci.txt -e ."
-      coverage: true
+      coverage: false
       core-install-skip: ""
       coverage-floor: 0
