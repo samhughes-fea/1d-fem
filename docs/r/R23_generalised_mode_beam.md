@@ -63,10 +63,14 @@ interpolation and no slaving.
   `q' = 0` the energy left is `q^T C q`, zero only for rigid motion, so the element has no
   spurious zero-energy modes.
 - **Mass.** `M_e = int N^T M_q N dz` (4-point rule), `M_q = Phi^T M Phi` from ASM.
-- **Geometric stiffness.** At each Gauss point the prebuckling strains
-  `E = G U_e - E_0` give the section matrix `S(E) = geometric @ E` (ASM), and
-  `K_sigma = int G^T S(E) G dz`. With a beam-only basis it must reduce to the Wagner, offset
-  and bimoment terms of [R7](R7_second_order.md).
+- **Geometric stiffness.** The prebuckling strains `E = G U_e` at the centre give the
+  section matrix `S(E) = sum_i E_i T[i]` on `[q'; q]`, `T` ASM's geometric tensor of the
+  basis (`mode_basis.geometric_tensor`, `(2n)^3`, contract 3.19): `T[i]` is the geometric
+  stiffness of the stresses of unit state `i`. Then `K_sigma = G^T S(E) G L` on the
+  one-point rule of the stiffness. The stresses are those of the whole state, not of its
+  six section forces, so warping restraint, shear lag, distortion and a restrained Poisson
+  expansion of the prebuckling state all act. With the beam basis it gives the column loads
+  of the Timoshenko element.
 - **Supports.** A clamp is `q = 0` at the node. Warping-free, diaphragm and fork supports
   are rows `R q = 0` from ASM (`support_rows`); 1d-fem applies them by a nodal null-space
   transform `q = N_R r`, a new multi-point support in the assembly.
@@ -97,7 +101,13 @@ provider's rows (`R_extra = U S V^T`, `Q = [V_null, V_k]`); the element builds i
 matrices in that frame and the held coordinates join the prescribed displacements, so
 every solver sees plain held DOFs and no assembly change is needed. A fork also holds the
 plane-section motions its rows involve (the in-plane rigid motions). The decay-length mesh
-check warns at supports and prescribed nodes. Still to come: the geometric tensor. Planned beside it: a corotational
+check warns at supports and prescribed nodes. Geometric stiffness (step 4, #267):
+`linear_geometric_stiffness_matrix(U_e)` contracts the provider's geometric tensor with the
+element's strains, so the element runs in linear buckling and P-delta jobs; those jobs ask
+the provider for the tensor (`attach_section_analyses(geometric_stiffness=True)`, `2n`
+prestress assemblies over the section mesh), other jobs leave it out, and the element
+refuses a geometric stiffness without it. Still to come in step 4: tapered members and
+bases aligned between sections. Planned beside them: a corotational
 version through `CorotationalMixin` (the frame takes the rigid motion out of the first six
 DOFs; the other amplitudes pass through as scalars, with ASM's `brazier` terms on all
 non-rigid fields). The existing GBT, Benscoter, Timoshenko and corotational elements, their
@@ -124,7 +134,7 @@ inputs and their golden numbers stay unchanged.
 | 7 | Distortion of a box with and without ribs | box closed form; C3D20 |
 | 8 | Restrained in-plane warping at a clamp | C3D20 clamped strip and box |
 | 9 | Frequencies of a short box with distortional modes | C3D20 |
-| 10 | Local and distortional buckling of a box and a lipped channel | [R5](R5_gbt_buckling.md) benchmarks; shell-fem |
+| 10 | Local and distortional buckling of a box and a lipped channel | [R5](R5_gbt_buckling.md) benchmarks; shell-fem. Built: a column on the beam basis against the Timoshenko element (0.2 %), and a square tube buckling as four plates against the GBT element on the same 2D section (0.1 %), `tests/test_mode_basis_buckling.py` |
 | 11 | Convergence with the number of fields | the same response as the decay cut shortens |
 | 12 | Large rotation and Brazier flattening | `CorotationalGBTBeamElement3D`; Brazier (1927) |
 | 13 | Tapered blade stations | Timoshenko and GBT runs of the same blade |
@@ -135,6 +145,13 @@ same span functionals for the `C3D20` solid and every beam, today's GBT elements
 and a preview of this element on ASM's bases. It shows that a point load on the six standard
 DOFs alone is not a physical load for a general basis (its fields are mass-orthogonal to
 the rigid motions): tip loads need the load vector of their traction over every field.
+
+Check 10 shows one thing the GBT element does not have. The square tube between forks
+buckles at the GBT element's load when the prebuckling state is uniform compression. When
+the forks hold the section's in-plane motion while the load is applied, the walls cannot
+expand sideways at the ends, the prebuckling state carries hoop compression there, and the
+load is about 18 % lower on that section. The linear buckling job applies the same supports
+to both states, so it gives the lower load.
 
 The checks along the span of ASM's basis live here: ASM's reference beams stay frozen
 (its decision 0002).

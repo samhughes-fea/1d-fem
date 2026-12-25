@@ -23,9 +23,17 @@ spurious zero-energy modes.
 
 **Mass:** ``int N^T M_q N dx`` (two-point rule, exact) with ``M_q = mode_basis.mass``.
 
-**Limits (first version):** no precurvature or pretwist frame, no wall loads, no geometric
-stiffness, no corotational version; supports other than whole-node clamps come with the
-job input.
+**Geometric stiffness:** ``K_sigma(U_e) = int G^T S G dx`` with
+``S = mode_basis.prestress_stiffness(state=G U_e)``, the provider's geometric tensor
+(contract 3.19) contracted with the element's own strains ``[q'; q]``: the prebuckling
+stresses are those of the whole basis state, so warping restraint, shear lag and
+distortion of the prebuckling state act, and the extra rows give local and distortional
+buckling. Same one-point rule as the stiffness. The section needs
+``SectionAnalysis.from_solid(mode_basis_geometric_tensor=True)`` (job sections build it
+for buckling and P-delta jobs).
+
+**Limits:** no precurvature or pretwist frame, no wall loads, no corotational version;
+supports other than whole-node clamps come with the job input.
 """
 
 from __future__ import annotations
@@ -176,6 +184,24 @@ class LinearGeneralisedModeBeamElement3D(LinearTimoshenkoBeamElement3D):
             N = self.interpolation(float(xi_g))
             M_e += N.T @ self._M_q @ N * (w_g * self.jacobian_determinant)
         return MassObject(element_id=self.element_id, element_type=self.element_type_name, M_e=0.5 * (M_e + M_e.T))
+
+    def linear_geometric_stiffness_matrix(self, U_e: np.ndarray) -> np.ndarray:
+        """Geometric stiffness ``K_sigma`` (n_dof, n_dof) about the element state ``U_e``.
+
+        ``K_sigma = G^T S G * L`` at the centre, ``S = sum_i E_i T[i]`` for the strains
+        ``E = G U_e`` and the provider's ``mode_basis.geometric_tensor`` ``T`` (2n, 2n, 2n),
+        on the energy ``1/2 int [q'; q]^T S [q'; q] dx`` (R23 section 6).
+        """
+        U_e = np.asarray(U_e, dtype=np.float64).ravel()
+        if U_e.size != self._n_dof:
+            raise ValueError(f"expected {self._n_dof} element DOFs, got {U_e.size}")
+        if getattr(self.mode_basis, "geometric_tensor", None) is None:
+            raise ValueError(f"Element {self.element_id}: the mode basis has no geometric tensor (contract 3.19; "
+                             "SectionAnalysis.from_solid(mode_basis_geometric_tensor=True))")
+        G = self.strain_operator(0.0)
+        S = self.mode_basis.prestress_stiffness(state=G @ U_e)
+        K = G.T @ S @ G * (2.0 * self.jacobian_determinant)
+        return 0.5 * (K + K.T)
 
     def _precurvature_equivalent_load(self) -> np.ndarray:
         return np.zeros(self._n_dof)
