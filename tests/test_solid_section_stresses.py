@@ -143,7 +143,8 @@ def test_benscoter_stiffness_of_an_isotropic_i_beam():
     np.testing.assert_allclose(Ks[:6, :6], so.stiffness)
     # the warping shear d = psi - phi: the 2D section also shears its walls through their
     # thickness (the through-thickness warping follows psi), which Kirchhoff walls cannot
-    assert 1.0 < Ks[6, 6] / Kt[6, 6] < 1.5
+    # (the 2D web ends on the flanges' faces, a little shorter than the thin-walled one: 0.03 % the other way)
+    assert 0.999 < Ks[6, 6] / Kt[6, 6] < 1.5
     assert so.warping_inertia == pytest.approx(tw.warping_inertia, rel=2e-3)
     np.testing.assert_allclose(Ks[:6, 6:], 0.0, atol=1e-9 * np.sqrt(Ks[0, 0] * Ks[7, 7]))
 

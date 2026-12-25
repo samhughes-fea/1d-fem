@@ -23,11 +23,10 @@ pytest.importorskip("anisotropic_section_model.mode_basis_alignment",
 import test_mode_basis_job as job  # noqa: E402
 
 import onedfem.pre_processing.section_job as section_job  # noqa: E402
-from onedfem.pre_processing.section_job import (  # noqa: E402
-    MODE_BASIS_ALIGNMENT_KEY,
-    align_mode_basis_sections,
-    attach_section_analyses,
-)
+
+MODE_BASIS_ALIGNMENT_KEY = section_job.MODE_BASIS_ALIGNMENT_KEY
+align_mode_basis_sections = section_job.align_mode_basis_sections
+attach_section_analyses = section_job.attach_section_analyses
 
 SLOPE = -0.02          # rate of the section's depth scale along the beam, per metre
 

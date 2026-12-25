@@ -152,8 +152,11 @@ def test_i_section_matches_thin_walled(i_section):
     off[4, 5] = off[5, 4] = 0.0
     assert np.max(np.abs(off)) < 1e-3
     assert so.warping_constant == pytest.approx(tw.warping_constant, rel=0.02)
-    assert so.mass_properties["m"] == pytest.approx(tw.mass_properties["m"], rel=1e-12)
-    assert so.mass_properties["I_p"] == pytest.approx(tw.mass_properties["I_p"], rel=1e-12)
+    # the 2D web ends on the flanges' faces; the thin-walled web runs on to their mid-lines and
+    # counts that half thickness twice (0.3 % of the mass here)
+    assert so.mass_properties["m"] == pytest.approx(tw.mass_properties["m"], rel=5e-3)
+    assert so.mass_properties["m"] < tw.mass_properties["m"]
+    assert so.mass_properties["I_p"] == pytest.approx(tw.mass_properties["I_p"], rel=5e-3)
     # the 2D web's +-45 plies shear through the thickness: the centre moves by 0.01 % of the depth
     np.testing.assert_allclose(so.shear_centre, tw.shear_centre, atol=2e-4 * 0.3)
     np.testing.assert_allclose(so.tension_centre, tw.tension_centre, atol=1e-4 * 0.3)
