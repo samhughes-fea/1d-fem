@@ -133,8 +133,9 @@ inputs and their golden numbers stay unchanged.
 
 ## Limits
 
-- One station per element (frozen coefficients); taper enters as ASM's first-order
-  correction at the station.
+- One prismatic station per element. The first-order tilt and drift of a taper are left out
+  of mode-basis beams until the provider gives a tapered basis' stiffness for fields rebuilt
+  at every station (anisotropic-section-model SM-024, its #397).
 - Fluid added mass and hydrostatics act on the first six DOFs only.
 - The geometric tensor has `(2n)^3` entries: 4 MB at `n = 40`, 64 MB at `n = 100` per
   station; the job warns above 100 MB.
