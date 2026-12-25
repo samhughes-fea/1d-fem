@@ -37,11 +37,12 @@ def _null(rows: np.ndarray) -> np.ndarray:
     return Vt[int(np.sum(s > 1e-10 * s.max())):].T
 
 
-def _assemble(els, n, method, states=None):
+def _assemble(els, n, matrix):
+    """Sum ``matrix(el, g)`` over the elements, ``g`` each one's global DOFs."""
     A = np.zeros((n, n))
-    for i, el in enumerate(els):
+    for el in els:
         g = el.assemble_global_dof_indices()
-        A[np.ix_(g, g)] += method(el) if states is None else method(el, states[g])
+        A[np.ix_(g, g)] += matrix(el, g)
     return A
 
 
@@ -56,7 +57,7 @@ def column(etype, sa, L, n_el, support=None, prebuckling="supported", n_lowest=3
     with _Job() as jr:
         els, dpn = _elements(etype, sa, L, n_el, jr)
         n = dpn * (n_el + 1)
-        K = _assemble(els, n, lambda el: el.element_stiffness_matrix().K_e)
+        K = _assemble(els, n, lambda el, g: el.element_stiffness_matrix().K_e)
         root = np.eye(dpn)[:6]
         blocks = [np.eye(dpn)] * (n_el + 1)
         blocks[0] = _null(root)
@@ -70,7 +71,7 @@ def column(etype, sa, L, n_el, support=None, prebuckling="supported", n_lowest=3
         if prebuckling == "free":
             Tp = sla.block_diag(_null(root), *([np.eye(dpn)] * n_el))
         U = Tp @ np.linalg.solve(Tp.T @ K @ Tp, Tp.T @ F)
-        Kg = _assemble(els, n, lambda el, u: el.linear_geometric_stiffness_matrix(u), U)
+        Kg = _assemble(els, n, lambda el, g: el.linear_geometric_stiffness_matrix(U[g]))
     mu = sla.eigh(-T.T @ Kg @ T, T.T @ K @ T, eigvals_only=True)
     return np.sort(1.0 / mu[mu > 1e-12 * mu.max()])[:n_lowest], els, U, Kg
 
