@@ -223,6 +223,9 @@ class Element1DBase(ABC):
         self._solid_analysis = None if solid is None else solid[idx]
         tapers = element_dictionary.get("section_taper_per_element")
         self._section_taper = None if tapers is None else tapers[idx]
+        # a GBT section that changes shape along the element ([Section_Taper_GBT])
+        gbt_tapers = element_dictionary.get("gbt_taper_per_element")
+        self._gbt_taper = gbt_tapers is not None and bool(gbt_tapers[idx])
 
         # Thin-walled anisotropic section assigned through element_section.txt (None if absent).
         per_element = element_dictionary.get("section_analysis_per_element")

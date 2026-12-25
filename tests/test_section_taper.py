@@ -236,3 +236,101 @@ def test_2d_taper_rows_are_checked(tmp_path):
     ed = _two_d_job(tmp_path, {1: (2, 3, 0.1)}, along={3: 6})                 # another topology
     with pytest.raises(ValueError, match="element 1: sections 2 and 3"):
         attach_section_analyses(str(tmp_path), ed)
+
+
+# ------------------------------------------------------ GBT sections that change shape
+
+GBT = "LinearGBTBeamElement3D"
+
+
+def _gbt_job(tmp_path, rows, depths, modes=2, types=(GBT, GBT)):
+    """Sections 1, 2, ... of width 0.3 and the given ``depths``; elements 0 and 1 (nodes 0, 1, 2)
+    on sections 2 and 4, with ``rows`` in ``[Section_Taper_GBT]``."""
+    from onedfem.pre_processing.parsing.laminate_parser import format_laminate_file
+    from onedfem.pre_processing.parsing.section_geometry_parser import format_section_geometry
+    from onedfem.pre_processing.parsing.section_taper_parser import format_section_taper_file
+
+    secs = {i + 1: box(0.3, h) for i, h in enumerate(depths)}
+    for sid, s in secs.items():
+        s.section_id = sid
+    (tmp_path / "laminate.txt").write_text(format_laminate_file(LAM))
+    (tmp_path / "section_geometry.txt").write_text(format_section_geometry(secs))
+    col, val = (" [modes]", f" {modes}") if modes else ("", "")
+    (tmp_path / "element_section.txt").write_text(
+        f"[Element_Section]\n[element_id] [section_id]{col}\n0 2{val}\n1 4{val}\n")
+    (tmp_path / "section_taper.txt").write_text(format_section_taper_file({}, tapers_gbt=rows))
+    return {"ids": np.array([0, 1]), "types": np.array(types), "connectivity": np.array([[0, 1], [1, 2]])}
+
+
+def test_section_taper_gbt_file_round_trip(tmp_path):
+    from onedfem.pre_processing.parsing.section_taper_parser import (
+        format_section_taper_file,
+        parse_section_taper_file,
+        parse_section_taper_gbt,
+    )
+
+    path = tmp_path / "section_taper.txt"
+    rows = {3: ((1, 1, 5, 6), 0.125)}
+    path.write_text(format_section_taper_file({4: SectionTaper.from_row([1.0] * 9)}, tapers_gbt=rows))
+    assert parse_section_taper_gbt(str(path)) == rows and set(parse_section_taper_file(str(path))) == {4}
+    path.write_text(format_section_taper_file({}, tapers_gbt=rows))           # the GBT block alone
+    assert parse_section_taper_gbt(str(path)) == rows and parse_section_taper_file(str(path)) == {}
+    head = "[Section_Taper_GBT]\n[element_id] [section_m2] [section_m1] [section_p1] [section_p2] [step]\n"
+    for bad, match in (("3 1 1 5 6 0.0", "positive"), ("3 1 1 5 6 nan", "positive"), ("3 1 1 5 0.1", "6 columns"),
+                       ("3 1 1 5 6 x", "Non-numeric"), ("3 1 1 5 6 0.1\n3 1 1 5 6 0.1", "Duplicate")):
+        path.write_text(head + bad + "\n")
+        with pytest.raises(ValueError, match=match):
+            parse_section_taper_gbt(str(path))
+
+
+def test_a_gbt_row_on_a_prism_changes_nothing(tmp_path):
+    from onedfem.pre_processing.section_job import GBT_TAPER_KEY, attach_section_analyses
+
+    ed = _gbt_job(tmp_path, {0: ((1, 1, 3, 4), 0.1)}, [0.2] * 5)
+    out = attach_section_analyses(str(tmp_path), ed)
+    a, b = out["section_analysis_per_element"]
+    assert out[GBT_TAPER_KEY] == (True, False) and a.tapered and not b.tapered
+    K = b.gbt_stiffness
+    assert np.allclose(a.gbt_stiffness, K, atol=1e-9 * np.sqrt(np.outer(np.diag(K), np.diag(K))).max())
+
+
+def test_a_depth_change_couples_torsion_to_distortion(tmp_path):
+    """The provider's section with the four named neighbours; the distortional modes of the
+    two elements stay aligned and torsion loads them, as it cannot on a prism."""
+    from onedfem.pre_processing.section_job import attach_section_analyses
+
+    depths, rows = [0.20, 0.19, 0.18, 0.17, 0.16], {0: ((1, 1, 3, 4), 0.1), 1: ((2, 3, 5, 5), 0.1)}
+    first, second = attach_section_analyses(str(tmp_path), _gbt_job(tmp_path, rows, depths))["section_analysis_per_element"]
+    at = {i + 1: ThinWalledSectionAnalysis(box(0.3, h), LAM, hoop="restrained") for i, h in enumerate(depths)}
+    want = SectionAnalysis.from_thin_walled(at[2], 2, gbt=True, gbt_modes=2, gbt_step=0.1,
+                                            gbt_neighbours=[at[k] for k in (1, 1, 3, 4)])
+    assert np.allclose(first.gbt_stiffness, want.gbt_stiffness, rtol=1e-12)
+    prism = SectionAnalysis.from_thin_walled(at[2], 2, gbt=True, gbt_modes=2)
+
+    def torsion_to_modes(sa):
+        K = sa.gbt_stiffness
+        d = np.sqrt(np.diag(K))
+        return np.abs(K[5, -2:] / (d[5] * d[-2:])).max()       # the amplitudes a, after a'' and a'
+
+    assert torsion_to_modes(prism) < 1e-9
+    assert 0.5 < torsion_to_modes(first) < 1.0
+    assert second.tapered
+
+
+def test_gbt_taper_rows_are_checked(tmp_path):
+    from onedfem.pre_processing.parsing.section_taper_parser import format_section_taper_file
+    from onedfem.pre_processing.section_job import attach_section_analyses
+
+    row = ((1, 1, 3, 4), 0.1)
+    timo = "LinearTimoshenkoBeamElement3D"
+    for rows, kw, match in (({0: ((1, 1, 3, 9), 0.1)}, {}, r"sections \[9\] that are not thin-walled"),
+                            ({7: row}, {}, "without a section"),
+                            ({0: row}, {"modes": 0}, "cross-section modes"),
+                            ({0: row}, {"modes": 0, "types": (timo, timo)}, "cross-section modes")):
+        with pytest.raises(ValueError, match=match):
+            attach_section_analyses(str(tmp_path), _gbt_job(tmp_path, rows, [0.2] * 5, **kw))
+    ed = _gbt_job(tmp_path, {0: row}, [0.2] * 5)
+    (tmp_path / "section_taper.txt").write_text(
+        format_section_taper_file({0: SectionTaper.from_row([1.0] * 9)}, tapers_gbt={0: row}))
+    with pytest.raises(ValueError, match="another block"):
+        attach_section_analyses(str(tmp_path), ed)

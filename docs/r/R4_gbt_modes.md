@@ -286,6 +286,26 @@ A match below 0.9 (the lowest cosine between turned and reference rows) is logge
 mesh or change the number of modes. Thin-walled and 2D section jobs align their GBT sections
 automatically.
 
+### Sections that change shape
+
+When a wall moves away from the straight line along the beam, its bending, shear and torsion
+strains also stretch and shear it in the pattern of the distortional modes, so a beam that
+changes shape distorts under loads that leave a prism undistorted. The provider builds this
+into the section's GBT matrix from the section and its neighbours at one and two half-element
+steps either side (anisotropic-section-model's R5 section 3.12, contract 3.21). The strains
+stay \([\psi', b', b, a'', a', a]\), so the element is unchanged; only \(D\) gains the
+coupling between the beam strains and \(a, a', b\). The rows are given in the
+`[Section_Taper_GBT]` block of `section_taper.txt` ([U6](../u/U6_thin_walled_section_input.md)).
+
+A box that halves its depth over two widths, under a tip torque, twists 9.15 mrad in the
+`C3D20` solid of `validation/short_cantilever_modes`. Eight modes on prismatic sections give
+3.29 mrad, sections that change shape 8.92 mrad (−2.5 %).
+
+Not included: the mass, the geometric stiffness and the Brazier terms are the prismatic
+station's, and wall stresses and layup sensitivities of these elements are refused.
+
+### Resal and pretwist couplings
+
 The Resal taper coupling and the pretwist coupling (`with_taper`, `with_pretwist`) act on the
 beam strains only, so they are added to the leading 6×6 block of `gbt_stiffness`, as for the
 Benscoter section. On the IEA 15 MW outboard segment (20 elements, 2D sections, tapered and

@@ -137,3 +137,24 @@ def test_open_and_tapered_solids_behave():
     tip = _ref("torque_tapered")["layers"][-1]
     assert tip["theta"] > 2.5 * bredt
     assert abs(tip["chi"]) > 10.0 * abs(_ref("torque")["layers"][-1]["chi"])
+
+
+@pytest.mark.slow
+def test_gbt_sections_that_change_shape_follow_the_tapered_solid(tmp_path):
+    """Tip torque on the box that halves its depth: with ``[Section_Taper_GBT]`` rows the taper
+    loads the distortional modes, and tip twist and distortion follow the solid (#219). The
+    prismatic modes with the Resal coupling give a third of the twist."""
+    import dataclasses
+
+    import beams as B
+    import cases as C
+    import taper as TP
+
+    case = dataclasses.replace(C.CASES["torque_tapered"], n_along=16, stations=())
+    tip = _ref("torque_tapered")["layers"][-1]
+    shape = dataclasses.replace(B.TAPERED_MODELS[0], modes=4, n_sub=2)
+    r = TP.run_model(case, shape, str(tmp_path))
+    assert r["nodes"]["theta"][-1] == pytest.approx(tip["theta"], rel=0.1)
+    assert r["nodes"]["chi"][-1] == pytest.approx(tip["chi"], rel=0.1)
+    old = TP.run_model(case, dataclasses.replace(shape, shape=False), str(tmp_path))
+    assert old["nodes"]["theta"][-1] < 0.4 * tip["theta"]
