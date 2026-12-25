@@ -26,6 +26,11 @@ def section_analyses_from_files(
     """Return ``{section_id: ThinWalledSectionAnalysis}`` for every section in the files.
 
     ``n_sub`` is the default wall subdivision; a ``[Section_Mesh]`` block overrides it per section.
+    With ``geometric_stiffness`` (buckling and P-delta jobs) the mode bases of mode-basis
+    rows carry the provider's geometric tensor (``mode_basis_geometric_tensor``, contract
+    3.19), which the element's geometric stiffness contracts with its own strains (R23 §6).
+    It costs ``2n`` prestress assemblies over the 2D mesh, so other jobs leave it out.
+
     Sections listed in a ``[Section_Mesh_2D]`` block are left out (``solid_analyses_from_geometry``).
     """
     ThinWalledSectionAnalysis = section_import("thin_walled.section_analysis", "ThinWalledSectionAnalysis")
@@ -211,7 +216,8 @@ def _mode_basis_kinds(mb_rows, assignment, basis_of, modes_of, needs_basis, type
     return kinds
 
 
-def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = "deformable") -> dict:
+def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = "deformable",
+                            geometric_stiffness: bool = False) -> dict:
     """Return ``element_dictionary`` with per-element ``SectionAnalysis`` entries when the job has thin-walled sections.
 
     Looks for ``laminate.txt``, ``section_geometry.txt`` and ``element_section.txt``
@@ -375,7 +381,9 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
     per_section.update({
         sid: SectionAnalysis.from_solid(
             a, sid, gbt_modes=max_modes[sid], gbt=sid in gbt_sections,
-            **({"mode_basis": mb_kind[sid][0], "mode_basis_modes": mb_kind[sid][1]} if sid in mb_kind else {}),
+            **({"mode_basis": mb_kind[sid][0], "mode_basis_modes": mb_kind[sid][1],
+                **({"mode_basis_geometric_tensor": True} if geometric_stiffness else {})}
+               if sid in mb_kind else {}),
         )
         for sid, a in solid.items()
     })

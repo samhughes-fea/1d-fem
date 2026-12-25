@@ -270,6 +270,13 @@ def _write_section_force_checks(job_dir, job_results_dir, element_dictionary, el
     write_section_force_sensitivity(job_dir, job_results_dir, elements, tw, solid)
 
 
+def _needs_geometric_stiffness(simulation_settings) -> bool:
+    """Whether the job assembles geometric stiffness: buckling, or a P-delta static solve."""
+    solver_type = str(simulation_settings.get("type", "")).lower()
+    second_order = str((simulation_settings.get("static") or {}).get("second_order", "none")).lower()
+    return solver_type == "buckling" or (solver_type == "static" and second_order != "none")
+
+
 def _write_layup_sensitivity(job_dir, job_results_dir, element_dictionary, elements, runner, solver_type,
                              simulation_settings, element_objects=None) -> None:
     """``layup_sensitivity.csv`` of a linear static, eigen or linear buckling job with ``layup_sensitivity.txt``
@@ -349,7 +356,8 @@ def process_job(job_dir, job_results_dir, job_times, job_start_end_times, force_
         ).parse()["section_dictionary"]
 
         simulation_settings = parse_simulation_settings(os.path.join(job_dir, "simulation_settings.txt"))
-        element_dictionary = attach_section_analyses(job_dir, element_dictionary)
+        element_dictionary = attach_section_analyses(
+            job_dir, element_dictionary, geometric_stiffness=_needs_geometric_stiffness(simulation_settings))
         warping_cfg = simulation_settings.get("warping", {})
         element_dictionary = {
             **element_dictionary,

@@ -305,7 +305,10 @@ _FIELDS = {
         _mat(x, np.eye(np.shape(x)[0]), B_FROM_BEAM, to_b=b) for x in W),
     # contract 3.5: amplitudes of a basis of section fields; the first six are displacements
     # and rotations (D6), the others scalars. Displacements carry no element sign.
-    "mode_basis": lambda mb, b: None if mb is None else mb.mapped(_D6 if b else _D6.T, B_FRAME if b else ENGINE_FRAME),
+    # The force index of its per-force geometric stiffness (contract 3.16) maps as the forces.
+    "mode_basis": lambda mb, b: None if mb is None else mb.mapped(
+        _D6 if b else _D6.T, B_FRAME if b else ENGINE_FRAME,
+        **({} if getattr(mb, "geometric", None) is None else {"force_map": B_FROM_BEAM if b else B_FROM_BEAM.T})),
 }
 
 
