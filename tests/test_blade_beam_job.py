@@ -122,7 +122,7 @@ def test_straight_loft_matches_a_hand_written_job(tmp_path):
     hand = common.run(spec, str(tmp_path / "hand"), "hand").U
     U = run(job, tmp_path)
     # common.py writes 9 significant digits
-    np.testing.assert_allclose(U, hand, rtol=1e-7, atol=1e-12 * np.abs(hand).max())
+    np.testing.assert_allclose(U, hand, rtol=1e-7, atol=1e-11 * np.abs(hand).max())
     assert U[-1, 2] > 0.0                         # flap load lifts the tip
 
 

@@ -25,7 +25,7 @@ def test_warping_modes_span_saint_venant_and_are_orthogonal():
     assert np.abs(an._rigid_modes.T @ A @ Om).max() < 1e-9 * np.abs(A).max() * np.abs(Om).max()
     An = Om.T @ A @ Om
     np.testing.assert_allclose(An / np.sqrt(np.outer(np.diag(An), np.diag(An))), np.eye(n_sv + p), atol=1e-8)
-    np.testing.assert_allclose(np.einsum("ik,ij,jk->k", Om, Em, Om) / np.diag(An), cm.warping_eigenvalues, rtol=1e-10)
+    np.testing.assert_allclose(np.einsum("ik,ik->k", Om, Em @ Om) / np.diag(An), cm.warping_eigenvalues, rtol=1e-10)
     # the first n_sv modes span the Saint-Venant warping (less its rigid part)
     W = np.hstack([an._solution["W0"], an._solution["W1"]])
     Q = np.hstack([an._rigid_modes, Om[:, :n_sv]])
