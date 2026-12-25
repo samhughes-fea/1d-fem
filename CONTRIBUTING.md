@@ -8,7 +8,7 @@ the PR number.
 
 ## Checks
 
-CI runs the same checks (`tests.yml`, the shared test workflow: jobs `lint`, `pytest`, `core-install` and `examples`, joined in `tests / result`; a pull request runs the tests not marked `slow`; typing level and next steps under `[tool.mypy]` in `pyproject.toml`). System package: `libgeos-dev`, for the
+CI runs the same checks (`tests.yml`, the shared test workflow: jobs `lint`, `pytest`, `core-install` and `examples`, joined in `tests / result`; a pull request runs the tests not marked `slow` (`tests/slow_tests.txt` and the marks in the files) on Python 3.11; typing level and next steps under `[tool.mypy]` in `pyproject.toml`). System package: `libgeos-dev`, for the
 optional geometry kernel. `suite-latest.yml` runs the same tests each night on the newest tag of
 every suite package, past the ranges in `pyproject.toml` if need be, so a sibling release that
 breaks 1d-fem shows the night it ships.
