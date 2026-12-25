@@ -74,9 +74,19 @@ interpolation and no slaving.
 - **Supports.** A clamp is `q = 0` at the node. Warping-free, diaphragm and fork supports
   are rows `R q = 0` from ASM (`support_rows`); 1d-fem applies them by a nodal null-space
   transform `q = N_R r`, a new multi-point support in the assembly.
-- **Stations.** Where two elements on different stations share a node, 1d-fem sets
-  `q_b = T_ab q_a` with ASM's `align_mode_basis(a, b)`, as it walks `align_gbt_pair` today.
-  The number of fields is fixed per member so `T_ab` is square.
+- **Stations.** Each section builds its own basis, so between two sections a field can
+  change sign, two can swap places and a pair can turn in its plane. Where two elements on
+  different sections share a node, 1d-fem turns the second section's basis to continue the
+  first's with ASM's `align_mode_basis(a, b)` before the elements are built, as it walks
+  `align_gbt_pair` for the GBT element. The turn `q_b = T_ab q_a` (`T_ab = blockdiag(I_6, R)`,
+  `R` orthogonal) changes the basis, not its span, so each element's own model is unchanged
+  and the shared amplitudes mean the same fields on both sides of the node. The number of
+  fields is fixed per member so `T_ab` is square.
+- **Members whose section changes.** A tapered member takes a section per element, each a
+  prismatic section of the element's own station, with the bases aligned as above. The
+  provider's rates of a tapered basis (`stiffness_rate`, contract 3.13) are not read: the
+  span check in the verification table shows that `K + (x - x_s) K_x` on one station's basis
+  is not accurate enough over a run of elements.
 - **Mesh check.** ASM reports each field's decay length `1/|Re lambda|`; the element warns
   when an element at a support or point load is longer than a quarter of the shortest decay
   length kept.
@@ -93,7 +103,7 @@ amplitudes; the element reads `section_analysis.mode_basis` (ASM contract 3.5,
 `from_solid(..., mode_basis="beam" | "solid_gbt" | "spectral")`) and refuses a section
 without one, precurvature and wall loads. Job input (step 3, E2): `element_section.txt`
 takes `[basis] [modes]` on 2D sections ([U6](../u/U6_thin_walled_section_input.md)), one
-section per job until `align_mode_basis`; clamp (`Q*`) and warping-free supports are
+section per job at first, several since E3d (below); clamp (`Q*`) and warping-free supports are
 prescribed displacements. Diaphragm and fork rows (E2b, `mode_basis_support.txt`,
 `pre_processing/mode_basis_supports.py`): at a supported node the extra amplitudes are
 turned to an orthogonal support frame `q_extra = Q z` whose last `k` coordinates are the
@@ -106,8 +116,16 @@ check warns at supports and prescribed nodes. Geometric stiffness (step 4, #267)
 element's strains, so the element runs in linear buckling and P-delta jobs; those jobs ask
 the provider for the tensor (`attach_section_analyses(geometric_stiffness=True)`, `2n`
 prestress assemblies over the section mesh), other jobs leave it out, and the element
-refuses a geometric stiffness without it. Still to come in step 4: tapered members and
-bases aligned between sections. Planned beside them: a corotational
+refuses a geometric stiffness without it. Sections along a member (step 4, E3d, #269):
+a job's mode-basis rows may use several sections with one basis and one number of modes;
+`align_mode_basis_sections` (`pre_processing/section_job.py`) visits the elements in order
+and turns each section's basis to that of an earlier element sharing a node (the provider's
+`align_mode_basis`, contract 3.20), elements on one section share its turned basis, and
+neighbours with different numbers of fields are refused. The job keeps each turn and its
+match under `mode_basis_alignment` and warns when a match falls below the provider's
+`MIN_MATCH` (the bases then do not continue each other: refine the elements or change the
+number of modes). Supports, the geometric tensor and the mesh check read the turned bases.
+Planned: a corotational
 version through `CorotationalMixin` (the frame takes the rigid motion out of the first six
 DOFs; the other amplitudes pass through as scalars, with ASM's `brazier` terms on all
 non-rigid fields). The existing GBT, Benscoter, Timoshenko and corotational elements, their
@@ -137,7 +155,7 @@ inputs and their golden numbers stay unchanged.
 | 10 | Local and distortional buckling of a box and a lipped channel | [R5](R5_gbt_buckling.md) benchmarks; shell-fem. Built: a column on the beam basis against the Timoshenko element (0.2 %), and a square tube buckling as four plates against the GBT element on the same 2D section (0.1 %), `tests/test_mode_basis_buckling.py` |
 | 11 | Convergence with the number of fields | the same response as the decay cut shortens |
 | 12 | Large rotation and Brazier flattening | `CorotationalGBTBeamElement3D`; Brazier (1927) |
-| 13 | Tapered blade stations | Timoshenko and GBT runs of the same blade |
+| 13 | Tapered blade stations | Timoshenko and GBT runs of the same blade | Built: a tapered box cantilever (depth changing 2 %/m, 16 elements, a section per element) against Timoshenko elements on the same sections: beam basis 0.2 %; solid GBT and spectral bases with a diaphragm at each end 0.6 % (twist 2.5 % more), and 4 to 50 times off in twist without the turn between sections, `tests/test_mode_basis_sections.py`. Span check of the taper schemes on the beam basis at 1 %/m, against Timoshenko elements on each station's tapered 6 x 6: one station basis with `K + (x - x_s) K_x` over the member 12 % (bending in the taper plane) and 2 % (torsion); a tapered basis per element 3 to 4 % and 2 %; a prismatic section per element 0.2 % |
 
 Rows 5 to 9 have a harness and solid references in
 [validation/short_cantilever_modes](../../validation/short_cantilever_modes/README.md) (#212): the
