@@ -190,3 +190,24 @@ def test_a_load_on_one_web_distorts_the_box_as_the_solid_model(tmp_path, monkeyp
     ref = _solid_tip()
     assert chi == pytest.approx(ref["chi"], rel=0.04)
     assert np.mean(c, axis=0)[2] == pytest.approx(ref["w"], rel=0.04)
+
+
+class _Loaded:
+    """An element as the layup sensitivities see it: a section line load, end loads, or neither.
+
+    A stand-in, because only mode-basis elements take ``section_load.txt`` and the layup
+    sensitivities refuse that element type by name before they look at its loads: the check
+    guards the day mode-basis elements get layup sensitivities."""
+
+    def __init__(self, line=None, ends=None):
+        self.element_id, self._section_line, self._section_ends, self.thermal_load = 3, line, ends or {}, None
+
+
+@pytest.mark.parametrize("el", [_Loaded(line=np.ones(4)), _Loaded(ends={0: np.ones(4)})])
+def test_layup_sensitivities_under_a_section_load_are_refused(el):
+    from onedfem.post_processing.sensitivity.layup_sensitivity import _refuse_layup_load
+
+    with pytest.raises(NotImplementedError, match="element 3: layup sensitivities under section_load.txt"):
+        _refuse_layup_load(el)
+    _refuse_layup_load(_Loaded())       # no section load: nothing to refuse
+
