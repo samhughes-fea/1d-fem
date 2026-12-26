@@ -173,7 +173,8 @@ class CorotationalMixin:
         E = np.array(self._E_0_voigt, dtype=np.float64, copy=True)
         if E.size < 6:
             E = np.zeros(6, dtype=np.float64)
-        E[5] = 0.0
+        if getattr(self, "_frame_arc", None) is not None:
+            E[5] = 0.0                      # the twist is geometry; a thermal twist rate stays a strain
         self._cr_chord_R = None
         arc = getattr(self, "_frame_arc", None)
         if arc is not None:
@@ -258,7 +259,7 @@ class CorotationalMixin:
         n = self._n_dof
         self._K_core = np.asarray(self.element_stiffness_matrix().K_e, dtype=np.float64)
         E_saved = np.array(self._E_0_voigt, dtype=np.float64, copy=True)
-        self._E_0_voigt = np.zeros(6, dtype=np.float64)
+        self._E_0_voigt = np.zeros_like(E_saved)
         try:
             eye = np.eye(n)
             self._C = np.array([self.linear_geometric_stiffness_matrix(eye[j]) for j in range(n)])
@@ -345,6 +346,16 @@ class CorotationalMixin:
         """Local deformational DOFs ``p`` (for results and tests)."""
         self._cr_setup()
         return self._local_dofs(np.asarray(U_e, dtype=np.float64).ravel())
+
+    def element_force_vector(self):
+        """The external loads. The initial strain's load ``int B^T D E_0`` turns with the element,
+        so it is in ``internal_force_vector`` (``_f_E0``), not here."""
+        E = self._E_0_voigt
+        self._E_0_voigt = np.zeros_like(E)
+        try:
+            return super().element_force_vector()
+        finally:
+            self._E_0_voigt = E
 
     def internal_force_vector(self, U_e: np.ndarray) -> np.ndarray:
         self._cr_setup()
@@ -504,7 +515,7 @@ class CorotationalGeneralisedModeBeamElement3D(CorotationalMixin, LinearGenerali
         resultants that work on the plane-section rates, with every field's part.
         """
         U_e = np.asarray(U_e, dtype=np.float64).ravel()
-        F = self._D_q[:6] @ (self.strain_operator(0.0) @ U_e)
+        F = self._D_q[:6] @ (self.strain_operator(0.0) @ U_e - self._E_0_voigt)
         return _linear_rows(self.L, float(xi), self._n_dof), self._geometric_terms_matrix() @ F
 
     def _cr_setup(self) -> None:
@@ -523,7 +534,9 @@ class CorotationalGeneralisedModeBeamElement3D(CorotationalMixin, LinearGenerali
         if self._brazier is None:
             return f, H
         T, Q, Z = self._brazier
-        g, Hz = brazier_energy_derivatives(T, Q, Z @ p)
+        z = Z @ p
+        z[-self._E_0_voigt.size:] -= self._E_0_voigt     # the axial stress is that of the elastic state
+        g, Hz = brazier_energy_derivatives(T, Q, z)
         return f + self._l0 * Z.T @ g, H + self._l0 * Z.T @ Hz @ Z
 
 

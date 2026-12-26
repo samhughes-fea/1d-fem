@@ -39,5 +39,6 @@ the pull request where the changelog records one.
 | FD-030 | Corotational mode-basis beam: large rotations and Brazier flattening on any ASM mode basis (`CorotationalGeneralisedModeBeamElement3D`) | [R23](../r/R23_generalised_mode_beam.md), [R10](../r/R10_corotational.md) | `tests/test_mode_basis_corotational.py` | #275 | Unreleased |
 | FD-031 | Where the walls of a thin-walled section end (`[Section_Junctions]`, `blade_beam_job(junctions=)`) | [R15](../r/R15_thin_walled_sections.md), [U6](../u/U6_thin_walled_section_input.md) | `tests/test_section_job.py`, `tests/test_blade_beam_job.py` | #283 | Unreleased |
 | FD-032 | Section stresses and ply failure of mode-basis beams, from the amplitudes of every field of the basis (`element_recovery_state`) | [R23](../r/R23_generalised_mode_beam.md), [R18](../r/R18_solid_sections.md) | `tests/test_mode_basis_stresses.py` | #287 | Unreleased |
+| FD-033 | Thermal and moisture loads on beams with 2D sections (`thermal_load.txt`), residual stresses in the ply stresses and ply failure | [R24](../r/R24_thermal_moisture_loads.md) | `tests/test_thermal_load.py` | #291 | Unreleased |
 
 Earlier features, in 0.1.0 and 0.2.0, are in the [changelog](../../CHANGELOG.md).

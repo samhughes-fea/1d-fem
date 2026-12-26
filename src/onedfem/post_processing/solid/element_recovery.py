@@ -13,6 +13,10 @@ The element gives its section state at ``xi`` from its nodal displacements:
   in the stresses. The state is constant in the element: ``q`` at another ``xi`` would put
   the linear rotation into the shear strain.
 
+Under ``thermal_load.txt`` these are the elastic states (the free strains or amplitudes taken
+off), and the residual stresses of the section's free beam are added to theirs. On a mode
+basis this keeps them exact although the basis need not hold the free beam's own warping.
+
 ``SolidSectionAnalysis`` then gives the 3D strains and stresses over the section
 (``PointStress``), with the forces varying along the beam as with no distributed load, so
 the transverse shear and interlaminar stresses of the bending gradient are included.
@@ -21,11 +25,12 @@ right-handed section convention with ``S = diag(1, -1, 1, 1, ...)``.
 
 Public API
 ----------
-element_section_state, element_recovery_state, element_section_stresses.
+element_section_state, element_recovery_state, element_section_stresses, element_interface_stresses.
 """
 
 from __future__ import annotations
 
+import dataclasses
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
@@ -56,18 +61,21 @@ def element_section_state(element, U_e: npt.ArrayLike, xi: float, analysis
         dc = (classical(xi + h) - classical(xi - h)) / (2 * h) * (2.0 / element.L)
         return np.array([c[0], c[1], c[2], -dc[2], dc[1], c[3]]), None
     if kind == "Benscoter":
-        return None, _sign(8) * (element.recovery_B(xi) @ U)
+        e = element.recovery_B(xi) @ U
+        e[:6] -= element._E_0_voigt
+        return None, _sign(8) * e
     raise NotImplementedError(f"section stress recovery on 2D sections does not support {type(element).__name__}")
 
 
 def element_recovery_state(element, U_e: npt.ArrayLike, xi: float, analysis) -> Dict[str, Any]:
     """The state at ``xi`` as keywords of ``SolidSectionAnalysis.point_stresses`` and
-    ``interface_stresses``: ``forces``, ``benscoter``, or ``mode_basis`` with ``modes`` (2n,)."""
+    ``interface_stresses``: ``forces``, ``benscoter``, or ``mode_basis`` with ``modes`` (2n,).
+    Elastic part only (without the residual stresses of a thermal load)."""
     if getattr(element, "needs_mode_basis", False):
         from onedfem.pre_processing.element_library.framed_element import local_state
 
         el, U, _ = local_state(element, np.asarray(U_e, dtype=np.float64), xi)
-        return {"mode_basis": el.mode_basis, "modes": el.strain_operator(0.0) @ U}
+        return {"mode_basis": el.mode_basis, "modes": el.strain_operator(0.0) @ U - el._E_0_voigt}
     forces, benscoter = element_section_state(element, U_e, xi, analysis)
     return {"forces": forces} if benscoter is None else {"benscoter": benscoter}
 
@@ -75,4 +83,21 @@ def element_recovery_state(element, U_e: npt.ArrayLike, xi: float, analysis) -> 
 def element_section_stresses(element, U_e: npt.ArrayLike, xi: float, analysis) -> List:
     """``PointStress`` at every quadrature point of the section at ``xi`` of an element."""
     state = element_recovery_state(element, U_e, xi, analysis)      # refuses an unknown element first
-    return analysis.point_stresses(**state)
+    pts = analysis.point_stresses(**state)
+    load = getattr(element, "thermal_load", None)
+    return pts if load is None else [_superpose(p, r) for p, r in zip(pts, load.residual_points)]
+
+
+def element_interface_stresses(element, U_e: npt.ArrayLike, xi: float, analysis) -> List[tuple]:
+    """``(below, above, y, z, [sigma_nn, tau_sn, tau_xn])`` on every ply interface at ``xi``
+    (``SolidSectionAnalysis.interface_stresses``)."""
+    rows = analysis.interface_stresses(**element_recovery_state(element, U_e, xi, analysis))
+    load = getattr(element, "thermal_load", None)
+    return rows if load is None else [(*a[:4], np.asarray(a[4]) + np.asarray(b[4]))
+                                      for a, b in zip(rows, load.residual_interfaces)]
+
+
+def _superpose(p, r):
+    """``PointStress`` ``p`` with the strains and stresses of ``r`` at the same point added."""
+    return dataclasses.replace(p, **{f.name: getattr(p, f.name) + getattr(r, f.name)
+                                     for f in dataclasses.fields(p) if isinstance(getattr(p, f.name), np.ndarray)})

@@ -32,6 +32,10 @@ buckling. Same one-point rule as the stiffness. The section needs
 ``SectionAnalysis.from_solid(mode_basis_geometric_tensor=True)`` (job sections build it
 for buckling and P-delta jobs).
 
+**Thermal and moisture loads** (``thermal_load.txt``): the section's free beam enters as the
+initial state ``e_T`` of ``[q'; q]`` (``_free_amplitudes``), so the section forces are
+``D ([q'; q] - e_T)`` and the geometric stiffness sees the elastic state.
+
 **Limits:** no precurvature or pretwist frame, no wall loads, no corotational version;
 supports other than whole-node clamps come with the job input.
 """
@@ -81,15 +85,43 @@ class LinearGeneralisedModeBeamElement3D(LinearTimoshenkoBeamElement3D):
         if self.dof_per_node != self.n_fields:
             raise ValueError(f"Element {eid}: {self.dof_per_node} DOFs per node, the mode basis has "
                              f"{self.n_fields} fields")
-        if np.any(self._E_0_voigt):
-            raise NotImplementedError(f"Element {eid}: precurvature and pretwist frames are not available "
-                                      "for LinearGeneralisedModeBeamElement3D yet")
         if self._wall_load_q is not None:
             raise NotImplementedError(f"Element {eid}: wall loads are not available for "
                                       "LinearGeneralisedModeBeamElement3D yet")
         self._D_q = np.asarray(mb.stiffness, dtype=np.float64)
         self._M_q = np.asarray(mb.mass, dtype=np.float64)
+        self._E_0_voigt = self._free_amplitudes()        # (2n,), zero without a thermal load
         self._T = self._support_frames(kwargs["element_dictionary"])
+
+    def _set_thermal_strain(self) -> None:
+        """The free amplitudes come from the basis (``_free_amplitudes``), which is not read yet."""
+        self._check_thermal_load()
+
+    def _free_amplitudes(self) -> np.ndarray:
+        """``e_T`` (2n,): the free beam of the thermal load as amplitudes ``[q'; q]`` (R24).
+
+        Its strains ``psi_T`` are the rates of the plane-section motions, and its warping
+        ``g_T`` is projected on the basis' fields (nodal least squares). What the fields
+        cannot take of ``g_T`` stays outside the amplitudes: the interior of the beam is exact
+        for any basis, and a held node restrains the projected part. Sets ``_f_residual`` (n,),
+        the work of the residual stresses on the fields' rates: it loads the ends of the beam
+        only, where those stresses have to die out.
+        """
+        n = self.n_fields
+        self._f_residual = np.zeros(n)
+        e = np.zeros(2 * n)
+        if self.thermal_load is None:
+            return e
+        mb, response = self.mode_basis, self.thermal_load.response
+        if mb.fields is None:
+            raise ValueError(f"Element {self.element_id}: the mode basis carries no nodal fields for a thermal load")
+        # [eps, kappa_y, kappa_z, gamma_xy, gamma_xz, phi] -> rates of [u, v, w, theta_x, theta_y, theta_z]
+        e[:6] = np.asarray(response.free_strains, dtype=np.float64)[[0, 3, 4, 5, 1, 2]]
+        e[n:] = np.linalg.lstsq(np.asarray(mb.fields, dtype=np.float64),
+                                np.asarray(response.warping, dtype=np.float64), rcond=None)[0]
+        # the rates of the six plane-section motions meet the section forces of the residual stresses: zero
+        self._f_residual[6:] = np.asarray(mb.fields)[:, 6:].T @ self.thermal_load.residual_rate_load
+        return e
 
     def _support_frames(self, element_dictionary: dict) -> np.ndarray:
         """``T`` (n_dof, n_dof): element DOFs from support-frame coordinates (identity without one).
@@ -199,12 +231,18 @@ class LinearGeneralisedModeBeamElement3D(LinearTimoshenkoBeamElement3D):
             raise ValueError(f"Element {self.element_id}: the mode basis has no geometric tensor (contract 3.19; "
                              "SectionAnalysis.from_solid(mode_basis_geometric_tensor=True))")
         G = self.strain_operator(0.0)
-        S = self.mode_basis.prestress_stiffness(state=G @ U_e)
+        S = self.mode_basis.prestress_stiffness(state=G @ U_e - self._E_0_voigt)
         K = G.T @ S @ G * (2.0 * self.jacobian_determinant)
         return 0.5 * (K + K.T)
 
     def _precurvature_equivalent_load(self) -> np.ndarray:
-        return np.zeros(self._n_dof)
+        """``int G^T (D e_T - r) dx`` by the stiffness' one-point rule: the free expansion as nodal
+        loads, ``r`` the residual stresses' part (``_free_amplitudes``)."""
+        if not np.any(self._E_0_voigt):
+            return np.zeros(self._n_dof)
+        f = self._D_q @ self._E_0_voigt
+        f[:self.n_fields] -= self._f_residual
+        return self.strain_operator(0.0).T @ f * (2.0 * self.jacobian_determinant)
 
     def _wall_load_vector(self) -> np.ndarray:
         return np.zeros(self._n_dof)

@@ -30,6 +30,7 @@ Usage is in the [U manual](../u/index.md) and the evidence in the [V manual](../
 | [R21](R21_layup_sensitivity.md) | Sensitivities to ply angles and thicknesses | |
 | [R22](R22_harmonic_frequency_domain.md) | Harmonic frequency-domain design (pointer) | |
 | [R23](R23_generalised_mode_beam.md) | General mode-basis beam element for ASM's generalised section basis | Partly built |
+| [R24](R24_thermal_moisture_loads.md) | Thermal and moisture loads on 2D sections | |
 
 The R documents were written before the standard's eight-part layout (problem;
 definitions and assumptions; derivation; algorithm; implementation; limits;
@@ -58,6 +59,7 @@ R11_gesdb_weak_form
 R12_geometrically_exact_beam
 R13_gebt_shear
 R23_generalised_mode_beam
+R24_thermal_moisture_loads
 ```
 
 ```{toctree}

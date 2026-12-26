@@ -2,6 +2,7 @@
 
 import logging
 import numpy as np
+import numpy.typing as npt
 from typing import Optional, Dict, Any
 from abc import ABC, abstractmethod
 import os
@@ -51,6 +52,8 @@ class Element1DBase(ABC):
     supports_section_analysis: bool = False
     #: Element types that may be rotated off the global axes or curved (``framed_element``).
     supports_element_frame: bool = False
+    #: whether the type takes ``thermal_load.txt`` (an initial strain of its 2D section)
+    supports_thermal_load: bool = False
     #: Element types that may be rotated off the global axes but stay straight, such as bars.
     #: Their kernels run in the element's own axes like the framed types; no curvature.
     supports_rotated_frame: bool = False
@@ -210,6 +213,11 @@ class Element1DBase(ABC):
             # the kernels work in the element's own axes: node 1 at the origin, node 2 on its x axis
             L_chord = float(np.linalg.norm(self.grid_array[1] - self.grid_array[0]))
             self.grid_array = np.array([[0.0, 0.0, 0.0], [L_chord, 0.0, 0.0]])
+        # free strains of a temperature or moisture change (thermal_load.txt), in the element's axes
+        thermal = element_dictionary.get("thermal_load_per_element")
+        self.thermal_load: Any = None if thermal is None else thermal[idx]
+        if self.thermal_load is not None:
+            self._set_thermal_strain()
         pretwist = element_dictionary.get("pretwist_rate")
         self._pretwist_rate = 0.0 if pretwist is None else float(np.asarray(pretwist)[idx])
         # bending curvature (k_y, k_z) of the curved element this one is a sub-element of
@@ -280,6 +288,28 @@ class Element1DBase(ABC):
                 cached = element_curvature(element_pretwist(base, k), ky, kz)
             self._pretwisted_section_analysis = cached
         return cached
+
+    def _check_thermal_load(self) -> None:
+        """Refuse a ``thermal_load.txt`` row the element cannot take."""
+        if not self.supports_thermal_load:
+            raise NotImplementedError(f"Element {self.element_id}: {type(self).__name__} takes no thermal or "
+                                      "moisture load (thermal_load.txt)")
+        if getattr(self, "_frame_arc", None) is not None:
+            raise NotImplementedError(f"Element {self.element_id}: thermal and moisture loads (thermal_load.txt) on "
+                                      "curved or twisted elements (precurvature.txt) are not available")
+
+    def _set_thermal_strain(self) -> None:
+        """Add the free strains ``psi_T`` of the thermal load to the initial strain ``E_0``."""
+        self._check_thermal_load()
+        self._E_0_voigt = self._E_0_voigt + self.thermal_load.free_strains
+
+    def thermal_strain(self, n: int) -> npt.NDArray[np.float64]:
+        """The free strains of the thermal load in the first ``n`` strains of the element's ``B``
+        (zero in the warping rows)."""
+        e = np.zeros(n)
+        k = min(n, self._E_0_voigt.size)
+        e[:k] = self._E_0_voigt[:k]
+        return e
 
     def _base_section_analysis(self):
         if self._assigned_section_analysis is not None:

@@ -57,12 +57,14 @@ def _kind(element) -> str:
 
 
 def _beam_strains(element, U: np.ndarray, xi: float) -> np.ndarray:
-    """Element-signed 6 beam strains at ``xi`` (Euler-Bernoulli or Timoshenko operator)."""
+    """Element-signed 6 elastic beam strains at ``xi`` (Euler-Bernoulli or Timoshenko operator):
+    those of the displacements less the element's initial strain (``thermal_load.txt``)."""
+    e0 = np.asarray(getattr(element, "_E_0_voigt", 0.0), dtype=np.float64)
     if _kind(element) == "Timoshenko":   # shear as the reduced rule sees it, as the stiffness does
-        return element.recovery_B(xi)[:6, :12] @ U[:12]
+        return element.recovery_B(xi)[:6, :12] @ U[:12] - e0
     N, dN, d2N = element.shape_function_operator.natural_coordinate_form(np.array([xi]))
     B = element.strain_displacement_operator.physical_coordinate_form(dN, d2N)
-    return B[0] @ U[:12]
+    return B[0] @ U[:12] - e0
 
 
 def element_wall_field(element, U_e: npt.ArrayLike, xi: float, analysis, wall_id: int) -> Tuple[KeptField, str]:
