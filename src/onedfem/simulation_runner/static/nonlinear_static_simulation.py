@@ -204,6 +204,9 @@ class NonlinearStaticSimulationRunner:
         self.last_norm_F_cond = None
         self.newton_iterations_total = 0
         self.load_increments_completed = 0
+        self.load_increments_requested = 0
+        self.load_factor_reached = 0.0
+        self.result_status = None
         self._validation_tip_history = []
 
         # Intermediate system storage
@@ -723,6 +726,9 @@ class NonlinearStaticSimulationRunner:
         global_results.newton_converged = getattr(self, "newton_converged", None)
         global_results.newton_iterations_total = getattr(self, "newton_iterations_total", None)
         global_results.load_increments_completed = getattr(self, "load_increments_completed", None)
+        global_results.load_increments_requested = getattr(self, "load_increments_requested", None)
+        global_results.load_factor_reached = getattr(self, "load_factor_reached", None)
+        global_results.result_status = getattr(self, "result_status", None)
 
         # Step 5: Construct element results
         elemental_results = ElementalResults(
@@ -1056,6 +1062,12 @@ class NonlinearStaticSimulationRunner:
             load_factors = self._compute_load_factors()
             delta_U_cond = None
             self.newton_converged = False
+            self.load_increments_requested = int(len(load_factors))
+            self.load_factor_reached = 0.0
+            self.result_status = "partial"
+            # last converged state: the start state until an increment converges
+            U_converged = U_global.copy()
+            delta_U_cond_converged = None
             for inc_i, lam in enumerate(load_factors):
                 self.load_increment_index = inc_i + 1
                 self.last_load_factor = float(lam)
@@ -1074,6 +1086,9 @@ class NonlinearStaticSimulationRunner:
                 self.newton_converged = converged
                 if converged:
                     self.load_increments_completed = inc_i + 1
+                    self.load_factor_reached = float(lam)
+                    U_converged = U_global.copy()
+                    delta_U_cond_converged = delta_U_cond
                     self._update_ul_reference_configurations(U_global)
                     tip_dof = max(0, self.total_dof - self.dof_per_node + 1)
                     self._validation_tip_history.append((float(lam), float(U_global[tip_dof]) if U_global.size else 0.0))
@@ -1085,8 +1100,29 @@ class NonlinearStaticSimulationRunner:
                     )
                     break
 
+            if self.newton_converged:
+                self.result_status = "converged"
+                F_result = F_ext_full
+            else:
+                # Never report an unconverged iterate as the solution (SV-005): go back to the
+                # last converged increment, rebuild the system there and mark the result partial.
+                U_global = U_converged
+                delta_U_cond = delta_U_cond_converged
+                lam_reached = self.load_factor_reached
+                F_result = lam_reached * F_ext_full
+                self.last_load_factor = lam_reached
+                self._condensed_residual_norm(U_global, F_result)
+                logger.error(
+                    "PARTIAL RESULT: Newton failed at load increment %d of %d; the results written are "
+                    "the last converged state, load factor %.6f (%d increments), not the full load",
+                    self.load_increment_index,
+                    self.load_increments_requested,
+                    lam_reached,
+                    self.load_increments_completed,
+                )
+
             self.U_global = U_global
-            self.F_global = F_ext_full
+            self.F_global = F_result
             self.primary_results_set.global_results.U_global = self.U_global
             self.primary_results_set.global_results.K_global = self.K_global
             self.primary_results_set.global_results.F_global = self.F_global

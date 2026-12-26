@@ -15,7 +15,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [SV-001](#sv-001) | solvers | The runtime telemetry slept 0.2 s per snapshot, about 2.4 s per Newton iteration | Fixed | [#175](https://github.com/samhughes-fea/1d-fem/issues/175) |
 | [SV-003](#sv-003) | solvers | Nonlinear buckling jobs ran clamped at their first node, dropped their `[Buckling]` continuation keys and restarted every increment from zero | Fixed | [#195](https://github.com/samhughes-fea/1d-fem/issues/195) |
 | [SV-004](#sv-004) | solvers | Eigen jobs with a `[Rotation]` block were logged as failed after writing their results, and skipped the steps after the solve | Fixed | [#201](https://github.com/samhughes-fea/1d-fem/issues/201) |
-| [SV-005](#sv-005) | solvers | The nonlinear static runner writes an unconverged state as the result after a failed Newton increment | Open | [#191](https://github.com/samhughes-fea/1d-fem/issues/191) |
+| [SV-005](#sv-005) | solvers | The nonlinear static runner writes an unconverged state as the result after a failed Newton increment | Fixed | [#191](https://github.com/samhughes-fea/1d-fem/issues/191) |
 | [EX-002](#ex-002) | examples | The blade examples looked for the IEA 15 MW data at a path the blade database does not use | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-003](#ex-003) | examples | `blade_section_2d` stopped with an `AttributeError` on laminate-constitutive-model 0.7.0's `MaterialCard` | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-004](#ex-004) | examples | The CalculiX prism references ran multithreaded SPOOLES, which is not repeatable | Fixed | [#214](https://github.com/samhughes-fea/1d-fem/issues/214) |
@@ -151,7 +151,7 @@ no `traceback.log` and does write its run manifest; it failed before the fix.
 
 ### SV-005
 
-**Status:** Open, found 2026-12-10.
+**Status:** Fixed, found 2026-12-10.
 
 **Symptom.** When a Newton increment fails to converge, the nonlinear static runner logs
 `Stopping after failed Newton at load increment ...` as a warning, leaves the load loop and
@@ -167,9 +167,21 @@ position: the unconverged first increment at P = 50.
 
 **Workaround.** Example 20 reads `logs/newton_history.csv` itself and refuses such a job.
 
-**Intended fix.** Either raise, or return a failed status that `process_job` reports; or write
-the last converged increment with its load factor and mark the result as partial in the results
-and the log. The choice is open in the issue.
+**Fix.** The runner keeps the last converged state. After a failed increment it goes back to
+that state (the start state when no increment converged), rebuilds the tangent system there with
+the external load scaled to its load factor, and writes it, so displacements, reactions and every
+derived result belong to one equilibrium state. `primary_summary.csv` gains `result_status`
+(`converged` or `partial`), `load_factor_reached` and `load_increments_requested`;
+`logs/run_manifest.json` repeats them under `solver_status`; the log has a `PARTIAL RESULT`
+error line. The job is not raised as failed, so the partial results stay readable (the nonlinear
+transient runner already stops at its last converged step the same way); nonlinear buckling
+prestress still refuses an unconverged run.
+
+**Verification.** `tests/test_nonlinear_static_partial_result.py` makes the second of three
+increments fail and checks that the written `U_global` is the first increment's exactly, at load
+factor 1/3, marked partial in the summary, the manifest and the log; a converged run is marked
+`converged` at load factor 1. The first test failed before the fix (the unconverged iterate was
+written and no status existed). Fixed in PR [#290](https://github.com/samhughes-fea/1d-fem/pull/290).
 
 ## Post-processing (PP)
 

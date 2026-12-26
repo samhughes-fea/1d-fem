@@ -815,6 +815,7 @@ def process_job(job_dir, job_results_dir, job_times, job_start_end_times, force_
             job_dir=job_dir,
             wall_time_sec=end_time - start_time,
             simulation_settings=simulation_settings,
+            solver_status=_solver_status(runner),
         )
         if manifest_path is not None:
             logger.info("Run manifest written: %s", manifest_path)
@@ -828,6 +829,20 @@ def process_job(job_dir, job_results_dir, job_times, job_start_end_times, force_
                 traceback.print_exc(file=f)
         except Exception as trace_err:
             logger.error(f"⚠️ Failed to write traceback file: {trace_err}", exc_info=True)
+
+
+def _solver_status(runner) -> dict | None:
+    """Convergence status of a nonlinear static run for the run manifest (None for other runs)."""
+    status = getattr(runner, "result_status", None)
+    if status is None:
+        return None
+    return {
+        "result_status": status,
+        "newton_converged": bool(getattr(runner, "newton_converged", False)),
+        "load_factor_reached": float(getattr(runner, "load_factor_reached", 0.0)),
+        "load_increments_completed": int(getattr(runner, "load_increments_completed", 0)),
+        "load_increments_requested": int(getattr(runner, "load_increments_requested", 0)),
+    }
 
 
 def _run_one_job(job_dir, job_results_dir, force_serial, max_processes_per_job):
