@@ -314,7 +314,7 @@ skin_suction_surface:bay_2    4
 from onedfem.interfaces.blade.blade_beam_job import blade_beam_job, blade_to_job
 
 job = blade_beam_job("jobs/my_blade", geometry, {"skin": skin, "cap": cap, "web": web},
-                     n_elements=24, kind="thin_walled",               # or kind="2d"
+                     n_elements=24, kind="thin_walled",               # or "2d" with section_mesher=
                      loads={geometry.stations[-1].z: blade_to_job([0, 1e3, 0, 0, 0, 0])})
 ```
 
@@ -383,7 +383,7 @@ job = blade_beam_job("jobs/my_blade", geometry, laminates, n_elements=24,
   meet, less the rate of the point the section is measured from. A jet without
   rates (protocol below 0.3) is differenced with two jets either side of the element's
   middle.
-- `kind="2d"` meshes the builder's walls at the jet's span position, on the `"z"` plane
+- `kind="2d"` (with `section_mesher`) meshes the builder's walls at the jet's span position, on the `"z"` plane
   only. The kernel is read by duck typing and never imported in `src/`.
 
 ### Layered sections from layer extents

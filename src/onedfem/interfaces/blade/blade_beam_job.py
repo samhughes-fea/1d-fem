@@ -68,7 +68,7 @@ difference is second order in the axis slope.
 
 ``kind="thin_walled"`` writes ``laminate.txt`` and ``section_geometry.txt``
 (``thin_walled_from_cut``); ``kind="2d"`` writes ``section_mesh_2d.txt``
-(``section_mesh_from_cut``, a conforming layered mesh), with ``laminate.txt`` (the laminates
+(the geometry kernel's layered solid mesh of each cut, ``section_mesher``), with ``laminate.txt`` (the laminates
 of its ply tags) where every cut numbers them alike, as a ``library`` makes them. A 2D
 section's taper also carries its rates per ply of the mesh (``[Section_Taper_Ply_Rate]``),
 so tapered 2D blades take layup sensitivities. Both write
@@ -117,12 +117,15 @@ the sections replace them.
 
 from __future__ import annotations
 
+import functools
 import os
 import shutil
+import warnings
 from dataclasses import dataclass, field
 from typing import Callable, Dict, Mapping, Optional, Sequence, Union
 
 import numpy as np
+from onedfem.interfaces.blade.solid_sections import section_mesh
 from onedfem.pre_processing.parsing.region_laminate_parser import region_laminates
 from onedfem.pre_processing.parsing.section_geometry_parser import JUNCTIONS
 from onedfem.pre_processing.element_library.element_frame import straight_frame
@@ -549,6 +552,7 @@ def blade_beam_job(
     initial_curvature: bool = True,
     walls_around: Optional[int] = None,
     junctions: str = "points",
+    section_mesher: Optional[Callable[..., object]] = None,
 ) -> BladeBeamJob:
     """Write a cantilever beam job for ``geometry`` into ``job_dir`` (replaced).
 
@@ -591,8 +595,8 @@ def blade_beam_job(
     n_sub : int
         Thin-walled wall subdivision (``[Section_Mesh]``).
     mesh_options : mapping, optional
-        Keyword arguments of ``section_mesh_from_cut`` for ``kind="2d"`` (``element_size``,
-        ``rows_per_ply``).
+        Keyword arguments of ``solid_sections.section_mesh`` for ``kind="2d"``
+        (``element_size``, ``rows_per_ply``).
     loads : mapping z -> 6 floats, optional
         Nodal loads ``[F_X, F_Y, F_Z, M_X, M_Y, M_Z]`` in job axes at nodes ``z``
         (``b_to_job`` turns loads in the kernel's blade frame B).
@@ -649,6 +653,12 @@ def blade_beam_job(
         Where the walls of thin-walled sections end (``[Section_Junctions]``): at the section
         points (default), or at the faces of the walls they meet, so that the material where
         walls overlap counts once (the section model's ``thin_walled.junctions``).
+    section_mesher : callable, optional
+        The geometry kernel's section mesher for ``kind="2d"``,
+        ``implicit_geometry_kernel.mesh.section_solid_mesh`` (kernel 0.9.16 or later;
+        this package does not import the kernel). Without it the cuts are meshed by the
+        section provider's own mesher, which is deprecated: ``kind="2d"`` needs
+        ``section_mesher`` from 0.9.0.
 
     Returns
     -------
@@ -661,6 +671,8 @@ def blade_beam_job(
         raise ValueError(f"junctions must be one of {JUNCTIONS}, got {junctions!r}")
     if junctions != "points" and kind != "thin_walled":
         raise ValueError("junctions is an option of thin-walled sections")
+    if section_mesher is not None and kind != "2d":
+        raise ValueError("section_mesher meshes the sections of kind='2d'")
     if (laminate_for is None) != (layers_for is None):
         raise ValueError("laminate_for and layers_for go together: give both or neither")
     if laminate_for is not None:
@@ -774,7 +786,14 @@ def blade_beam_job(
             renumbered, {sid: n_sub for sid in renumbered},
             junctions=None if junctions == "points" else {sid: junctions for sid in renumbered}))
     else:
-        section_mesh_from_cut, write_section_mesh_2d = section_import("solid.from_geometry", "section_mesh_from_cut", "write_section_mesh_2d")
+        write_section_mesh_2d = section_import("solid.from_geometry", "write_section_mesh_2d")
+        if section_mesher is None:
+            warnings.warn("blade_beam_job(kind='2d') without section_mesher uses the section provider's own mesher, which "
+                          "is deprecated; 0.9.0 needs section_mesher=implicit_geometry_kernel.mesh.section_solid_mesh",
+                          DeprecationWarning, stacklevel=2)
+            mesh_cut = section_import("solid.from_geometry", "section_mesh_from_cut")
+        else:
+            mesh_cut = functools.partial(section_mesh, mesher=section_mesher)
         SolidMaterial = section_import("solid.material", "SolidMaterial")
 
         shared: Dict[object, SolidMaterial] = {}
@@ -783,8 +802,8 @@ def blade_beam_job(
                 shared.setdefault(ply.material, SolidMaterial.from_ply(ply.material))
         opts = dict(mesh_options or {})
         for e, cut in enumerate(cuts):
-            sections[e + 1] = section_mesh_from_cut(cut, laminates, library, thickness_tol=thickness_tol,
-                                                    materials=shared, section_id=e + 1, **opts)
+            sections[e + 1] = mesh_cut(cut, laminates, library=library, thickness_tol=thickness_tol, materials=shared,
+                                       section_id=e + 1, **opts)
         write_section_mesh_2d(os.path.join(job_dir, "section_mesh_2d.txt"), sections)
         # the laminates of the meshes' ply tags, where every cut numbers them alike: the ply
         # thicknesses reported beside layup sensitivities

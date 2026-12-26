@@ -97,7 +97,7 @@ one row and `η = −1` of the next.
 The raw stresses of a quadratic element on its edge are its least accurate values: with two
 element rows per ply, `τ_xn` on a cross-ply interface is up to 15 % off, and six rows are
 needed for 2 %. `interface_stresses(forces=F)` (or `benscoter=e8`) recovers them instead.
-On a layered `Q8` mesh (`from_thin_walled`, `section_mesh_from_cut`) `ply_interfaces()`
+On a layered `Q8` mesh (`from_thin_walled`, `section_mesh`) `ply_interfaces()`
 lists the element pairs whose shared edge changes material, ply angle or wall direction.
 On each side, the interlaminar stresses at the Gauss lines of the ply's two rows nearest
 the interface are fitted by a quadratic in the distance from it. With one row per ply the

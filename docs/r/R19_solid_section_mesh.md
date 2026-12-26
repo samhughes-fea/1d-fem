@@ -65,33 +65,29 @@ element was cut from, so that ply-angle sensitivities can turn the ply's element
 
 ## Meshes of blade sections from implicit-geometry-kernel
 
-`section_mesh_from_cut(cut, laminates)` (`interfaces/blade/solid_sections.py`) meshes a
-`SectionCut` of an implicit-geometry-kernel blade with layered `Q8` elements that
-follow the true wall geometry, one or more rows per ply, with no overlaps and no ties.
-Unlike `from_thin_walled`, junctions are not counted twice.
+`section_mesh(cut, laminates, mesher)` (`interfaces/blade/solid_sections.py`) has the
+geometry kernel mesh the material of a `SectionCut` and binds the laminates to it. This
+package builds no section geometry and does not import the kernel: `mesher` is the kernel's
+`implicit_geometry_kernel.mesh.section_solid_mesh`, passed in, and
+`blade_beam_job(kind="2d", section_mesher=)` takes the same callable. The kernel meshes the
+regions that tile the section with layered `Q8` and `T6` elements, with no overlaps and no
+ties, one or more rows per ply. Each laminate's plies are sub-layers of its wall, in their
+own proportions of the wall's thickness (the two thicknesses must agree within
+`thickness_tol`). Cells stay hollow.
 
-- **Skins** form one closed band around the section. The outer face is the outer
-  mould line, and the plies stack inward from it. All skin laminates share one set of
-  row depths (the union of their ply interfaces), so neighbouring laminates share nodes.
-- **Spar caps** continue the rows inward from the skin's inner face over the stations
-  they are bonded to.
-- **Webs** are straight layered bands. Each web ply interface meets the innermost face
-  (skin, or cap where there is one) at a station of the skin mesh, so the web's end
-  nodes are the face's nodes. A cap that ends under a web, or within a cap thickness of
-  it, is carried to the web's far face, so the web lands on one face.
-- **Trailing edge**: where the section is thinner than two skins, the skin columns are
-  shortened so that each reaches the camber line.
+The section model's own mesher, `section_mesh_from_cut`, is deprecated
+([U8](../u/U8_deprecated_element_types.md)). The two differ by 0.1 to 0.2 % in area and up to
+1.4 % in stiffness, because the old one carried a cap that ends near a web on to the web's
+far face. They also differ in what a ply thickness moves
+([R21](R21_layup_sensitivity.md)).
 
 Element angles follow the thin-walled convention, so the same laminates give the same
 plies in both models. `write_section_mesh_2d(path, {section_id: mesh})` writes
-`section_mesh_2d.txt` with a `[Solid_Material]` block. No Gmsh is needed: every block
-is a structured layered quad mesh.
+`section_mesh_2d.txt` with a `[Solid_Material]` block. No Gmsh is needed.
 
-Checks (`tests/test_solid_section_from_geometry.py`), against the thin-walled section
-of the same cut with `hoop="free"`:
+Checks (`tests/test_blade_beam_job.py`), on a NACA 0024 box spar with carbon caps:
 
-- Isotropic 0A and 2A-F sections agree within 0.5 % in EA, both EIs and GJ, and in
-  shear centre within 0.1 % of chord.
-- The composite 2D-F box-spar section agrees within 1.1 % (EA 1.1 %, EIs 1.1 %, GJ
-  1.1 %). The cap material carried under the webs adds about 0.6 % to EA.
-- The results change by less than 0.2 % when the element size is halved.
+- The section agrees with the thin-walled section of the same cut within 1.5 % in EA and
+  both EIs.
+- Ply-thickness derivatives of a job match central differences of jobs whose meshes are
+  moved at the mesh's thickness velocities, on a straight and on a tapered blade.

@@ -13,6 +13,7 @@ changelog.
 |---|---|---|
 | The frame name `public` in `section_matrix.txt` and `section_forces.txt` (read as `swapped`) | `swapped`, the same order; or `beamdyn` for the blade frame B | 0.8.0, which refuses it (#139) |
 | `ComputeTotalStrainEnergyPerElement` (`processing.static.results.compute_secondary.total_strain_energy`) | `ComputeIntegratedElementalResults` in `compute_tertiary/integrated_elemental_results.py` | not set yet |
+| `onedfem.interfaces.blade.solid_sections.section_mesh_from_cut`, and `blade_beam_job(kind="2d")` without `section_mesher` (the section model's own mesher) | `solid_sections.section_mesh(cut, laminates, mesher)` and `blade_beam_job(..., kind="2d", section_mesher=)` with `implicit_geometry_kernel.mesh.section_solid_mesh` | 0.9.0 |
 
 A row stays until the release in "Removed in" removes the name.
 
