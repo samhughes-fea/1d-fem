@@ -14,7 +14,8 @@ Modules more than one example uses. Nothing here runs on its own.
   `catalogue.yaml` and returns the file it lists for that blade. The database is not in
   this public repository: clone it to `private_data/` at the repository root (git-ignored)
   or set `PRIVATE_DATA_DIR`. Without it the blade example, the section validation and their
-  tests are skipped; their committed figures and results stay.
+  tests are skipped. What they compute from the database is git-ignored, never committed
+  (guidelines decision G-0026).
 - `iea15mw_stations.py`: stations of the IEA Wind 15 MW blade (catalogue key `iea15`) as
   implicit-geometry-kernel sections (`geometry`), with their wall laminates (`laminates`)
   and ply materials (`ply_materials`), read from the database's PreComp sections file. The

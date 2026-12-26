@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import ast
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -130,6 +132,18 @@ def test_figures_in_figures_folder():
     for d in EXAMPLE_DIRS:
         stray = sorted(p.name for p in d.glob("*.png"))
         assert not stray, f"{d}: figures go in figures/: {stray}"
+
+
+def test_blade_database_results_are_not_committed():
+    """No figure or result computed from the blade database is tracked (guidelines decision G-0026)."""
+    folders = [d for d in EXAMPLE_DIRS if any(r["role"] == "data" for r in _table(d / "README.md"))]
+    folders.append(ROOT / "validation" / "iea15mw_sections")
+    if shutil.which("git") is None or not (ROOT / ".git").exists():
+        pytest.skip("needs a git checkout")
+    tracked = subprocess.run(["git", "ls-files", "--", *(str(d) for d in folders)],
+                             cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    results = [f for f in tracked.splitlines() if not f.endswith((".py", "README.md", ".gitignore"))]
+    assert not results, f"computed from the blade database, so keep it out of the repository: {results}"
 
 
 def test_numbers_unique():
