@@ -53,9 +53,9 @@ def _element(monkeypatch, sa, L=0.5):
 
 @pytest.mark.parametrize("basis, modes", [("beam", 0), ("solid_gbt", 2)])
 def test_tangent_rigid_motion_and_linear_limit(monkeypatch, basis, modes):
-    from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section import (
-        rotation_exp,
-    )
+    import onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section as cs
+
+    rotation_exp = cs.rotation_exp
 
     sa = SectionAnalysis.from_solid(core._solid(30.0), mode_basis=basis, mode_basis_modes=modes,
                                     mode_basis_brazier=True)
