@@ -244,7 +244,8 @@ the element's own along `x`. `step` is half the element's length, so they are th
 the element before, this element's two ends and the middle of the element after. They need the
 same points and walls as the element's own section, in the same axes. At a beam's end, repeat
 the end section. The row replaces the element's `[Section_Taper]` row, whose coupling it
-already holds. Wall stresses and ply failure skip these elements, and layup sensitivities
+already holds. `blade_beam_job(..., taper="shape", gbt_modes=, walls_around=)` writes the block
+for a blade, with every element's cuts read on the same walls. Wall stresses and ply failure skip these elements, and layup sensitivities
 refuse them.
 
 ## Sections from implicit-geometry-kernel, and `region_laminate.txt`

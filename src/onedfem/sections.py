@@ -92,6 +92,7 @@ PROVIDER_MODULES: Dict[str, Tuple[str, ...]] = {
     "thin_walled.stress_recovery": ("KeptField", "SaintVenantRecovery", "WallPointStress", "wall_point_stress"),
     "thin_walled.taper": ("SectionTaper", "section_taper_from_geometry"),
     "thin_walled.from_geometry": ("thin_walled_from_cut",),
+    "thin_walled.matched_walls": ("matched_sections",),
     "thin_walled.layup_sensitivity": ("LayupParameter", "gbt_section_derivative", "section_analysis_derivative",
                                     "section_derivative"),
     "solid.material": ("SolidMaterial",),

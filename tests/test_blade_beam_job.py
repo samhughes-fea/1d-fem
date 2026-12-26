@@ -398,6 +398,47 @@ def test_gbt_blade_job_files(tmp_path):
     assert not os.path.exists(os.path.join(job.job_dir, "precurvature.txt"))
 
 
+def test_gbt_blade_job_of_sections_that_change_shape(tmp_path):
+    """``taper="shape"``: every element names four neighbours on its own cut's walls, turned with
+    the blade (no pretwist rate), and the tapering blade twists more than the same sections as
+    prisms (``test_short_cantilever_modes`` checks a changing beam against a solid)."""
+    from onedfem.pre_processing.parsing.section_geometry_parser import parse_section_geometry_file
+    from onedfem.pre_processing.parsing.section_taper_parser import parse_section_taper_gbt
+
+    geo = geometry([Station(0.0, 1.2, AF, twist=4.0, pitch_axis=0.3), Station(3.0, 0.6, AF, pitch_axis=0.3)])
+    kw = dict(element_type="LinearGBTBeamElement3D", gbt_modes=2, loads={3.0: [0, 0, 0, 1e3, 0, 0]})
+    job = blade_beam_job(str(tmp_path / "s"), geo, LAMS, 4, taper="shape", walls_around=16, **kw)
+    files = {f: os.path.join(job.job_dir, f) for f in ("section_taper.txt", "section_geometry.txt", "precurvature.txt")}
+    rows = parse_section_taper_gbt(files["section_taper.txt"])
+    assert sorted(rows) == [0, 1, 2, 3] and not os.path.exists(files["precurvature.txt"])
+    assert rows[1] == ((9, 10, 11, 12), pytest.approx(0.375))
+    secs = parse_section_geometry_file(files["section_geometry.txt"])
+    assert len(secs) == 4 + 4 * 4 and sorted(job.sections) == [1, 2, 3, 4]
+
+    def walls(sid):
+        return [(w.start, w.end) for w in secs[sid].walls]
+
+    def chord(sid):
+        return np.ptp([p[0] for p in secs[sid].points.values()])
+
+    assert all(walls(k) == walls(2) for k in rows[1][0])
+    chords = [chord(k) for k in (9, 10, 2, 11, 12)]                  # even steps along the taper
+    assert np.all(np.diff(chords) < 0.0) and np.ptp(np.diff(chords)) < 0.05 * abs(chords[4] - chords[0])
+
+    twist = run(job, tmp_path)[-1, 3]
+    os.remove(files["section_taper.txt"])                            # the same sections as prisms
+    assert twist > 1.01 * run(job, tmp_path)[-1, 3]
+
+
+@pytest.mark.parametrize("kw", [{"gbt_modes": 0}, {"kind": "2d"}, {"walls_around": 20, "taper": False}, {"taper": "x"},
+                                {"element_type": "LinearTimoshenkoBeamElement3D", "gbt_modes": 0}])
+def test_shape_taper_refusals(tmp_path, kw):
+    geo = geometry([Station(0.0, 1.0, AF), Station(1.0, 1.0, AF)])
+    base = dict(element_type="LinearGBTBeamElement3D", gbt_modes=2, taper="shape")
+    with pytest.raises(ValueError, match="shape"):
+        blade_beam_job(str(tmp_path / "x"), geo, LAMS, 1, **{**base, **kw})
+
+
 def test_rejects_types_without_frames(tmp_path):
     geo = geometry([Station(0.0, 1.0, AF), Station(1.0, 1.0, AF)])
     with pytest.raises(ValueError, match="element_type"):
