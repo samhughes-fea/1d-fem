@@ -88,6 +88,7 @@ directory holds:
 | `section_matrix.txt` | Optional: sections given as 6 x 6 stiffness and mass tables (BeamDyn, windIO, VABS, BECAS) ([format](docs/u/U6_thin_walled_section_input.md#section_matrixtxt-optional)) |
 | `section_taper.txt`, `precurvature.txt` | Optional: taper and pretwist |
 | `follower_load.txt` | Optional: follower loads ([format](docs/u/U7_follower_load_input.md)) |
+| `thermal_load.txt` | Optional: temperature and moisture changes of elements on 2D sections ([U6](docs/u/U6_thin_walled_section_input.md)) |
 | `ply_strength.txt` | Optional: ply failure margins ([ply_failure](docs/r/R20_ply_failure.md)) |
 | `section_forces.txt` | Optional: ply checks and their envelope under section forces from other tools ([format](docs/r/R20_ply_failure.md#under-section-forces-from-elsewhere-with-an-envelope)) |
 | `layup_sensitivity.txt` | Optional: layup sensitivities ([layup_sensitivity](docs/r/R21_layup_sensitivity.md)) |

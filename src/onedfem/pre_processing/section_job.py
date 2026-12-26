@@ -4,6 +4,7 @@ and ``section_mesh_2d.txt`` (sections meshed in 2D)."""
 
 from __future__ import annotations
 
+import dataclasses
 import logging
 from typing import Dict
 
@@ -15,6 +16,12 @@ from onedfem.pre_processing.parsing.section_geometry_parser import (
     parse_section_junctions,
     parse_section_mesh,
     parse_section_mesh_2d_block,
+)
+from onedfem.pre_processing.parsing.thermal_load_parser import THERMAL_LOAD_FILE, parse_thermal_load_file
+from onedfem.pre_processing.thermal_loads import (
+    THERMAL_KEY,
+    check_material_ids,
+    thermal_loads_per_element,
 )
 from onedfem.sections import SectionProviderError, section_import, section_module
 
@@ -68,13 +75,14 @@ def section_analyses_from_files(
     }
 
 
-def solid_analyses_from_geometry(laminate_path: str, geometry_path: str) -> Dict[int, "SolidSectionAnalysis"]:
+def solid_analyses_from_geometry(laminate_path: str, geometry_path: str, expansions=None
+                                 ) -> Dict[int, "SolidSectionAnalysis"]:
     """Return ``{section_id: SolidSectionAnalysis}`` for the sections of the ``[Section_Mesh_2D]``
     block of ``section_geometry.txt`` (empty without it).
 
     Each is meshed in 2D from its walls and ``laminate.txt`` (``SectionMesh.from_thin_walled``),
     so its mesh carries ply tags and the node velocities of every ply thickness: such sections
-    take ply-angle and ply-thickness sensitivities.
+    take ply-angle and ply-thickness sensitivities. ``expansions`` as ``solid_analyses_from_files``.
     """
     two_d = parse_section_mesh_2d_block(geometry_path)
     if not two_d:
@@ -86,9 +94,11 @@ def solid_analyses_from_geometry(laminate_path: str, geometry_path: str) -> Dict
     unknown = sorted(set(two_d) - set(sections))
     if unknown:
         raise ValueError(f"[Section_Mesh_2D] names sections {unknown} that section_geometry.txt does not define")
+    kw = {"materials": _expanding_ply_materials(laminate_path, expansions)} if expansions else {}
     out = {}
     for sid, (along, rows_per_ply) in two_d.items():
-        mesh = SectionMesh.from_thin_walled(sections[sid], laminates, elements_along=along, rows_per_ply=rows_per_ply)
+        mesh = SectionMesh.from_thin_walled(sections[sid], laminates, elements_along=along,
+                                            rows_per_ply=rows_per_ply, **kw)
         mesh.section_id = sid
         out[sid] = SolidSectionAnalysis(mesh)
     return out
@@ -164,11 +174,31 @@ def gbt_taper_sections(rows, assignment, modes_of, shear_of, analyses) -> Dict[i
     return out
 
 
-def solid_analyses_from_files(mesh_path: str, laminate_path=None) -> Dict[int, "SolidSectionAnalysis"]:
+def _expanding_ply_materials(laminate_path: str, expansions) -> dict:
+    """``{ply material: SolidMaterial}`` with the expansion coefficients of ``expansions``. Laminates
+    know their plies by material, not by id, so equal materials need equal coefficients."""
+    from onedfem.pre_processing.parsing.laminate_parser import material_key, parse_ply_material_file
+
+    SolidMaterial = section_import("solid.material", "SolidMaterial")
+    seen: dict = {}
+    out = {}
+    for mid, m in parse_ply_material_file(laminate_path).items():
+        h = expansions.get(mid)
+        first = seen.setdefault(material_key(m), (mid, h))
+        if first[1] != h:
+            raise ValueError(f"materials {first[0]} and {mid} of laminate.txt have the same constants but different "
+                             "rows in [Material_Expansion], so a ply cannot tell them apart")
+        out[m] = dataclasses.replace(SolidMaterial.from_ply(m), hygrothermal=h)
+    return out
+
+
+def solid_analyses_from_files(mesh_path: str, laminate_path=None, expansions=None
+                              ) -> Dict[int, "SolidSectionAnalysis"]:
     """Return ``{section_id: SolidSectionAnalysis}`` for every section in ``section_mesh_2d.txt``.
 
     Material ids not in its ``[Solid_Material]`` block come from the ``[Ply_Material]`` block of
-    ``laminate.txt`` (``SolidMaterial.from_ply``).
+    ``laminate.txt`` (``SolidMaterial.from_ply``). ``expansions`` (``{material_id:
+    HygrothermalProperties}``, ``thermal_load.txt``) gives materials their expansion coefficients.
     """
     from onedfem.pre_processing.parsing.laminate_parser import parse_ply_material_file
     SolidMaterial = section_import("solid.material", "SolidMaterial")
@@ -178,7 +208,12 @@ def solid_analyses_from_files(mesh_path: str, laminate_path=None) -> Dict[int, "
     mats = {}
     if laminate_path is not None:
         mats = {mid: SolidMaterial.from_ply(m) for mid, m in parse_ply_material_file(laminate_path).items()}
-    return {sid: SolidSectionAnalysis(mesh) for sid, mesh in parse_section_mesh_2d(mesh_path, mats).items()}
+    meshes = parse_section_mesh_2d(mesh_path, mats)
+    for mesh in meshes.values():
+        if expansions:
+            mesh.materials = {mid: dataclasses.replace(m, hygrothermal=expansions[mid]) if mid in expansions else m
+                              for mid, m in mesh.materials.items()}
+    return {sid: SolidSectionAnalysis(mesh) for sid, mesh in meshes.items()}
 
 
 LAMINATE_FILE = "laminate.txt"
@@ -395,6 +430,9 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
     ``gbt_alignment.align_gbt_pair``), since
     neighbouring elements share those amplitudes.
 
+    With ``thermal_load.txt`` the elements it names gain a ``ThermalLoad`` under
+    ``"thermal_load_per_element"`` (``pre_processing/thermal_loads.py``).
+
     With ``wall_load.txt`` it also gains ``"wall_load_per_element"``: the generalised
     load per length of each loaded element (``None`` for the rest), in the order of the
     section's GBT mass for GBT rows, else ``[N, F_y, F_z, M_x, M_y, M_z, psi load]``.
@@ -415,7 +453,12 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
     has_mesh = os.path.exists(mesh_path)
     matrix_path = os.path.join(job_dir, SECTION_MATRIX_FILE)
     has_matrix = os.path.exists(matrix_path)
+    thermal_path = os.path.join(job_dir, THERMAL_LOAD_FILE)
+    has_thermal = os.path.exists(thermal_path)
     if not any(present) and not has_mesh and not has_matrix:
+        if has_thermal:
+            raise ValueError("thermal_load.txt needs elements with a section meshed in 2D (section_mesh_2d.txt, or "
+                             "[Section_Mesh_2D] in section_geometry.txt) assigned in element_section.txt")
         return element_dictionary
     # imported only now: a job without section files needs no section provider
     SectionAnalysis = section_import("section_analysis", "SectionAnalysis")
@@ -433,8 +476,14 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
             f"element_section.txt; missing {missing}"
         )
     analyses = section_analyses_from_files(paths[0], paths[1], hoop=hoop) if present[1] else {}
-    solid = solid_analyses_from_files(mesh_path, paths[0] if present[0] else None) if has_mesh else {}
-    meshed = solid_analyses_from_geometry(paths[0], paths[1]) if present[1] else {}
+    expansions, thermal = parse_thermal_load_file(thermal_path) if has_thermal else ({}, {})
+    solid = solid_analyses_from_files(mesh_path, paths[0] if present[0] else None, expansions) if has_mesh else {}
+    meshed = solid_analyses_from_geometry(paths[0], paths[1], expansions) if present[1] else {}
+    if has_thermal:
+        from onedfem.pre_processing.parsing.laminate_parser import parse_ply_material_file
+
+        plies = set(parse_ply_material_file(paths[0])) if present[0] else set()
+        check_material_ids(expansions, plies.union(*(a.mesh.materials for a in solid.values())))
     clash = sorted(set(meshed) & set(solid))
     if clash:
         raise ValueError(f"sections {clash} are meshed in 2D by both [Section_Mesh_2D] in section_geometry.txt "
@@ -588,6 +637,10 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
             return 0
 
         out["extra_dofs"] = np.array([extra(e) for e in ids], dtype=int)
+
+    if has_thermal:
+        tapered = {*tapers, *gbt_tapers}
+        out[THERMAL_KEY] = thermal_loads_per_element(ids, thermal, assignment, solid, type_of, tapered)
 
     wl_path = os.path.join(job_dir, WALL_LOAD_FILE)
     if os.path.exists(wl_path):

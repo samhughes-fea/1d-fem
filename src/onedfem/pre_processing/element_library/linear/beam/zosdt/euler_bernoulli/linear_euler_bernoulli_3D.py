@@ -87,6 +87,8 @@ class LinearEulerBernoulliBeamElement3D(GeometricStiffnessMixin, Element1DBase):
     Logging: optional per-element logs for stiffness and force matrices.
     """
 
+    supports_thermal_load = True
+
     #: Builds ``D`` from ``self.section_analysis`` (thin-walled anisotropic sections).
     supports_section_analysis = True
     supports_element_frame = True

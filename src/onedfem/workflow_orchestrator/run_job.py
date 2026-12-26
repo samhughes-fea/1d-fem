@@ -44,6 +44,7 @@ from onedfem.pre_processing.parsing.distributed_load_parser import parse_distrib
 from onedfem.pre_processing.parsing.prescribed_displacement_parser import parse_prescribed_displacement
 from onedfem.pre_processing.element_library.dof_layout import mesh_dof_per_node
 from onedfem.pre_processing.section_job import attach_section_analyses
+from onedfem.pre_processing.thermal_loads import THERMAL_KEY
 from onedfem.pre_processing.parsing.precurvature_parser import parse_precurvature
 
 #from onedfem.pre_processing.element_library.element_factory import ElementFactory # lazy import in process job
@@ -277,6 +278,23 @@ def _needs_geometric_stiffness(simulation_settings) -> bool:
     return solver_type == "buckling" or (solver_type == "static" and second_order != "none")
 
 
+def _check_thermal_job(element_dictionary, simulation_settings) -> None:
+    """Refuse ``thermal_load.txt`` in a job that would not apply it as a static load."""
+    loads = element_dictionary.get(THERMAL_KEY)
+    if loads is None:
+        return
+    solver_type = str(simulation_settings.get("type", "")).lower()
+    if solver_type not in ("static", "buckling"):
+        raise ValueError(f"thermal_load.txt is a static load: it works in static and buckling jobs, not in "
+                         f"'{solver_type}' ones")
+    newton = solver_type == "static" and simulation_settings.get("_resolved_static_kind", "linear") == "nonlinear"
+    loaded = {str(t) for t, x in zip(element_dictionary["types"], loads) if x is not None}
+    turning = sorted(t for t in loaded if t.startswith("Corotational"))
+    if turning and not newton:
+        raise ValueError(f"thermal loads on {', '.join(turning)} turn with the element, so they need a nonlinear "
+                         "static job; use the linear element type in linear static and buckling jobs")
+
+
 def _write_layup_sensitivity(job_dir, job_results_dir, element_dictionary, elements, runner, solver_type,
                              simulation_settings, element_objects=None) -> None:
     """``layup_sensitivity.csv`` of a linear static, eigen or linear buckling job with ``layup_sensitivity.txt``
@@ -358,6 +376,7 @@ def process_job(job_dir, job_results_dir, job_times, job_start_end_times, force_
         simulation_settings = parse_simulation_settings(os.path.join(job_dir, "simulation_settings.txt"))
         element_dictionary = attach_section_analyses(
             job_dir, element_dictionary, geometric_stiffness=_needs_geometric_stiffness(simulation_settings))
+        _check_thermal_job(element_dictionary, simulation_settings)
         warping_cfg = simulation_settings.get("warping", {})
         element_dictionary = {
             **element_dictionary,

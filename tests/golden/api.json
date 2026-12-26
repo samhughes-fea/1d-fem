@@ -221,6 +221,10 @@
   "kind": "function",
   "signature": "(response, elements: 'Sequence', sections: 'Sequence', checks: 'Dict[int, Any]', gauss_xi: 'Sequence[Sequence[float]]', U: 'np.ndarray', n_dof: 'int') -> 'StrengthAdjoint'"
  },
+ "onedfem.post_processing.solid.element_recovery.element_interface_stresses": {
+  "kind": "function",
+  "signature": "(element, U_e: 'npt.ArrayLike', xi: 'float', analysis) -> 'List[tuple]'"
+ },
  "onedfem.post_processing.solid.element_recovery.element_recovery_state": {
   "kind": "function",
   "signature": "(element, U_e: 'npt.ArrayLike', xi: 'float', analysis) -> 'Dict[str, Any]'"
@@ -295,7 +299,8 @@
    "log_matrix": "(self, category: str, matrix: numpy.ndarray, metadata: Optional[Dict] = None)",
    "log_text": "(self, category: str, message: str)",
    "section_analysis": "",
-   "set_logging_directory": "(self, job_results_dir: str) -> None"
+   "set_logging_directory": "(self, job_results_dir: str) -> None",
+   "thermal_strain": "(self, n: int) -> NDArray[numpy.float64]"
   },
   "signature": "(*, element_id: int, element_dictionary: Dict[str, Any], grid_dictionary: Dict[str, Any], material_dictionary: Dict[str, Any], section_dictionary: Dict[str, Any], point_load_array: numpy.ndarray, distributed_load_array: numpy.ndarray, job_results_dir: str, dof_per_node: int = 6)"
  },
@@ -1125,17 +1130,22 @@
  },
  "onedfem.pre_processing.element_library.nonlinear.CorotationalBenscoterBeamElement3D": {
   "kind": "class",
-  "members": {},
+  "members": {
+   "element_force_vector": "(self)"
+  },
   "signature": "(**kwargs)"
  },
  "onedfem.pre_processing.element_library.nonlinear.CorotationalEulerBernoulliBeamElement3D": {
   "kind": "class",
-  "members": {},
+  "members": {
+   "element_force_vector": "(self)"
+  },
   "signature": "(**kwargs)"
  },
  "onedfem.pre_processing.element_library.nonlinear.CorotationalGBTBeamElement3D": {
   "kind": "class",
   "members": {
+   "element_force_vector": "(self)",
    "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'"
   },
   "signature": "(**kwargs)"
@@ -1143,23 +1153,30 @@
  "onedfem.pre_processing.element_library.nonlinear.CorotationalGeneralisedModeBeamElement3D": {
   "kind": "class",
   "members": {
+   "element_force_vector": "(self)",
    "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'"
   },
   "signature": "(**kwargs)"
  },
  "onedfem.pre_processing.element_library.nonlinear.CorotationalLevinsonBeamElement3D": {
   "kind": "class",
-  "members": {},
+  "members": {
+   "element_force_vector": "(self)"
+  },
   "signature": "(**kwargs)"
  },
  "onedfem.pre_processing.element_library.nonlinear.CorotationalReddyBeamElement3D": {
   "kind": "class",
-  "members": {},
+  "members": {
+   "element_force_vector": "(self)"
+  },
   "signature": "(**kwargs)"
  },
  "onedfem.pre_processing.element_library.nonlinear.CorotationalTimoshenkoBeamElement3D": {
   "kind": "class",
-  "members": {},
+  "members": {
+   "element_force_vector": "(self)"
+  },
   "signature": "(**kwargs)"
  },
  "onedfem.pre_processing.element_library.nonlinear.GEBTUnshearableBeamElement3D": {
@@ -1398,17 +1415,22 @@
  },
  "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.CorotationalBenscoterBeamElement3D": {
   "kind": "class",
-  "members": {},
+  "members": {
+   "element_force_vector": "(self)"
+  },
   "signature": "(**kwargs)"
  },
  "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.CorotationalEulerBernoulliBeamElement3D": {
   "kind": "class",
-  "members": {},
+  "members": {
+   "element_force_vector": "(self)"
+  },
   "signature": "(**kwargs)"
  },
  "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.CorotationalGBTBeamElement3D": {
   "kind": "class",
   "members": {
+   "element_force_vector": "(self)",
    "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'"
   },
   "signature": "(**kwargs)"
@@ -1416,38 +1438,50 @@
  "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.CorotationalGeneralisedModeBeamElement3D": {
   "kind": "class",
   "members": {
+   "element_force_vector": "(self)",
    "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'"
   },
   "signature": "(**kwargs)"
  },
  "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.CorotationalLevinsonBeamElement3D": {
   "kind": "class",
-  "members": {},
+  "members": {
+   "element_force_vector": "(self)"
+  },
   "signature": "(**kwargs)"
  },
  "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.CorotationalReddyBeamElement3D": {
   "kind": "class",
-  "members": {},
+  "members": {
+   "element_force_vector": "(self)"
+  },
   "signature": "(**kwargs)"
  },
  "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.CorotationalTimoshenkoBeamElement3D": {
   "kind": "class",
-  "members": {},
+  "members": {
+   "element_force_vector": "(self)"
+  },
   "signature": "(**kwargs)"
  },
  "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section.CorotationalBenscoterBeamElement3D": {
   "kind": "class",
-  "members": {},
+  "members": {
+   "element_force_vector": "(self)"
+  },
   "signature": "(**kwargs)"
  },
  "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section.CorotationalEulerBernoulliBeamElement3D": {
   "kind": "class",
-  "members": {},
+  "members": {
+   "element_force_vector": "(self)"
+  },
   "signature": "(**kwargs)"
  },
  "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section.CorotationalGBTBeamElement3D": {
   "kind": "class",
   "members": {
+   "element_force_vector": "(self)",
    "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'"
   },
   "signature": "(**kwargs)"
@@ -1455,18 +1489,22 @@
  "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section.CorotationalGeneralisedModeBeamElement3D": {
   "kind": "class",
   "members": {
+   "element_force_vector": "(self)",
    "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'"
   },
   "signature": "(**kwargs)"
  },
  "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section.CorotationalLevinsonBeamElement3D": {
   "kind": "class",
-  "members": {},
+  "members": {
+   "element_force_vector": "(self)"
+  },
   "signature": "(**kwargs)"
  },
  "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section.CorotationalMixin": {
   "kind": "class",
   "members": {
+   "element_force_vector": "(self)",
    "internal_force_vector": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
    "local_deformation": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
    "tangent_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'"
@@ -1475,12 +1513,16 @@
  },
  "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section.CorotationalReddyBeamElement3D": {
   "kind": "class",
-  "members": {},
+  "members": {
+   "element_force_vector": "(self)"
+  },
   "signature": "(**kwargs)"
  },
  "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section.CorotationalTimoshenkoBeamElement3D": {
   "kind": "class",
-  "members": {},
+  "members": {
+   "element_force_vector": "(self)"
+  },
   "signature": "(**kwargs)"
  },
  "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section.brazier_energy_derivatives": {
@@ -2143,6 +2185,10 @@
  "onedfem.pre_processing.parsing.simulation_settings_resolution.finalize_simulation_settings": {
   "kind": "function",
   "signature": "(settings: 'Dict[str, Any]', *, type_line_explicit: 'bool') -> 'None'"
+ },
+ "onedfem.pre_processing.parsing.thermal_load_parser.parse_thermal_load_file": {
+  "kind": "function",
+  "signature": "(filepath: 'str') -> 'Tuple[Dict[int, Any], Dict[int, np.ndarray]]'"
  },
  "onedfem.pre_processing.parsing.wall_load_parser.parse_wall_load_file": {
   "kind": "function",
