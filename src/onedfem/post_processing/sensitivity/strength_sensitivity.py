@@ -50,11 +50,11 @@ NEAR_TIE = 1e-3
 def _force_operator(el, xi: float, analysis) -> np.ndarray:
     """``G`` (6, n_dof): section forces at ``xi`` per element DOF (``F = G U_e``), in the
     section provider's frame B (``[F_X, F_Y, N, M_X, M_Y, M_Z]``)."""
-    from onedfem.post_processing.sensitivity.layup_sensitivity import _refuse_thermal
+    from onedfem.post_processing.sensitivity.layup_sensitivity import _refuse_layup_load
     from onedfem.post_processing.solid.element_recovery import element_section_state
     from onedfem.sections import B_FROM_BEAM
 
-    _refuse_thermal(el)
+    _refuse_layup_load(el)
     n = len(el.assemble_global_dof_indices())
     G = np.zeros((6, n))
     for k in range(n):

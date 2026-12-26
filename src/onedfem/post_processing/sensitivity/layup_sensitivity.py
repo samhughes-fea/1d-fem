@@ -94,8 +94,10 @@ def _solid_taper(taper) -> bool:
                                   or getattr(taper, "ply_rates", None) is not None)
 
 
-def _refuse_thermal(el) -> None:
-    """Refuse an element with a thermal or moisture load: its load changes with the layup too."""
+def _refuse_layup_load(el) -> None:
+    """Refuse an element with a thermal, moisture or section load: its load changes with the layup too."""
+    if getattr(el, "_section_line", None) is not None or getattr(el, "_section_ends", None):
+        raise NotImplementedError(f"element {el.element_id}: layup sensitivities under section_load.txt are not available")
     if getattr(el, "thermal_load", None) is not None:
         raise NotImplementedError(f"element {el.element_id}: layup sensitivities under thermal or moisture loads "
                                   "(thermal_load.txt) are not available")
@@ -107,7 +109,7 @@ def _check_element(el, taper=None) -> None:
     if _kind(el) is None:
         raise NotImplementedError(
             f"layup sensitivities need {', '.join(_supported())} elements; element {el.element_id} is {name}")
-    _refuse_thermal(el)
+    _refuse_layup_load(el)
     sa = getattr(el, "_assigned_section_analysis", None)
     if _kind(el) == "gbt":
         if _curved(el) or np.any(getattr(el, "_E_0_voigt", 0.0)):

@@ -322,13 +322,19 @@ def test_refusals(tmp_path, box):
           "connectivity": np.column_stack([np.arange(N_EL), np.arange(1, N_EL + 1)])}
     load = [1.0, 0, 0, 0, 0, 0]
 
-    def attach(name, etype=job.TIM, expansions=ISO, elements=None, thin=False):
+    def attach(name, etype=job.TIM, expansions=ISO, elements=None, thin=False, taper=None):
         jd = str(tmp_path / name)
         if thin:
             common.write_job(jd, common.CantileverSpec(L, N_EL, etype, job._box_section(), tip_load=job.TIP))
         else:
             job._write(jd, etype, box, supports=())
         _thermal(jd, expansions, load, elements)
+        if taper is not None:
+            from onedfem.interfaces.blade.solid_sections import write_section_mesh_2d
+
+            write_section_mesh_2d(os.path.join(jd, "section_mesh_2d.txt"), {1: box, 2: box})   # the end station
+            with open(os.path.join(jd, "section_taper.txt"), "w", encoding="utf-8") as f:
+                f.write(taper)
         return attach_section_analyses(jd, {**ed, "types": np.array([etype] * N_EL)})
 
     assert [x is None for x in attach("some", elements=[2])["thermal_load_per_element"]].count(False) == 1
@@ -340,3 +346,11 @@ def test_refusals(tmp_path, box):
         attach("thin", thin=True)
     with pytest.raises(ValueError, match="take thermal and moisture loads"):
         attach("reddy", etype="LinearReddyBeamElement3D")
+    # both ways a 2D section tapers: a coupling given by value, or two sections of the mesh
+    # (the free strains of a tapered section are not available, R24)
+    for name, taper in (("taper", "[Section_Taper]\n[element_id] [C_eps_y] [C_eps_z] [C_ky_y] [C_ky_z] [C_kz_y] "
+                                  "[C_kz_z] [Q_yy] [Q_yz] [Q_zz]\n2 0 0 0 0 0 0 0 0 0\n"),
+                        ("taper_2d", "[Section_Taper_2D]\n[element_id] [section_start] [section_end] [distance]\n"
+                                     "2 1 2 0.02\n")):
+        with pytest.raises(ValueError, match=r"section with a taper are not available; elements: \[2\]"):
+            attach(name, elements=[2], taper=taper)

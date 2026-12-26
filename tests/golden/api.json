@@ -2131,6 +2131,10 @@
   "kind": "function",
   "signature": "(filepath: 'str') -> 'Dict[int, Tuple[int, int]]'"
  },
+ "onedfem.pre_processing.parsing.section_load_parser.parse_section_load_file": {
+  "kind": "function",
+  "signature": "(filepath: 'str') -> 'Dict[str, List[Tuple[int, np.ndarray]]]'"
+ },
  "onedfem.pre_processing.parsing.section_matrix_parser.format_section_matrix_file": {
   "kind": "function",
   "signature": "(sections: 'Dict[int, Tuple[str, np.ndarray, Optional[np.ndarray]]]') -> 'str'"
