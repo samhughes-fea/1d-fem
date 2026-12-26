@@ -35,6 +35,11 @@ class GlobalResults:
     newton_converged: Optional[bool] = None
     newton_iterations_total: Optional[int] = None
     load_increments_completed: Optional[int] = None
+    load_increments_requested: Optional[int] = None
+    # load factor of the state written (1.0 when every increment converged)
+    load_factor_reached: Optional[float] = None
+    # "converged", or "partial" when Newton failed and the last converged increment is written
+    result_status: Optional[str] = None
 
 
 @dataclass
