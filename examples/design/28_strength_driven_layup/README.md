@@ -6,7 +6,7 @@
 |---|---|---|---|
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | static jobs with `ply_strength.txt` and a `strength` response in `layup_sensitivity.txt` (KS aggregate and its adjoint derivatives) |
 | [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | 40cc01a | the thin-walled box section and the strengths (`material_strength`) |
-| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.12.0 | ply cards (`Ply`) |
+| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.13.0 | ply cards (`Ply`) |
 
 ## The example
 
