@@ -7,8 +7,8 @@ reference. Run from the repository root to print the summary pages instead::
     python scripts/build_api_reference.py
 
 A module is documented when it declares ``__all__`` or has a ``Public API`` section in its
-docstring. Each page lists, per module, the module summary (the first paragraph of its
-docstring) and each public name with its signature and the first paragraph of its docstring.
+docstring, unless its names are marked as inner ones. Each page lists, per module, the
+module summary (the first paragraph of its docstring) and each public name with its signature and the first paragraph of its docstring.
 The element classes are listed from ``ElementFactory.ELEMENT_CLASS_MAP``.
 
 Modules that cannot be imported (an optional dependency missing) are listed by name with the
@@ -30,6 +30,7 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 SRC = os.path.join(REPO, "src")
 
 #: page file -> (title, package roots, intro); a root "+pkg" lists every module under pkg
+#: and a root "=pkg" lists that module alone
 PAGES: Dict[str, Tuple[str, Tuple[str, ...], str]] = {
     "sections.md": ("Section analysis", ("onedfem.sections", "onedfem.pre_processing.section_job",
                                          "onedfem.pre_processing.element_library.isotropic_section",
@@ -57,11 +58,16 @@ PAGES: Dict[str, Tuple[str, Tuple[str, ...], str]] = {
                       "and jobs. The core does not depend on them."),
     "workflow.md": ("Running jobs", ("+onedfem.workflow_orchestrator.run_job",),
                     "Running a job directory end to end."),
+    "front_door.md": ("The front door", ("=onedfem",),
+                      "The names `import onedfem` offers. They and those of `onedfem.sections` are the "
+                      "public API; the other pages also describe modules whose names may change."),
 }
 SKIP_DIRS = {"__pycache__", "results", "generated", "tests"}
 
 
 def _modules(root: str) -> List[str]:
+    if root.startswith("="):
+        return [root[1:]]
     base = os.path.join(SRC, *root.split("."))
     if os.path.isfile(base + ".py"):
         return [root]
@@ -85,6 +91,8 @@ def _declares_api(path: str) -> bool:
         with open(path, encoding="utf-8") as f:
             src = f.read()
     except OSError:
+        return False
+    if "# Inner names, for this repository" in src:
         return False
     return bool(re.search(r"^__all__\s*=", src, re.M)) or "Public API" in src
 

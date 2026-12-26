@@ -3,6 +3,7 @@
 
 from .third_order_beam import N_DOF, ThirdOrderShearBeamElement3D
 
+# Inner names, for this repository's other directories (docs/d/D4_testing.md, section 12).
 __all__ = [
     "N_DOF", "ThirdOrderShearBeamElement3D",
 ]

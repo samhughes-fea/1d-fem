@@ -83,6 +83,7 @@ from .simulation_settings_resolution import (
 from .thermal_load_parser import THERMAL_LOAD_FILE, parse_thermal_load_file
 from .wall_load_parser import parse_wall_load_file
 
+# Inner names, for this repository's other directories (docs/d/D4_testing.md, section 12).
 __all__ = [
     "ElementParser", "GridParser", "JUNCTIONS", "LAYUP_SENSITIVITY_FILE", "MaterialParser",
     "PLY_STRENGTH_FILE", "Response", "SECTION_FORCES_FILE", "SECTION_MATRIX_FILE", "SectionParser",

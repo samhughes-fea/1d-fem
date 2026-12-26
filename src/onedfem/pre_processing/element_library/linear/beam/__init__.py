@@ -3,6 +3,7 @@
 
 from .second_order import GeometricStiffnessMixin, geometric_section_matrix
 
+# Inner names, for this repository's other directories (docs/d/D4_testing.md, section 12).
 __all__ = [
     "GeometricStiffnessMixin", "geometric_section_matrix",
 ]

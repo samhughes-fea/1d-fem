@@ -8,6 +8,7 @@ from .k0_timoshenko import (
 )
 from .shape_functions import ShapeFunctionOperator
 
+# Inner names, for this repository's other directories (docs/d/D4_testing.md, section 12).
 __all__ = [
     "LoadInterpolationOperator", "MaterialStiffnessOperator", "ShapeFunctionOperator",
     "StrainDisplacementOperator", "TimoshenkoQuadratureOrders", "assemble_timoshenko_K0",

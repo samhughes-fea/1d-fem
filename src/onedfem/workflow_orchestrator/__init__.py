@@ -12,6 +12,7 @@ if _TYPE_CHECKING:
     from .run_job import process_job, setup_job_results_directory
     from .run_manifest import write_run_manifest
 
+# Inner names, for this repository's other directories (docs/d/D4_testing.md, section 12).
 __all__ = ["process_job", "setup_job_results_directory", "write_run_manifest"]
 
 _HOMES = {"process_job": "run_job", "setup_job_results_directory": "run_job", "write_run_manifest": "run_manifest"}
