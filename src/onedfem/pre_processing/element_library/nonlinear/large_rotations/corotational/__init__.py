@@ -8,6 +8,7 @@ from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotation
     CorotationalBenscoterBeamElement3D,
     CorotationalEulerBernoulliBeamElement3D,
     CorotationalGBTBeamElement3D,
+    CorotationalGeneralisedModeBeamElement3D,
     CorotationalLevinsonBeamElement3D,
     CorotationalReddyBeamElement3D,
     CorotationalTimoshenkoBeamElement3D,
@@ -19,6 +20,7 @@ __all__ = [
     "CorotationalTimoshenkoBeamElement3D",
     "CorotationalBenscoterBeamElement3D",
     "CorotationalGBTBeamElement3D",
+    "CorotationalGeneralisedModeBeamElement3D",
     "CorotationalReddyBeamElement3D",
     "CorotationalLevinsonBeamElement3D",
 ]

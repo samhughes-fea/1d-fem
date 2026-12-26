@@ -44,7 +44,7 @@ Public API
 ----------
 CorotationalEulerBernoulliBeamElement3D, CorotationalTimoshenkoBeamElement3D,
 CorotationalBenscoterBeamElement3D, CorotationalGBTBeamElement3D,
-CorotationalReddyBeamElement3D, CorotationalLevinsonBeamElement3D, rotation_exp, rotation_log.
+CorotationalGeneralisedModeBeamElement3D, CorotationalReddyBeamElement3D, CorotationalLevinsonBeamElement3D, rotation_exp, rotation_log.
 """
 
 from __future__ import annotations
@@ -59,6 +59,9 @@ from onedfem.pre_processing.element_library.linear.beam.fosdt.benscoter.linear_b
 )
 from onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.linear_gbt_3D import (
     LinearGBTBeamElement3D,
+)
+from onedfem.pre_processing.element_library.linear.beam.fosdt.mode_basis.linear_mode_basis_3D import (
+    LinearGeneralisedModeBeamElement3D,
 )
 from onedfem.pre_processing.element_library.linear.beam.second_order import GeometricStiffnessMixin, _linear_rows
 from onedfem.pre_processing.element_library.linear.beam.tosdt.levinson.linear_levinson_3D import (
@@ -447,6 +450,81 @@ class CorotationalGBTBeamElement3D(CorotationalMixin, LinearGBTBeamElement3D):
         e[:6] -= self._E_0_voigt
         F = self._D_gbt[:6] @ e
         return _linear_rows(self.L, float(xi), self._n_dof), self._geometric_terms_matrix() @ F
+
+
+class CorotationalGeneralisedModeBeamElement3D(CorotationalMixin, LinearGeneralisedModeBeamElement3D):
+    """Corotational beam on a provider's mode basis: large rotations of the section, with
+    every field of the basis linear in the element's own frame (R23 step 4, E3c).
+
+    The frame takes the rigid motion out of the six plane-section amplitudes; the other
+    amplitudes are scalars of the section and pass through. The local energy is the core's
+    ``1/2 p^T K p`` plus
+
+    - the second-order terms of the section forces on the plane-section motions
+      (``_geometric_state``, R7), as the other corotational beams have them: the cubic term
+      ``1/2 p^T K_sigma(p) p`` and the quartic Wagner term. The section forces are the first
+      six rows of the basis' stiffness on ``[q'; q]`` at the element's centre, so the other
+      fields' share of them is included;
+    - **Brazier flattening** (``mode_basis.brazier``, contract 3.19): a field that moves the
+      section in its plane changes the lever arm of the bending strain, so with the
+      non-rigid amplitudes ``a``, the bending curvatures ``kappa = (theta_y', theta_z')`` and
+      the state ``E = [q'; q]`` the energy per unit length gains
+      ``a_k kappa_c T_kce E_e + 1/2 Q_klcd a_k a_l kappa_c kappa_d``, at the element's centre
+      (the stiffness' own one-point rule).
+
+    The provider's geometric tensor of the basis is not used here. Its cubic energy, the
+    stresses of the whole state on its own quadratic strains, has no quartic partner in the
+    contract, and without it a field that turns the walls (ovalisation) drives the hoop
+    stretch through the quadratic strain and softens itself without bound. Local and
+    distortional buckling are therefore those of the linear element's buckling jobs
+    (``LinearGeneralisedModeBeamElement3D.linear_geometric_stiffness_matrix``), not of this
+    element's load path, as for ``CorotationalGBTBeamElement3D``.
+
+    The section must carry the Brazier terms (``attach_section_analyses`` asks for them
+    where a job has this element).
+    """
+
+    element_type_name = "Corotational-GeneralisedMode-3D"
+    supports_element_frame = False
+    needs_mode_basis_brazier = True      # the job builds mode_basis.brazier for it
+
+    linear_geometric_stiffness_matrix = GeometricStiffnessMixin.linear_geometric_stiffness_matrix
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        if getattr(self.mode_basis, "brazier", None) is None:
+            raise ValueError(
+                f"Element {self.element_id}: CorotationalGeneralisedModeBeamElement3D needs a mode basis with "
+                "its Brazier terms (contract 3.19; SectionAnalysis.from_solid(mode_basis_brazier=True))")
+
+    def _geometric_state(self, xi: float, U_e: np.ndarray):
+        """Timoshenko rows of ``[v', w', phi', phi]`` and the terms of the basis' section forces.
+
+        The section forces are the first six rows of ``K [q'; q]`` at the centre: the
+        resultants that work on the plane-section rates, with every field's part.
+        """
+        U_e = np.asarray(U_e, dtype=np.float64).ravel()
+        F = self._D_q[:6] @ (self.strain_operator(0.0) @ U_e)
+        return _linear_rows(self.L, float(xi), self._n_dof), self._geometric_terms_matrix() @ F
+
+    def _cr_setup(self) -> None:
+        if getattr(self, "_cr_ready", False):
+            return
+        super()._cr_setup()
+        T, Q = (np.asarray(x, dtype=np.float64) for x in self.mode_basis.brazier)
+        self._brazier = None
+        if T.shape[0]:
+            G = self.strain_operator(0.0)
+            Z = np.vstack([self.interpolation(0.0)[6:], G[4:6], G])
+            self._brazier = (T, Q, Z)
+
+    def _local_force_and_tangent(self, p: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+        f, H = super()._local_force_and_tangent(p)
+        if self._brazier is None:
+            return f, H
+        T, Q, Z = self._brazier
+        g, Hz = brazier_energy_derivatives(T, Q, Z @ p)
+        return f + self._l0 * Z.T @ g, H + self._l0 * Z.T @ Hz @ Z
 
 
 def brazier_energy_derivatives(T: np.ndarray, Q: np.ndarray, z: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:

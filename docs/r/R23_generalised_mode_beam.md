@@ -125,10 +125,20 @@ neighbours with different numbers of fields are refused. The job keeps each turn
 match under `mode_basis_alignment` and warns when a match falls below the provider's
 `MIN_MATCH` (the bases then do not continue each other: refine the elements or change the
 number of modes). Supports, the geometric tensor and the mesh check read the turned bases.
-Planned: a corotational
-version through `CorotationalMixin` (the frame takes the rigid motion out of the first six
-DOFs; the other amplitudes pass through as scalars, with ASM's `brazier` terms on all
-non-rigid fields). The existing GBT, Benscoter, Timoshenko and corotational elements, their
+Large rotations (step 4,
+E3c): `CorotationalGeneralisedModeBeamElement3D` (`corotational_section.py`,
+[R10](R10_corotational.md)) puts the element under `CorotationalMixin`. The frame takes the
+rigid motion out of the first six DOFs and the other amplitudes pass through as scalars.
+Its local energy adds, to the linear core, the second-order terms of the section forces on
+the plane-section motions (the forces are the first six rows of the basis' stiffness on
+`[q'; q]`, so every field's share is in them) and ASM's `brazier` terms on all non-rigid
+fields at the element's centre; a job with the element asks the provider for those terms.
+The geometric tensor is not used on the load path: its cubic energy has no quartic partner
+in the contract, and without it a field that turns the walls drives the hoop stretch
+through the quadratic strain and softens itself (on the bent tube of the verification
+table Newton failed at two thirds of the load). Local and distortional buckling are
+therefore the linear element's buckling jobs', as for `CorotationalGBTBeamElement3D`.
+The existing GBT, Benscoter, Timoshenko and corotational elements, their
 inputs and their golden numbers stay unchanged.
 
 ## Limits
@@ -155,7 +165,7 @@ inputs and their golden numbers stay unchanged.
 | 9 | Frequencies of a short box with distortional modes | C3D20 |
 | 10 | Local and distortional buckling of a box and a lipped channel | [R5](R5_gbt_buckling.md) benchmarks; shell-fem. Built: a column on the beam basis against the Timoshenko element (0.2 %), and a square tube buckling as four plates against the GBT element on the same 2D section (0.1 %), `tests/test_mode_basis_buckling.py` |
 | 11 | Convergence with the number of fields | the same response as the decay cut shortens |
-| 12 | Large rotation and Brazier flattening | `CorotationalGBTBeamElement3D`; Brazier (1927) |
+| 12 | Large rotation and Brazier flattening | `CorotationalGBTBeamElement3D`; Brazier (1927) | Built: a box cantilever bent to a tip deflection of 43 % of its length on the beam basis against `CorotationalTimoshenkoBeamElement3D` on the same 2D section (0.5 %); a tube (R/t = 50, meshed in 2D) under a tip moment on the solid GBT basis loses 1.5 ζ of its bending stiffness at ζ = 1.2 % (within 5 %), `tests/test_mode_basis_corotational.py` |
 | 13 | Tapered blade stations | Timoshenko and GBT runs of the same blade | Built: a tapered box cantilever (depth changing 2 %/m, 16 elements, a section per element) against Timoshenko elements on the same sections: beam basis 0.2 %; solid GBT and spectral bases with a diaphragm at each end 0.6 % (twist 2.5 % more), and 4 to 50 times off in twist without the turn between sections, `tests/test_mode_basis_sections.py`. Span check of the taper schemes on the beam basis at 1 %/m, against Timoshenko elements on each station's tapered 6 x 6: one station basis with `K + (x - x_s) K_x` over the member 12 % (bending in the taper plane) and 2 % (torsion); a tapered basis per element 3 to 4 % and 2 %; a prismatic section per element 0.2 % |
 
 Rows 5 to 9 have a harness and solid references in

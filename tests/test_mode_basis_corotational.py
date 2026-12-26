@@ -1,0 +1,178 @@
+"""Corotational mode-basis beam: large rotations and Brazier flattening (R23 step 4, E3c).
+
+- The element's tangent is the derivative of its internal force, a rigid motion carries no
+  force, and the tangent at rest is the linear element's stiffness.
+- On the beam basis a cantilever bent to a large tip deflection follows the corotational
+  Timoshenko element on the same 2D section.
+- An isotropic tube (a 24-sided polygon meshed in 2D) under a tip moment, on the solid GBT
+  basis with the ovalisation pair: the bending stiffness falls by Brazier's ``1.5 zeta``,
+  ``zeta = (1 - nu^2) kappa^2 R^4 / t^2`` (Brazier 1927), against the same beam without the
+  Brazier terms.
+"""
+
+from __future__ import annotations
+
+import csv
+import logging
+import os
+import sys
+
+import numpy as np
+import pytest
+
+asm = pytest.importorskip("anisotropic_section_model")
+from anisotropic_section_model.solid import mode_basis as _mode_basis  # noqa: E402
+
+if "brazier" not in getattr(_mode_basis.ModeBasis, "__dataclass_fields__", {}):
+    pytest.skip("the section provider's mode basis has no Brazier terms (contract 3.19)", allow_module_level=True)
+
+import test_gbt_brazier as tube  # noqa: E402
+import test_mode_basis_element as core  # noqa: E402
+import test_mode_basis_job as job  # noqa: E402
+
+from anisotropic_section_model.section_analysis import SectionAnalysis  # noqa: E402
+
+CR = "CorotationalGeneralisedModeBeamElement3D"
+CR_TIM = "CorotationalTimoshenkoBeamElement3D"
+
+
+def _element(monkeypatch, sa, L=0.5):
+    """One corotational element on ``sa`` (the linear element's helper, with the extra DOFs set)."""
+    ed = core._ed
+
+    def with_extras(etype, n_el, s):
+        d = ed(etype, n_el, s)
+        d["extra_dofs"] = np.full(n_el, s.mode_basis.n - 6)
+        return d
+
+    monkeypatch.setattr(core, "_ed", with_extras)
+    job_dir = core._Job()
+    els, _ = core._elements(CR, sa, L, 1, job_dir.__enter__())
+    return els[0], job_dir
+
+
+@pytest.mark.parametrize("basis, modes", [("beam", 0), ("solid_gbt", 2)])
+def test_tangent_rigid_motion_and_linear_limit(monkeypatch, basis, modes):
+    from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section import (
+        rotation_exp,
+    )
+
+    sa = SectionAnalysis.from_solid(core._solid(30.0), mode_basis=basis, mode_basis_modes=modes,
+                                    mode_basis_brazier=True)
+    el, job_dir = _element(monkeypatch, sa)
+    try:
+        n = el._n_dof
+        rng = np.random.default_rng(0)
+        U = rng.normal(size=n) * 1e-3
+        U[[3, 4, 5, 9, 10, 11]] = rng.normal(size=6) * 0.3
+        U[12:] = rng.normal(size=n - 12) * 1e-4
+        K = el.tangent_stiffness_matrix(U)
+        K_fd = np.zeros((n, n))
+        for j in range(n):
+            d = np.zeros(n)
+            d[j] = 1e-6
+            K_fd[:, j] = (el.internal_force_vector(U + d) - el.internal_force_vector(U - d)) / 2e-6
+        scale = np.abs(K).max()
+        np.testing.assert_allclose(K, K_fd, atol=1e-7 * scale)
+        np.testing.assert_allclose(K, K.T, atol=1e-12 * scale)
+
+        theta = np.array([0.4, -0.7, 0.9])
+        x2 = np.array([0.5, 0.0, 0.0])
+        rigid = np.zeros(n)
+        rigid[0:3] = [0.1, 0.2, 0.3]
+        rigid[6:9] = rotation_exp(theta) @ x2 - x2 + rigid[0:3]
+        rigid[3:6] = rigid[9:12] = theta
+        assert np.abs(el.internal_force_vector(rigid)).max() < 1e-9 * scale
+
+        K_lin = np.asarray(el.element_stiffness_matrix().K_e)
+        np.testing.assert_allclose(el.tangent_stiffness_matrix(np.zeros(n)), K_lin, atol=1e-10 * np.abs(K_lin).max())
+    finally:
+        job_dir.__exit__()
+
+
+def test_a_basis_without_brazier_terms_is_refused(monkeypatch):
+    sa = SectionAnalysis.from_solid(core._solid(), mode_basis="beam")
+    with pytest.raises(ValueError, match="Brazier"):
+        el, job_dir = _element(monkeypatch, sa)
+        job_dir.__exit__()
+
+
+_NL = tube._NL
+
+
+def _run(tmp_path, name, etype, section, mesh, length, n_el, tip, rows=None):
+    """Nodal ``U`` of a cantilever job on the 2D section ``mesh``, every field held at the root."""
+    from onedfem.interfaces.blade.solid_sections import write_section_mesh_2d
+    from onedfem.workflow_orchestrator.run_job import process_job
+
+    common = job.common
+    jd = str(tmp_path / "jobs" / name)
+    common.write_job(jd, common.CantileverSpec(length, n_el, etype, section, tip_load=tip))
+    for f in ("section_geometry.txt", "laminate.txt"):
+        os.remove(os.path.join(jd, f))
+    write_section_mesh_2d(os.path.join(jd, "section_mesh_2d.txt"), {1: mesh})
+    if rows is not None:
+        with open(os.path.join(jd, "element_section.txt"), "w", encoding="utf-8") as f:
+            f.write("[Element_Section]\n[element_id] [section_id] [basis] [modes]\n"
+                    + "".join(f"{e} 1 {rows[0]} {rows[1]}\n" for e in range(n_el)))
+    dofs = list(common.STANDARD_DOFS) + (["Q*"] if rows is not None else [])
+    with open(os.path.join(jd, "prescribed_displacement.txt"), "w", encoding="utf-8") as f:
+        f.write("[Prescribed Displacement]\n[id] [node_id] [dof] [value] [type] [comment]\n")
+        f.writelines(f"{i} 0 {d} 0.0 displacement\n" for i, d in enumerate(dofs))
+    with open(os.path.join(jd, "simulation_settings.txt"), "w", encoding="utf-8") as f:
+        f.write(_NL)
+    res = common.results_dir(str(tmp_path / "res" / name))
+    logging.getLogger().setLevel(logging.WARNING)
+    process_job(jd, res, {}, {}, force_serial=True, max_processes_per_job=1)
+    with open(os.path.join(res, "primary_results", "global", "U_global.csv"), newline="", encoding="utf-8") as f:
+        U = np.array([float(r[1]) for r in list(csv.reader(f))[1:]])
+    return U.reshape(n_el + 1, -1)
+
+
+def test_large_deflection_on_the_beam_basis_follows_corotational_timoshenko(tmp_path):
+    """A tip force that bends the box cantilever to a tip deflection of about a third of its length."""
+    from anisotropic_section_model.solid.mesh import SectionMesh
+
+    section = job._box_section()
+    tw = job.common.build_analysis(section)
+    mesh = SectionMesh.from_thin_walled(tw.section, tw.laminates, elements_along=6)
+    sa = SectionAnalysis.from_solid(core._solid(), mode_basis="beam")
+    EI = np.linalg.inv(np.asarray(sa.stiffness))[3, 3] ** -1          # flap bending, frame B
+    L, n_el = 8.0, 16
+    P = 0.4 * EI / L ** 2
+    tim = _run(tmp_path, "tim", CR_TIM, section, mesh, L, n_el, [0, 0, P, 0, 0, 0])[-1, :6]
+    mb = _run(tmp_path, "mb", CR, section, mesh, L, n_el, [0, 0, P, 0, 0, 0], rows=("beam", 0))[-1, :6]
+    assert 0.25 * L < abs(tim[2]) < 0.45 * L and abs(tim[0]) > 0.03 * L     # well past the linear range
+    np.testing.assert_allclose(mb[[0, 2, 4]], tim[[0, 2, 4]], rtol=1e-2)      # the root holds the warping too
+
+
+def test_tube_softens_as_brazier(tmp_path, monkeypatch):
+    from anisotropic_section_model.solid.mesh import SectionMesh
+
+    import onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section as cs
+
+    sys.path.insert(0, os.path.join(tube.HERE, "..", "examples", "_shared"))
+    common, section = tube._tube()
+    tw = common.build_analysis(section)
+    mesh = SectionMesh.from_thin_walled(tw.section, tw.laminates, elements_along=1)
+    M = 1.0e4                                   # zeta about 1.2 %
+    k = tube.N_EL // 2
+    dx = tube.L / tube.N_EL
+
+    def curvature(name):
+        U = _run(tmp_path, name, CR, section, mesh, tube.L, tube.N_EL, [0, 0, 0, 0, M, 0], rows=("solid_gbt", 2))
+        return (U[k + 1, 4] - U[k - 1, 4]) / (2 * dx), np.abs(U[k, 6:]).max()
+
+    kappa, a = curvature("brazier")
+    theory = (1 - tube.NU ** 2) * kappa ** 2 * tube.R ** 4 / tube.T_WALL ** 2
+
+    setup = cs.CorotationalGeneralisedModeBeamElement3D._cr_setup
+
+    def without_brazier(self):
+        setup(self)
+        self._brazier = None
+
+    monkeypatch.setattr(cs.CorotationalGeneralisedModeBeamElement3D, "_cr_setup", without_brazier)
+    kappa0, a0 = curvature("rigid_section")
+    assert a0 < 0.05 * a                        # only the Poisson fields move without the terms
+    assert kappa0 / kappa == pytest.approx(1 - 1.5 * theory, abs=0.1 * 1.5 * theory)

@@ -819,6 +819,7 @@
    "element_stiffness_matrix": "(self)",
    "field_columns": "(self, k: 'int')",
    "interpolation": "(self, xi: 'float') -> 'np.ndarray'",
+   "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
    "strain_operator": "(self, xi: 'float' = 0.0) -> 'np.ndarray'"
   },
   "signature": "(**kwargs)"
@@ -1138,6 +1139,13 @@
   },
   "signature": "(**kwargs)"
  },
+ "onedfem.pre_processing.element_library.nonlinear.CorotationalGeneralisedModeBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "(**kwargs)"
+ },
  "onedfem.pre_processing.element_library.nonlinear.CorotationalLevinsonBeamElement3D": {
   "kind": "class",
   "members": {},
@@ -1404,6 +1412,13 @@
   },
   "signature": "(**kwargs)"
  },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.CorotationalGeneralisedModeBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "(**kwargs)"
+ },
  "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.CorotationalLevinsonBeamElement3D": {
   "kind": "class",
   "members": {},
@@ -1430,6 +1445,13 @@
   "signature": "(**kwargs)"
  },
  "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section.CorotationalGBTBeamElement3D": {
+  "kind": "class",
+  "members": {
+   "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "(**kwargs)"
+ },
+ "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section.CorotationalGeneralisedModeBeamElement3D": {
   "kind": "class",
   "members": {
    "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'"
