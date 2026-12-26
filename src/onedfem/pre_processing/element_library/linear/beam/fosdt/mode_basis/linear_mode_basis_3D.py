@@ -36,6 +36,9 @@ for buckling and P-delta jobs).
 initial state ``e_T`` of ``[q'; q]`` (``_free_amplitudes``), so the section forces are
 ``D ([q'; q] - e_T)`` and the geometric stiffness sees the elastic state.
 
+**Loads on the section's mesh** (``section_load.txt``, R25): ``int N^T Phi^T f dx`` and end
+loads ``Phi^T f`` on every amplitude, with ``Phi = mode_basis.fields``.
+
 **Limits:** no precurvature or pretwist frame, no wall loads, no corotational version;
 supports other than whole-node clamps come with the job input.
 """
@@ -60,6 +63,7 @@ class LinearGeneralisedModeBeamElement3D(LinearTimoshenkoBeamElement3D):
     """
 
     supports_element_frame = False
+    supports_section_load = True
     needs_mode_basis = True          # built only on a provider section with a mode basis
     element_type_name = "GeneralisedMode-3D"
     _thin_walled_warping_dof = True
@@ -92,6 +96,27 @@ class LinearGeneralisedModeBeamElement3D(LinearTimoshenkoBeamElement3D):
         self._M_q = np.asarray(mb.mass, dtype=np.float64)
         self._E_0_voigt = self._free_amplitudes()        # (2n,), zero without a thermal load
         self._T = self._support_frames(kwargs["element_dictionary"])
+        self._section_line, self._section_ends = self._section_loads(kwargs["element_dictionary"])
+
+    def _section_loads(self, element_dictionary: dict):
+        """``Phi^T f`` of the loads on the section's nodes (``section_load.txt``, R25): per unit
+        length (n,) or ``None``, and ``{end: (n,)}`` at the element's nodes."""
+        from onedfem.pre_processing.section_loads import SECTION_LOAD_KEY
+
+        per_element = element_dictionary.get(SECTION_LOAD_KEY)
+        load = None if per_element is None else per_element[self._element_index(element_dictionary)]
+        if load is None:
+            return None, {}
+        if not self.supports_section_load:
+            raise NotImplementedError(f"Element {self.element_id}: {type(self).__name__} takes no loads on the "
+                                      "section's mesh (section_load.txt)")
+        if self.mode_basis.fields is None:
+            raise ValueError(f"Element {self.element_id}: the mode basis carries no nodal fields for section_load.txt")
+        Phi = np.asarray(self.mode_basis.fields, dtype=np.float64)
+        return (None if load.line is None else Phi.T @ load.line), {k: Phi.T @ f for k, f in load.ends.items()}
+
+    def _element_index(self, element_dictionary: dict) -> int:
+        return int(np.flatnonzero(np.asarray(element_dictionary["ids"]) == self.element_id)[0])
 
     def _set_thermal_strain(self) -> None:
         """The free amplitudes come from the basis (``_free_amplitudes``), which is not read yet."""
@@ -245,4 +270,10 @@ class LinearGeneralisedModeBeamElement3D(LinearTimoshenkoBeamElement3D):
         return self.strain_operator(0.0).T @ f * (2.0 * self.jacobian_determinant)
 
     def _wall_load_vector(self) -> np.ndarray:
-        return np.zeros(self._n_dof)
+        """Loads on the section's mesh: ``int N^T Phi^T f dx`` and the end loads (R25)."""
+        F = np.zeros(self._n_dof)
+        if self._section_line is not None:
+            F += self.interpolation(0.0).T @ self._section_line * (2.0 * self.jacobian_determinant)
+        for end, f in self._section_ends.items():
+            F += self.interpolation(2.0 * end - 1.0).T @ f
+        return F

@@ -17,7 +17,9 @@ from onedfem.pre_processing.parsing.section_geometry_parser import (
     parse_section_mesh,
     parse_section_mesh_2d_block,
 )
+from onedfem.pre_processing.parsing.section_load_parser import SECTION_LOAD_FILE, parse_section_load_file
 from onedfem.pre_processing.parsing.thermal_load_parser import THERMAL_LOAD_FILE, parse_thermal_load_file
+from onedfem.pre_processing.section_loads import SECTION_LOAD_KEY, section_loads_per_element
 from onedfem.pre_processing.thermal_loads import (
     THERMAL_KEY,
     check_material_ids,
@@ -433,6 +435,9 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
     With ``thermal_load.txt`` the elements it names gain a ``ThermalLoad`` under
     ``"thermal_load_per_element"`` (``pre_processing/thermal_loads.py``).
 
+    With ``section_load.txt`` the mode-basis elements it loads gain an ``ElementSectionLoad``
+    under ``"section_load_per_element"`` (``pre_processing/section_loads.py``).
+
     With ``wall_load.txt`` it also gains ``"wall_load_per_element"``: the generalised
     load per length of each loaded element (``None`` for the rest), in the order of the
     section's GBT mass for GBT rows, else ``[N, F_y, F_z, M_x, M_y, M_z, psi load]``.
@@ -455,10 +460,14 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
     has_matrix = os.path.exists(matrix_path)
     thermal_path = os.path.join(job_dir, THERMAL_LOAD_FILE)
     has_thermal = os.path.exists(thermal_path)
+    sl_path = os.path.join(job_dir, SECTION_LOAD_FILE)
     if not any(present) and not has_mesh and not has_matrix:
         if has_thermal:
             raise ValueError("thermal_load.txt needs elements with a section meshed in 2D (section_mesh_2d.txt, or "
                              "[Section_Mesh_2D] in section_geometry.txt) assigned in element_section.txt")
+        if os.path.exists(sl_path):
+            raise ValueError(f"{SECTION_LOAD_FILE} needs mode-basis elements on sections meshed in 2D "
+                             "(element_section.txt with [basis])")
         return element_dictionary
     # imported only now: a job without section files needs no section provider
     SectionAnalysis = section_import("section_analysis", "SectionAnalysis")
@@ -641,6 +650,10 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
     if has_thermal:
         tapered = {*tapers, *gbt_tapers}
         out[THERMAL_KEY] = thermal_loads_per_element(ids, thermal, assignment, solid, type_of, tapered)
+
+    if os.path.exists(sl_path):
+        out[SECTION_LOAD_KEY] = section_loads_per_element(
+            ids, parse_section_load_file(sl_path), element_dictionary["connectivity"], assignment, solid, type_of)
 
     wl_path = os.path.join(job_dir, WALL_LOAD_FILE)
     if os.path.exists(wl_path):
