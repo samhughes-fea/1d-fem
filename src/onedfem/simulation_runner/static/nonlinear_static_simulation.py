@@ -47,6 +47,7 @@ from onedfem.processing.static.results.save_nonlinear_static_validation_summary 
 from onedfem.processing.common.nonlinear_equilibrium import (
     NonlinearEquilibriumIterationRecord,
     newton_condensed_residual_converged,  # noqa: F401  (re-exported; tests import it from here)
+    ROUND_OFF_STEP_EPS,
     solve_newton_equilibrium,
 )
 
@@ -1016,7 +1017,15 @@ class NonlinearStaticSimulationRunner:
             line_search_shrink=self.nonlinear_line_search_shrink,
             line_search_max_backtracks=self.nonlinear_line_search_max_backtracks,
         )
-        if result.converged:
+        if result.converged and result.round_off_floor:
+            logger.info(
+                "Newton converged at iteration %d at the round-off floor: ||F_cond||=%.4e stalled above "
+                "the tolerance with a correction below %g eps ||U||",
+                result.iterations_used,
+                result.last_norm_F_cond,
+                ROUND_OFF_STEP_EPS,
+            )
+        elif result.converged:
             logger.info("Newton converged at iteration %d", result.iterations_used)
         else:
             logger.warning("Newton did not converge within %d iterations", self.newton_max_iter)

@@ -3,84 +3,84 @@
     {
       "torque": 1000.0,
       "corotational": 0.1408883579958,
-      "linear": 0.1435401579358,
-      "vlasov_nonlinear": 0.14054197542979918,
+      "linear": 0.1435401579357,
+      "vlasov_nonlinear": 0.14054197542991806,
       "gbt_warping_only": 0.1408883579958,
       "gbt_distortion": 0.1444276873088,
-      "linear_gbt_distortion": 0.1473899128927
+      "linear_gbt_distortion": 0.147389912893
     },
     {
       "torque": 2000.0,
       "corotational": 0.2688042196274,
-      "linear": 0.2870803158716,
-      "vlasov_nonlinear": 0.2681704191160807,
+      "linear": 0.2870803158713,
+      "vlasov_nonlinear": 0.2681704191162791,
       "gbt_warping_only": 0.2688042196274,
       "gbt_distortion": 0.2745901833399,
-      "linear_gbt_distortion": 0.2947798257855
+      "linear_gbt_distortion": 0.294779825786
     },
     {
       "torque": 4000.0,
-      "corotational": 0.4752455598184,
-      "linear": 0.5741606317433,
-      "vlasov_nonlinear": 0.4741917358202939,
+      "corotational": 0.4752455598183,
+      "linear": 0.5741606317426,
+      "vlasov_nonlinear": 0.47419173582055224,
       "gbt_warping_only": 0.4752455598183,
-      "gbt_distortion": 0.4824451315148,
-      "linear_gbt_distortion": 0.589559651571
+      "gbt_distortion": 0.4824451315147,
+      "linear_gbt_distortion": 0.5895596515719
     },
     {
       "torque": 6000.0,
       "corotational": 0.6327118237974,
-      "linear": 0.8612409476149,
-      "vlasov_nonlinear": 0.631331361124996,
-      "gbt_warping_only": 0.6327118237974,
+      "linear": 0.8612409476139,
+      "vlasov_nonlinear": 0.6313313611252631,
+      "gbt_warping_only": 0.6327118237973,
       "gbt_distortion": 0.6398683740985,
-      "linear_gbt_distortion": 0.8843394773565
+      "linear_gbt_distortion": 0.8843394773579
     }
   ],
-  "max_error": 0.002464620017909258,
+  "max_error": 0.002464620017061492,
   "gbt_modes": 2,
-  "gbt_max_error": 0.002464620017909258,
-  "gbt_against_benscoter": 2.1038726316646716e-13,
+  "gbt_max_error": 0.002464620017061492,
+  "gbt_against_benscoter": 1.580957587066223e-13,
   "distortion_share": [
     0.025121517230724866,
     0.0215248247238089,
-    0.015149161413002155,
-    0.011310916015679684
+    0.015149161412791656,
+    0.011310916015839556
   ],
   "linear_distortion_share": [
-    0.026820055183594427,
-    0.026820055183942593,
-    0.026820055183763847,
-    0.026820055183823355
+    0.02682005518639974,
+    0.02682005518675723,
+    0.026820055186583147,
+    0.0268200551866411
   ],
   "checks": [
     {
       "check": "Tip twist at 6 kN\u00b7m, corotational Benscoter",
       "value": 0.6327118237974,
-      "reference": 0.631331361124996,
+      "reference": 0.6313313611252631,
       "tolerance": 0.005,
       "source": "nonlinear Vlasov equation, solved by collocation",
       "unit": "rad",
       "scale": 1.0,
       "digits": 4,
-      "error": 0.0021865897330746176,
+      "error": 0.0021865897326507344,
       "passed": true
     },
     {
       "check": "Tip twist at 6 kN\u00b7m, corotational GBT without distortional modes",
-      "value": 0.6327118237974,
-      "reference": 0.631331361124996,
+      "value": 0.6327118237973,
+      "reference": 0.6313313611252631,
       "tolerance": 0.005,
       "source": "nonlinear Vlasov equation, solved by collocation",
       "unit": "rad",
       "scale": 1.0,
       "digits": 4,
-      "error": 0.0021865897330746176,
+      "error": 0.0021865897324921946,
       "passed": true
     },
     {
       "check": "Corotational GBT without distortion against corotational Benscoter, all torques, largest relative difference",
-      "value": 2.1038726316646716e-13,
+      "value": 1.580957587066223e-13,
       "reference": null,
       "tolerance": 1e-06,
       "source": "the same kinematics: warping alone",
