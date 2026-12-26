@@ -412,7 +412,10 @@ def test_2d_section_ply_tags_and_limits(tmp_path):
     write_section_mesh_2d(path, {1: an.mesh})
     back = parse_section_mesh_2d(path, {})[1]
     assert back.plies == an.mesh.plies
-    assert sum(t == (1, 3) for t in back.plies) == 2 * 4          # two walls, four elements along each
+    # two walls, four elements along each, and the elements that fill the walls' ends at the corners
+    # (the provider's mesh ends a wall on the face of the wall it meets): the same for every ply
+    counts = [sum(t == (1, k) for t in back.plies) for k in range(7)]
+    assert counts[3] >= 2 * 4 and len(set(counts)) == 1
     # anisotropic-section-model 0.5 differentiates a ply thickness on 2D sections too (the mesh moves)
     dt = solid_section_derivative(an, LayupParameter(1, 3, "thickness"))
     assert np.all(np.isfinite(dt.stiffness)) and np.abs(dt.stiffness).max() > 0.0

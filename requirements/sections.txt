@@ -2,7 +2,8 @@
 # anisotropic-section-model and the laminate-constitutive-model it builds on, at the exact
 # tags CI and a development install use. pyproject.toml declares the ranges this 1d-fem
 # works with; neither package is on PyPI yet, so install this file before onedfem.
-# The section model is pinned at a commit of its main (after #386) that has the deformable
-# thin-walled section as the default and its fixes, until a release has it.
+# The section model is pinned at a commit of its main (its #380) that has the deformable
+# thin-walled section as the default, its fixes and align_mode_basis (contract 3.20), until a
+# release has it.
 laminate-constitutive-model @ git+https://github.com/samhughes-fea/laminate-constitutive-model@v0.12.0
-anisotropic-section-model @ git+https://github.com/samhughes-fea/anisotropic-section-model@a146a09b886d0a4d4ecd21d1ff41a3fa04140308
+anisotropic-section-model @ git+https://github.com/samhughes-fea/anisotropic-section-model@b507b3ea1846693713b353788ea616dcd73005cd
