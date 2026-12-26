@@ -12,6 +12,7 @@ import numpy as np
 from onedfem.pre_processing.parsing.laminate_parser import parse_laminate_file
 from onedfem.pre_processing.parsing.section_geometry_parser import (
     parse_section_geometry_file,
+    parse_section_junctions,
     parse_section_mesh,
     parse_section_mesh_2d_block,
 )
@@ -20,12 +21,28 @@ from onedfem.sections import SectionProviderError, section_import, section_modul
 log = logging.getLogger(__name__)
 
 
+def _junction_option(kind: str) -> dict:
+    """``ThinWalledSectionAnalysis``'s ``junctions`` keyword. The default is left out, so a section
+    provider without the option still builds every section that does not ask for it."""
+    return {} if kind == "points" else {"junctions": kind}
+
+
+def _restrained(analysis):
+    """``analysis`` with ``hoop="restrained"``, as GBT rows need it, its other options kept."""
+    if analysis.hoop == "restrained":
+        return analysis
+    ThinWalledSectionAnalysis = section_import("thin_walled.section_analysis", "ThinWalledSectionAnalysis")
+    return ThinWalledSectionAnalysis(analysis.section, analysis.laminates, hoop="restrained", n_sub=analysis.n_sub,
+                                     **_junction_option(getattr(analysis, "junctions", "points")))
+
+
 def section_analyses_from_files(
     laminate_path: str, geometry_path: str, hoop: str = "deformable", n_sub: int = 1
 ) -> Dict[int, ThinWalledSectionAnalysis]:
     """Return ``{section_id: ThinWalledSectionAnalysis}`` for every section in the files.
 
     ``n_sub`` is the default wall subdivision; a ``[Section_Mesh]`` block overrides it per section.
+    A ``[Section_Junctions]`` block sets where a section's walls end (``junctions``).
     With ``geometric_stiffness`` (buckling and P-delta jobs) the mode bases of mode-basis
     rows carry the provider's geometric tensor (``mode_basis_geometric_tensor``, contract
     3.19), which the element's geometric stiffness contracts with its own strains (R23 §6).
@@ -38,8 +55,14 @@ def section_analyses_from_files(
     sections = parse_section_geometry_file(geometry_path, laminates.keys())
     mesh = parse_section_mesh(geometry_path)
     two_d = parse_section_mesh_2d_block(geometry_path)
+    junctions = parse_section_junctions(geometry_path)
+    unknown = sorted(set(junctions) - (set(sections) - set(two_d)))
+    if unknown:
+        raise ValueError(f"[Section_Junctions] names sections {unknown} that are not thin-walled sections of "
+                         "section_geometry.txt")
     return {
-        sid: ThinWalledSectionAnalysis(sec, laminates, hoop=hoop, n_sub=mesh.get(sid, n_sub))
+        sid: ThinWalledSectionAnalysis(sec, laminates, hoop=hoop, n_sub=mesh.get(sid, n_sub),
+                                       **_junction_option(junctions.get(sid, "points")))
         for sid, sec in sections.items()
         if sid not in two_d
     }
@@ -122,15 +145,8 @@ def gbt_taper_sections(rows, assignment, modes_of, shear_of, analyses) -> Dict[i
     if unknown:
         raise ValueError(f"[Section_Taper_GBT] names sections {unknown} that are not thin-walled sections of "
                          "section_geometry.txt")
-    ThinWalledSectionAnalysis = section_import("thin_walled.section_analysis", "ThinWalledSectionAnalysis")
     SectionAnalysis = section_import("section_analysis", "SectionAnalysis")
-
-    def restrained(sid):
-        a = analyses[sid]
-        return a if a.hoop == "restrained" else \
-            ThinWalledSectionAnalysis(a.section, a.laminates, hoop="restrained", n_sub=a.n_sub)
-
-    at = {sid: restrained(sid) for sid in named | {assignment[e] for e in rows}}
+    at = {sid: _restrained(analyses[sid]) for sid in named | {assignment[e] for e in rows}}
     made: dict = {}
     out = {}
     for e, (near, step) in rows.items():
@@ -402,7 +418,6 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
     if not any(present) and not has_mesh and not has_matrix:
         return element_dictionary
     # imported only now: a job without section files needs no section provider
-    ThinWalledSectionAnalysis = section_import("thin_walled.section_analysis", "ThinWalledSectionAnalysis")
     SectionAnalysis = section_import("section_analysis", "SectionAnalysis")
     if has_mesh or has_matrix:
         # 2D sections: element_section.txt is needed; laminate.txt only for its ply materials
@@ -477,9 +492,7 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
             f"modes ({', '.join(ElementFactory.types_with('cross_section_modes'))}): {not_gbt}"
         )
     for sid in {assignment[e] for e in gbt_rows} - set(solid):
-        if analyses[sid].hoop != "restrained":
-            a = analyses[sid]
-            analyses[sid] = ThinWalledSectionAnalysis(a.section, a.laminates, hoop="restrained", n_sub=a.n_sub)
+        analyses[sid] = _restrained(analyses[sid])
     max_modes = {sid: 0 for sid in (*analyses, *solid)}
     max_shear = {sid: 0 for sid in (*analyses, *solid)}
     # an element that changes shape builds its own GBT matrices ([Section_Taper_GBT]): not twice

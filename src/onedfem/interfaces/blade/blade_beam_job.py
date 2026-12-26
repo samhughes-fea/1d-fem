@@ -124,6 +124,7 @@ from typing import Callable, Dict, Mapping, Optional, Sequence, Union
 
 import numpy as np
 from onedfem.pre_processing.parsing.region_laminate_parser import region_laminates
+from onedfem.pre_processing.parsing.section_geometry_parser import JUNCTIONS
 from onedfem.pre_processing.element_library.element_frame import straight_frame
 from onedfem.sections import section_import
 
@@ -547,6 +548,7 @@ def blade_beam_job(
     plane: str = "z",
     initial_curvature: bool = True,
     walls_around: Optional[int] = None,
+    junctions: str = "points",
 ) -> BladeBeamJob:
     """Write a cantilever beam job for ``geometry`` into ``job_dir`` (replaced).
 
@@ -643,6 +645,10 @@ def blade_beam_job(
         With ``taper="shape"``, draw each section's outline with about this many straight
         walls. By default it keeps the cut's own, which can be hundreds: the modes' cost grows
         with their square. On cuts of 500 walls, 60 keep the section stiffness within 1 %.
+    junctions : {"points", "faces"}
+        Where the walls of thin-walled sections end (``[Section_Junctions]``): at the section
+        points (default), or at the faces of the walls they meet, so that the material where
+        walls overlap counts once (the section model's ``thin_walled.junctions``).
 
     Returns
     -------
@@ -651,6 +657,10 @@ def blade_beam_job(
     laminates = region_laminates(laminates)
     if kind not in ("thin_walled", "2d"):
         raise ValueError(f"kind must be 'thin_walled' or '2d', got {kind!r}")
+    if junctions not in JUNCTIONS:
+        raise ValueError(f"junctions must be one of {JUNCTIONS}, got {junctions!r}")
+    if junctions != "points" and kind != "thin_walled":
+        raise ValueError("junctions is an option of thin-walled sections")
     if (laminate_for is None) != (layers_for is None):
         raise ValueError("laminate_for and layers_for go together: give both or neither")
     if laminate_for is not None:
@@ -760,7 +770,9 @@ def blade_beam_job(
             if sid <= n:
                 sections[sid] = g
         write("laminate.txt", format_laminate_file(lam_by_id))
-        write("section_geometry.txt", format_section_geometry(renumbered, {sid: n_sub for sid in renumbered}))
+        write("section_geometry.txt", format_section_geometry(
+            renumbered, {sid: n_sub for sid in renumbered},
+            junctions=None if junctions == "points" else {sid: junctions for sid in renumbered}))
     else:
         section_mesh_from_cut, write_section_mesh_2d = section_import("solid.from_geometry", "section_mesh_from_cut", "write_section_mesh_2d")
         SolidMaterial = section_import("solid.material", "SolidMaterial")

@@ -37,5 +37,6 @@ the pull request where the changelog records one.
 | FD-028 | GBT elements on sections that change shape along them (`[Section_Taper_GBT]` in `section_taper.txt`): bending, shear and torsion load the distortional modes | [R4](../r/R4_gbt_modes.md), [U6](../u/U6_thin_walled_section_input.md) | `tests/test_section_taper.py`, `validation/short_cantilever_modes` | #276 | Unreleased |
 | FD-029 | Blade beam jobs of GBT elements on sections that change shape (`blade_beam_job(..., taper="shape", walls_around=)`) | [R4](../r/R4_gbt_modes.md), [U6](../u/U6_thin_walled_section_input.md) | `tests/test_blade_beam_job.py` | #278 | Unreleased |
 | FD-030 | Corotational mode-basis beam: large rotations and Brazier flattening on any ASM mode basis (`CorotationalGeneralisedModeBeamElement3D`) | [R23](../r/R23_generalised_mode_beam.md), [R10](../r/R10_corotational.md) | `tests/test_mode_basis_corotational.py` | #275 | Unreleased |
+| FD-031 | Where the walls of a thin-walled section end (`[Section_Junctions]`, `blade_beam_job(junctions=)`) | [R15](../r/R15_thin_walled_sections.md), [U6](../u/U6_thin_walled_section_input.md) | `tests/test_section_job.py`, `tests/test_blade_beam_job.py` | #283 | Unreleased |
 
 Earlier features, in 0.1.0 and 0.2.0, are in the [changelog](../../CHANGELOG.md).
