@@ -10,7 +10,7 @@ are cut by implicit-geometry-kernel with the idealisation of
 ``examples/_shared/iea15mw_stations.py``. Every model sees the same geometry and layups:
 
 - **thin-walled:** ``thin_walled_from_cut`` (``hoop="free"``), computed here;
-- **2D:** ``section_mesh_from_cut`` (layered ``Q8``), computed here;
+- **2D:** ``section_mesh`` with the geometry kernel's mesher (layered ``Q8``), computed here;
 - **PreComp:** WISDEM's PreComp on the same idealised layups,
   ``reference/precomp_idealised.json`` (``make_precomp_reference.py``);
 - **prism:** the 2D mesh extruded into CalculiX ``C3D20R`` bricks,
@@ -102,7 +102,9 @@ def _load(name: str) -> Optional[dict]:
 # ---------------------------------------------------------------------------
 def models(index: int, rows_per_ply: int = 1, with_2d: bool = True):
     """Thin-walled and 2D analyses of one station (2D is ``None`` where the mesher fails)."""
-    from onedfem.interfaces.blade.solid_sections import section_mesh_from_cut
+    from implicit_geometry_kernel.mesh import section_solid_mesh
+
+    from onedfem.interfaces.blade.solid_sections import section_mesh
     from onedfem.interfaces.blade.thin_walled_sections import thin_walled_from_cut
     from anisotropic_section_model.solid.section_analysis import SolidSectionAnalysis
 
@@ -118,7 +120,7 @@ def models(index: int, rows_per_ply: int = 1, with_2d: bool = True):
     if with_2d:
         t0 = time.time()
         try:
-            mesh = section_mesh_from_cut(cut, lams, rows_per_ply=rows_per_ply)
+            mesh = section_mesh(cut, lams, section_solid_mesh, rows_per_ply=rows_per_ply)
             sa = SolidSectionAnalysis(mesh)
             _ = sa.stiffness
             out["mesh"], out["solid_2d"] = mesh, sa
@@ -131,7 +133,9 @@ def models(index: int, rows_per_ply: int = 1, with_2d: bool = True):
 def carbon_matched_2d(index: int, ratio: float):
     """The 2D section with the cap material scaled by ``ratio`` (a diagnostic: equal carbon
     stiffness to the thin-walled cap, whose carbon is narrower)."""
-    from onedfem.interfaces.blade.solid_sections import section_mesh_from_cut
+    from implicit_geometry_kernel.mesh import section_solid_mesh
+
+    from onedfem.interfaces.blade.solid_sections import section_mesh
     from anisotropic_section_model.solid.section_analysis import SolidSectionAnalysis
     from laminate_constitutive_model import Ply
     from anisotropic_section_model.thin_walled import WallLaminate
@@ -143,7 +147,7 @@ def carbon_matched_2d(index: int, ratio: float):
                              G23=ratio * c.G23, rho=S.ply_materials()["CarbonUD"].density)
     lams = S.laminates(index)                    # a fresh RegionLaminates, still bound by kind
     lams["cap"] = WallLaminate([Ply(cs, t, 0.0) for _, t in m.laminae["cap"]])
-    return SolidSectionAnalysis(section_mesh_from_cut(S.geometry(index).section_at(0.5), lams))
+    return SolidSectionAnalysis(section_mesh(S.geometry(index).section_at(0.5), lams, section_solid_mesh))
 
 
 def carbon_areas(index: int, built) -> Dict[str, float]:
@@ -256,11 +260,11 @@ def figure_sections(result: dict, path: str):
             mats = {mid: name for mid, name in _material_names(mesh).items()}
             polys, cols = [], []
             for e, conn in enumerate(mesh.elements):
-                polys.append(mesh.nodes[conn[:4]])
+                polys.append(mesh.nodes[conn[:len(conn) // 2]])
                 cols.append(MATERIAL_COLOURS.get(mats.get(mesh.material_ids[e], ""), "#b8b6ad"))
             ax.add_collection(PolyCollection(polys, facecolors=cols, edgecolors="#fcfcfb", linewidths=0.15))
             ax.autoscale_view()
-            note = f"2D mesh, {len(mesh.elements)} Q8 elements"
+            note = f"2D mesh, {len(mesh.elements)} elements"
         else:
             note = "thin-walled mid-lines (the 2D mesher cannot fit this section)"
         gs = b["thin_walled_geometry"]

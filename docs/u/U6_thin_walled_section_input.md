@@ -19,7 +19,7 @@ Three optional job files describe anisotropic thin-walled sections from their wa
 1  -0.004
 ```
 
-- `[Laminate_Offset]` is optional. `offset` is the height of the laminate's mid-plane above its wall's reference line, along the wall normal; its stiffness is then taken about that line. `blade_beam_job` writes it for a spar cap stacked on a skin, whose wall stays on the skin mid-surface. Laminates not listed have no offset.
+- `[Laminate_Offset]` is optional. `offset` is the height of the laminate's mid-plane above its wall's reference line, along the wall normal; its stiffness is then taken about that line. `blade_beam_job` writes it for a spar cap stacked on a skin, whose wall stays on the skin mid-surface. Laminates not listed have no offset. A ply-thickness sensitivity holds the offset fixed (R21, "Limits").
 - `[rho]` is optional (omit the column on every row, or give it on every row).
 - `E1`, `E2`, `G12`, `G13`, `G23` must be positive and `nu12**2 * E2 / E1 < 1`.
 - Plies are numbered `1..n` within each laminate. Ply 1 is the bottom ply (at \(n=-h/2\)); rows may come in any order.
@@ -205,6 +205,40 @@ mode-basis elements, and in nonlinear static jobs with their corotational versio
 stresses are in `section_stresses.csv`, `interface_stresses.csv` and `ply_failure.csv`. In a buckling job
 the load factor scales the temperature with the other loads.
 
+## `section_load.txt` (optional)
+
+Loads where they act on a section meshed in 2D, for `LinearGeneralisedModeBeamElement3D`
+([../r/R25_section_loads.md](../r/R25_section_loads.md)). Any of the four blocks may be left out.
+
+```
+[Section_Force]
+[element_id] [y_min] [y_max] [z_min] [z_max] [F_x] [F_y] [F_z]
+0  0.148 inf  -0.059 0.059  0.0 0.0 -1200.0
+
+[Section_Pressure]
+[element_id] [y_min] [y_max] [z_min] [z_max] [p]
+0  -inf inf  0.0605 inf  500.0
+
+[Section_Gravity]
+[element_id] [g_x] [g_y] [g_z]
+0  0.0 0.0 -9.81
+
+[Section_End_Load]
+[node_id] [F_x] [F_y] [F_z] [M_x] [M_y] [M_z]
+16  0.0 0.0 500.0 200.0 0.0 0.0
+```
+
+- `[Section_Force]`: force per metre of beam, spread evenly over the area of the section elements whose
+  centre is in the box.
+- `[Section_Pressure]`: pressure into the material on the outline edges whose middle is in the box.
+- `[Section_Gravity]`: an acceleration on every material's density.
+- `[Section_End_Load]`: a force and a moment about the section origin at a node, spread as the stresses the
+  section carries them with, so the beam has no end effect there. For a load through a rigid
+  fitting, use `point_load.txt` and a diaphragm in `mode_basis_support.txt`.
+
+Boxes and components are in the section's axes; `inf` and `-inf` leave a side open. Rows add up. The loads add to
+those of `point_load.txt` and `distributed_load.txt`, which act on the six plane-section motions only.
+
 ## `section_taper.txt` (optional)
 
 The taper coupling of each element's section (`SectionTaper`), in right-handed section
@@ -341,7 +375,7 @@ skin_suction_surface:bay_2    4
 from onedfem.interfaces.blade.blade_beam_job import blade_beam_job, blade_to_job
 
 job = blade_beam_job("jobs/my_blade", geometry, {"skin": skin, "cap": cap, "web": web},
-                     n_elements=24, kind="thin_walled",               # or kind="2d"
+                     n_elements=24, kind="thin_walled",               # or "2d" with section_mesher=
                      loads={geometry.stations[-1].z: blade_to_job([0, 1e3, 0, 0, 0, 0])})
 ```
 
@@ -410,7 +444,7 @@ job = blade_beam_job("jobs/my_blade", geometry, laminates, n_elements=24,
   meet, less the rate of the point the section is measured from. A jet without
   rates (protocol below 0.3) is differenced with two jets either side of the element's
   middle.
-- `kind="2d"` meshes the builder's walls at the jet's span position, on the `"z"` plane
+- `kind="2d"` (with `section_mesher`) meshes the builder's walls at the jet's span position, on the `"z"` plane
   only. The kernel is read by duck typing and never imported in `src/`.
 
 ### Layered sections from layer extents
@@ -440,6 +474,10 @@ job = blade_beam_job("jobs/iea15", geometry, {}, n_elements=40, taper=False,
   them (`thin_walled.from_geometry.segment_laminates`): skins and caps keep their outer
   face on the outer mould line, webs stay centred. `laminate_for(keys, thicknesses, z)`
   returns the whole stack, innermost ply first.
+- The job's `laminate.txt` holds those offsets as numbers, so a ply-thickness sensitivity
+  (`layup_sensitivity.txt`) of a skin or cap holds them fixed, while a blade re-built with
+  the thicker ply keeps its outer mould line: on a capped skin the two differ by 7 to 35 %
+  in the tip deflection's derivative. Webs are not affected. See R21, "Limits".
 - A segment no extent reaches keeps its wall labels and thicknesses as keys (a capped
   skin: the cap, then the skin), so `laminate_for` must answer those too, or the extents
   must cover every wall.

@@ -54,6 +54,8 @@ class Element1DBase(ABC):
     supports_element_frame: bool = False
     #: whether the type takes ``thermal_load.txt`` (an initial strain of its 2D section)
     supports_thermal_load: bool = False
+    #: whether the type takes ``section_load.txt`` (loads on the nodes of its 2D section)
+    supports_section_load: bool = False
     #: Element types that may be rotated off the global axes but stay straight, such as bars.
     #: Their kernels run in the element's own axes like the framed types; no curvature.
     supports_rotated_frame: bool = False

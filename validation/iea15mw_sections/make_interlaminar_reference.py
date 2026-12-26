@@ -45,6 +45,7 @@ ELEMENT = "C3D20"
 #: -a, 0, +a): (xi, eta) of the nine points of each zeta layer, in units of a = sqrt(3/5)
 IP_XI_ETA = [(i, j) for j in (-1, 0, 1) for i in (-1, 0, 1)]
 N_IP = 27
+N_IP_WEDGE = 9          # a C3D15, the prism of a triangle
 
 
 def slice_forces_tip(length: float, x_c: float, forces) -> list:
@@ -56,7 +57,7 @@ def slice_forces_tip(length: float, x_c: float, forces) -> list:
 
 
 def read_stresses(path: str, n: int) -> np.ndarray:
-    """``(n N_IP, 8)`` rows ``[element, point, 6 stresses]``, stresses ``[xx, yy, zz, xy, xz, yz]`` from a ``.dat``,
+    """``(n, 8)`` rows ``[element, point, 6 stresses]``, stresses ``[xx, yy, zz, xy, xz, yz]`` from a ``.dat``,
     elements in the order printed."""
     rows = []
     grab = False
@@ -69,8 +70,8 @@ def read_stresses(path: str, n: int) -> np.ndarray:
             if grab and len(s) == 8:
                 rows.append([float(v) for v in s[:8]])
     a = np.array(rows)
-    if a.shape[0] != N_IP * n:
-        raise RuntimeError(f"expected {N_IP * n} integration points, read {a.shape[0]}")
+    if a.shape[0] != n:
+        raise RuntimeError(f"expected {n} integration points, read {a.shape[0]}")
     return a
 
 
@@ -105,17 +106,17 @@ def run(work_dir: str, n_along: int = N_ALONG, length_chords: float = LENGTH_CHO
     with open(os.path.join(work_dir, "ccx.log"), "w", encoding="utf-8") as log:
         subprocess.run(["ccx", "-i", "prism"], cwd=work_dir, check=True, env=prism.ccx_env(), stdout=log,
                        stderr=subprocess.STDOUT)
-    a = read_stresses(os.path.join(work_dir, "prism.dat"), n2d)
-    order = {int(e): k for k, e in enumerate(slice_ids)}
-    out = np.zeros((n2d, 9, 6))
-    for row in range(0, a.shape[0], N_IP):
-        e = order[int(a[row, 0])]
-        s = a[row + 9:row + 18, 2:]                         # the middle layer: the slice's centre
-        out[e] = s[:, [0, 1, 2, 5, 4, 3]]                   # -> [xx, yy, zz, yz, xz, xy]
+    brick = [len(conn) == 8 for conn in mesh.elements]
+    a = read_stresses(os.path.join(work_dir, "prism.dat"), sum(N_IP if b else N_IP_WEDGE for b in brick))
+    out: list = [None] * n2d                                # a wedge's points are not on Gauss lines through a ply
+    for e, i in enumerate(slice_ids):
+        if brick[e]:
+            s = a[a[:, 0] == i][9:18, 2:]                   # the middle layer: the slice's centre
+            out[e] = s[:, [0, 1, 2, 5, 4, 3]]               # -> [xx, yy, zz, yz, xz, xy]
     return {"index": example.INDEX, "length": length, "n_along": n_along, "length_chords": length_chords, "slice": j, "x_c": x_c,
             "section_forces": list(map(float, example.section_forces())), "ip_xi_eta": IP_XI_ETA,
             "ip_scale": float(np.sqrt(0.6)), "element": ELEMENT,
-            "gauss_stress": [[[float(f"{v:.5g}") for v in pt] for pt in el] for el in out], "n_elements_2d": n2d, "time": time.time() - t0}
+            "gauss_stress": [[[float(f"{v:.5g}") for v in pt] for pt in el] if el is not None else None for el in out], "n_elements_2d": n2d, "time": time.time() - t0}
 
 
 def main(n_along: int = N_ALONG, length_chords: float = LENGTH_CHORDS, out: str = OUT):

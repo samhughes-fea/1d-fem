@@ -185,7 +185,8 @@ Rows 5 to 9 have a harness and solid references in
 same span functionals for the `C3D20` solid and every beam, today's GBT elements compared,
 and a preview of this element on ASM's bases. It shows that a point load on the six standard
 DOFs alone is not a physical load for a general basis (its fields are mass-orthogonal to
-the rigid motions): tip loads need the load vector of their traction over every field.
+the rigid motions): tip loads need the load vector of their traction over every field, which
+`[Section_End_Load]` of `section_load.txt` gives ([R25](R25_section_loads.md)).
 
 Check 10 shows one thing the GBT element does not have. The square tube between forks
 buckles at the GBT element's load when the prebuckling state is uniform compression. When
@@ -205,6 +206,7 @@ The checks along the span of ASM's basis live here: ASM's reference beams stay f
 3. Spectral bases once ASM's spectrum lands: mesh check, checks 4 to 9 and 11.
 4. Geometric stiffness, tapered members and the corotational version: checks 10, 12, 13.
 5. Stresses and ply failure from ASM's recovery (E4a, check 14); thermal and moisture loads
-   (E4b, [R24](R24_thermal_moisture_loads.md)); lateral, body and tip loads on every field (E4c); layup sensitivities.
+   (E4b, [R24](R24_thermal_moisture_loads.md)); lateral, body and tip loads on every field (E4c,
+   [R25](R25_section_loads.md)); layup sensitivities.
 
 Each step pairs with an ASM contract minor (released together).

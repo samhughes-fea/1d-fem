@@ -53,9 +53,10 @@ def test_root_tube_all_models_agree(iea, tmp_path):
 
 def test_seventy_percent_span_2d_carbon(iea, tmp_path):
     s = iea.main(stations=(20,), plot=False, out_dir=str(tmp_path))["stations"]["20"]
-    # the 2D caps reach the webs' outer faces; with their carbon matched EA and EI agree
+    # the 2D caps end on the webs' inner faces and curve below the skin's mid-line, so they hold
+    # less carbon than the thin-walled caps; with their carbon matched EA and EI agree
     c = s["carbon"]
-    assert 0.05 < 1.0 / c["ratio"] - 1.0 < 0.08
+    assert -0.05 < 1.0 / c["ratio"] - 1.0 < -0.02
     assert abs(c["matched_ratios"]["EA"]) < 0.01
     assert abs(c["matched_ratios"]["EI_flap"]) < 0.015
 
@@ -83,7 +84,7 @@ def test_seventy_percent_span_prism_end_restraint():
 
 
 def test_max_chord_2d_section_meshes_and_matches_thin_walled(iea, tmp_path):
-    """The 62 mm skins close on each other at the max-chord trailing edge; the 2D mesher
+    """The 62 mm skins close on each other at the max-chord trailing edge; the kernel's mesher
     fills each side up to the medial axis, and with the cap carbon matched the 2D section
     agrees with the thin-walled one."""
     s = iea.main(stations=(6,), plot=False, out_dir=str(tmp_path))["stations"]["6"]
