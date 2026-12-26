@@ -10,9 +10,16 @@ Labelled model
     (heave) translation only. Edgewise (chordwise) added mass of a thin plate is
     left at zero. Axial, torsion, and extra DOFs (warping, GBT) carry none.
 
-Formula
-    Per unit span, ``m_a' = rho_fluid * pi * (chord / 2)**2``
-    ``         = rho_fluid * pi * chord**2 / 4``.
+Coefficients
+    ``mass_per_length`` ``m_a'`` (kg/m) and, optionally, ``inertia_per_length``
+    ``I_a'`` (kg m**2/m) are the caller's, one value or one per element. The suite's
+    fluid-load tool computes them for a flat plate:
+    ``m_a' = rho_fluid * pi * (chord / 2)**2`` and
+    ``I_a' = rho_fluid * pi * (chord / 2)**4 / 8``.
+
+Deprecated input, removed in 0.9.0
+    ``rho_fluid`` with ``chord`` (and ``rotary_inertia``) computes the same two
+    formulas here, with a ``DeprecationWarning``.
 
 Source
     Newman, J. N. (1977). *Marine Hydrodynamics*. MIT Press, Cambridge, MA.
@@ -48,7 +55,7 @@ Weak form
     heave and torsion (``r x n`` is along the beam axis). Straight elements
     only (rotated and twisted allowed); a curved element raises.
 
-Rotary added inertia (``rotary_inertia = true``, off by default)
+Rotary added inertia (``inertia_per_length``, zero by default)
     The plate's own added moment of inertia about its mid-chord for pitch
     about the span, ``I_a' = rho_fluid * pi * b**4 / 8``
     ``= rho_fluid * pi * chord**4 / 128`` per unit span (Newman 1977, the flat
@@ -74,6 +81,7 @@ element_added_mass, added_mass_from_settings, added_mass_per_element.
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -120,13 +128,39 @@ STRIP_PITCH_SOURCE = (
 )
 
 
+GIVEN_FORMULA = "coefficients given by the caller"
+
+GIVEN_SOURCE = "the caller's mass_per_length and inertia_per_length"
+
+
+def _deprecated(what: str, instead: str, stacklevel: int) -> None:
+    warnings.warn(
+        f"{what} is deprecated and will be removed in 0.9.0; {instead}",
+        DeprecationWarning, stacklevel=stacklevel + 1)
+
+
+def _coefficient(value, name: str) -> float:
+    number = float(value)
+    if not np.isfinite(number) or number < 0.0:
+        raise ValueError(f"{name} must be finite and >= 0, got {value!r}")
+    return number
+
+
 def strip_heave_added_mass_per_length(rho_fluid: float, chord: float) -> float:
-    """Heave added mass per unit span of a 2-D flat plate of chord ``chord``.
+    """Deprecated, removed in 0.9.0: compute the coefficient outside 1d-fem.
+
+    Heave added mass per unit span of a 2-D flat plate of chord ``chord``.
 
     ``m_a' = rho_fluid * pi * (chord / 2)**2``. ``rho_fluid`` and ``chord`` are
     supplied by the caller; this function does not choose seawater density or a
     blade chord.
     """
+    _deprecated("strip_heave_added_mass_per_length",
+                "compute rho_fluid * pi * (chord/2)**2 yourself or with the suite's fluid-load tool", 2)
+    return _plate_mass(rho_fluid, chord)
+
+
+def _plate_mass(rho_fluid: float, chord: float) -> float:
     rho = float(rho_fluid)
     c = float(chord)
     if rho < 0.0:
@@ -137,11 +171,19 @@ def strip_heave_added_mass_per_length(rho_fluid: float, chord: float) -> float:
 
 
 def strip_pitch_added_inertia_per_length(rho_fluid: float, chord: float) -> float:
-    """Pitch added inertia per unit span of a 2-D flat plate about its mid-chord.
+    """Deprecated, removed in 0.9.0: compute the coefficient outside 1d-fem.
+
+    Pitch added inertia per unit span of a 2-D flat plate about its mid-chord.
 
     ``I_a' = rho_fluid * pi * (chord / 2)**4 / 8`` (kg m**2 / m). ``rho_fluid``
     and ``chord`` are the caller's.
     """
+    _deprecated("strip_pitch_added_inertia_per_length",
+                "compute rho_fluid * pi * (chord/2)**4 / 8 yourself or with the suite's fluid-load tool", 2)
+    return _plate_inertia(rho_fluid, chord)
+
+
+def _plate_inertia(rho_fluid: float, chord: float) -> float:
     rho = float(rho_fluid)
     c = float(chord)
     if rho < 0.0:
@@ -160,10 +202,13 @@ def _section_pair(value, name: str) -> Tuple[float, float]:
 
 @dataclass(frozen=True)
 class AddedMass:
-    """Labelled strip-heave added mass of one section: fluid density, chord, and where the plate sits.
+    """Labelled strip-heave added mass of one section: its coefficients, and where the plate sits.
 
-    ``mass_per_length`` is always the Newman/Theodorsen plate formula from
-    ``rho_fluid`` and ``chord``. It is not a measured still-water frequency.
+    ``mass_per_length`` (kg/m) and ``inertia_per_length`` (kg m**2/m, default 0,
+    about the mid-chord) are the caller's coefficients. ``rho_fluid`` with
+    ``chord`` is the deprecated way in, removed in 0.9.0: it sets
+    ``mass_per_length`` to the Newman/Theodorsen plate formula and, with
+    ``rotary_inertia``, ``inertia_per_length`` to the plate's pitch added inertia.
 
     ``midchord`` is the plate's mid-chord point from the beam axis and
     ``chord_direction`` its leading-to-trailing-edge direction, both ``(X, Y)``
@@ -171,17 +216,17 @@ class AddedMass:
     ``midchord`` ``(0, 0)`` puts the plate on the beam axis. With
     ``chord_direction`` unset the heave direction is ``heave_local_axis``;
     with it set, the plate normal, and ``heave_local_axis`` is not used.
-    ``rotary_inertia`` adds the plate's pitch added inertia about its
-    mid-chord (module notes); it is off by default.
     """
 
-    rho_fluid: float
-    chord: float
+    rho_fluid: Optional[float] = None
+    chord: Optional[float] = None
     heave_local_axis: str = "z"
     model: str = STRIP_HEAVE_MODEL
     midchord: Tuple[float, float] = (0.0, 0.0)
     chord_direction: Optional[Tuple[float, float]] = None
     rotary_inertia: bool = False
+    mass_per_length: Optional[float] = None
+    inertia_per_length: Optional[float] = None
 
     def __post_init__(self):
         axis = str(self.heave_local_axis).strip().lower()
@@ -195,20 +240,43 @@ class AddedMass:
                 f"plate formula); got {self.model!r}"
             )
         object.__setattr__(self, "model", model)
-        object.__setattr__(self, "rho_fluid", float(self.rho_fluid))
-        object.__setattr__(self, "chord", float(self.chord))
-        if self.rho_fluid < 0.0:
-            raise ValueError(f"rho_fluid must be >= 0, got {self.rho_fluid!r}")
-        if self.chord < 0.0:
-            raise ValueError(f"chord must be >= 0, got {self.chord!r}")
         object.__setattr__(self, "midchord", _section_pair(self.midchord, "midchord"))
         object.__setattr__(self, "rotary_inertia", _flag(self.rotary_inertia, "rotary_inertia"))
+        if self.rho_fluid is None and self.chord is None:
+            self._set_given_coefficients()
+        else:
+            self._set_plate_coefficients()
         if self.chord_direction is not None:
             t = np.asarray(_section_pair(self.chord_direction, "chord_direction"))
             norm = float(np.linalg.norm(t))
             if norm == 0.0:
                 raise ValueError("chord_direction must not be zero")
             object.__setattr__(self, "chord_direction", (float(t[0] / norm), float(t[1] / norm)))
+
+    def _set_given_coefficients(self) -> None:
+        if self.mass_per_length is None:
+            raise ValueError("added mass needs mass_per_length (kg/m); no coefficient is invented")
+        if self.rotary_inertia:
+            raise ValueError(
+                "rotary_inertia goes with rho_fluid and chord; give inertia_per_length instead")
+        inertia = 0.0 if self.inertia_per_length is None else self.inertia_per_length
+        object.__setattr__(self, "mass_per_length", _coefficient(self.mass_per_length, "mass_per_length"))
+        object.__setattr__(self, "inertia_per_length", _coefficient(inertia, "inertia_per_length"))
+
+    def _set_plate_coefficients(self) -> None:
+        if self.mass_per_length is not None or self.inertia_per_length is not None:
+            raise ValueError(
+                "give mass_per_length (and inertia_per_length) or rho_fluid and chord, not both")
+        if self.rho_fluid is None or self.chord is None:
+            raise ValueError("rho_fluid and chord go together; or give mass_per_length")
+        _deprecated("added mass from rho_fluid and chord",
+                    "give mass_per_length and inertia_per_length", 4)
+        rho, chord = float(self.rho_fluid), float(self.chord)
+        object.__setattr__(self, "rho_fluid", rho)
+        object.__setattr__(self, "chord", chord)
+        object.__setattr__(self, "mass_per_length", _plate_mass(rho, chord))
+        object.__setattr__(self, "inertia_per_length",
+                           _plate_inertia(rho, chord) if self.rotary_inertia else 0.0)
 
     def heave_and_offset_local(self) -> Tuple[np.ndarray, np.ndarray]:
         """The heave direction ``n`` and the mid-chord point ``r`` in element section axes ``(x, y, z)``.
@@ -224,25 +292,17 @@ class AddedMass:
         return np.cross([1.0, 0.0, 0.0], t), r
 
     @property
-    def mass_per_length(self) -> float:
-        """``rho_fluid * pi * (chord/2)**2`` (kg/m)."""
-        return strip_heave_added_mass_per_length(self.rho_fluid, self.chord)
-
-    @property
-    def inertia_per_length(self) -> float:
-        """``rho_fluid * pi * (chord/2)**4 / 8`` (kg m**2/m) with ``rotary_inertia``, else 0."""
-        if not self.rotary_inertia:
-            return 0.0
-        return strip_pitch_added_inertia_per_length(self.rho_fluid, self.chord)
-
-    @property
     def formula(self) -> str:
+        if self.chord is None:
+            return GIVEN_FORMULA
         if self.rotary_inertia:
             return f"{STRIP_HEAVE_FORMULA}; pitch {STRIP_PITCH_FORMULA}"
         return STRIP_HEAVE_FORMULA
 
     @property
     def source(self) -> str:
+        if self.chord is None:
+            return GIVEN_SOURCE
         if self.rotary_inertia:
             return f"{STRIP_HEAVE_SOURCE} {STRIP_PITCH_SOURCE}"
         return STRIP_HEAVE_SOURCE
@@ -347,6 +407,7 @@ def element_added_mass(
     n_loc, r_loc = model.heave_and_offset_local()
     m_a = model.mass_per_length
     i_a = model.inertia_per_length
+    assert m_a is not None and i_a is not None  # __post_init__ fills both
 
     M_a = np.zeros((n_dof, n_dof))
     cache: List[AddedMassGaussPointData] = []
@@ -392,7 +453,9 @@ def _settings(simulation_settings: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     model = cfg.get("model")
     rho = cfg.get("rho_fluid")
     chord = cfg.get("chord")
-    if model is None and rho is None and chord is None:
+    mass = cfg.get("mass_per_length")
+    inertia = cfg.get("inertia_per_length")
+    if all(v is None for v in (model, rho, chord, mass, inertia)):
         return None
     label = STRIP_HEAVE_MODEL if model is None else str(model).strip().lower()
     if label != STRIP_HEAVE_MODEL:
@@ -400,10 +463,10 @@ def _settings(simulation_settings: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             f"[AddedMass] model must be {STRIP_HEAVE_MODEL!r} (Newman/Theodorsen "
             f"strip heave); got {model!r}"
         )
-    if rho is None or chord is None:
+    if mass is None and (rho is None or chord is None):
         raise ValueError(
-            "[AddedMass] strip_heave needs rho_fluid and chord (the labelled "
-            f"formula is {STRIP_HEAVE_FORMULA}; no coefficient is invented)"
+            "[AddedMass] strip_heave needs mass_per_length, or the deprecated pair "
+            f"rho_fluid and chord ({STRIP_HEAVE_FORMULA}); no coefficient is invented"
         )
     out = {**cfg, "model": label}
     out["rotary_inertia"] = _flag(cfg.get("rotary_inertia", False), "[AddedMass] rotary_inertia")
@@ -427,25 +490,27 @@ def _per_element(value, n: int, width: int, name: str) -> np.ndarray:
 def added_mass_from_settings(simulation_settings: Dict[str, Any]) -> Optional[AddedMass]:
     """The ``[AddedMass]`` settings as one ``AddedMass``, or None when the model is off.
 
-    Off when the block is absent, or when ``model``, ``rho_fluid`` and ``chord``
-    are all unset. ``model = strip_heave`` with ``rho_fluid`` and ``chord`` turns
-    it on. No seawater density or chord is filled in. ``midchord``,
-    ``chord_direction`` (B section components, module notes) and
-    ``rotary_inertia`` (default false) are optional. A
-    setting given per element is refused here; use ``added_mass_per_element``.
+    Off when the block is absent, or when ``model`` and every coefficient are
+    unset. ``model = strip_heave`` with ``mass_per_length`` turns it on;
+    ``inertia_per_length`` (default 0), ``midchord`` and ``chord_direction`` (B
+    section components, module notes) are optional. ``rho_fluid``, ``chord`` and
+    ``rotary_inertia`` are the deprecated input. A setting given per element is refused here; use ``added_mass_per_element``.
     """
     cfg = _settings(simulation_settings)
     if cfg is None:
         return None
-    for key, width in (("chord", 0), ("midchord", 2), ("chord_direction", 2)):
+    for key, width in (("chord", 0), ("mass_per_length", 0), ("inertia_per_length", 0),
+                       ("midchord", 2), ("chord_direction", 2)):
         value = cfg.get(key)
         if value is not None and np.ndim(value) > (0 if width == 0 else 1):
             raise ValueError(
                 f"[AddedMass] {key} is given per element; read it with added_mass_per_element"
             )
     return AddedMass(
-        rho_fluid=float(cfg["rho_fluid"]),
-        chord=float(cfg["chord"]),
+        rho_fluid=cfg.get("rho_fluid"),
+        chord=cfg.get("chord"),
+        mass_per_length=cfg.get("mass_per_length"),
+        inertia_per_length=cfg.get("inertia_per_length"),
         heave_local_axis=str(cfg.get("heave_local_axis") or "z"),
         model=cfg["model"],
         midchord=tuple(cfg.get("midchord") or (0.0, 0.0)),
@@ -459,16 +524,18 @@ def added_mass_per_element(
 ) -> Optional[List[AddedMass]]:
     """One ``AddedMass`` per element from the ``[AddedMass]`` settings, or None when off.
 
-    ``chord`` is one value or ``(n_elements,)``; ``midchord`` and
-    ``chord_direction`` are one ``(X, Y)`` pair or ``(n_elements, 2)``, in B
-    section components (module notes). ``rho_fluid``, ``model``,
-    ``heave_local_axis`` and ``rotary_inertia`` are shared.
+    ``mass_per_length`` and ``inertia_per_length`` (and the deprecated ``chord``)
+    are one value or ``(n_elements,)``; ``midchord`` and ``chord_direction`` are
+    one ``(X, Y)`` pair or ``(n_elements, 2)``, in B section components (module
+    notes). ``model``, ``heave_local_axis`` and the deprecated ``rho_fluid`` and
+    ``rotary_inertia`` are shared.
     """
     cfg = _settings(simulation_settings)
     if cfg is None:
         return None
     n = int(n_elements)
-    chord = _per_element(cfg["chord"], n, 0, "chord")
+    scalars = {key: _per_element(cfg[key], n, 0, key)
+               for key in ("chord", "mass_per_length", "inertia_per_length") if cfg.get(key) is not None}
     mid = cfg.get("midchord")
     mid = np.zeros((n, 2)) if mid is None else _per_element(mid, n, 2, "midchord")
     tdir = cfg.get("chord_direction")
@@ -476,13 +543,13 @@ def added_mass_per_element(
     axis = str(cfg.get("heave_local_axis") or "z")
     return [
         AddedMass(
-            rho_fluid=float(cfg["rho_fluid"]),
-            chord=float(chord[i]),
+            rho_fluid=cfg.get("rho_fluid"),
             heave_local_axis=axis,
             model=cfg["model"],
             midchord=(float(mid[i, 0]), float(mid[i, 1])),
             chord_direction=None if tdir is None else (float(tdir[i, 0]), float(tdir[i, 1])),
             rotary_inertia=cfg["rotary_inertia"],
+            **{key: float(values[i]) for key, values in scalars.items()},
         )
         for i in range(n)
     ]

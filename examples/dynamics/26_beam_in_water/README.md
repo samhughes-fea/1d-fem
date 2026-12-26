@@ -13,13 +13,13 @@ The strip cantilever of examples [24](../24_harmonic_response/README.md) and
 water (1025 kg/m³). Its twist inertia is set to `ρI_p = 2.7 × 10⁻⁴ kg m`
 (`examples/_shared/strip_cantilever.py`, `docs/u/U4_analysis_settings.md`).
 
-1. **Added mass.** `[AddedMass] model = strip_heave` adds the strip-theory heave mass
-   `mₐ = ρ_f π (c/2)² = 2.013 kg/m` to the plate's 2.70 kg/m. `rotary_inertia = true`
-   adds the pitch inertia `Iₐ = ρ_f π (c/2)⁴ / 8`. Both are uniform along the span, so every
+1. **Added mass.** `[AddedMass] model = strip_heave` with `mass_per_length` adds the
+   strip-theory heave mass `mₐ = ρ_f π (c/2)² = 2.013 kg/m` to the plate's 2.70 kg/m, and
+   `inertia_per_length` the pitch inertia `Iₐ = ρ_f π (c/2)⁴ / 8`. The script computes both. Both are uniform along the span, so every
    flap frequency falls by exactly `√(m / (m + mₐ))` and the twist frequency by
    `√(I_p / (I_p + Iₐ))`.
 2. **Standing in water.** The beam stands up from a clamped base. `[Hydrostatic]` puts its
-   weight and buoyancy on it (`gravity` along the beam, `rho_fluid`, displaced `area`). The
+   weight and buoyancy on it (`gravity` along the beam, `buoyancy_per_length = ρ_f A g`). The
    weight in water, `q = (ρ − ρ_f) A g`, compresses the column with `N(x) = −q (L − x)`,
    and the eigen job adds the stress stiffness of that static state. The example sweeps
    `g` so that `q L³/EI` runs from 0 to 97 % of Greenhill's buckling load, 7.837. The
