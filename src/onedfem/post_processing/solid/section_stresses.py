@@ -24,7 +24,7 @@ from typing import List, Optional, Sequence
 
 import numpy as np
 
-from onedfem.post_processing.solid.element_recovery import element_section_state, element_section_stresses
+from onedfem.post_processing.solid.element_recovery import element_recovery_state, element_section_stresses
 
 SECTION_STRESS_COLUMNS = (
     "element_id", "x", "section_element", "y", "z",
@@ -56,10 +56,10 @@ def element_section_rows(element, U_e, analysis, xi: float = 0.0, mode="") -> Li
 def element_interface_rows(element, U_e, analysis, xi: float = 0.0, mode="") -> List[list]:
     """CSV rows (``INTERFACE_STRESS_COLUMNS``): the interlaminar stresses on every ply interface of
     the section (``SolidSectionAnalysis.interface_stresses``), at the middle of each interface edge."""
-    forces, benscoter = element_section_state(element, U_e, xi, analysis)
+    state = element_recovery_state(element, U_e, xi, analysis)
     x = _x(element, xi)
     return [[element.element_id, x, e, f, y, z, *s, xi, mode, "interface_edge_mid"]
-            for e, f, y, z, s in analysis.interface_stresses(forces=forces, benscoter=benscoter)]
+            for e, f, y, z, s in analysis.interface_stresses(**state)]
 
 
 def write_section_stresses(job_results_dir: str, elements: Sequence, analyses: Sequence, U_global,

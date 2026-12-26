@@ -106,7 +106,8 @@ fit is linear. Each fit is taken to the interface, and the two sides are average
 the quadratic shear of a layered beam.
 
 From a solved beam, `solid/element_recovery.py` takes the section state from Euler-Bernoulli,
-Timoshenko or Benscoter elements, corotational ones included. Linear static jobs,
+Timoshenko, Benscoter or mode-basis elements ([R23](R23_generalised_mode_beam.md), with every
+field of the basis), corotational ones included. Linear static jobs,
 nonlinear static jobs whose elements are all corotational, and eigen jobs (one block of
 rows per mode, column `mode`) write `secondary_results/section_stresses/section_stresses.csv`
 and `interface_stresses.csv`. They are written at every element's mid-point, or at the
