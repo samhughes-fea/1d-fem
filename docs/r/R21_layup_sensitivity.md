@@ -103,7 +103,7 @@ each quadrature point moves and its weight changes with \(\nabla\cdot V\), the t
 butt-jointed corners and T-junctions move with the nodes, and the Giavotto systems are
 differentiated through both. What stays put is the mesh's own choice, carried in its
 velocities. On a mesh built from the walls (`[Section_Mesh_2D]`, and the section
-model's `section_mesh_from_cut` of a blade cut) the wall mid-lines stay put and each
+model's deprecated `section_mesh_from_cut` of a blade cut) the wall mid-lines stay put and each
 stack stays centred on its mid-line, as for thin-walled sections. On a section the
 geometry kernel meshed (the section model's `SectionMesh.from_kernel`) a skin or a cap
 keeps its outer mould line and grows inward, and a web grows about its mid-line. Each
@@ -280,12 +280,13 @@ reaches a target twist per unit flap deflection.
   (third-order, corotational), ply thicknesses of `section_mesh_2d.txt` sections without node
   velocities, 2D sections whose taper is given as numbers alone (`[Section_Taper]` without
   `[Section_Taper_Laminate]`) or split by other laminates than the mesh's without ply rates, 2D meshes without ply tags
-  (blade cuts from `section_mesh_from_cut`), nonlinear prestress, second-order static and
+  (blade cuts), nonlinear prestress, second-order static and
   rotating (centrifugal) jobs are refused.
 - Wall mid-lines are held fixed on thin-walled sections and on meshes built from the
   walls: a thickness change grows the stack about its mid-surface. A section mesh from
   the geometry kernel holds the outer mould line of skins and caps instead ("Sections meshed in 2D"
-  above); the blade job's 2D sections are still the former (#263).
+  above); the blade job's 2D sections are the latter when it is given the kernel's mesher
+  (`blade_beam_job(kind="2d", section_mesher=section_solid_mesh)`), and the former without it.
 - **Laminate offsets are held fixed too.** The section model's `section_derivative`
   keeps a laminate's `offset` (`[Laminate_Offset]` in `laminate.txt`) as it is, so the
   derivative is exact for the job as written. A blade is not built that way: on skins and
@@ -300,9 +301,10 @@ reaches a target twist per unit flap deflection.
   outer mould line, the derivative of the flapwise EI is 6 % high for a cap ply and 20
   times for a skin ply, and on a 4 m cantilever under a tip load the derivatives of the tip
   flap deflection and of the compliance are 7 % high for a cap ply and 33 to 35 % for a skin
-  ply; web thicknesses agree to 1e-6. For a derivative at a fixed outer mould line, take
-  central differences of re-built blade jobs. The section model has been asked for an
-  offset derivative; until it has one, 1d-fem does not differentiate the offset.
+  ply; web thicknesses agree to 1e-6. Sections the geometry kernel meshed keep the outer
+  mould line already and are not affected. Elsewhere, for a derivative at a fixed outer
+  mould line, take central differences of re-built blade jobs. anisotropic-section-model
+  tracks an offset derivative (its issue 450); until it has one, 1d-fem does not differentiate the offset.
 - Eigenvalue derivatives assume simple eigenvalues. For repeated frequencies (a doubly
   symmetric section) the derivative of each of them depends on the chosen modes.
 - Loads are taken as independent of the layup, so gravity and inertial loads, whose

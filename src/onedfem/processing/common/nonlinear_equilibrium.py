@@ -26,6 +26,25 @@ class NonlinearEquilibriumResult:
     converged: bool
     iterations_used: int
     last_norm_F_cond: Optional[float]
+    # True when the increment was accepted at the round-off floor (see ``newton_step_at_round_off``)
+    round_off_floor: bool = False
+
+
+# A Newton correction below this many machine epsilons of ``||U||`` cannot be resolved in
+# double precision: the state no longer changes, whatever residual is left.
+ROUND_OFF_STEP_EPS = 100.0
+
+
+def newton_step_at_round_off(norm_du: float, norm_u: float) -> bool:
+    """Whether a Newton correction is at the round-off level of the state ``U``.
+
+    The internal force of a stiff mode (a large shear or axial stiffness ``K``) carries a
+    rounding error of about ``eps ||K|| ||U||``, so the condensed residual cannot fall below
+    that floor, however tight the residual tolerance. The correction it drives,
+    ``K^-1 r``, is then about ``eps ||U||``: Newton has converged as far as double precision
+    allows, and further iterations only move ``U`` in its last bits.
+    """
+    return bool(float(norm_du) <= ROUND_OFF_STEP_EPS * np.finfo(float).eps * float(norm_u))
 
 
 def newton_condensed_residual_converged(
@@ -64,6 +83,8 @@ def solve_newton_equilibrium(
     newton_ref_external = None
     converged = False
     last_norm_F_cond: Optional[float] = None
+    previous_norm_F_cond: Optional[float] = None
+    round_off_floor = False
     iterations_used = 0
 
     for iteration in range(newton_max_iter):
@@ -125,6 +146,17 @@ def solve_newton_equilibrium(
         if residual_ok and norm_du < float(newton_tol_delta_u):
             converged = True
             break
+        # Residual stalled above a tolerance it cannot reach: the correction is at round-off and
+        # the residual has stopped falling (no more than halved since the last iteration).
+        if (
+            previous_norm_F_cond is not None
+            and norm_R_conv >= 0.5 * previous_norm_F_cond
+            and newton_step_at_round_off(norm_du, float(np.linalg.norm(U_global)))
+        ):
+            converged = True
+            round_off_floor = True
+            break
+        previous_norm_F_cond = norm_R_conv
 
     return NonlinearEquilibriumResult(
         U_global=U_global,
@@ -132,6 +164,7 @@ def solve_newton_equilibrium(
         converged=converged,
         iterations_used=iterations_used,
         last_norm_F_cond=last_norm_F_cond,
+        round_off_floor=round_off_floor,
     )
 
 

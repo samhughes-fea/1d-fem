@@ -5,7 +5,7 @@ Run from the repository root (needs implicit-geometry-kernel, ``1d-fem[geometry]
     python examples/blade/11_blade_section_2d/run.py
 
 The 70 % span station of the IEA Wind 15 MW blade (catalogue key ``iea15``, ``examples/_shared/iea15mw_stations.py``) is cut by
-implicit-geometry-kernel and meshed with layered ``Q8`` elements, two rows per ply. It
+implicit-geometry-kernel and meshed by it with layered ``Q8`` elements, two rows per ply. It
 carries the section forces of the outboard 20 m of the blade under a flapwise tip load
 and a torque. The example shows:
 
@@ -58,19 +58,21 @@ def section_forces() -> np.ndarray:
 
 
 def build(rows_per_ply: int = 2, element_size=None):
-    from onedfem.interfaces.blade.solid_sections import section_mesh_from_cut
+    from implicit_geometry_kernel.mesh import section_solid_mesh
+
+    from onedfem.interfaces.blade.solid_sections import section_mesh
     from onedfem.interfaces.blade.thin_walled_sections import thin_walled_from_cut
     from anisotropic_section_model.solid.section_analysis import SolidSectionAnalysis
 
     cut = S.geometry(INDEX).section_at(0.5)
     lams = S.laminates(INDEX)
-    mesh = section_mesh_from_cut(cut, lams, rows_per_ply=rows_per_ply, element_size=element_size)
+    mesh = section_mesh(cut, lams, section_solid_mesh, rows_per_ply=rows_per_ply, element_size=element_size)
     gs = thin_walled_from_cut(cut, lams)
     return cut, mesh, SolidSectionAnalysis(mesh), gs, gs.analysis()
 
 
 def element_centres(mesh) -> np.ndarray:
-    return np.array([mesh.nodes[c[:4]].mean(axis=0) for c in mesh.elements])
+    return np.array([mesh.nodes[c[:len(c) // 2]].mean(axis=0) for c in mesh.elements])
 
 
 def panel_column(mesh, sa, chord: float, pitch: float):
@@ -78,7 +80,7 @@ def panel_column(mesh, sa, chord: float, pitch: float):
     y0 = (PANEL_X - pitch) * chord
     start = None
     for e, lab in enumerate(mesh.labels):
-        X = mesh.nodes[mesh.elements[e][:4]]
+        X = mesh.nodes[mesh.elements[e][:len(mesh.elements[e]) // 2]]
         if lab.startswith("skin_suction") and X[:, 0].min() <= y0 < X[:, 0].max():
             start = e
             break
@@ -231,7 +233,7 @@ MATERIAL_STYLE = {"Gelcoat": ("gelcoat", "#c9ced4"), "glass_uni": ("glass UD", "
 
 def mesh_figure(mesh, out_dir):
     """The section mesh coloured by material, with close-ups of the cap-web junction and the
-    trailing edge; every Q8 element is drawn by its corner nodes."""
+    trailing edge; every element is drawn by its corner nodes."""
     from onedfem.post_processing.graphical_visualisers import figure_style as fs
 
     fs.use()
@@ -240,7 +242,7 @@ def mesh_figure(mesh, out_dir):
     from matplotlib.patches import Patch, Rectangle
 
     names = _material_names(mesh)
-    polys = [mesh.nodes[c[:4]] for c in mesh.elements]
+    polys = [mesh.nodes[c[:len(c) // 2]] for c in mesh.elements]
     mats = [names.get(m, "") for m in mesh.material_ids]
     cols = [MATERIAL_STYLE.get(m, ("", "#9aa5b1"))[1] for m in mats]
     rear = [e for e, m in enumerate(mats) if m == "CarbonUD"]
@@ -266,7 +268,7 @@ def mesh_figure(mesh, out_dir):
               loc="upper right", ncol=3)
     ax.set(xlabel="y (m)", ylabel="z (m)")
     fs.panel_title(ax, f"IEA 15 MW, r = {S.station(INDEX)['r']:.1f} m: 2D section mesh",
-                   f"{len(polys)} layered Q8 elements, two rows per ply, cut from the loft by implicit-geometry-kernel")
+                   f"{len(polys)} layered Q8 and T6 elements, two rows per ply, cut from the loft by implicit-geometry-kernel")
     for j, (zz, title) in enumerate(((z1, "Rear web at the pressure-side cap"), (z2, "Trailing edge"))):
         az = fig.add_subplot(gs[1, j])
         az.add_collection(PolyCollection(polys, facecolors=cols, edgecolors="white", linewidths=0.25))
@@ -292,13 +294,13 @@ def figures(ctx, out_dir):
 
     mesh, sa, forces = ctx["mesh"], ctx["sa"], ctx["forces"]
     mesh_figure(mesh, out_dir)
-    polys = [mesh.nodes[c[:4]] for c in mesh.elements]
+    polys = [mesh.nodes[c[:len(c) // 2]] for c in mesh.elements]
     by_el = {}
     for p in sa.point_stresses(forces=forces):
         by_el.setdefault(p.element, []).append(p.stress[0])
 
-    # 1. axial stress: each element's nine Gauss values, projected over it with the Q8
-    # Gauss-point Lagrange shapes (no averaging between elements)
+    # 1. axial stress: each element's Gauss values, projected over it
+    # (``gauss_projection``) (no averaging between elements)
     sub, val = [], []
     for e, conn in enumerate(mesh.elements):
         P, v = element_patches(mesh.nodes, conn, np.array(by_el[e]), n_sub=3)
@@ -444,7 +446,7 @@ def checks(summary: dict) -> list:
     out = []
     pr = summary.get("prism_interlaminar")
     if pr:
-        out.append(Check("Largest interlaminar shear, pressure-side cap by the rear web", pr["worst_2d"]["shear"],
+        out.append(Check("Largest interlaminar shear, at the foot of the rear web beside the cap", pr["worst_2d"]["shear"],
                          pr["worst_2d"]["prism_there"], 0.12,
                          "CalculiX C3D20 prism of the same mesh", "MPa", 1e-6, 3))
         out.append(Check("Interlaminar shear τxn, RMS difference over the interfaces / largest value",

@@ -497,6 +497,7 @@ class CorotationalGeneralisedModeBeamElement3D(CorotationalMixin, LinearGenerali
 
     element_type_name = "Corotational-GeneralisedMode-3D"
     supports_element_frame = False
+    supports_section_load = False        # a load on the section would have to turn with it
     needs_mode_basis_brazier = True      # the job builds mode_basis.brazier for it
 
     linear_geometric_stiffness_matrix = GeometricStiffnessMixin.linear_geometric_stiffness_matrix
