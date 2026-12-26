@@ -31,10 +31,12 @@ LENGTH_CHORDS, N_ALONG, STATIONS = 2.0, 40, (13, 27)
 
 
 def run(index: int, work_dir: str, length_chords: float = LENGTH_CHORDS, stations=STATIONS) -> dict:
-    from onedfem.interfaces.blade.solid_sections import section_mesh_from_cut
+    from implicit_geometry_kernel.mesh import section_solid_mesh
+
+    from onedfem.interfaces.blade.solid_sections import section_mesh
 
     m = S.station_model(index)
-    mesh = section_mesh_from_cut(S.geometry(index).section_at(0.5), S.laminates(index))
+    mesh = section_mesh(S.geometry(index).section_at(0.5), S.laminates(index), section_solid_mesh)
     t0 = time.time()
     r = prism.section_stiffness(mesh, length_chords * m.chord, N_ALONG, work_dir, stations=stations)
     return {"index": index, "K": r["stiffness"].tolist(), "n_nodes": r["n_nodes"], "n_elements": r["n_elements"],

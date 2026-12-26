@@ -17,7 +17,7 @@
  },
  "onedfem.interfaces.blade.blade_beam_job.blade_beam_job": {
   "kind": "function",
-  "signature": "(job_dir: 'str', geometry, laminates: 'Mapping[str, object]', n_elements: 'Optional[int]' = None, kind: 'str' = 'thin_walled', *, z_nodes: 'Optional[Sequence[float]]' = None, library: 'Optional[Mapping[int, object]]' = None, element_type: 'str' = 'LinearTimoshenkoBeamElement3D', pretwist: 'bool' = True, taper: 'Union[bool, str]' = True, n_sub: 'int' = 1, mesh_options: 'Optional[Mapping[str, object]]' = None, loads: 'Optional[Mapping[float, Sequence[float]]]' = None, line_loads: 'Optional[Mapping[float, Sequence[float]]]' = None, thickness_tol: 'float' = 0.01, settings: 'Optional[str]' = None, gbt_modes: 'int' = 0, breaks: 'Sequence[float]' = (), laminate_for: 'Optional[Callable[..., object]]' = None, layers_for: 'Optional[Callable[[object], object]]' = None, probe: 'Optional[Callable[[float, str], object]]' = None, axis: 'Optional[object]' = None, plane: 'str' = 'z', initial_curvature: 'bool' = True, walls_around: 'Optional[int]' = None, junctions: 'str' = 'points') -> 'BladeBeamJob'"
+  "signature": "(job_dir: 'str', geometry, laminates: 'Mapping[str, object]', n_elements: 'Optional[int]' = None, kind: 'str' = 'thin_walled', *, z_nodes: 'Optional[Sequence[float]]' = None, library: 'Optional[Mapping[int, object]]' = None, element_type: 'str' = 'LinearTimoshenkoBeamElement3D', pretwist: 'bool' = True, taper: 'Union[bool, str]' = True, n_sub: 'int' = 1, mesh_options: 'Optional[Mapping[str, object]]' = None, loads: 'Optional[Mapping[float, Sequence[float]]]' = None, line_loads: 'Optional[Mapping[float, Sequence[float]]]' = None, thickness_tol: 'float' = 0.01, settings: 'Optional[str]' = None, gbt_modes: 'int' = 0, breaks: 'Sequence[float]' = (), laminate_for: 'Optional[Callable[..., object]]' = None, layers_for: 'Optional[Callable[[object], object]]' = None, probe: 'Optional[Callable[[float, str], object]]' = None, axis: 'Optional[object]' = None, plane: 'str' = 'z', initial_curvature: 'bool' = True, walls_around: 'Optional[int]' = None, junctions: 'str' = 'points', section_mesher: 'Optional[Callable[..., object]]' = None) -> 'BladeBeamJob'"
  },
  "onedfem.interfaces.blade.blade_beam_job.blade_to_job": {
   "kind": "function",
@@ -31,13 +31,17 @@
   "kind": "function",
   "signature": "(v: 'Sequence[float]') -> 'np.ndarray'"
  },
+ "onedfem.interfaces.blade.solid_sections.section_mesh": {
+  "kind": "function",
+  "signature": "(cut: 'Any', laminates: 'Any', mesher: 'Callable[..., Any]', library: 'Optional[Mapping[int, object]]' = None, *, element_size: 'Optional[float]' = None, rows_per_ply: 'int' = 1, thickness_tol: 'float' = 0.01, materials: 'Optional[Mapping[object, object]]' = None, section_id: 'Optional[int]' = None) -> 'Any'"
+ },
  "onedfem.interfaces.blade.solid_sections.section_mesh_from_cut": {
   "kind": "function",
-  "signature": "(cut, laminates: 'Mapping[str, Any]', library: 'Optional[Mapping[int, Any]]' = None, element_size: 'Optional[float]' = None, rows_per_ply: 'int' = 1, thickness_tol: 'float' = 0.01, origin: 'str' = 'pitch_axis', materials: 'Optional[Mapping[object, SolidMaterial]]' = None, section_id: 'Optional[int]' = None, velocities: 'bool' = True) -> 'SectionMesh'"
+  "signature": "(*args: 'Any', **kwargs: 'Any') -> 'Any'"
  },
  "onedfem.interfaces.blade.solid_sections.write_section_mesh_2d": {
   "kind": "function",
-  "signature": "(path: 'str', meshes: 'Mapping[int, SectionMesh]') -> 'None'"
+  "signature": "(*args: 'Any', **kwargs: 'Any') -> 'Any'"
  },
  "onedfem.interfaces.blade.thin_walled_sections.GeometrySection": {
   "kind": "class",
@@ -2515,7 +2519,7 @@
  "onedfem.processing.static.results.containers.GlobalResults": {
   "kind": "class",
   "members": {},
-  "signature": "(F_global: Optional[numpy.ndarray] = None, K_global: Optional[scipy.sparse._csr.csr_matrix] = None, F_mod: Optional[numpy.ndarray] = None, K_mod: Optional[scipy.sparse._csr.csr_matrix] = None, F_cond: Optional[numpy.ndarray] = None, K_cond: Optional[scipy.sparse._csr.csr_matrix] = None, U_cond: Optional[numpy.ndarray] = None, U_global: Optional[numpy.ndarray] = None, R_global: Optional[numpy.ndarray] = None, R_residual: Optional[numpy.ndarray] = None, newton_converged: Optional[bool] = None, newton_iterations_total: Optional[int] = None, load_increments_completed: Optional[int] = None) -> None"
+  "signature": "(F_global: Optional[numpy.ndarray] = None, K_global: Optional[scipy.sparse._csr.csr_matrix] = None, F_mod: Optional[numpy.ndarray] = None, K_mod: Optional[scipy.sparse._csr.csr_matrix] = None, F_cond: Optional[numpy.ndarray] = None, K_cond: Optional[scipy.sparse._csr.csr_matrix] = None, U_cond: Optional[numpy.ndarray] = None, U_global: Optional[numpy.ndarray] = None, R_global: Optional[numpy.ndarray] = None, R_residual: Optional[numpy.ndarray] = None, newton_converged: Optional[bool] = None, newton_iterations_total: Optional[int] = None, load_increments_completed: Optional[int] = None, load_increments_requested: Optional[int] = None, load_factor_reached: Optional[float] = None, result_status: Optional[str] = None) -> None"
  },
  "onedfem.processing.static.results.containers.IndexMapSet": {
   "kind": "class",
