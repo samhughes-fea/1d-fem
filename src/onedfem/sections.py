@@ -98,6 +98,7 @@ PROVIDER_MODULES: Dict[str, Tuple[str, ...]] = {
                                     "section_derivative"),
     "solid.material": ("SolidMaterial", "HygrothermalProperties"),
     "solid.mesh": ("parse_section_mesh_2d",),
+    "solid.section_loads": ("SectionLoad",),
     "solid.elements": ("quadrature", "shape"),
     "solid.section_analysis": ("SolidSectionAnalysis",),
     "solid.from_geometry": ("section_mesh_from_cut", "write_section_mesh_2d"),
