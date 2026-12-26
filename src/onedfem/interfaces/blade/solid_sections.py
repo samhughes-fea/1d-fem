@@ -73,17 +73,14 @@ def section_mesh(
                                    origin=np.asarray(cut.offset, dtype=np.float64))
 
 
-def __getattr__(name: str) -> Any:
-    if name == "write_section_mesh_2d":
-        globals()[name] = section_import("solid.from_geometry", name)
-        return globals()[name]
-    if name == "section_mesh_from_cut":
-        warnings.warn("onedfem.interfaces.blade.solid_sections.section_mesh_from_cut is deprecated and will be removed "
-                      "in 0.9.0: use section_mesh(cut, laminates, implicit_geometry_kernel.mesh.section_solid_mesh)",
-                      DeprecationWarning, stacklevel=2)
-        return section_import("solid.from_geometry", name)
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+def write_section_mesh_2d(*args: Any, **kwargs: Any) -> Any:
+    """Write ``section_mesh_2d.txt``: the section provider's ``solid.from_geometry.write_section_mesh_2d``."""
+    return section_import("solid.from_geometry", "write_section_mesh_2d")(*args, **kwargs)
 
 
-def __dir__() -> list:
-    return sorted(set(globals()) | set(__all__))
+def section_mesh_from_cut(*args: Any, **kwargs: Any) -> Any:
+    """The section provider's own mesh of a cut. Deprecated: use :func:`section_mesh`."""
+    warnings.warn("onedfem.interfaces.blade.solid_sections.section_mesh_from_cut is deprecated and will be removed "
+                  "in 0.9.0: use section_mesh(cut, laminates, implicit_geometry_kernel.mesh.section_solid_mesh)",
+                  DeprecationWarning, stacklevel=2)
+    return section_import("solid.from_geometry", "section_mesh_from_cut")(*args, **kwargs)
