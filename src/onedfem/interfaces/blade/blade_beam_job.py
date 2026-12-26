@@ -654,7 +654,7 @@ def blade_beam_job(
         walls overlap counts once (the section model's ``thin_walled.junctions``).
     section_mesher : callable, optional
         The geometry kernel's section mesher for ``kind="2d"``,
-        ``implicit_geometry_kernel.mesh.section_solid_mesh`` (kernel 0.9.16 or later;
+        ``implicit_geometry_kernel.mesh.section_solid_mesh`` (kernel 0.9.18 or later;
         this package does not import the kernel). Without it the cuts are meshed by the
         section provider's own mesher, which is deprecated: ``kind="2d"`` needs
         ``section_mesher`` from 0.9.0.

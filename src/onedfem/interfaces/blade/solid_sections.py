@@ -49,7 +49,7 @@ def section_mesh(
         its wall's within ``thickness_tol``: the mesh takes the wall's thickness from the
         geometry and splits it in the plies' proportions.
     mesher : callable
-        ``implicit_geometry_kernel.mesh.section_solid_mesh`` (kernel 0.9.16 or later).
+        ``implicit_geometry_kernel.mesh.section_solid_mesh`` (kernel 0.9.18 or later).
     element_size : float, optional
         Element length along the walls (the kernel's default is 1 % of the chord).
     rows_per_ply : int
