@@ -351,7 +351,7 @@ def test_full_pipeline_with_real_files(...):
 
 ## 10. Running tests
 
-- **Local development:** Run `pytest` at minimum before pushing, and `python scripts/snapshots.py` after changing a public name (section 12).
+- **Local development:** Run `pytest` at minimum before pushing, and rewrite the API record after changing a public name (section 12).
 - **Single top-level `tests/`:** From repo root, `pytest` (with root `testpaths = tests`).
 - **Multi-package (per-package `tests/`):**
   - From repo root, run one package: `pytest pkg_fatigue/tests` or `pytest pkg_utilities/tests`.
@@ -376,19 +376,27 @@ Reviewers should ensure:
 
 ---
 
-## 12. Public-API snapshot
+## 12. API record
 
-`tests/golden/api.json` lists every public name with its call signature and its
-public methods' signatures: for each module the [API reference](../u/index.md) lists
-(`PAGES` in `scripts/build_api_reference.py`), its `__all__`, or else the public
-classes and functions it defines. `tests/test_api_snapshot.py` compares the package
-with it. Adding a name or an optional parameter after the existing ones passes;
-removing or changing one fails until it has been deprecated for a release
-([API stability](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/api-stability.md)).
-A new public name, or a module newly listed in the API reference, goes into the
-snapshot in the pull request that adds it. After a deliberate change, run
-`python scripts/snapshots.py --update`, label the pull request `golden-change` and say
-why in `CHANGELOG.md`.
+The public names are those in the `__all__` of `onedfem` and of `onedfem.sections`. Every
+directory below also lists, in the `__all__` of its `__init__.py`, the names that other
+directories may use from it; those are inner names, for this repository only.
+`tests/golden/public-api.json` records both kinds: a function's signature, a class's
+members and attributes, a constant's value. `tests/golden/doors.txt` lists the imports
+that still go past a directory's `__all__`; it only shrinks. The suite's shared check
+compares both with the code and with `main`
+([API stability](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/api-stability.md#checks)).
+Adding a name or an optional last parameter passes. Removing or changing a public name
+needs a deprecation first, then the `breaking` label; an inner name needs the
+`internal-breaking` label.
+
+A pull request that adds or changes such a name rewrites the record. With a checkout of
+the guidelines beside this one, on Python 3.11 (the version CI checks with):
+
+```bash
+pip install pyyaml
+python ../repository-guidelines/shared/public_api.py . --repo 1d-fem --update
+```
 
 ## 13. Typing
 

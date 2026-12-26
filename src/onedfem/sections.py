@@ -582,27 +582,15 @@ def element_solved_section(solid, rate: float, k_y: float, k_z: float, taper=Non
     return out
 
 
+# The package's second public door. The other names here serve 1d-fem's own modules, and
+# PROVIDER_MODULES follows what they take from the provider.
 __all__ = [
-    "B_FRAME",
     "B_FROM_BEAM",
-    "DEFAULT_SECTION_PROVIDER",
-    "ELEMENT_FRAME",
-    "ELEMENT_SIGN",
-    "ENGINE_FRAME",
-    "PROVIDER_MODULES",
     "SECTION_API",
     "SectionProviderError",
-    "check_api_version",
     "check_section_provider",
-    "element_curvature",
     "element_pretwist",
-    "element_solved_section",
-    "from_provider",
-    "section_import",
-    "section_module",
     "section_provider",
     "set_section_provider",
-    "to_provider",
     "to_element_section",
-    "to_engine_section",
 ]
