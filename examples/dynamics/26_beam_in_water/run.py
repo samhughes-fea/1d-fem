@@ -7,7 +7,7 @@ Run from the repository root::
 The strip cantilever of examples 24 and 25 (``examples/_shared/strip_cantilever.py``), as a
 flat plate of 50 mm chord in sea water (1025 kg/m^3), in eigen jobs:
 
-1. **Added mass** (``[AddedMass] model = strip_heave``, ``rotary_inertia = true``,
+1. **Added mass** (``[AddedMass] model = strip_heave``, ``mass_per_length`` and ``inertia_per_length``,
    ``docs/u/U4_analysis_settings.md``). The strip-theory added mass per length
    ``rho_f pi (c/2)^2`` and pitch inertia ``rho_f pi (c/2)^4 / 8`` are uniform, so every
    flap frequency falls by exactly ``sqrt(m / (m + m_a))`` and every twist frequency by
@@ -47,14 +47,16 @@ RHO_F, CHORD = 1025.0, 0.05
 I_X = 1e-7                       # polar moment for the twist inertia, rho I_x = 2.7e-4 kg m
 N_FLAP = 4
 LOADINGS = (0.0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.85, 0.92, 0.97)   # q L^3 / EI over Greenhill's
-ADDED = (f"[AddedMass]\nmodel = strip_heave\nrho_fluid = {RHO_F:g}\nchord = {CHORD:g}\n"
-         "heave_local_axis = z\nrotary_inertia = true\n")
+M_A = RHO_F * np.pi * (CHORD / 2) ** 2       # flat plate heave added mass, kg/m (Newman 1977)
+I_A = RHO_F * np.pi * (CHORD / 2) ** 4 / 8   # its pitch added inertia about mid-chord, kg m^2/m
+ADDED = (f"[AddedMass]\nmodel = strip_heave\nmass_per_length = {M_A!r}\n"
+         f"inertia_per_length = {I_A!r}\nheave_local_axis = z\n")
 
 
 # --------------------------------------------------------------------------- exact references
 def added_mass() -> dict:
-    m, ma = RHO * A, RHO_F * np.pi * (CHORD / 2) ** 2
-    Ip, Ia = RHO * I_X, RHO_F * np.pi * (CHORD / 2) ** 4 / 8
+    m, ma = RHO * A, M_A
+    Ip, Ia = RHO * I_X, I_A
     return {"m": m, "m_a": ma, "I_p": Ip, "I_a": Ia,
             "heave_ratio": float(np.sqrt(m / (m + ma))), "pitch_ratio": float(np.sqrt(Ip / (Ip + Ia)))}
 
@@ -110,7 +112,7 @@ def study(work: str) -> dict:
         q = r * gh * E * I / L ** 3
         g = q / ((RHO - RHO_F) * A)
         f, tw = eigen(work, f"standing_{r:g}", ADDED + f"\n[Hydrostatic]\ngravity = {-g:.12g}, 0, 0\n"
-                      f"rho_fluid = {RHO_F:g}\narea = {A:g}\n", n_modes=3)
+                      f"buoyancy_per_length = {RHO_F * A * g!r}\n", n_modes=3)
         f1 = float(f[~tw][0])
         exact = standing_frequency(q, m_wet)
         rows.append({"loading": r, "g": g, "q": q, "onedfem": f1, "exact": exact, "difference": f1 / exact - 1})
