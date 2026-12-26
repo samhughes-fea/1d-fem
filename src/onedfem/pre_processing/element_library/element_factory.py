@@ -166,6 +166,8 @@ class ElementFactory:
             "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section",
         "CorotationalGBTBeamElement3D":
             "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section",
+        "CorotationalGeneralisedModeBeamElement3D":
+            "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section",
         "CorotationalReddyBeamElement3D":
             "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section",
         "CorotationalLevinsonBeamElement3D":

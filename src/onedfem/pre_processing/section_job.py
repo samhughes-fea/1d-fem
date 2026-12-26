@@ -307,7 +307,7 @@ def _mode_basis_kinds(mb_rows, assignment, basis_of, modes_of, needs_basis, type
     wrong_type = sorted(e for e in mb_rows if type_of and not needs_basis(e))
     if wrong_type:
         raise ValueError(f"element_section.txt gives a [basis] to elements whose type carries no mode basis "
-                         f"(LinearGeneralisedModeBeamElement3D does): {wrong_type}")
+                         f"(LinearGeneralisedModeBeamElement3D and its corotational version do): {wrong_type}")
     not_2d = sorted(e for e in mb_rows if assignment[e] not in solid)
     if not_2d:
         raise ValueError(f"mode-basis elements need 2D sections (section_mesh_2d.txt or [Section_Mesh_2D]); "
@@ -459,6 +459,9 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
 
     mb_rows = {e for e in assignment if needs_basis(e) or basis_of[e]}
     mb_kind = _mode_basis_kinds(mb_rows, assignment, basis_of, modes_of, needs_basis, type_of, solid)
+    # sections of corotational mode-basis elements: their local energy needs the Brazier terms
+    mb_large = {assignment[e] for e in mb_rows
+                if ElementFactory.capability(type_of.get(e, ""), "needs_mode_basis_brazier", False)}
     gbt_rows = {e for e in assignment if e not in mb_rows and (has_modes(e) or modes_of[e] or shear_of[e])}
     gbt_matrix = sorted(e for e in gbt_rows if assignment[e] in matrices)
     if gbt_matrix:
@@ -498,7 +501,8 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
         sid: SectionAnalysis.from_solid(
             a, sid, gbt_modes=max_modes[sid], gbt=sid in gbt_sections,
             **({"mode_basis": mb_kind[sid][0], "mode_basis_modes": mb_kind[sid][1],
-                **({"mode_basis_geometric_tensor": True} if geometric_stiffness else {})}
+                **({"mode_basis_geometric_tensor": True} if geometric_stiffness else {}),
+               **({"mode_basis_brazier": True} if sid in mb_large else {})}
                if sid in mb_kind else {}),
         )
         for sid, a in solid.items()

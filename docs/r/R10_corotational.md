@@ -81,4 +81,7 @@ The composite box check is
 Beyond 35 % of the span the solid's flanges flatten (Brazier): at 49 % the Timoshenko beam is
 5 % stiff. `CorotationalGBTBeamElement3D` has a Brazier term
 ([gbt_cross_section_modes.md](R4_gbt_modes.md#brazier-flattening)): its flanges
-flatten, and at 49 % it is 3.5 % stiff.
+flatten, and at 49 % it is 3.5 % stiff. `CorotationalGeneralisedModeBeamElement3D`
+([R23](R23_generalised_mode_beam.md)) is the same construction on a provider's mode basis
+(beam, solid GBT or spectral): the section forces' second-order terms on the plane-section
+motions and the provider's Brazier terms on every non-rigid field.
