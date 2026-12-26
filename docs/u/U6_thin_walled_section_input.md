@@ -19,7 +19,7 @@ Three optional job files describe anisotropic thin-walled sections from their wa
 1  -0.004
 ```
 
-- `[Laminate_Offset]` is optional. `offset` is the height of the laminate's mid-plane above its wall's reference line, along the wall normal; its stiffness is then taken about that line. `blade_beam_job` writes it for a spar cap stacked on a skin, whose wall stays on the skin mid-surface. Laminates not listed have no offset.
+- `[Laminate_Offset]` is optional. `offset` is the height of the laminate's mid-plane above its wall's reference line, along the wall normal; its stiffness is then taken about that line. `blade_beam_job` writes it for a spar cap stacked on a skin, whose wall stays on the skin mid-surface. Laminates not listed have no offset. A ply-thickness sensitivity holds the offset fixed (R21, "Limits").
 - `[rho]` is optional (omit the column on every row, or give it on every row).
 - `E1`, `E2`, `G12`, `G13`, `G23` must be positive and `nu12**2 * E2 / E1 < 1`.
 - Plies are numbered `1..n` within each laminate. Ply 1 is the bottom ply (at \(n=-h/2\)); rows may come in any order.
@@ -474,6 +474,10 @@ job = blade_beam_job("jobs/iea15", geometry, {}, n_elements=40, taper=False,
   them (`thin_walled.from_geometry.segment_laminates`): skins and caps keep their outer
   face on the outer mould line, webs stay centred. `laminate_for(keys, thicknesses, z)`
   returns the whole stack, innermost ply first.
+- The job's `laminate.txt` holds those offsets as numbers, so a ply-thickness sensitivity
+  (`layup_sensitivity.txt`) of a skin or cap holds them fixed, while a blade re-built with
+  the thicker ply keeps its outer mould line: on a capped skin the two differ by 7 to 35 %
+  in the tip deflection's derivative. Webs are not affected. See R21, "Limits".
 - A segment no extent reaches keeps its wall labels and thicknesses as keys (a capped
   skin: the cap, then the skin), so `laminate_for` must answer those too, or the extents
   must cover every wall.
