@@ -6,8 +6,10 @@ No still-water frequency is asserted. The plate coefficient is Newman's, not fit
 from __future__ import annotations
 
 import os
+import pathlib
 import shutil
 import tempfile
+import warnings
 
 import numpy as np
 import pytest
@@ -398,6 +400,64 @@ def test_parser_reads_midchord_and_chord_direction(tmp_path):
     assert model.chord_direction == pytest.approx((0.0, 1.0))
     with pytest.raises(ValueError, match="chord_direction must not be zero"):
         AddedMass(1025.0, 0.4, chord_direction=(0.0, 0.0))
+
+
+# ----------------------------------------------------------------------- given coefficients
+
+
+def test_given_coefficients_assemble_the_same_matrix_as_the_deprecated_plate_input():
+    """Both inputs give the same matrices to the last bit; only the old one warns."""
+    built = _cantilever(n_elem=3, L=2.0)
+    try:
+        ndof = built["n_nodes"] * 6
+        chord = np.array([0.8, 0.5, 0.3])
+        place = {"model": "strip_heave", "midchord": (0.0, 0.1), "chord_direction": (0.1, 1.0)}
+        old = {**place, "rho_fluid": 1025.0, "chord": chord, "rotary_inertia": True}
+        new = {**place, "mass_per_length": 1025.0 * np.pi * (chord / 2.0) ** 2,
+               "inertia_per_length": 1025.0 * np.pi * (chord / 2.0) ** 4 / 8.0}
+
+        def matrix(cfg):
+            return add_labelled_added_mass(
+                sp.csr_matrix((ndof, ndof)), elements=built["elements"],
+                coordinates=built["coordinates"], connectivity=built["connectivity"],
+                simulation_settings={"added_mass": cfg}, total_dof=ndof,
+                results_dir=os.path.join(built["temp"], "primary_results"))[0].toarray()
+
+        with pytest.warns(DeprecationWarning, match="removed in 0.9.0"):
+            M_old = matrix(old)
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", DeprecationWarning)
+            M_new = matrix(new)
+        assert np.abs(M_new).max() > 0.0
+        np.testing.assert_allclose(M_new, M_old, rtol=0.0, atol=1e-15 * np.abs(M_old).max())
+        text = (pathlib.Path(built["temp"]) / "primary_results" / "added_mass" / "added_mass_model.txt").read_text()
+        assert "given by the caller" in text and "\nchord =" not in text
+    finally:
+        shutil.rmtree(built["temp"], ignore_errors=True)
+
+
+def test_parser_reads_given_coefficients(tmp_path):
+    from onedfem.pre_processing.parsing.simulation_settings_parser import parse_simulation_settings
+
+    path = tmp_path / "simulation_settings.txt"
+    path.write_text(
+        "[Simulation]\n[Type]\neigen\n\n[AddedMass]\nmodel = strip_heave\n"
+        "mass_per_length = 2.5\ninertia_per_length = 0.01\n", encoding="utf-8")
+    model = added_mass_from_settings(parse_simulation_settings(str(path)))
+    assert (model.mass_per_length, model.inertia_per_length) == (2.5, 0.01)
+    assert model.chord is None
+
+
+@pytest.mark.parametrize("given, match", [
+    ({"mass_per_length": 1.0, "rho_fluid": 1000.0, "chord": 0.2}, "not both"),
+    ({"rho_fluid": 1000.0}, "go together"),
+    ({"inertia_per_length": 1.0}, "needs mass_per_length"),
+    ({"mass_per_length": -1.0}, "finite and >= 0"),
+    ({"mass_per_length": 1.0, "rotary_inertia": True}, "inertia_per_length instead"),
+])
+def test_mixed_or_missing_coefficients_are_refused(given, match):
+    with pytest.raises(ValueError, match=match):
+        AddedMass(**given)
 
 
 # ----------------------------------------------------------------------------- rotary inertia

@@ -44,8 +44,7 @@ with `≤` bounds a value that is already an error.
 | | | Undamped step: tip shortening over 2.6 periods, largest difference / peak | 0.67 % |  | ≤ 1.5 % | pass | discrete elastic rod, 80 and 160 links, Richardson |
 | | | Undamped step: first peak tip deflection / L | -0.5448 | -0.545 | ± 0.5 % | pass | discrete elastic rod, 80 and 160 links, Richardson |
 | | | Discrete rod converged: Richardson correction / peak | 0.058 % |  | ≤ 0.1 % | pass | the reference itself |
-| 11 | [2D section stresses of an IEA 15 MW blade section](/examples/blade/11_blade_section_2d/README.md) | Largest interlaminar shear, pressure-side cap by the rear web | 2.75 MPa | 3 MPa | ± 12 % | pass | CalculiX C3D20 prism of the same mesh (committed reference) |
-| | | Interlaminar shear τxn, RMS difference over the interfaces / largest value | 0.81 % |  | ≤ 2 % | pass | the same prism |
+| 11 | [2D section stresses of an IEA 15 MW blade section](/examples/blade/11_blade_section_2d/README.md) | checks run with the blade database; results are not committed | | | | | see the README |
 | 12 | [A thick orthotropic beam against elasticity](/examples/beam_theory/12_thick_beam/README.md) | Euler-Bernoulli, 64 elements, against its own theory, worst over S | 2.75 × 10⁻⁹ % |  | ≤ 0.05 % | pass | Euler-Bernoulli |
 | | | Timoshenko, κ = 5/6, 64 elements, against its own theory, worst over S | 0.04 % |  | ≤ 0.05 % | pass | Timoshenko |
 | | | Levinson, 64 elements, against its own theory, worst over S | 0.02 % |  | ≤ 0.05 % | pass | Timoshenko (Levinson's beam, simply supported) |
@@ -125,24 +124,12 @@ with `≤` bounds a value that is already an error.
 | | | Newton residual at the sized design, max |KS − 0.5| | 5.47 × 10⁻⁹ |  | ≤ 1 × 10⁻⁷ | pass | the target |
 | | | flap: KS − f_max − ln(n) / 2ρ at the sized design, so KS − f_max lies in [0, 0.0185] | -0.003746 |  | ≤ 0.0092 | pass | the KS bound |
 | | | torsion: KS − f_max − ln(n) / 2ρ at the sized design, so KS − f_max lies in [0, 0.0185] | 0.003172 |  | ≤ 0.0092 | pass | the KS bound |
-| 29 | [The IEA 15 MW blade as a beam, built ply by ply](/examples/blade/29_iea15_blade_beam/README.md) | Root section mass per length | 3028 kg/m | 3026 kg/m | ± 1 % | pass | IEA 15 MW windIO elastic properties |
-| | | Root section smaller principal EI | 145.1 GN m² | 145 GN m² | ± 1 % | pass | IEA 15 MW windIO elastic properties |
-| | | Root section GJ | 84.95 GN m² | 84.86 GN m² | ± 1 % | pass | IEA 15 MW windIO elastic properties |
-| | | Blade mass | 67.4 t | 66.92 t | ± 1.5 % | pass | IEA 15 MW windIO elastic properties |
-| | | First flap frequency | 0.5115 Hz | 0.5065 Hz | ± 2 % | pass | 1d-fem beam on the IEA 15 MW windIO elastic properties |
-| | | First edge frequency | 0.6893 Hz | 0.6931 Hz | ± 2 % | pass | 1d-fem beam on the IEA 15 MW windIO elastic properties |
-| | | First flap frequency, 40 against 80 elements | 0.5101 Hz | 0.5115 Hz | ± 0.5 % | pass | the same blade on the finer mesh |
-| 30 | [Ply failure along the IEA 15 MW blade at rated wind](/examples/blade/30_iea15_blade_ply_failure/README.md) | Flap shear at the root element's centre (z = 2.92 m) | 820.4 kN | 818.7 kN | ± 0.5 % | pass | statics of the applied load, in the section frame |
-| | | Edge shear at the root element's centre (z = 2.92 m) | -79.24 kN | -79.4 kN | ± 0.5 % | pass | statics of the applied load, in the section frame |
-| | | Flap moment near the root (z = 0.37 m) | 65.32 MN m | 65.15 MN m | ± 0.5 % | pass | statics of the applied load, in the section frame |
-| | | Edge moment near the root (z = 0.37 m) | -6.485 MN m | -6.468 MN m | ± 0.5 % | pass | statics of the applied load, in the section frame |
-| | | Torsion near the root, from the prebent axis (z = 0.37 m) | -176.5 kN m | -175.9 kN m | ± 1 % | pass | statics of the applied load, in the section frame |
-| | | Flap moment at mid-span (z = 58.87 m) | 20.77 MN m | 20.71 MN m | ± 0.5 % | pass | statics of the applied load, in the section frame |
-| | | Fibre stress of the most-stressed carbon ply (z = 99.60 m) | -356.2 MPa | -353.5 MPa | ± 2 % | pass | hand calculation: classical laminated-beam theory |
+| 29 | [The IEA 15 MW blade as a beam, built ply by ply](/examples/blade/29_iea15_blade_beam/README.md) | checks run with the blade database; results are not committed | | | | | see the README |
+| 30 | [Ply failure along the IEA 15 MW blade at rated wind](/examples/blade/30_iea15_blade_ply_failure/README.md) | checks run with the blade database; results are not committed | | | | | see the README |
 <!-- checks:end -->
 
-Example 11 reads the blade database, so CI skips it; it was last run against
-the blade database on 9 December ([#168](https://github.com/samhughes-fea/1d-fem/issues/168)):
-its largest interlaminar shear in the 2D section is 2.74 MPa (README 2.75) and its cap stress
-difference −4.0 % (README −5.2 %).
+Examples 11, 29 and 30 read the blade database, so CI skips them and their results are not
+committed ([G-0026](https://github.com/samhughes-fea/repository-guidelines/blob/main/decisions/G-0026-public-reference-designs-can-be-local.md)).
+Each README lists its checks and tolerances, and the run fails when one is missed. Example 11's
+open drift is [EX-005](../d/D10_bug_log.md#ex-005).
 

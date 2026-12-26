@@ -111,18 +111,22 @@ def write_hydrostatic(objs: Sequence[HydrostaticObject], f_s, U_s, out_dir: str)
         with open(os.path.join(out_dir, "hydrostatic_model.txt"), "w", encoding="utf-8") as handle:
             handle.write(f"gravity = {m.gravity[0]}, {m.gravity[1]}, {m.gravity[2]}\n")
             handle.write(f"weight = {str(m.weight).lower()}\n")
-            handle.write(f"rho_fluid = {m.rho_fluid}\n")
-            handle.write("buoyancy = rho_fluid * area * |g| against gravity, at centre (X, Y in B)\n")
+            if m.rho_fluid > 0.0:
+                handle.write(f"rho_fluid = {m.rho_fluid}\n")
+                handle.write("buoyancy = rho_fluid * area * |g| against gravity, at centre (X, Y in B)\n")
+            else:
+                handle.write("buoyancy = buoyancy_per_length against gravity, at centre (X, Y in B)\n")
             handle.write("note = dead loads at the undeformed section; prestress only, mass unchanged\n")
     np.savetxt(os.path.join(out_dir, "f_static.csv"), np.asarray(f_s), delimiter=",")
     np.savetxt(os.path.join(out_dir, "U_static.csv"), np.asarray(U_s), delimiter=",")
     path = os.path.join(out_dir, "hydrostatic_gauss.csv")
     with open(path, "w", encoding="utf-8") as handle:
-        handle.write("element_id,xi,weight,jacobian,point,area,r_x,r_y,r_z,f_x,f_y,f_z\n")
+        handle.write("element_id,xi,weight,jacobian,point,area,buoyancy_per_length,r_x,r_y,r_z,f_x,f_y,f_z\n")
         for o in objs:
             for g in o.gauss_data:
                 for k in range(g.offsets.shape[0]):
                     handle.write(",".join(str(v) for v in (
-                        o.element_id, g.xi, g.weight, g.jacobian, k, o.model.area,
+                        o.element_id, g.xi, g.weight, g.jacobian, k,
+                        o.model.area if o.model.rho_fluid > 0.0 else "", o.model.buoyancy_per_length,
                         *g.offsets[k], *g.forces[k])) + "\n")
     return path

@@ -24,20 +24,18 @@ python examples/blade/30_iea15_blade_ply_failure/run.py
 It needs `pip install -r requirements/geometry.txt` (the kernel and plybook) and a
 checkout of the blade database (see [`_shared/`](../../_shared/README.md)); without the
 database it prints `Skipped`. It takes about 10 minutes, in the slow lane of `run_all.py`.
-`ply_failure.csv` is about 450 MB (1.6 million ply points); the example reads it once.
+`ply_failure.csv` is about 450 MB; the example reads it once.
 
 ## Load
 
-The published performance table's row with the largest blade root moment is at 10.66 m/s
-(rated): rotor thrust 2.457 MN, aerodynamic torque 19.91 MN m, blade root moment
-65.46 MN m. Per blade:
+The load is that of the published performance table's row with the largest blade root moment
+(rated wind). Per blade:
 
 - **Flap**, job `+Z` (towards the suction side): `q = c r^n` with `r` from the root, `n` and
-  `c` fitted so that the resultant is a third of the thrust (819 kN) and its root moment
-  the published blade moment. This gives `n = 1.155`.
+  `c` fitted so that the resultant is a third of the rotor thrust and its root moment the
+  published blade moment.
 - **Edge**, job `−Y` (towards the leading edge, the way the blade turns): the same shape,
-  scaled so that its moment about the rotor axis (hub radius 3.97 m) is a third of the
-  torque.
+  scaled so that its moment about the rotor axis is a third of the torque.
 
 The load is sampled at 401 points along the span, linear between them. Gravity, rotation
 and the aerodynamic pitching moment are left out: this is the aerodynamic thrust and torque
@@ -59,7 +57,7 @@ one tensile, compressive and shear strength each.
 | Beam | 20 `LinearTimoshenkoBeamElement3D` on the prebent pitch axis, root clamped; each element's pretwist rate from the twist gradient, so each is a chain of 8 sub-elements; 16 Gauss points per element |
 | Sections | thin-walled, one cut at each element's mid-span, as in example 29 |
 | Analysis | linear static; ply checks at every Gauss point; no wall-stress tables (an empty `[Stress_Station]` block) |
-| Stand-in plies | the webs of the last cut (114.1 m), where no windIO web layer reaches ([implicit-geometry-kernel#281](https://github.com/samhughes-fea/implicit-geometry-kernel/issues/281)) |
+| Stand-in plies | the webs of the last cut, where no windIO web layer reaches ([implicit-geometry-kernel#281](https://github.com/samhughes-fea/implicit-geometry-kernel/issues/281)) |
 
 ## References
 
@@ -69,8 +67,8 @@ between the prebent nodes), sums their resultant and their moment about the poin
 resolves both in the section's frame: along the element, with `y` and `z` turned about it
 by the element's pretwist from its mid-span cut to the sub-element that holds the point.
 The pretwist turns part of the flap moment into the section's edge moment, which is the
-sawtooth in the edge forces below. The prebent axis puts the edge load off the root's axis,
-which gives a torsion of −176 kN m at the root.
+sawtooth in the edge forces of the figure. The prebent axis puts the edge load off the root's
+axis, which gives a torsion there.
 
 A linear Timoshenko element's shear is constant along it and each sub-element's moment is
 constant along it. So the checks set the shear of the two Gauss points either side of an
@@ -88,43 +86,19 @@ under this load, and the example reports them without a check.
 
 ## Results
 
-![Load and section forces](figures/forces.png)
+The script writes `summary.json` and two figures beside this file, all git-ignored:
 
-The flap shear steps from element to element and the moments follow the statics of the
-load. At the root, the beam carries 820.4 kN of flap shear, a 65.32 MN m flap moment and a
-−6.49 MN m edge moment.
+- `figures/forces.png`: the load and the section forces along the span, against the statics;
+- `figures/exposure.png`: the largest exposure over the section at each Gauss point, per
+  criterion and per material, and the ply points of the most-exposed Gauss point.
 
-![Ply exposures](figures/exposure.png)
-
-The largest exposure over the section at each Gauss point, per criterion and per material
-(markers at Gauss points only), and the ply points of the Gauss point with the largest
-exposure.
-
-- **Root to 55 m.** Every exposure is below 1. The largest is the biaxial glass of the
-  shear webs, from 0.65 at 12 m rising outboard.
-- **Shear webs, from 58.7 m.** The webs' biaxial glass passes 1 at 58.7 m and reaches 1.85
-  (Tsai-Wu) at 94 m, under 165 MPa of in-plane shear; maximum stress and Puck give 1.60.
-  The windIO webs are thin there (about 1 mm of biaxial glass each side of the foam at
-  65 % span) and carry the flap shear.
-- **Trailing edge, 82 to 100 m.** The unidirectional glass and the gelcoat next to the trailing-edge
-  closure reach 2.26 and 2.07 at 93 to 99 m, under 43 to 44 MPa of
-  in-plane shear (maximum stress mode `t12`). All four criteria agree there.
-- **Spar caps.** The carbon passes 1 only from 87.9 to 94 m, and only by Tsai-Wu (1.08) and
-  Puck (1.03): in-plane shear of 18 MPa with −271 MPa along the fibres, on the suction
-  side. The shear strength there is the glass stand-in, so this exceedance says as much
-  about the stand-in as about the cap. Maximum stress and Hashin stay below 1 (0.97). The
-  most-stressed carbon ply along the fibres, at 99.6 m, carries −356 MPa.
+Every number and figure here is computed from the blade database's files, so none is
+committed ([G-0026](https://github.com/samhughes-fea/repository-guidelines/blob/main/decisions/G-0026-public-reference-designs-can-be-local.md)).
 
 The exposures step at element boundaries, because each element's shear is constant along
-it, and fall along each element with its moment. Finer elements would smooth the steps; the
-largest values would not change by much, since they are set by the walls' thickness.
-
-These are the published layup's ply stresses under this load case, and a beam model's: walls
-are thin-walled laminates with no local buckling, no stress concentrations and no
-through-thickness stresses. The database notes that the published IEA 15 MW blade does
-not meet its design requirements as a structure (Scott et al. 2022). Exposures above 1 in
-the outboard webs and at the trailing edge are in line with that, and are not a fault of the
-chain.
+it, and fall along each element with its moment. They are a beam model's: walls are
+thin-walled laminates with no local buckling, no stress concentrations and no
+through-thickness stresses, and the carbon's shear strength is the glass stand-in.
 
 ## Checks
 
@@ -136,6 +110,5 @@ chain.
 | Flap moment at mid-span | the same | 0.5 % |
 | Fibre stress of the most-stressed carbon ply | classical laminated-beam theory by hand | 2 % |
 
-The statics agree to 0.2 to 0.33 %: the element's consistent load and its fields are not
-exact for a load that grows as `r^1.155`. The fibre stress is within 0.8 %. The values are
-in `summary.json` and in [V19](../../../docs/v/V19_worked_examples.md).
+The element's consistent load and its fields are not exact for a load that grows as a
+fractional power of `r`, which sets the statics tolerances.

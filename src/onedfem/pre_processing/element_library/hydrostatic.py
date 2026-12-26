@@ -13,6 +13,10 @@ two distributed dead loads per unit length:
   centroid (Archimedes; the hydrostatic pressure on a closed body integrates to
   ``-rho_fluid V g`` through the centroid of ``V``).
 
+The caller gives the buoyancy per unit length ``buoyancy_per_length`` (N/m, its
+magnitude ``rho_fluid A |g|``). Giving ``rho_fluid`` with ``area`` instead is
+deprecated and removed in 0.9.0.
+
 Neither load changes the mass matrix. They change the frequencies through the
 static state they cause: the effective axial force along a blade hanging down
 or standing up (the weight in water is ``(m' - rho_fluid A) g``), and the load
@@ -52,6 +56,7 @@ hydrostatic_per_element.
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -102,10 +107,11 @@ def _flag(value, name: str) -> bool:
 class Hydrostatic:
     """Weight and buoyancy of one element's section in the gravity field ``gravity`` (global).
 
-    ``weight`` puts the section's own weight on (default). ``rho_fluid`` and
-    ``area`` give the buoyancy per length ``rho_fluid * area * |g|``, acting
-    against ``gravity`` at ``centre`` (``(X, Y)`` in B from the beam axis). With
-    ``rho_fluid`` or ``area`` zero there is no buoyancy (a beam in air).
+    ``weight`` puts the section's own weight on (default). ``buoyancy_per_length``
+    (N/m, default 0: a beam in air) acts against ``gravity`` at ``centre``
+    (``(X, Y)`` in B from the beam axis). ``rho_fluid`` with ``area`` is the
+    deprecated way in, removed in 0.9.0: it sets ``buoyancy_per_length`` to
+    ``rho_fluid * area * |g|``.
     """
 
     gravity: Tuple[float, float, float]
@@ -113,6 +119,7 @@ class Hydrostatic:
     rho_fluid: float = 0.0
     area: float = 0.0
     centre: Tuple[float, float] = (0.0, 0.0)
+    buoyancy_per_length: Optional[float] = None
 
     def __post_init__(self):
         object.__setattr__(self, "gravity", _vector3(self.gravity, "gravity"))
@@ -124,11 +131,28 @@ class Hydrostatic:
         if not np.isfinite(self.area) or self.area < 0.0:
             raise ValueError(f"area must be >= 0, got {self.area!r}")
         object.__setattr__(self, "centre", _pair(self.centre, "centre"))
+        g = float(np.linalg.norm(self.gravity))
+        if self.rho_fluid > 0.0 or self.area > 0.0:
+            if self.buoyancy_per_length is not None:
+                raise ValueError("give buoyancy_per_length or rho_fluid and area, not both")
+            warnings.warn(
+                "buoyancy from rho_fluid and area is deprecated and will be removed in 0.9.0; "
+                "give buoyancy_per_length", DeprecationWarning, stacklevel=3)
+            object.__setattr__(self, "buoyancy_per_length", self.rho_fluid * self.area * g)
+            return
+        q = 0.0 if self.buoyancy_per_length is None else float(self.buoyancy_per_length)
+        if not np.isfinite(q) or q < 0.0:
+            raise ValueError(f"buoyancy_per_length must be finite and >= 0, got {self.buoyancy_per_length!r}")
+        if q > 0.0 and g == 0.0:
+            raise ValueError("buoyancy_per_length needs a gravity that is not zero, for its direction")
+        object.__setattr__(self, "buoyancy_per_length", q)
 
-    @property
-    def buoyancy_per_length(self) -> float:
-        """``rho_fluid * area * |g|`` (N/m)."""
-        return self.rho_fluid * self.area * float(np.linalg.norm(self.gravity))
+    def _displaced_mass_per_length(self) -> float:
+        """The buoyancy per unit gravity (kg/m)."""
+        if self.rho_fluid > 0.0:
+            return self.rho_fluid * self.area
+        q = float(self.buoyancy_per_length or 0.0)
+        return q / float(np.linalg.norm(self.gravity)) if q > 0.0 else 0.0
 
     def centre_local(self) -> npt.NDArray[np.float64]:
         """The centre of buoyancy in element section axes ``(x, y, z)``: B's ``(X, Y)`` is ``(z, y)``."""
@@ -209,9 +233,10 @@ def element_hydrostatic(
             if mp[k] > 0.0:
                 yz_pts.append(np.array([0.0, yz[k, 0], yz[k, 1]]))
                 scale.append(float(mp[k]))
-    if model.rho_fluid > 0.0 and model.area > 0.0:
+    displaced = model._displaced_mass_per_length()
+    if displaced > 0.0:
         yz_pts.append(model.centre_local())
-        scale.append(-model.rho_fluid * model.area)
+        scale.append(-displaced)
     local = np.array(yz_pts).reshape(-1, 3)
     forces = np.outer(np.asarray(scale, dtype=np.float64), g).reshape(-1, 3)
 
@@ -262,14 +287,15 @@ def hydrostatic_per_element(
     """One ``Hydrostatic`` per element from the ``hydrostatic`` settings, or None when off.
 
     Off when the block is absent or ``gravity`` is unset. ``gravity`` (global,
-    m/s**2), ``weight`` (default true) and ``rho_fluid`` (default 0) are shared;
-    ``area`` is one value or ``(n_elements,)`` and ``centre`` one ``(X, Y)`` pair
-    in B or ``(n_elements, 2)``. Buoyancy needs both ``rho_fluid`` and ``area``;
-    one without the other is refused, and no seawater density is filled in.
+    m/s**2) and ``weight`` (default true) are shared; ``buoyancy_per_length``
+    (N/m, default 0) is one value or ``(n_elements,)`` and ``centre`` one
+    ``(X, Y)`` pair in B or ``(n_elements, 2)``. ``rho_fluid`` (shared) with
+    ``area`` (one value or per element) is the deprecated input; one without the
+    other is refused.
     """
     cfg = (simulation_settings or {}).get("hydrostatic") or {}
     if cfg.get("gravity") is None:
-        for key in ("rho_fluid", "area", "centre"):
+        for key in ("rho_fluid", "area", "buoyancy_per_length", "centre"):
             if cfg.get(key) is not None:
                 raise ValueError(f"[Hydrostatic] {key} is set but gravity is not")
         return None
@@ -278,7 +304,12 @@ def hydrostatic_per_element(
     area = cfg.get("area")
     if (rho is None) != (area is None):
         raise ValueError("[Hydrostatic] buoyancy needs both rho_fluid and area")
+    buoyancy = cfg.get("buoyancy_per_length")
+    if area is not None and buoyancy is not None:
+        raise ValueError("[Hydrostatic] give buoyancy_per_length or rho_fluid and area, not both")
     area = np.zeros(n) if area is None else _per_element(area, n, 0, "area")
+    if buoyancy is not None:
+        buoyancy = _per_element(buoyancy, n, 0, "buoyancy_per_length")
     centre = cfg.get("centre")
     centre = np.zeros((n, 2)) if centre is None else _per_element(centre, n, 2, "centre")
     weight = _flag(cfg.get("weight", True), "[Hydrostatic] weight")
@@ -289,6 +320,7 @@ def hydrostatic_per_element(
             rho_fluid=0.0 if rho is None else float(rho),
             area=float(area[i]),
             centre=(float(centre[i, 0]), float(centre[i, 1])),
+            buoyancy_per_length=None if buoyancy is None else float(buoyancy[i]),
         )
         for i in range(n)
     ]

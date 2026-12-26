@@ -91,18 +91,25 @@ def write_added_mass_gauss(objs: Sequence[AddedMassObject], out_dir: str) -> str
             handle.write(f"model = {model.model}\n")
             handle.write(f"formula = {model.formula}\n")
             handle.write(f"source = {model.source}\n")
-            handle.write(f"rho_fluid = {model.rho_fluid}\n")
+            if model.chord is not None:
+                handle.write(f"rho_fluid = {model.rho_fluid}\n")
             if all(o.model == model for o in objs):
-                handle.write(f"chord = {model.chord}\n")
+                handle.write(f"mass_per_length = {model.mass_per_length}\n")
+                handle.write(f"inertia_per_length = {model.inertia_per_length}\n")
+                if model.chord is not None:
+                    handle.write(f"chord = {model.chord}\n")
                 handle.write(f"midchord = {model.midchord[0]}, {model.midchord[1]}\n")
             else:
-                handle.write("chord = per element (added_mass_gauss.csv)\n")
+                handle.write("mass_per_length = per element (added_mass_gauss.csv)\n")
+                if model.chord is not None:
+                    handle.write("chord = per element (added_mass_gauss.csv)\n")
                 handle.write("midchord = per element (added_mass_gauss.csv)\n")
             if model.chord_direction is None:
                 handle.write(f"heave_local_axis = {model.heave_local_axis}\n")
             else:
                 handle.write("heave = plate normal from chord_direction (B section components)\n")
-            handle.write(f"rotary_inertia = {str(model.rotary_inertia).lower()}\n")
+            if model.chord is not None:
+                handle.write(f"rotary_inertia = {str(model.rotary_inertia).lower()}\n")
             handle.write(
                 "note = labelled potential-flow model; not a measured frequency in water\n"
             )
@@ -124,7 +131,7 @@ def write_added_mass_gauss(objs: Sequence[AddedMassObject], out_dir: str) -> str
                             g.jacobian,
                             g.mass_per_length,
                             *g.direction,
-                            obj.model.chord,
+                            "" if obj.model.chord is None else obj.model.chord,
                             *obj.model.midchord,
                             *g.offset,
                             g.inertia_per_length,
