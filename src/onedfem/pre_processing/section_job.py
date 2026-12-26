@@ -15,7 +15,7 @@ from onedfem.pre_processing.parsing.section_geometry_parser import (
     parse_section_mesh,
     parse_section_mesh_2d_block,
 )
-from onedfem.sections import section_import, section_module
+from onedfem.sections import SectionProviderError, section_import, section_module
 
 log = logging.getLogger(__name__)
 
@@ -171,6 +171,9 @@ SECTION_GEOMETRY_FILE = "section_geometry.txt"
 ELEMENT_SECTION_FILE = "element_section.txt"
 WALL_LOAD_FILE = "wall_load.txt"
 SECTION_TAPER_FILE = "section_taper.txt"
+#: ``{element index: {"R", "transform", "match", "reference"}}`` of the mode-basis sections
+#: that ``align_mode_basis_sections`` compared with a neighbour's
+MODE_BASIS_ALIGNMENT_KEY = "mode_basis_alignment"
 SECTION_ANALYSIS_KEY = "section_analysis_per_element"
 THIN_WALLED_KEY = "thin_walled_analysis_per_element"
 
@@ -228,13 +231,70 @@ def align_gbt_sections(per_element, connectivity, gbt_elements=None):
             at_node.setdefault(int(nd), []).append(e)
     return tuple(out), info
 
+def align_mode_basis_sections(per_element, connectivity, mode_basis_elements=None):
+    """Turn the mode basis of each element's section to continue its neighbour's (R23, E3d).
+
+    ``per_element`` holds each element's ``SectionAnalysis`` (or ``None``), in the provider's
+    frame, ``connectivity`` its two nodes. Neighbouring elements share the amplitudes ``q``
+    at their node, so the ``k``-th field of one section has to be the continuation of the
+    ``k``-th field of the next. Elements are visited in order; each is turned
+    (``mode_basis_alignment.align_mode_basis``, contract 3.20) to an earlier visited element
+    sharing a node whose section differs, or shares the (turned) section of a neighbour that
+    has the same one. A turn changes a section's basis, not its span, so each element's own
+    model is unchanged. Returns the aligned sections and, per element whose section was
+    compared, ``{"R", "transform", "match", "reference"}``. The walk is 1d-fem's; the provider
+    only turns one section to another.
+    """
+    conn = np.asarray(connectivity, dtype=np.int64).reshape(-1, 2)
+    use = [sa is not None and getattr(sa, "mode_basis", None) is not None for sa in per_element]
+    if mode_basis_elements is not None:
+        use = [u and bool(g) for u, g in zip(use, mode_basis_elements)]
+    out = list(per_element)
+    info: dict = {}
+    at_node: dict = {}
+    align_mode_basis = None
+    min_match = 0.9
+    for e in range(len(per_element)):
+        if use[e]:
+            nb = [f for nd in conn[e] for f in at_node.get(int(nd), []) if use[f]]
+            same = next((f for f in nb if per_element[f] is per_element[e]), None)
+            ref = next((f for f in nb if per_element[f] is not per_element[e]), None)
+            if same is not None:                     # the same section: the same (turned) basis
+                out[e] = out[same]
+                if same in info:
+                    info[e] = dict(info[same])
+            elif ref is not None:
+                if out[ref].mode_basis.n != out[e].mode_basis.n:
+                    raise ValueError(
+                        f"elements {ref} and {e} (0-based) share a node but their mode bases carry "
+                        f"{out[ref].mode_basis.n} and {out[e].mode_basis.n} fields; neighbouring sections need "
+                        "the same number of fields")
+                if out[e].mode_basis.n > 6:          # six plane-section fields need no turn
+                    if align_mode_basis is None:
+                        try:
+                            align_mode_basis = section_import("mode_basis_alignment", "align_mode_basis")
+                        except SectionProviderError as exc:
+                            raise ValueError("mode-basis elements on more than one section need the provider's "
+                                             "align_mode_basis (section contract 3.20)") from exc
+                        min_match = getattr(section_module("mode_basis_alignment"), "MIN_MATCH", min_match)
+                    out[e], pair = align_mode_basis(out[ref], out[e])
+                    if pair["match"] < min_match:
+                        log.warning("the mode basis of element %d does not continue that of element %d "
+                                    "(match %.2f)", e, ref, pair["match"])
+                    info[e] = {**pair, "reference": ref}
+        for nd in conn[e]:
+            at_node.setdefault(int(nd), []).append(e)
+    return tuple(out), info
+
+
 def _mode_basis_kinds(mb_rows, assignment, basis_of, modes_of, needs_basis, type_of, solid) -> dict:
     """``{section_id: (basis, modes)}`` of the sections that mode-basis rows use (R23).
 
     A row of a mode-basis element without a ``[basis]`` column takes the ``beam`` basis. Each
     such section is a 2D one (``section_mesh_2d.txt`` or ``[Section_Mesh_2D]``) and carries one
-    basis. Until the provider aligns the bases of neighbouring sections (``align_mode_basis``,
-    R23 step 4), the rows of a job share one section.
+    basis. A job's mode-basis rows may use several sections (a section per element on a
+    tapered member, say); they then ask for one basis and one number of modes, and
+    ``align_mode_basis_sections`` turns each section's basis to continue its neighbour's.
     """
     if not mb_rows:
         return {}
@@ -252,9 +312,10 @@ def _mode_basis_kinds(mb_rows, assignment, basis_of, modes_of, needs_basis, type
         sid = assignment[e]
         if kinds.setdefault(sid, kind) != kind:
             raise ValueError(f"section {sid} is given two mode bases {kinds[sid]} and {kind}; one per section")
-    if len(kinds) > 1:
-        raise ValueError(f"mode-basis elements on more than one section ({sorted(kinds)}) need the provider to "
-                         "align the bases of neighbouring sections, which is planned (R23 step 4)")
+    if len(set(kinds.values())) > 1:
+        raise ValueError(f"mode-basis elements ask for more than one basis or number of modes "
+                         f"({sorted(set(kinds.values()))}); the sections of a job's mode-basis elements carry "
+                         "one basis with one number of modes")
     return kinds
 
 
@@ -471,6 +532,12 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
             {id(sa) for e, sa in zip(ids, per_element) if e in gbt_rows}) > 1:
         per_element, align = align_gbt_sections(per_element, element_dictionary["connectivity"],
                                                 [e in gbt_rows for e in ids])
+    mb_align: dict = {}
+    if len(mb_kind) > 1:
+        if "connectivity" not in element_dictionary:
+            raise ValueError("mode-basis elements on more than one section need the element connectivity")
+        per_element, mb_align = align_mode_basis_sections(per_element, element_dictionary["connectivity"],
+                                                          [e in mb_rows for e in ids])
     out = {
         **element_dictionary,
         SECTION_ANALYSIS_KEY: per_element,
@@ -485,6 +552,8 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
     if gbt_rows:
         out["gbt_modes"] = np.array([modes_of.get(e, 0) if e in gbt_rows else 0 for e in ids], dtype=int)
         out["gbt_shear_modes"] = np.array([shear_of.get(e, 0) if e in gbt_rows else 0 for e in ids], dtype=int)
+    if mb_align:
+        out[MODE_BASIS_ALIGNMENT_KEY] = mb_align
     if gbt_rows or mb_rows:
         def extra(e):
             if e in gbt_rows:

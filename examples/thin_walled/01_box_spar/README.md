@@ -5,7 +5,7 @@
 | Repository | Role | Version | What the example takes from it |
 |---|---|---|---|
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | the Euler-Bernoulli, Timoshenko, Benscoter and GBT beam jobs, and wall, ply and interlaminar stresses along the span |
-| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input, reference | a146a09 | the thin-walled section (6×6, warping and GBT modes) and `SaintVenantRecovery`, which gives the exact Saint-Venant reference |
+| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input, reference | d968595 | the thin-walled section (6×6, warping and GBT modes) and `SaintVenantRecovery`, which gives the exact Saint-Venant reference |
 | [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.12.0 | ply cards (`Ply`); the cantilever job writer in `examples/_shared/thin_walled_jobs.py` builds the walls from them |
 
 ## The example
