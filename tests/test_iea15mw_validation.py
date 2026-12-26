@@ -71,8 +71,11 @@ def test_seventy_percent_span_prism_end_restraint():
     import json
 
     _needs("prism_20.json", "prism_20_4chords.json")
-    short, long = (np.linalg.inv(np.array(json.load(open(os.path.join(REFERENCE, f)))["K"]))
-                   for f in ("prism_20.json", "prism_20_4chords.json"))
+    flexibility = []
+    for name in ("prism_20.json", "prism_20_4chords.json"):
+        with open(os.path.join(REFERENCE, name), encoding="utf-8") as f:
+            flexibility.append(np.linalg.inv(np.array(json.load(f)["K"])))
+    short, long = flexibility
     ratio = np.diag(short) / np.diag(long)       # long-prism over short-prism effective stiffness
     assert np.abs(ratio[:3] - 1.0).max() < 1e-3   # N, M_y, M_z
     assert 0.80 < ratio[3] < 0.88                 # edgewise shear (V_y, y chordwise)
