@@ -81,6 +81,11 @@ The section model's own mesher, `section_mesh_from_cut`, is deprecated
 far face. They also differ in what a ply thickness moves
 ([R21](R21_layup_sensitivity.md)).
 
+For now the kernel's mesh cannot be used on some blade sections, and the job stops with an
+error: the kernel refuses some blunt trailing edges, and the section model refuses a mesh with
+an element folded beside a cap's end. Leave out `section_mesher` for such a section to use the
+section model's own mesher, which stays until the kernel's takes them all.
+
 Element angles follow the thin-walled convention, so the same laminates give the same
 plies in both models. `write_section_mesh_2d(path, {section_id: mesh})` writes
 `section_mesh_2d.txt` with a `[Solid_Material]` block. No Gmsh is needed.

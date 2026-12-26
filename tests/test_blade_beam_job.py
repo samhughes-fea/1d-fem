@@ -386,11 +386,11 @@ def test_tapered_two_d_blade_takes_layup_sensitivities(tmp_path):
 
 
 def test_section_mesher_goes_with_two_d_sections(tmp_path):
-    """``kind="2d"`` without the kernel's mesher warns until 0.9.0; thin-walled sections refuse one."""
+    """``kind="2d"`` without the kernel's mesher warns; thin-walled sections refuse one."""
     geo = geometry([Station(0.0, 1.0, AF, pitch_axis=0.3), Station(2.0, 1.0, AF, pitch_axis=0.3)])
     with pytest.raises(ValueError, match="section_mesher meshes the sections of kind='2d'"):
         blade_beam_job(str(tmp_path / "tw"), geo, LAMS, 1, section_mesher=section_solid_mesh)
-    with pytest.warns(DeprecationWarning, match="0.9.0 needs section_mesher"):
+    with pytest.warns(DeprecationWarning, match="pass section_mesher="):
         job = blade_beam_job(str(tmp_path / "old"), geo, LAMS, 1, kind="2d", taper=False,
                              mesh_options={"element_size": 0.08, "velocities": False})
     assert os.path.exists(os.path.join(job.job_dir, "section_mesh_2d.txt"))

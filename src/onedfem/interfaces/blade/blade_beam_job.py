@@ -656,8 +656,9 @@ def blade_beam_job(
         The geometry kernel's section mesher for ``kind="2d"``,
         ``implicit_geometry_kernel.mesh.section_solid_mesh`` (kernel 0.9.18 or later;
         this package does not import the kernel). Without it the cuts are meshed by the
-        section provider's own mesher, which is deprecated: ``kind="2d"`` needs
-        ``section_mesher`` from 0.9.0.
+        section provider's own mesher, which is deprecated and goes once the kernel's
+        meshes every blade section, not before 0.10.0. Until then it is the way round a
+        section that the kernel's mesher refuses.
 
     Returns
     -------
@@ -788,7 +789,8 @@ def blade_beam_job(
         write_section_mesh_2d = section_import("solid.from_geometry", "write_section_mesh_2d")
         if section_mesher is None:
             warnings.warn("blade_beam_job(kind='2d') without section_mesher uses the section provider's own mesher, which "
-                          "is deprecated; 0.9.0 needs section_mesher=implicit_geometry_kernel.mesh.section_solid_mesh",
+                          "is deprecated and goes once the kernel's takes every blade section, not before 0.10.0: pass "
+                          "section_mesher=implicit_geometry_kernel.mesh.section_solid_mesh",
                           DeprecationWarning, stacklevel=2)
             mesh_cut = section_import("solid.from_geometry", "section_mesh_from_cut")
         else:
