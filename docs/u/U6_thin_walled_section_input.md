@@ -229,6 +229,24 @@ line on a section the geometry kernel meshed, [R21](../r/R21_layup_sensitivity.m
 row in `[Section_Taper]` or `[Section_Taper_2D]`, not both, and the file may hold the 2D
 block alone.
 
+An element with cross-section modes (`LinearGBTBeamElement3D` with `[modes]`) on a thin-walled
+section can take a section that changes shape along it, so that bending, shear and torsion
+load its distortional modes ([R4](../r/R4_gbt_modes.md)):
+
+```
+[Section_Taper_GBT]
+[element_id] [section_m2] [section_m1] [section_p1] [section_p2] [step]
+1 3 9 10 7 0.25
+```
+
+The four sections of `section_geometry.txt` lie two, one, one and two `step` before and after
+the element's own along `x`. `step` is half the element's length, so they are the middle of
+the element before, this element's two ends and the middle of the element after. They need the
+same points and walls as the element's own section, in the same axes. At a beam's end, repeat
+the end section. The row replaces the element's `[Section_Taper]` row, whose coupling it
+already holds. Wall stresses and ply failure skip these elements, and layup sensitivities
+refuse them.
+
 ## Sections from implicit-geometry-kernel, and `region_laminate.txt`
 
 `onedfem.interfaces.blade.thin_walled_sections.thin_walled_from_cut` (the section

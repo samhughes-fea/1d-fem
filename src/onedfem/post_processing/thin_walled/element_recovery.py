@@ -132,6 +132,10 @@ def element_wall_field(element, U_e: npt.ArrayLike, xi: float, analysis, wall_id
         return field, analysis.hoop
 
     # GBT
+    if getattr(element, "_gbt_taper", False):
+        raise NotImplementedError(f"element {element.element_id}: wall stresses of a GBT section that changes shape "
+                                  "along the element ([Section_Taper_GBT]) are not recovered: the provider's wall "
+                                  "strain map is the prismatic section's")
     CrossSectionModes = section_import("thin_walled.cross_section_modes", "CrossSectionModes")
 
     cm = getattr(analysis, "_cross_section_modes", None)

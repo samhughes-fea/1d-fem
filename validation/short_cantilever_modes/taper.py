@@ -9,7 +9,9 @@ keeps its thickness and every node its material point.
 
 The beams are thin-walled models with one section per element (the box at the element's
 mid-length depth) and, in ``section_taper.txt``, the taper (Resal) coupling of its walls
-(``thin_walled.taper.section_taper`` between the box at the element's two ends). 1d-fem
+(``thin_walled.taper.section_taper`` between the box at the element's two ends). A model with
+``shape`` gets a ``[Section_Taper_GBT]`` row per element instead, which names the boxes at the
+element's ends and at its neighbours' middles, so taper also loads the distortional modes. 1d-fem
 turns each element's GBT bases to continue its neighbour's (``align_gbt_sections``); the
 turns are captured here so that each element's amplitudes are read in its own section's
 fields.
@@ -110,15 +112,19 @@ def write_and_run(case: C.Case, model: B.Model, work: str):
     name = f"{case.name}_{model.key}"
     jd = os.path.join(work, "jobs", name)
     common.write_job(jd, spec)
+    # section e + 1 is element e's; a model with ``shape`` also names the boxes at the element ends
+    x_sec = 0.5 * (xn[:-1] + xn[1:])
+    if model.shape:
+        x_sec = np.concatenate([x_sec, xn])
     geo = ["[Section_Point]", "[section_id] [point_id] [y] [z]"]
     walls = ["[Section_Wall]", "[section_id] [wall_id] [point_start] [point_end] [laminate_id]"]
-    for e in range(n_el):
-        sec = section_at(kind, float(depth(case, 0.5 * (xn[e] + xn[e + 1]))), model.n_sub)
+    for e, x in enumerate(x_sec):
+        sec = section_at(kind, float(depth(case, x)), model.n_sub)
         geo += [f"{e + 1} {p} {y:.15g} {z:.15g}" for p, (y, z) in sec.points.items()]
         walls += [f"{e + 1} {wid} {a} {b} {lid}" for wid, a, b, lid in sec.walls]
     with open(os.path.join(jd, "section_geometry.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(geo + walls) + "\n[Section_Mesh]\n[section_id] [n_sub]\n"
-                + "".join(f"{e + 1} {model.n_sub}\n" for e in range(n_el)))
+                + "".join(f"{e + 1} {model.n_sub}\n" for e in range(len(x_sec))))
     cols, extra = "[element_id] [section_id]", ""
     if model.modes or model.shear_modes:
         cols += " [modes] [shear_modes]"
@@ -130,12 +136,17 @@ def write_and_run(case: C.Case, model: B.Model, work: str):
         tw = common.build_analysis(section_at(kind, float(depth(case, x)), model.n_sub))
         return tw.section, tw.laminates
 
-    tapers = {}
+    tapers, shapes = {}, {}
     for e in range(n_el):
+        if model.shape:                               # at the beam's ends the last box stands in
+            ends = n_el + 1 + e
+            before, after = (e if e > 0 else ends), (e + 2 if e < n_el - 1 else ends + 1)
+            shapes[e] = ((before, ends, ends + 1, after), 0.5 * float(xn[e + 1] - xn[e]))
+            continue
         (g1, lam), (g2, _) = geom(xn[e]), geom(xn[e + 1])
         tapers[e] = section_taper(g1, g2, lam, float(xn[e + 1] - xn[e]))
     with open(os.path.join(jd, "section_taper.txt"), "w", encoding="utf-8") as f:
-        f.write(format_section_taper_file(tapers))
+        f.write(format_section_taper_file(tapers, tapers_gbt=shapes))
     ne = B.n_extra(model, kind)
     dofs = common.STANDARD_DOFS + [f"Q{k}" for k in range(1, ne + 1)]
     with open(os.path.join(jd, "prescribed_displacement.txt"), "w", encoding="utf-8") as f:

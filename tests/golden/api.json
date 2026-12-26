@@ -819,6 +819,7 @@
    "element_stiffness_matrix": "(self)",
    "field_columns": "(self, k: 'int')",
    "interpolation": "(self, xi: 'float') -> 'np.ndarray'",
+   "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
    "strain_operator": "(self, xi: 'float' = 0.0) -> 'np.ndarray'"
   },
   "signature": "(**kwargs)"
@@ -2083,7 +2084,7 @@
  },
  "onedfem.pre_processing.parsing.section_taper_parser.format_section_taper_file": {
   "kind": "function",
-  "signature": "(tapers: \"Dict[int, 'SectionTaper']\", tapers_2d: 'Optional[Dict[int, Tuple[int, int, float]]]' = None) -> 'str'"
+  "signature": "(tapers: \"Dict[int, 'SectionTaper']\", tapers_2d: 'Optional[Dict[int, Tuple[int, int, float]]]' = None, tapers_gbt: 'Optional[Dict[int, GBTTaperRow]]' = None) -> 'str'"
  },
  "onedfem.pre_processing.parsing.section_taper_parser.parse_section_taper_2d": {
   "kind": "function",
@@ -2092,6 +2093,10 @@
  "onedfem.pre_processing.parsing.section_taper_parser.parse_section_taper_file": {
   "kind": "function",
   "signature": "(filepath: 'str') -> \"Dict[int, 'SectionTaper']\""
+ },
+ "onedfem.pre_processing.parsing.section_taper_parser.parse_section_taper_gbt": {
+  "kind": "function",
+  "signature": "(filepath: 'str') -> 'Dict[int, GBTTaperRow]'"
  },
  "onedfem.pre_processing.parsing.simulation_settings_parser.parse_simulation_settings": {
   "kind": "function",
