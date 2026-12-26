@@ -231,6 +231,12 @@ class SavePrimaryResultsSummary:
                 summary["newton_converged"] = bool(gr.newton_converged)
             if gr.load_increments_completed is not None:
                 summary["load_increments_completed"] = int(gr.load_increments_completed)
+            if gr.load_increments_requested is not None:
+                summary["load_increments_requested"] = int(gr.load_increments_requested)
+            if gr.load_factor_reached is not None:
+                summary["load_factor_reached"] = float(gr.load_factor_reached)
+            if gr.result_status is not None:
+                summary["result_status"] = str(gr.result_status)
 
         er = self.results.elemental_results
         if er is not None and er.U_e is not None:
