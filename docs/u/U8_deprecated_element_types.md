@@ -13,6 +13,9 @@ changelog.
 |---|---|---|
 | The frame name `public` in `section_matrix.txt` and `section_forces.txt` (read as `swapped`) | `swapped`, the same order; or `beamdyn` for the blade frame B | 0.8.0, which refuses it (#139) |
 | `ComputeTotalStrainEnergyPerElement` (`processing.static.results.compute_secondary.total_strain_energy`) | `ComputeIntegratedElementalResults` in `compute_tertiary/integrated_elemental_results.py` | not set yet |
+| `rho_fluid`, `chord` and `rotary_inertia` in `[AddedMass]`, and as arguments of `AddedMass` | `mass_per_length` and `inertia_per_length`: `rho_fluid * pi * (chord/2)**2` and `rho_fluid * pi * (chord/2)**4 / 8` for a flat plate | 0.9.0 |
+| `strip_heave_added_mass_per_length`, `strip_pitch_added_inertia_per_length` (`pre_processing.element_library.added_mass`) | the same formulas, computed by the caller or by [bem](https://github.com/samhughes-fea/bem) | 0.9.0 |
+| `rho_fluid` and `area` in `[Hydrostatic]`, and as arguments of `Hydrostatic` | `buoyancy_per_length`: `rho_fluid * area * \|g\|` | 0.9.0 |
 
 A row stays until the release in "Removed in" removes the name.
 

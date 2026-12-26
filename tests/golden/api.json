@@ -397,11 +397,9 @@
   "members": {
    "formula": "",
    "heave_and_offset_local": "(self) -> 'Tuple[np.ndarray, np.ndarray]'",
-   "inertia_per_length": "",
-   "mass_per_length": "",
    "source": ""
   },
-  "signature": "(rho_fluid: 'float', chord: 'float', heave_local_axis: 'str' = 'z', model: 'str' = 'strip_heave', midchord: 'Tuple[float, float]' = (0.0, 0.0), chord_direction: 'Optional[Tuple[float, float]]' = None, rotary_inertia: 'bool' = False) -> None"
+  "signature": "(rho_fluid: 'Optional[float]' = None, chord: 'Optional[float]' = None, heave_local_axis: 'str' = 'z', model: 'str' = 'strip_heave', midchord: 'Tuple[float, float]' = (0.0, 0.0), chord_direction: 'Optional[Tuple[float, float]]' = None, rotary_inertia: 'bool' = False, mass_per_length: 'Optional[float]' = None, inertia_per_length: 'Optional[float]' = None) -> None"
  },
  "onedfem.pre_processing.element_library.added_mass.AddedMassGaussPointData": {
   "kind": "class",
@@ -516,10 +514,9 @@
  "onedfem.pre_processing.element_library.hydrostatic.Hydrostatic": {
   "kind": "class",
   "members": {
-   "buoyancy_per_length": "",
    "centre_local": "(self) -> 'npt.NDArray[np.float64]'"
   },
-  "signature": "(gravity: 'Tuple[float, float, float]', weight: 'bool' = True, rho_fluid: 'float' = 0.0, area: 'float' = 0.0, centre: 'Tuple[float, float]' = (0.0, 0.0)) -> None"
+  "signature": "(gravity: 'Tuple[float, float, float]', weight: 'bool' = True, rho_fluid: 'float' = 0.0, area: 'float' = 0.0, centre: 'Tuple[float, float]' = (0.0, 0.0), buoyancy_per_length: 'Optional[float]' = None) -> None"
  },
  "onedfem.pre_processing.element_library.hydrostatic.HydrostaticGaussPointData": {
   "kind": "class",

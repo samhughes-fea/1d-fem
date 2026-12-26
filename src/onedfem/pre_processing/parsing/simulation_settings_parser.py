@@ -162,24 +162,27 @@ def _get_defaults():
             "prestress": True,          # centrifugal stiffening (K_sigma of the centrifugal state)
             "omega_sweep": None,        # eigen: list of rad/s for a Campbell table
         },
-        # Labelled strip-heave added mass in water. Off while model, rho_fluid
-        # and chord are unset. See pre_processing/element_library/added_mass.py.
+        # Labelled strip-heave added mass in water. Off while model and every
+        # coefficient are unset. rho_fluid, chord and rotary_inertia are deprecated (0.9.0). See pre_processing/element_library/added_mass.py.
         "added_mass": {
             "model": None,              # strip_heave
-            "rho_fluid": None,          # kg/m^3; not defaulted to seawater
-            "chord": None,              # m; plate chord in the Newman/Theodorsen formula
+            "mass_per_length": None,    # kg/m, heave added mass
+            "inertia_per_length": None, # kg m^2/m, pitch added inertia about mid-chord; None is 0
+            "rho_fluid": None,          # deprecated: kg/m^3; not defaulted to seawater
+            "chord": None,              # deprecated: m; plate chord in the Newman/Theodorsen formula
             "heave_local_axis": "z",    # local y or z (section-normal heave)
             "midchord": None,           # (X, Y) m in B from the beam axis; None is (0, 0)
             "chord_direction": None,    # (X, Y) in B, leading to trailing edge; heave is its normal
-            "rotary_inertia": False,    # plate pitch added inertia rho pi (c/2)^4 / 8 about mid-chord
+            "rotary_inertia": False,    # deprecated: plate pitch added inertia rho pi (c/2)^4 / 8 about mid-chord
         },
         # Weight and buoyancy as a static prestress for eigen jobs. Off while gravity
         # is unset. See pre_processing/element_library/hydrostatic.py.
         "hydrostatic": {
             "gravity": None,            # (gx, gy, gz) m/s^2, global
             "weight": True,             # the section's own weight
-            "rho_fluid": None,          # kg/m^3; buoyancy needs it and area
-            "area": None,               # m^2 displaced (outer surface) area
+            "buoyancy_per_length": None, # N/m, magnitude; acts against gravity
+            "rho_fluid": None,          # deprecated: kg/m^3; goes with area
+            "area": None,               # deprecated: m^2 displaced (outer surface) area
             "centre": None,             # (X, Y) m in B from the beam axis; None is (0, 0)
         },
     }
@@ -754,7 +757,7 @@ def parse_simulation_settings(file_path):
                     am = simulation_settings["added_mass"]
                     if key == "model":
                         am[key] = str(value).strip().lower()
-                    elif key in ("rho_fluid", "chord"):
+                    elif key in ("rho_fluid", "chord", "mass_per_length", "inertia_per_length"):
                         am[key] = _convert_value(value, float)
                     elif key == "heave_local_axis":
                         am[key] = str(value).strip().lower()
@@ -779,7 +782,7 @@ def parse_simulation_settings(file_path):
                             raise ValueError(
                                 f"[Hydrostatic] {key} takes {width} numbers; got {value!r}")
                         hs[key] = tuple(float(t) for t in numbers)
-                    elif key in ("rho_fluid", "area"):
+                    elif key in ("rho_fluid", "area", "buoyancy_per_length"):
                         hs[key] = _convert_value(value, float)
                     elif key == "weight":
                         hs[key] = str(value).strip().lower()
