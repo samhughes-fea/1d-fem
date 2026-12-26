@@ -221,6 +221,10 @@
   "kind": "function",
   "signature": "(response, elements: 'Sequence', sections: 'Sequence', checks: 'Dict[int, Any]', gauss_xi: 'Sequence[Sequence[float]]', U: 'np.ndarray', n_dof: 'int') -> 'StrengthAdjoint'"
  },
+ "onedfem.post_processing.solid.element_recovery.element_recovery_state": {
+  "kind": "function",
+  "signature": "(element, U_e: 'npt.ArrayLike', xi: 'float', analysis) -> 'Dict[str, Any]'"
+ },
  "onedfem.post_processing.solid.element_recovery.element_section_state": {
   "kind": "function",
   "signature": "(element, U_e: 'npt.ArrayLike', xi: 'float', analysis) -> 'Tuple[Optional[np.ndarray], Optional[np.ndarray]]'"

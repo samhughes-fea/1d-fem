@@ -138,6 +138,11 @@ in the contract, and without it a field that turns the walls drives the hoop str
 through the quadratic strain and softens itself (on the bent tube of the verification
 table Newton failed at two thirds of the load). Local and distortional buckling are
 therefore the linear element's buckling jobs', as for `CorotationalGBTBeamElement3D`.
+Stresses (step 5, E4a): `post_processing/solid/element_recovery.py` hands the provider the
+amplitudes `[q'; q]` of every field at the element's centre
+(`point_stresses(mode_basis=, modes=)`), so `section_stresses.csv`, `interface_stresses.csv` and
+`ply_failure.csv` hold the stresses of the whole basis state; a corotational element gives the
+state of its local deformation.
 The existing GBT, Benscoter, Timoshenko and corotational elements, their
 inputs and their golden numbers stay unchanged.
 
@@ -146,6 +151,12 @@ inputs and their golden numbers stay unchanged.
 - One prismatic station per element. The first-order tilt and drift of a taper are left out
   of mode-basis beams until the provider gives a tapered basis' stiffness for fields rebuilt
   at every station (anisotropic-section-model SM-024, its #397).
+- Stresses are constant along an element (the state at its centre, which the one-point rule
+  sees). At a clamp they are those half an element away from it: the end field needs elements
+  short against its decay length.
+- Away from the ends the stresses are only as good as the basis. The solid GBT and spectral
+  bases of a few modes leave a transverse stress of about 3 % of the axial one in the bent box of
+  check 14, which the beam basis does not have.
 - Fluid added mass and hydrostatics act on the first six DOFs only.
 - The geometric tensor has `(2n)^3` entries: 4 MB at `n = 40`, 64 MB at `n = 100` per
   station; the job warns above 100 MB.
@@ -167,6 +178,7 @@ inputs and their golden numbers stay unchanged.
 | 11 | Convergence with the number of fields | the same response as the decay cut shortens |
 | 12 | Large rotation and Brazier flattening | `CorotationalGBTBeamElement3D`; Brazier (1927) | Built: a box cantilever bent to a tip deflection of 43 % of its length on the beam basis against `CorotationalTimoshenkoBeamElement3D` on the same 2D section (0.5 %); a tube (R/t = 50, meshed in 2D) under a tip moment on the solid GBT basis loses 1.5 ζ of its bending stiffness at ζ = 1.2 % (within 5 %), `tests/test_mode_basis_corotational.py` |
 | 13 | Tapered blade stations | Timoshenko and GBT runs of the same blade | Built: a tapered box cantilever (depth changing 2 %/m, 16 elements, a section per element) against Timoshenko elements on the same sections: beam basis 0.2 %; solid GBT and spectral bases with a diaphragm at each end 0.6 % (twist 2.5 % more), and 4 to 50 times off in twist without the turn between sections, `tests/test_mode_basis_sections.py`. Span check of the taper schemes on the beam basis at 1 %/m, against Timoshenko elements on each station's tapered 6 x 6: one station basis with `K + (x - x_s) K_x` over the member 12 % (bending in the taper plane) and 2 % (torsion); a tapered basis per element 3 to 4 % and 2 %; a prismatic section per element 0.2 % |
+| 14 | Section stresses and ply failure | Timoshenko element on the same 2D section; equilibrium | Built: on the beam basis the stresses of a box cantilever are the Timoshenko element's within 0.3 % of the largest and the ply exposures within 1 %; on solid GBT and spectral bases the stresses at mid-span integrate to the six section forces of the tip loads to 1e-5; the corotational state does not change under a rigid rotation, `tests/test_mode_basis_stresses.py` |
 
 Rows 5 to 9 have a harness and solid references in
 [validation/short_cantilever_modes](../../validation/short_cantilever_modes/README.md) (#212): the
@@ -192,7 +204,7 @@ The checks along the span of ASM's basis live here: ASM's reference beams stay f
    GBT bases; checks 1 to 3.
 3. Spectral bases once ASM's spectrum lands: mesh check, checks 4 to 9 and 11.
 4. Geometric stiffness, tapered members and the corotational version: checks 10, 12, 13.
-5. Lateral, body and thermal loads on the basis, stresses and ply failure from ASM's
-   recovery, layup sensitivities.
+5. Stresses and ply failure from ASM's recovery (E4a, check 14); thermal and moisture loads
+   (E4b); lateral, body and tip loads on every field (E4c); layup sensitivities.
 
 Each step pairs with an ASM contract minor (released together).
