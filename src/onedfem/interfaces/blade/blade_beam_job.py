@@ -120,7 +120,7 @@ from __future__ import annotations
 import os
 import shutil
 from dataclasses import dataclass, field
-from typing import Callable, Dict, Mapping, Optional, Sequence
+from typing import Callable, Dict, Mapping, Optional, Sequence, Union
 
 import numpy as np
 from onedfem.pre_processing.parsing.region_laminate_parser import region_laminates
@@ -484,6 +484,37 @@ def _layered_from_cut(cut, layers_for, laminate_for, thickness_tol, section_id):
     return GeometrySection(section, lams, names, layers, stack_names, (float(o[0]), float(o[1])), float(cut.z))
 
 
+def _shape_sections(geometry, z, z_cut, L, cuts, section_of, walls_around):
+    """Sections and ``[Section_Taper_GBT]`` rows of elements that change shape (``taper="shape"``).
+
+    Element ``e`` keeps section ``e + 1``, its middle cut; its neighbours, the cuts half and one
+    element length either side (kept on the blade), are numbered from ``n + 1`` on, four per
+    element and on that element's walls.
+    """
+    matched_sections = section_import("thin_walled.matched_walls", "matched_sections")
+    n = len(cuts)
+    at = {float(zc): section_of(cut, e + 1) for e, (zc, cut) in enumerate(zip(z_cut, cuts))}
+    built, rows = {}, {}
+    for e in range(n):
+        stations = []
+        for k in (-1.0, -0.5, 0.0, 0.5, 1.0):
+            zs = float(np.clip(z_cut[e] + k * (z[e + 1] - z[e]), z[0], z[-1]))
+            near = min(at, key=lambda q: abs(q - zs))
+            if abs(near - zs) > 1e-9 * max(1.0, float(z[-1] - z[0])):
+                near = zs
+                at[near] = section_of(geometry.section_at(near), 0)
+            stations.append(at[near])
+        try:
+            same = matched_sections(stations, walls_around)
+        except ValueError as exc:
+            raise ValueError(f"element {e} (z = {z[e]:g} to {z[e + 1]:g}): {exc}") from exc
+        ids = tuple(n + 4 * e + k for k in (1, 2, 3, 4))
+        built[e + 1] = same[2]
+        built.update(zip(ids, same[:2] + same[3:]))
+        rows[e] = (ids, 0.5 * float(L[e]))
+    return built, rows
+
+
 def _laminate_key(lam):
     return (tuple((p.material, float(p.angle), float(p.thickness)) for p in lam.lcm_plies), float(lam.shear_correction),
             float(getattr(lam, "offset", 0.0)))
@@ -500,7 +531,7 @@ def blade_beam_job(
     library: Optional[Mapping[int, object]] = None,
     element_type: str = "LinearTimoshenkoBeamElement3D",
     pretwist: bool = True,
-    taper: bool = True,
+    taper: Union[bool, str] = True,
     n_sub: int = 1,
     mesh_options: Optional[Mapping[str, object]] = None,
     loads: Optional[Mapping[float, Sequence[float]]] = None,
@@ -515,6 +546,7 @@ def blade_beam_job(
     axis: Optional[object] = None,
     plane: str = "z",
     initial_curvature: bool = True,
+    walls_around: Optional[int] = None,
 ) -> BladeBeamJob:
     """Write a cantilever beam job for ``geometry`` into ``job_dir`` (replaced).
 
@@ -544,11 +576,16 @@ def blade_beam_job(
     pretwist : bool
         Write the twist gradient as each element's pretwist rate (default). Off, each
         element keeps its mid-span section along its length.
-    taper : bool
+    taper : bool or "shape"
         Write each element's taper (Resal) coupling to ``section_taper.txt`` (default):
         the walls' inclination along the span, from thin-walled cuts just either side of
         the element's mid-point (``section_taper_from_geometry``), for ``kind="2d"`` too.
         Off, each element is a prismatic beam of its mid-span section.
+        ``"shape"`` (GBT elements with ``gbt_modes``) gives each element a section that changes
+        shape along it instead (``[Section_Taper_GBT]``): the cuts at its ends and one element
+        length either side of its middle are read on its own cut's walls (the section model's
+        ``matched_sections``), so that bending, shear and torsion distort the section. It takes
+        ``laminate_for`` too. The cuts turn with the blade, so no pretwist rate is written.
     n_sub : int
         Thin-walled wall subdivision (``[Section_Mesh]``).
     mesh_options : mapping, optional
@@ -581,7 +618,7 @@ def blade_beam_job(
         laminate per wall label. A segment no extent reaches keeps its wall labels as
         keys, so ``laminate_for`` must also answer those. Thin-walled sections only;
         ``laminates`` may be empty and ``taper`` must be off (the taper coupling reads
-        per-wall laminates).
+        per-wall laminates) or ``"shape"``.
     layers_for : callable, optional
         ``layers_for(cut)``, the layer keys and thicknesses of each mid-surface segment of
         a cut, with ``laminate_for``: the geometry kernel's section jet at the cut's arc
@@ -602,6 +639,10 @@ def blade_beam_job(
     initial_curvature : bool
         With ``probe``, write the jet's bending curvatures as each element's ``k_y0`` and
         ``k_z0`` (default). Off, only the twist rate is written, as on the cut path.
+    walls_around : int, optional
+        With ``taper="shape"``, draw each section's outline with about this many straight
+        walls. By default it keeps the cut's own, which can be hundreds: the modes' cost grows
+        with their square. On cuts of 500 walls, 60 keep the section stiffness within 1 %.
 
     Returns
     -------
@@ -615,8 +656,8 @@ def blade_beam_job(
     if laminate_for is not None:
         if kind != "thin_walled":
             raise ValueError("laminate_for (one laminate per wall segment) needs kind='thin_walled'")
-        if taper:
-            raise ValueError("taper reads one laminate per wall label; pass taper=False with laminate_for")
+        if taper and taper != "shape":
+            raise ValueError("taper reads one laminate per wall label; pass taper=False or 'shape' with laminate_for")
     from onedfem.pre_processing.element_library.element_factory import ElementFactory
 
     types = framed_types()
@@ -630,6 +671,13 @@ def blade_beam_job(
         raise ValueError(f"{element_type} (restrained warping) needs thin-walled sections")
     if gbt_modes and not gbt:
         raise ValueError(f"gbt_modes needs an element type with cross-section modes, got {element_type!r}")
+    shape = taper == "shape"
+    if isinstance(taper, str) and not shape:
+        raise ValueError(f"taper must be True, False or 'shape', got {taper!r}")
+    if shape and not (gbt and gbt_modes and kind == "thin_walled" and probe is None):
+        raise ValueError("taper='shape' needs GBT elements with gbt_modes on thin-walled sections, cut without probe")
+    if walls_around is not None and not shape:
+        raise ValueError("walls_around goes with taper='shape'")
     jets: list = []
     s_nodes = curvature = section_twist = None
     if probe is not None:
@@ -650,7 +698,7 @@ def blade_beam_job(
     if probe is None:
         nodes = np.array([[zi, s[3][0], s[3][1]] for zi, s in zip(z, stations)], dtype=np.float64)
         L = np.linalg.norm(np.diff(nodes, axis=0), axis=1)
-        k_x0 = -np.radians(np.diff(twist)) / L if pretwist else np.zeros(n)
+        k_x0 = -np.radians(np.diff(twist)) / L if pretwist and not shape else np.zeros(n)
         z_cut = 0.5 * (z[:-1] + z[1:])
         cuts = [geometry.section_at(float(zc)) for zc in z_cut]
     else:
@@ -688,12 +736,17 @@ def blade_beam_job(
         lam_ids: Dict[object, int] = {}
         lam_by_id: Dict[int, object] = {}
         renumbered: Dict[int, MidlineGeometry] = {}
-        for e, cut in enumerate(cuts):
-            sid = e + 1
+
+        def section_of(cut, sid):
             if laminate_for is not None:
-                g = _layered_from_cut(cut, layers_for, laminate_for, thickness_tol, sid)
-            else:
-                g = thin_walled_from_cut(cut, laminates, library, thickness_tol=thickness_tol, section_id=sid)
+                return _layered_from_cut(cut, layers_for, laminate_for, thickness_tol, sid)
+            return thin_walled_from_cut(cut, laminates, library, thickness_tol=thickness_tol, section_id=sid)
+
+        if shape:
+            built, shapes = _shape_sections(geometry, z, z_cut, L, cuts, section_of, walls_around)
+        else:
+            built = {e + 1: section_of(cut, e + 1) for e, cut in enumerate(cuts)}
+        for sid, g in built.items():
             local = {}
             for lid, lam in g.laminates.items():
                 key = _laminate_key(lam)
@@ -704,7 +757,8 @@ def blade_beam_job(
             sec = g.section
             walls = [MidlineWall(w.wall_id, w.start, w.end, local[w.laminate_id]) for w in sec.walls]
             renumbered[sid] = MidlineGeometry(dict(sec.points), walls, sorted(set(local.values())), section_id=sid)
-            sections[sid] = g
+            if sid <= n:
+                sections[sid] = g
         write("laminate.txt", format_laminate_file(lam_by_id))
         write("section_geometry.txt", format_section_geometry(renumbered, {sid: n_sub for sid in renumbered}))
     else:
@@ -753,7 +807,11 @@ def blade_beam_job(
     write("prescribed_displacement.txt", "[Prescribed Displacement]\n[id] [node_id] [dof] [value] [type] [comment]\n"
           + "".join(f"{i} 0 {d} 0.0 displacement\n" for i, d in enumerate(dofs)))
     tapers: Dict[int, object] = {}
-    if taper:
+    if shape:
+        from onedfem.pre_processing.parsing.section_taper_parser import format_section_taper_file
+
+        write("section_taper.txt", format_section_taper_file({}, tapers_gbt=shapes))
+    elif taper:
         from onedfem.pre_processing.parsing.section_taper_parser import format_section_taper_file
         section_taper_from_geometry = section_import("thin_walled.taper", "section_taper_from_geometry")
 

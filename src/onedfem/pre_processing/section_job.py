@@ -102,6 +102,52 @@ def solid_tapers(rows_2d, tapers, solid) -> Dict[int, "SectionTaper"]:
     return out
 
 
+def _gbt_taper_rows(taper_path: str) -> dict:
+    from onedfem.pre_processing.parsing.section_taper_parser import parse_section_taper_gbt
+
+    return parse_section_taper_gbt(taper_path)
+
+
+def gbt_taper_sections(rows, assignment, modes_of, shear_of, analyses) -> Dict[int, "SectionAnalysis"]:
+    """``{element_id: SectionAnalysis}`` of the ``[Section_Taper_GBT]`` rows of ``section_taper.txt``.
+
+    ``rows`` is ``{element_id: ((m2, m1, p1, p2), step)}`` (``parse_section_taper_gbt``),
+    ``modes_of`` and ``shear_of`` the modes each section is built with and ``analyses`` the job's
+    thin-walled sections. Each is the provider's ``SectionAnalysis.from_thin_walled`` with the
+    four neighbours (contract 3.21), made once per section and row value. The neighbours are
+    analysed as the GBT sections are (``hoop="restrained"``).
+    """
+    named = {s for near, _ in rows.values() for s in near}
+    unknown = sorted(named - set(analyses))
+    if unknown:
+        raise ValueError(f"[Section_Taper_GBT] names sections {unknown} that are not thin-walled sections of "
+                         "section_geometry.txt")
+    ThinWalledSectionAnalysis = section_import("thin_walled.section_analysis", "ThinWalledSectionAnalysis")
+    SectionAnalysis = section_import("section_analysis", "SectionAnalysis")
+
+    def restrained(sid):
+        a = analyses[sid]
+        return a if a.hoop == "restrained" else \
+            ThinWalledSectionAnalysis(a.section, a.laminates, hoop="restrained", n_sub=a.n_sub)
+
+    at = {sid: restrained(sid) for sid in named | {assignment[e] for e in rows}}
+    made: dict = {}
+    out = {}
+    for e, (near, step) in rows.items():
+        sid = assignment[e]
+        key = (sid, near, step)
+        if key not in made:
+            try:
+                made[key] = SectionAnalysis.from_thin_walled(
+                    at[sid], sid, gbt_modes=modes_of[sid], gbt_shear_modes=shear_of[sid], gbt=True,
+                    gbt_neighbours=[at[s] for s in near], gbt_step=step)
+            except ValueError as exc:
+                raise ValueError(f"[Section_Taper_GBT] element {e}: sections {near[0]}, {near[1]}, {sid}, {near[2]} "
+                                 f"and {near[3]}: {exc}") from exc
+        out[e] = made[key]
+    return out
+
+
 def solid_analyses_from_files(mesh_path: str, laminate_path=None) -> Dict[int, "SolidSectionAnalysis"]:
     """Return ``{section_id: SolidSectionAnalysis}`` for every section in ``section_mesh_2d.txt``.
 
@@ -125,6 +171,8 @@ SOLID_KEY = "solid_analysis_per_element"
 #: each element's ``SectionTaper`` (``None`` where it has none): the layup sensitivities of a
 #: tapered 2D section differentiate its coupling through the two meshes it keeps
 TAPER_KEY = "section_taper_per_element"
+#: whether each element's GBT section changes shape along it (``[Section_Taper_GBT]``)
+GBT_TAPER_KEY = "gbt_taper_per_element"
 SECTION_GEOMETRY_FILE = "section_geometry.txt"
 ELEMENT_SECTION_FILE = "element_section.txt"
 WALL_LOAD_FILE = "wall_load.txt"
@@ -321,7 +369,10 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
     ``section.txt`` sections alone starts without it.
 
     With ``section_taper.txt`` the listed elements' sections gain the taper (Resal) coupling
-    (``SectionAnalysis.with_taper``), GBT rows included.
+    (``SectionAnalysis.with_taper``), GBT rows included. Elements in its ``[Section_Taper_GBT]``
+    block get a GBT section that changes shape along the element instead
+    (``gbt_taper_sections``), whose modes the beam strains load; key
+    ``"gbt_taper_per_element"`` marks them.
 
     GBT rows on more than one section have their sections' warping and mode bases turned
     to continue each other along the beam (``align_gbt_sections``, pairs by the provider's
@@ -431,14 +482,18 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
             analyses[sid] = ThinWalledSectionAnalysis(a.section, a.laminates, hoop="restrained", n_sub=a.n_sub)
     max_modes = {sid: 0 for sid in (*analyses, *solid)}
     max_shear = {sid: 0 for sid in (*analyses, *solid)}
-    gbt_sections = {assignment[e] for e in gbt_rows}
+    # an element that changes shape builds its own GBT matrices ([Section_Taper_GBT]): not twice
+    taper_path = os.path.join(job_dir, SECTION_TAPER_FILE)
+    gbt_tapers = _gbt_taper_rows(taper_path) if os.path.exists(taper_path) else {}
+    gbt_sections = {assignment[e] for e in gbt_rows if e not in gbt_tapers}
     for e in gbt_rows:
         sid = assignment[e]
         max_modes[sid] = max(max_modes[sid], modes_of[e])
         max_shear[sid] = max(max_shear[sid], shear_of[e])
     per_section = {
         sid: SectionAnalysis.from_thin_walled(
-            a, sid, gbt_modes=max_modes[sid], gbt_shear_modes=max_shear[sid], gbt=sid in gbt_sections
+            a, sid, **({"gbt": True, "gbt_modes": max_modes[sid], "gbt_shear_modes": max_shear[sid]}
+                       if sid in gbt_sections else {})
         )
         for sid, a in analyses.items()
     }
@@ -454,7 +509,6 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
     })
     per_section.update(matrices)
     per_element = tuple(per_section[assignment[e]] if e in assignment else None for e in ids)
-    taper_path = os.path.join(job_dir, SECTION_TAPER_FILE)
     tapers = {}
     if os.path.exists(taper_path):
         from onedfem.pre_processing.parsing.section_taper_parser import (
@@ -464,17 +518,28 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
 
         tapers = parse_section_taper_file(taper_path)
         rows_2d = parse_section_taper_2d(taper_path)
-        unassigned = sorted(e for e in (*tapers, *rows_2d) if e not in assignment)
+        unassigned = sorted(e for e in (*tapers, *rows_2d, *gbt_tapers) if e not in assignment)
         if unassigned:
             raise ValueError(f"section_taper.txt names elements without a section in element_section.txt: {unassigned}")
+        no_modes = sorted(e for e in gbt_tapers if e not in gbt_rows or not modes_of[e] or assignment[e] in solid)
+        if no_modes:
+            raise ValueError(f"[Section_Taper_GBT] needs thin-walled sections with cross-section modes ([modes] in "
+                             f"element_section.txt); elements {no_modes} have none")
+        twice = sorted(set(gbt_tapers) & (set(tapers) | set(rows_2d)))
+        if twice:
+            raise ValueError(f"section_taper.txt gives elements {twice} a row in [Section_Taper_GBT] and in another "
+                             "block: the GBT row already holds the taper's coupling")
         tabled = sorted(e for e in (*tapers, *rows_2d) if assignment[e] in matrices)
         if tabled:
             raise ValueError(f"section_taper.txt names elements with table sections (section_matrix.txt), whose "
                              f"tables already hold their stiffness: {tabled}")
         tapers.update(solid_tapers(rows_2d, tapers, solid))
-        per_element = tuple(sa.with_taper(tapers[e]) if e in tapers else sa for e, sa in zip(ids, per_element))
+        gbt_sections_at = gbt_taper_sections(gbt_tapers, assignment, max_modes, max_shear, analyses) if gbt_tapers else {}
+        per_element = tuple(sa.with_taper(tapers[e]) if e in tapers else gbt_sections_at.get(e, sa)
+                            for e, sa in zip(ids, per_element))
     align = {}
-    if gbt_rows and "connectivity" in element_dictionary and len({assignment[e] for e in gbt_rows}) > 1:
+    if gbt_rows and "connectivity" in element_dictionary and len(
+            {id(sa) for e, sa in zip(ids, per_element) if e in gbt_rows}) > 1:
         per_element, align = align_gbt_sections(per_element, element_dictionary["connectivity"],
                                                 [e in gbt_rows for e in ids])
     mb_align: dict = {}
@@ -492,15 +557,19 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
         out[SOLID_KEY] = tuple(solid.get(assignment[e]) if e in assignment else None for e in ids)
     if tapers:
         out[TAPER_KEY] = tuple(tapers.get(e) for e in ids)
+    if gbt_tapers:
+        out[GBT_TAPER_KEY] = tuple(e in gbt_tapers for e in ids)
     if gbt_rows:
         out["gbt_modes"] = np.array([modes_of.get(e, 0) if e in gbt_rows else 0 for e in ids], dtype=int)
         out["gbt_shear_modes"] = np.array([shear_of.get(e, 0) if e in gbt_rows else 0 for e in ids], dtype=int)
     if mb_align:
         out[MODE_BASIS_ALIGNMENT_KEY] = mb_align
     if gbt_rows or mb_rows:
+        section_of = dict(zip(ids, per_element))
+
         def extra(e):
             if e in gbt_rows:
-                return per_section[assignment[e]].gbt_sv_modes + shear_of[e] + 2 * modes_of[e]
+                return section_of[e].gbt_sv_modes + shear_of[e] + 2 * modes_of[e]
             if e in mb_rows:
                 return per_section[assignment[e]].mode_basis.n - 6
             return 0

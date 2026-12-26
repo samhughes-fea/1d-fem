@@ -34,7 +34,7 @@ X_SLOPE = 0.0375
 COLOURS = {
     "timoshenko": "#8a8f98", "benscoter": "#109b72", "gbt_m0": "#0b6fb0",
     "gbt_m4": "#e9a23b", "gbt_m8": "#d4570b", "gbt_m8_s8": "#5a5fc4",
-    "gbt2d_m4": "#d98bbd", "gbt2d_m8": "#a2427e",
+    "gbt2d_m4": "#d98bbd", "gbt2d_m8": "#a2427e", "gbt_m8_shape": "#1f3d7a",
 }
 
 
@@ -172,7 +172,7 @@ def main(work: str = "") -> Dict:
         fun, pts, om = measures[case.section]
         ref = load_reference(name)
         if case.taper != 1.0:
-            res = [r for r in (TP.run_model(case, mdl, work) for mdl in B.MODELS) if r is not None]
+            res = [r for r in (TP.run_model(case, mdl, work) for mdl in [*B.MODELS, *B.TAPERED_MODELS]) if r is not None]
         else:
             res = [r for r in (B.run_model(case, mdl, work, fun, pts, om) for mdl in B.MODELS) if r is not None]
         allres[name] = (ref, res)
@@ -311,7 +311,7 @@ def rotating_figure(rot: Dict) -> None:
 
 
 def print_table(summary: Dict) -> None:
-    keys = [m.key for m in B.MODELS]
+    keys = [m.key for m in [*B.MODELS, *B.TAPERED_MODELS]]
     for name, s in summary.items():
         if name == "frequencies":
             print("\nNatural frequencies: modes matched within 2 % (and up to which solid frequency)")
@@ -326,9 +326,9 @@ def print_table(summary: Dict) -> None:
                                                    zip(s["omegas"][1:], r["modes_matched"][1:], r["holds_to_hz"][1:], cap)))
             continue
         print(f"\n{s['title']}")
-        print(f"{'quantity':38s} {'solid':>11s} " + " ".join(f"{k:>10s}" for k in keys))
+        print(f"{'quantity':38s} {'solid':>11s} " + " ".join(f"{k:>12s}" for k in keys))
         for q, row in s["comparison"].items():
-            cells = [f"{100 * row[k]['error']:+9.1f}%" if k in row else f"{'':>10s}" for k in keys]
+            cells = [f"{100 * row[k]['error']:+11.1f}%" if k in row else f"{'':>12s}" for k in keys]
             print(f"{q:38s} {row['solid']:11.4e} " + " ".join(cells))
 
 
@@ -338,7 +338,7 @@ def figures(allres: Dict) -> None:
     fs.use()
     import matplotlib.pyplot as plt
 
-    labels = {m.key: m.label for m in B.MODELS}
+    labels = {m.key: m.label for m in [*B.MODELS, *B.TAPERED_MODELS]}
     shown = ("timoshenko", "benscoter", "gbt_m0", "gbt_m8", "gbt2d_m8")
 
     def span_panel(ax, ref, res, key, d=False, scale=1.0, xmax=None, models=shown):
@@ -494,10 +494,12 @@ def figures(allres: Dict) -> None:
     fs.panel_title(axs[0, 1], "Channel twist rate near the clamp", "rigid tip, d theta / dx (mrad/m)")
     axs[0, 1].legend(loc="lower right", fontsize=6.0)
     ref, res = allres["torque_tapered"]
-    span_panel(axs[1, 0], ref, res, "theta", scale=1e3, models=("timoshenko", "benscoter", "gbt_m8"))
+    span_panel(axs[1, 0], ref, res, "theta", scale=1e3,
+               models=("timoshenko", "benscoter", "gbt_m8", "gbt_m8_shape"))
     fs.panel_title(axs[1, 0], "Tapered box twist", "depth 0.12 to 0.06 m, circulation twist (mrad)")
     axs[1, 0].legend(loc="upper left", fontsize=6.0)
-    span_panel(axs[1, 1], ref, res, "chi", scale=1e3, models=("timoshenko", "benscoter", "gbt_m8"))
+    span_panel(axs[1, 1], ref, res, "chi", scale=1e3,
+               models=("timoshenko", "benscoter", "gbt_m8", "gbt_m8_shape"))
     fs.panel_title(axs[1, 1], "Tapered box distortion", "(d13 - d24) / 2 (mm), tip torque 1 kN m")
     fig.tight_layout()
     fs.save(fig, os.path.join(HERE, "channel_taper.png"))

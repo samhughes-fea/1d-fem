@@ -50,6 +50,8 @@ class Model:
     modes: int = 0
     shear_modes: int = 0
     n_sub: int = 4
+    #: the tapered box's sections change shape along each element (``[Section_Taper_GBT]``)
+    shape: bool = False
 
 
 MODELS: List[Model] = [
@@ -61,6 +63,11 @@ MODELS: List[Model] = [
     Model("gbt_m8_s8", "GBT thin, 8 modes + 8 shear-lag (8 per wall)", GBT, modes=8, shear_modes=8, n_sub=8),
     Model("gbt2d_m4", "GBT 2D, 4 modes", GBT, section="2d", modes=4),
     Model("gbt2d_m8", "GBT 2D, 8 modes", GBT, section="2d", modes=8),
+]
+
+#: run on the tapered box only
+TAPERED_MODELS: List[Model] = [
+    Model("gbt_m8_shape", "GBT thin, 8 modes, changing shape", GBT, modes=8, shape=True),
 ]
 
 

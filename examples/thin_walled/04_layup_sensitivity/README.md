@@ -5,7 +5,7 @@
 | Repository | Role | Version | What the example takes from it |
 |---|---|---|---|
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | static and eigen jobs with `layup_sensitivity.txt`, and the derivatives along the span |
-| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | b507b3e | the section's derivatives with respect to ply angles and thicknesses (`LayupParameter`) |
+| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | 42fa28a | the section's derivatives with respect to ply angles and thicknesses (`LayupParameter`) |
 | [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.12.0 | ply cards (`Ply`) |
 
 ## The example

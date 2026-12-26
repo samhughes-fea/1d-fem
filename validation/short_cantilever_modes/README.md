@@ -19,7 +19,8 @@ Two other sections are used. The **channel** is the box without its right web, w
 width and the wall thickness and halves the depth linearly from root to tip. The solid
 maps the nodes of each layer in `z`, and the beams get one thin-walled section per
 element at the element's mid depth, joined by `section_taper.txt` (ASM's
-`thin_walled.taper.section_taper`). 1d-fem turns each element's GBT basis to the root's
+`thin_walled.taper.section_taper`). One more model, `gbt_m8_shape`, gives each element a
+`[Section_Taper_GBT]` row instead, naming the boxes at its ends and at its neighbours' middles. 1d-fem turns each element's GBT basis to the root's
 (`align_gbt_sections`); the harness takes those turns back before it maps the amplitudes
 to the section, so every element is measured in its own modes. 2D GBT is not run on the
 tapered box: the harness builds no tapered 2D sections.
@@ -187,19 +188,21 @@ measuring points.
   twists) GBT's tip deflection is within 0.4 %. Near the root, its flange stress is 11 to 13 %
   high at the flange centre and 18 to 26 % low at the edge; at mid-span it is within 1 %.
   The 2D GBT channel is 3 to 5 % stiff throughout.
-- **Tapered box: taper turns torque into distortion, and no beam carries it.** Under the
-  tip torque the tapered solid twists 9.2 mrad at the tip. Bredt's integral,
-  `int T / (4 A^2 G) (closed perimeter / t) dx` with the section at each `x`, gives 3.3 mrad, and
-  every beam lands there (−64 %). The solid distorts by 2.1 mm at the tip, 13 times the
-  prismatic box under the same torque, and has 32 MPa of axial stress at the root flange
-  edge. Thin-walled GBT with 4 or 8 modes picks up only 7 % of that distortion. The
-  likely cause is that the shear flow `q = T / 2A` grows along the span as the area shrinks.
-  Equilibrium of each wall then needs a change of hoop force along `x`, and that loads
-  the box in distortion all along the span. 1d-fem's taper couples the area and stiffness
-  derivatives to the six beam strains only (Resal), not to the distortional amplitudes, so
-  this load path is missing (#219). Under flap shear the taper is carried well: tip deflection
-  within 3.6 % (GBT) and 4.3 % (plane sections), GBT flange stress near the root within −9
-  to +6 %.
+- **Tapered box: taper turns torque into distortion, and only sections that change shape carry
+  it.** Under the tip torque the tapered solid twists 9.2 mrad at the tip. Bredt's integral,
+  `int T / (4 A^2 G) (closed perimeter / t) dx` with the section at each `x`, gives 3.3 mrad,
+  and every beam on prismatic sections lands there (−64 %). The solid distorts by 2.1 mm at the
+  tip, 13 times the prismatic box under the same torque, and has 32 MPa of axial stress at the
+  root flange edge. Thin-walled GBT with 4 or 8 modes on those sections picks up only 7 % of
+  that distortion. The shear flow `q = T / 2A` grows along the span as the area shrinks.
+  Equilibrium of each wall then needs a change of hoop force along `x`, and that loads the box
+  in distortion all along the span. The Resal taper couples the area and stiffness derivatives
+  to the six beam strains only, not to the distortional amplitudes. With `[Section_Taper_GBT]`
+  rows (`gbt_m8_shape`, 8 modes, #219) the taper loads those too: tip twist is 2.5 % low, tip
+  distortion within 4 % and the distortion at L/4 within 9 %. The warping amplitude is 10 % off
+  at L/4 and 50 % at the free tip, and these elements have no wall stresses yet. Under flap
+  shear the taper is carried well: tip deflection within 3.6 % (GBT) and 4.3 % (plane sections),
+  and within 4.2 % with changing sections; GBT flange stress near the root within −9 to +6 %.
 
 ![Channel and taper](channel_taper.png)
 
