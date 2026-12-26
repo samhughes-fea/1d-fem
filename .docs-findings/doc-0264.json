@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0264",
+  "module": "src/onedfem/interfaces/blade/blade_beam_job.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/d/D10_bug_log.md)",
+      "result": {
+        "doc": "docs/d/D10_bug_log.md",
+        "broken": [
+          {
+            "ref": "ply_failure.csv",
+            "line": 180
+          },
+          {
+            "ref": "framed_element._curved",
+            "line": 188
+          },
+          {
+            "ref": "framed_element._curved",
+            "line": 210
+          },
+          {
+            "ref": "prism.ccx_env()",
+            "line": 330
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/d/D10_bug_log.md#L180"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/interfaces/blade/blade_beam_job.py, max_tokens=8000)",
+    "bundle_hash": "sha256:b511cdcb16ac1ffb6e6ceae697764dede24d20de955109ce3f9cb15089f7693a",
+    "tokens": 3876,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

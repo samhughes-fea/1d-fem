@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0923",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/second_order.py",
+  "domain": "documentation",
+  "subclass": "deep_nesting",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path depth",
+      "result": {
+        "depth": 6,
+        "max": 5
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/second_order.py, max_tokens=8000)",
+    "bundle_hash": "sha256:bd54f19754f49d6e7a6e8f0e5d1bd97685664ac4b9774c04d7fb841ea0598c1e",
+    "tokens": 2099,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

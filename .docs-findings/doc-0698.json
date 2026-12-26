@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0698",
+  "module": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/section_forces",
+  "domain": "documentation",
+  "subclass": "over_partitioning",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "contains(directory)",
+      "result": {
+        "children": 1,
+        "module": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/section_forces/section_forces_visualisation.py"
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/section_forces, max_tokens=8000)",
+    "bundle_hash": "sha256:ede8a6377ec2ea12581929de40752909d841135724d9aa7449c938cc18eab919",
+    "tokens": 3818
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

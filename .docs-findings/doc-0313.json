@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0313",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/linear_euler_bernoulli_3D.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          {
+            "id": "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.linear_euler_bernoulli_3D.LinearEulerBernoulliBeamElement3D.A",
+            "summary_source": "docstring"
+          },
+          {
+            "id": "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.linear_euler_bernoulli_3D.LinearEulerBernoulliBeamElement3D.E",
+            "summary_source": "docstring"
+          },
+          {
+            "id": "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.linear_euler_bernoulli_3D.LinearEulerBernoulliBeamElement3D.G",
+            "summary_source": "docstring"
+          },
+          {
+            "id": "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.linear_euler_bernoulli_3D.LinearEulerBernoulliBeamElement3D.I_y",
+            "summary_source": "docstring"
+          },
+          {
+            "id": "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.linear_euler_bernoulli_3D.LinearEulerBernoulliBeamElement3D.I_z",
+            "summary_source": "docstring"
+          },
+          {
+            "id": "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.linear_euler_bernoulli_3D.LinearEulerBernoulliBeamElement3D.J_t",
+            "summary_source": "docstring"
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/linear_euler_bernoulli_3D.py, max_tokens=8000)",
+    "bundle_hash": "sha256:3af75ef27e1afea9cb1f934c86edfd61070337c6813ac71252efd2edd18cf876",
+    "tokens": 5568,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

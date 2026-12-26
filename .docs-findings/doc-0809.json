@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0809",
+  "module": "src/onedfem/pre_processing/mesh_library",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "mesh_library",
+        "dependency_components": [
+          [
+            "src/onedfem/pre_processing/mesh_library/benchmark_generation.py",
+            "src/onedfem/pre_processing/mesh_library/job_generation.py"
+          ],
+          [
+            "src/onedfem/pre_processing/mesh_library/blade_beam_job.py",
+            "src/onedfem/pre_processing/mesh_library/reduced_blade_beam.py"
+          ],
+          [
+            "src/onedfem/pre_processing/mesh_library/mesh_visualiser.py"
+          ],
+          [
+            "src/onedfem/pre_processing/mesh_library/schemes"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/mesh_library, max_tokens=8000)",
+    "bundle_hash": "sha256:2c7d113c24c1065bfb5c1a0d93c86ba9e19aa9d40d9bd42f984388b904ca5bea",
+    "tokens": 4628
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

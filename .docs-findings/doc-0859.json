@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0859",
+  "module": "src/onedfem/processing/static/results/containers",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "containers",
+        "dependency_components": [
+          [
+            "src/onedfem/processing/static/results/containers/container_hopper.py",
+            "src/onedfem/processing/static/results/containers/elemental_results.py",
+            "src/onedfem/processing/static/results/containers/gaussian_results.py",
+            "src/onedfem/processing/static/results/containers/global_results.py",
+            "src/onedfem/processing/static/results/containers/map_results.py",
+            "src/onedfem/processing/static/results/containers/nodal_results.py",
+            "src/onedfem/processing/static/results/containers/tertiary_results.py"
+          ],
+          [
+            "src/onedfem/processing/static/results/containers/formulation_results.py"
+          ]
+        ],
+        "cohesion": 0.036
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/results/containers, max_tokens=8000)",
+    "bundle_hash": "sha256:8f4483dcc33761d3d51a3b264884a707c5a5b70c506faf3f2eee765fd9ecf0d9",
+    "tokens": 6015
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

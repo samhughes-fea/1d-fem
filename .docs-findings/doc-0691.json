@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0691",
+  "module": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/integrated_section_forces",
+  "domain": "documentation",
+  "subclass": "orphan_directory",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "orphans().modules covering the directory",
+      "result": {
+        "modules": [
+          "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.integrated_section_forces.integrated_section_forces_visualisation"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/integrated_section_forces, max_tokens=8000)",
+    "bundle_hash": "sha256:8c7fec340fa0ce36341937e24a5edfa4127dda320b7808e2df98ae6cc0172259",
+    "tokens": 2727
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

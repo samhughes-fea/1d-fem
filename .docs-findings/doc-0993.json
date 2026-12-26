@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0993",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities/__init__.py",
+  "domain": "documentation",
+  "subclass": "deep_nesting",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path depth",
+      "result": {
+        "depth": 8,
+        "max": 5
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/timoshenko/total_lagrangian/utilities/__init__.py, max_tokens=8000)",
+    "bundle_hash": "sha256:3a6eeeebfe7d673b3d3420f03daf8fa7f1adb3b3498ed5925a393cbecb63e665",
+    "tokens": 716,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0323",
+  "module": "src/onedfem/pre_processing/load_library/schemes/generate_load_for_tidal_benchmark.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          {
+            "id": "onedfem.pre_processing.load_library.schemes.generate_load_for_tidal_benchmark.main",
+            "summary_source": "docstring"
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/load_library/schemes/generate_load_for_tidal_benchmark.py, max_tokens=8000)",
+    "bundle_hash": "sha256:ea15008b5298bb965c039322c2816021d646d9619118174d0324967bf6b6e330",
+    "tokens": 1363,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

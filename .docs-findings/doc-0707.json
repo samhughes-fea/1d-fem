@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0707",
+  "module": "src/onedfem/post_processing/thin_walled",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/post_processing/thin_walled)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/post_processing/thin_walled/element_recovery.py",
+            "b": "src/onedfem/post_processing/thin_walled/wall_stresses.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/thin_walled, max_tokens=8000)",
+    "bundle_hash": "sha256:dcb0fda3051e90e3c89de712678f94bddd139d8db1a43eae9b1739937eb60f33",
+    "tokens": 1947
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

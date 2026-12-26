@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0810",
+  "module": "src/onedfem/pre_processing/mesh_library",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/mesh_library)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/benchmark_generation.py",
+            "b": "src/onedfem/pre_processing/mesh_library/blade_beam_job.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/benchmark_generation.py",
+            "b": "src/onedfem/pre_processing/mesh_library/job_generation.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/benchmark_generation.py",
+            "b": "src/onedfem/pre_processing/mesh_library/mesh_visualiser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/benchmark_generation.py",
+            "b": "src/onedfem/pre_processing/mesh_library/reduced_blade_beam.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/benchmark_generation.py",
+            "b": "src/onedfem/pre_processing/mesh_library/schemes",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/blade_beam_job.py",
+            "b": "src/onedfem/pre_processing/mesh_library/job_generation.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/blade_beam_job.py",
+            "b": "src/onedfem/pre_processing/mesh_library/mesh_visualiser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/blade_beam_job.py",
+            "b": "src/onedfem/pre_processing/mesh_library/reduced_blade_beam.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/blade_beam_job.py",
+            "b": "src/onedfem/pre_processing/mesh_library/schemes",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/job_generation.py",
+            "b": "src/onedfem/pre_processing/mesh_library/mesh_visualiser.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/job_generation.py",
+            "b": "src/onedfem/pre_processing/mesh_library/reduced_blade_beam.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/job_generation.py",
+            "b": "src/onedfem/pre_processing/mesh_library/schemes",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/mesh_visualiser.py",
+            "b": "src/onedfem/pre_processing/mesh_library/reduced_blade_beam.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/mesh_visualiser.py",
+            "b": "src/onedfem/pre_processing/mesh_library/schemes",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library/reduced_blade_beam.py",
+            "b": "src/onedfem/pre_processing/mesh_library/schemes",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/mesh_library, max_tokens=8000)",
+    "bundle_hash": "sha256:2c7d113c24c1065bfb5c1a0d93c86ba9e19aa9d40d9bd42f984388b904ca5bea",
+    "tokens": 4628
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

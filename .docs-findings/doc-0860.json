@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0860",
+  "module": "src/onedfem/processing/static/results/containers",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/processing/static/results/containers)",
+      "result": {
+        "cohesion": 0.036,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/processing/static/results/containers/container_hopper.py",
+            "b": "src/onedfem/processing/static/results/containers/elemental_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/container_hopper.py",
+            "b": "src/onedfem/processing/static/results/containers/formulation_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/container_hopper.py",
+            "b": "src/onedfem/processing/static/results/containers/gaussian_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/container_hopper.py",
+            "b": "src/onedfem/processing/static/results/containers/global_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/container_hopper.py",
+            "b": "src/onedfem/processing/static/results/containers/map_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/container_hopper.py",
+            "b": "src/onedfem/processing/static/results/containers/nodal_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/container_hopper.py",
+            "b": "src/onedfem/processing/static/results/containers/tertiary_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/elemental_results.py",
+            "b": "src/onedfem/processing/static/results/containers/formulation_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/elemental_results.py",
+            "b": "src/onedfem/processing/static/results/containers/gaussian_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/elemental_results.py",
+            "b": "src/onedfem/processing/static/results/containers/global_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/elemental_results.py",
+            "b": "src/onedfem/processing/static/results/containers/map_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/elemental_results.py",
+            "b": "src/onedfem/processing/static/results/containers/nodal_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/elemental_results.py",
+            "b": "src/onedfem/processing/static/results/containers/tertiary_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/formulation_results.py",
+            "b": "src/onedfem/processing/static/results/containers/gaussian_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/formulation_results.py",
+            "b": "src/onedfem/processing/static/results/containers/global_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/formulation_results.py",
+            "b": "src/onedfem/processing/static/results/containers/map_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/formulation_results.py",
+            "b": "src/onedfem/processing/static/results/containers/nodal_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/formulation_results.py",
+            "b": "src/onedfem/processing/static/results/containers/tertiary_results.py",
+            "jaccard": 1
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/gaussian_results.py",
+            "b": "src/onedfem/processing/static/results/containers/global_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/gaussian_results.py",
+            "b": "src/onedfem/processing/static/results/containers/map_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/gaussian_results.py",
+            "b": "src/onedfem/processing/static/results/containers/nodal_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/gaussian_results.py",
+            "b": "src/onedfem/processing/static/results/containers/tertiary_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/global_results.py",
+            "b": "src/onedfem/processing/static/results/containers/map_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/global_results.py",
+            "b": "src/onedfem/processing/static/results/containers/nodal_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/global_results.py",
+            "b": "src/onedfem/processing/static/results/containers/tertiary_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/map_results.py",
+            "b": "src/onedfem/processing/static/results/containers/nodal_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/map_results.py",
+            "b": "src/onedfem/processing/static/results/containers/tertiary_results.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/processing/static/results/containers/nodal_results.py",
+            "b": "src/onedfem/processing/static/results/containers/tertiary_results.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/results/containers, max_tokens=8000)",
+    "bundle_hash": "sha256:8f4483dcc33761d3d51a3b264884a707c5a5b70c506faf3f2eee765fd9ecf0d9",
+    "tokens": 6015
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}
