@@ -439,6 +439,25 @@ def test_shape_taper_refusals(tmp_path, kw):
         blade_beam_job(str(tmp_path / "x"), geo, LAMS, 1, **{**base, **kw})
 
 
+def test_junctions_reach_every_section(tmp_path):
+    """``junctions="faces"`` writes the option for every section, and a job without it writes none."""
+    from onedfem.pre_processing.parsing.section_geometry_parser import parse_section_junctions
+
+    geo = geometry([Station(0.0, 1.0, AF), Station(2.0, 1.0, AF)])
+    tip = {}
+    for junctions in ("points", "faces"):
+        job = blade_beam_job(str(tmp_path / junctions), geo, LAMS, 2, junctions=junctions, taper=False,
+                             loads={2.0: [0, 0, 1e3, 0, 0, 0]})
+        written = parse_section_junctions(os.path.join(job.job_dir, "section_geometry.txt"))
+        assert written == ({1: "faces", 2: "faces"} if junctions == "faces" else {})
+        tip[junctions] = run(job, tmp_path)[-1, 2]
+    assert 1.0 < tip["faces"] / tip["points"] < 1.1  # less material: a little softer
+    with pytest.raises(ValueError, match="junctions must be"):
+        blade_beam_job(str(tmp_path / "x"), geo, LAMS, 2, junctions="edges")
+    with pytest.raises(ValueError, match="thin-walled"):
+        blade_beam_job(str(tmp_path / "x"), geo, LAMS, 2, kind="2d", junctions="faces")
+
+
 def test_rejects_types_without_frames(tmp_path):
     geo = geometry([Station(0.0, 1.0, AF), Station(1.0, 1.0, AF)])
     with pytest.raises(ValueError, match="element_type"):

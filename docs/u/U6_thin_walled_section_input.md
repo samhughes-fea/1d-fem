@@ -144,6 +144,16 @@ from the thin-walled and 2D ones). A job of table sections alone needs neither
 
 Sets how many cubic elements each wall of a section is split into (default 1). More elements give more warping and distortional modes.
 
+## `[Section_Junctions]` (optional, in `section_geometry.txt`)
+
+```text
+[Section_Junctions]
+[section_id] [junctions]
+1  faces
+```
+
+Says where the walls of a thin-walled section end. `points`, the default, runs every wall to its section points, so the material where two walls overlap counts twice. `faces` ends each wall at the face of the wall it meets, with the wall's buried end linked to the joint (anisotropic-section-model's `junctions="faces"`, its reference R2, section 3.11). The mid-lines in `[Section_Point]` stay as they are. GBT rows need a section provider that takes `faces` with a wall hoop that is `restrained`; one that does not refuses the job. `blade_beam_job(junctions="faces")` writes the block for every section.
+
 ## `[Section_Mesh_2D]` (optional, in `section_geometry.txt`)
 
 ```text

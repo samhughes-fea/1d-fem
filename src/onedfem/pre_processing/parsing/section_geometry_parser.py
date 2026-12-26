@@ -20,6 +20,14 @@ and shear lag)::
     [section_id] [n_sub]
     1  4
 
+An optional block says where the listed sections' walls end (``ThinWalledSectionAnalysis``'s
+``junctions``): ``points`` (the default) runs every wall to its section points, ``faces``
+ends each wall at the face of the wall it meets, so overlapping material counts once::
+
+    [Section_Junctions]
+    [section_id] [junctions]
+    1  faces
+
 Another optional block meshes the listed sections in 2D from their walls
 (``SectionMesh.from_thin_walled``, each ply ``rows_per_ply`` elements thick and
 ``elements_along`` long), so they are analysed as 2D sections (``SolidSectionAnalysis``)
@@ -55,7 +63,11 @@ MESH_HEADER = "[section_mesh]"
 MESH_SUBHEADER = ["[section_id]", "[n_sub]"]
 MESH_2D_HEADER = "[section_mesh_2d]"
 MESH_2D_SUBHEADER = ["[section_id]", "[elements_along]", "[rows_per_ply]"]
-HEADERS = [POINT_HEADER, WALL_HEADER, MESH_HEADER, MESH_2D_HEADER]
+JUNCTIONS_HEADER = "[section_junctions]"
+JUNCTIONS_SUBHEADER = ["[section_id]", "[junctions]"]
+HEADERS = [POINT_HEADER, WALL_HEADER, MESH_HEADER, MESH_2D_HEADER, JUNCTIONS_HEADER]
+#: where a thin-walled section's walls end (the section model's ``junctions`` options)
+JUNCTIONS = ("points", "faces")
 
 
 def parse_section_mesh(filepath: str) -> Dict[int, int]:
@@ -75,6 +87,29 @@ def parse_section_mesh(filepath: str) -> Dict[int, int]:
         if n < 1:
             raise ValueError(f"[Section_Mesh] n_sub must be >= 1: {ln!r}")
         out[sid] = n
+    return out
+
+
+def parse_section_junctions(filepath: str) -> Dict[int, str]:
+    """Return ``{section_id: "points" or "faces"}`` from the optional ``[Section_Junctions]``
+    block (empty without it)."""
+    blocks = split_blocks(preprocess_lines(filepath), HEADERS)
+    if JUNCTIONS_HEADER not in blocks:
+        return {}
+    sub, rows = blocks[JUNCTIONS_HEADER]
+    if not tokens_match(sub, JUNCTIONS_SUBHEADER):
+        raise ValueError(f"[Section_Junctions] sub-header must be: {' '.join(JUNCTIONS_SUBHEADER)}")
+    out: Dict[int, str] = {}
+    for ln in rows:
+        parts = ln.split()
+        if len(parts) != 2:
+            raise ValueError(f"Malformed [Section_Junctions] row (expected 2 columns): {ln!r}")
+        sid, kind = to_int(parts[0], "section_id", ln), parts[1].lower()
+        if kind not in JUNCTIONS:
+            raise ValueError(f"[Section_Junctions] junctions must be one of {', '.join(JUNCTIONS)}: {ln!r}")
+        if sid in out:
+            raise ValueError(f"[Section_Junctions] lists section {sid} twice")
+        out[sid] = kind
     return out
 
 
@@ -160,11 +195,13 @@ def parse_section_geometry_file(
 
 
 def format_section_geometry(sections: Dict[int, MidlineGeometry], n_sub: Optional[Dict[int, int]] = None,
-                            mesh_2d: Optional[Dict[int, Tuple[int, int]]] = None) -> str:
+                            mesh_2d: Optional[Dict[int, Tuple[int, int]]] = None,
+                            junctions: Optional[Dict[int, str]] = None) -> str:
     """Text of a ``section_geometry.txt`` for ``{section_id: MidlineGeometry}``.
 
-    ``n_sub`` (``{section_id: n_sub}``) adds a ``[Section_Mesh]`` block and ``mesh_2d``
-    (``{section_id: (elements_along, rows_per_ply)}``) a ``[Section_Mesh_2D]`` block.
+    ``n_sub`` (``{section_id: n_sub}``) adds a ``[Section_Mesh]`` block, ``mesh_2d``
+    (``{section_id: (elements_along, rows_per_ply)}``) a ``[Section_Mesh_2D]`` block and
+    ``junctions`` (``{section_id: "points" or "faces"}``) a ``[Section_Junctions]`` block.
     """
     pts = ["[Section_Point]", " ".join(POINT_SUBHEADER)]
     walls = ["[Section_Wall]", " ".join(WALL_SUBHEADER)]
@@ -177,4 +214,7 @@ def format_section_geometry(sections: Dict[int, MidlineGeometry], n_sub: Optiona
     if mesh_2d:
         out += ["", "[Section_Mesh_2D]", " ".join(MESH_2D_SUBHEADER)]
         out += [f"{sid} {int(a)} {int(r)}" for sid, (a, r) in mesh_2d.items()]
+    if junctions:
+        out += ["", "[Section_Junctions]", " ".join(JUNCTIONS_SUBHEADER)]
+        out += [f"{sid} {kind}" for sid, kind in junctions.items()]
     return "\n".join(out) + "\n"
