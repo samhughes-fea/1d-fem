@@ -16,6 +16,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [SV-003](#sv-003) | solvers | Nonlinear buckling jobs ran clamped at their first node, dropped their `[Buckling]` continuation keys and restarted every increment from zero | Fixed | [#195](https://github.com/samhughes-fea/1d-fem/issues/195) |
 | [SV-004](#sv-004) | solvers | Eigen jobs with a `[Rotation]` block were logged as failed after writing their results, and skipped the steps after the solve | Fixed | [#201](https://github.com/samhughes-fea/1d-fem/issues/201) |
 | [SV-005](#sv-005) | solvers | The nonlinear static runner writes an unconverged state as the result after a failed Newton increment | Fixed | [#191](https://github.com/samhughes-fea/1d-fem/issues/191) |
+| [SV-006](#sv-006) | solvers | Nonlinear static Newton never accepted a residual stalled at its round-off floor, so stiff jobs stopped at their start state after SV-005's fix | Fixed | [#298](https://github.com/samhughes-fea/1d-fem/issues/298) |
 | [EX-002](#ex-002) | examples | The blade examples looked for the IEA 15 MW data at a path the blade database does not use | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-003](#ex-003) | examples | `blade_section_2d` stopped with an `AttributeError` on laminate-constitutive-model 0.7.0's `MaterialCard` | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-004](#ex-004) | examples | The CalculiX prism references ran multithreaded SPOOLES, which is not repeatable | Fixed | [#214](https://github.com/samhughes-fea/1d-fem/issues/214) |
@@ -182,6 +183,37 @@ increments fail and checks that the written `U_global` is the first increment's 
 factor 1/3, marked partial in the summary, the manifest and the log; a converged run is marked
 `converged` at load factor 1. The first test failed before the fix (the unconverged iterate was
 written and no status existed). Fixed in PR [#290](https://github.com/samhughes-fea/1d-fem/pull/290).
+
+### SV-006
+
+**Status:** Fixed, found 2026-12-26.
+
+**Symptom.** The slow test `test_nonlinear_timoshenko_shear_rule::test_slender_cantilever_matches_the_linear_element`
+failed on main at 8e003ea: the nonlinear Timoshenko cantilever's tip deflection was 0. Its
+only increment never converged, so since SV-005's fix the runner wrote the start state, marked
+partial. Before that fix it wrote the last iterate, which was right.
+
+**Evidence.** Round-off, not an inconsistent tangent. The test's section has `kappa = 1e6`, so
+the shear stiffness per element is about 3e14 N/m, and its internal force carries a rounding
+error of about eps k |u| ~ 4e-6 N. In `logs/newton_history.csv` the residual falls 1, 0.25,
+1.7e-5 and then stalls between 1.7e-6 and 6e-6 for all 40 iterations, against a tolerance of
+1.1e-9, while the correction sits at 1e-20 to 8e-20, about eps ||U||. With `kappa = 1e3` the
+floor drops about 1000 times, to 3e-9. The tangent matches finite differences of the internal
+force (`test_tangent_is_the_derivative_of_the_internal_force`). The nonlinear transient
+runner already accepts such a stall; `solve_newton_equilibrium` had no such rule. Issue
+[#298](https://github.com/samhughes-fea/1d-fem/issues/298).
+
+**Fix.** `solve_newton_equilibrium` also accepts an increment when the Newton correction is at
+round-off of the state (`||dU|| <= 100 eps ||U||`, `newton_step_at_round_off`) and the
+condensed residual has stopped falling (at least half the previous iteration's). Such a
+correction no longer changes `U`, so the residual left is the floor. The tolerances are
+unchanged; the log says when an increment converged this way.
+
+**Verification.** The slow cantilever test passes again (converged at iteration 5, the linear
+element's tip within 1e-5). `tests/test_newton_round_off_floor.py` accepts a residual with a
+rounding error a hundred times the tolerance, does not flag ordinary convergence, and does not
+accept slow convergence with a tangent 1000 times too stiff; its first test failed before the
+fix.
 
 ## Post-processing (PP)
 
