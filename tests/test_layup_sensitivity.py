@@ -86,6 +86,50 @@ def test_angle_change_leaves_mass_unchanged():
     np.testing.assert_array_equal(d.mass_matrix, 0.0)
 
 
+# A cap stacked on a skin, as blade_beam_job writes it: the wall on the skin mid-surface and the
+# stack's offset half the cap thickness inward. The box's walls run clockwise, so e_n points out.
+CAPPED_BOX = MidlineGeometry({1: (-B / 2, -H / 2), 2: (B / 2, -H / 2), 3: (B / 2, H / 2), 4: (-B / 2, H / 2)},
+                             [MidlineWall(1, 1, 4, 2), MidlineWall(2, 4, 3, 1), MidlineWall(3, 3, 2, 2),
+                              MidlineWall(4, 2, 1, 1)])
+CAPPED_SKIN = [(GF, 45, 5e-4), (GF, -45, 5e-4), (GF, 0, 1e-3)]
+CAPPED_LAYUP = {1: [(CF, 0, 1e-3)] * 6 + [(CF, 10, 1e-3)] * 2 + CAPPED_SKIN,
+                2: [(GF, 45, 1e-3), (GF, -45, 1e-3), (GF, -45, 1e-3), (GF, 45, 1e-3)]}
+
+
+def _capped_box(change=None, keep_mould_line=False):
+    """The capped box; ``keep_mould_line`` moves laminate 1's offset with its thickness, as a
+    blade re-built with the changed ply does (its outer face stays on the outer mould line)."""
+    t_skin = sum(p[2] for p in CAPPED_SKIN)
+    lams = {}
+    for lid, plies in CAPPED_LAYUP.items():
+        pl = [list(p) for p in plies]
+        t0 = sum(p[2] for p in pl)
+        if change is not None and change[0].laminate_id == lid:
+            pl[change[0].ply][2] += change[1]
+        t = sum(p[2] for p in pl) if keep_mould_line else t0
+        lams[lid] = WallLaminate([ply(*p) for p in pl], offset=-0.5 * (t - t_skin) if lid == 1 else 0.0)
+    return ThinWalledSectionAnalysis(CAPPED_BOX, lams)
+
+
+@pytest.mark.parametrize("prm", [LayupParameter(1, 0, "thickness"), LayupParameter(1, 9, "thickness"),
+                                 LayupParameter(2, 1, "thickness")], ids=lambda p: p.label)
+def test_thickness_derivative_holds_the_laminate_offset(prm):
+    """R21 "Limits": a ply thickness grows the stack about its mid-plane, with the wall line and
+    ``[Laminate_Offset]`` held. On a capped skin the derivative is 6 % (cap ply) to 20 times
+    (a skin ply) off a blade's flapwise EI that keeps its outer mould line; webs agree.
+    If the second assertion fails the section model now moves the offset: update R21 and U6."""
+    h = 1e-7
+    d = from_provider(section_derivative(_capped_box(), prm)).stiffness
+    held = (_capped_box((prm, h)).stiffness - _capped_box((prm, -h)).stiffness) / (2 * h)
+    assert np.abs(d - held).max() <= 1e-6 * np.abs(held).max()
+    oml = (_capped_box((prm, h), True).stiffness - _capped_box((prm, -h), True).stiffness) / (2 * h)
+    gap = abs(d[1, 1] - oml[1, 1]) / abs(oml[1, 1])          # flapwise EI (kappa_y)
+    if prm.laminate_id == 2:                                  # a web stays centred
+        assert gap <= 1e-6
+    else:
+        assert gap >= 0.05
+
+
 def test_parser_round_trip(tmp_path):
     params = [LayupParameter(1, 4, "angle"), LayupParameter(3, 0, "thickness")]
     responses = [Response("displacement", 12, "UZ"), Response("compliance"), Response("frequency", mode=2)]

@@ -286,6 +286,23 @@ reaches a target twist per unit flap deflection.
   walls: a thickness change grows the stack about its mid-surface. A section mesh from
   the geometry kernel holds the outer mould line of skins and caps instead ("Sections meshed in 2D"
   above); the blade job's 2D sections are still the former (#263).
+- **Laminate offsets are held fixed too.** The section model's `section_derivative`
+  keeps a laminate's `offset` (`[Laminate_Offset]` in `laminate.txt`) as it is, so the
+  derivative is exact for the job as written. A blade is not built that way: on skins and
+  caps the geometry keeps the outer mould line, so a blade re-built with a thicker ply
+  (`blade_beam_job`, from wall labels or from layer extents through
+  `ThinWalledSection.from_layered_cut`) moves the stack's mid-plane inward by half the
+  change, through the stack's offset or the skin's mid-line. The job's thickness
+  derivative of a skin or cap ply misses that move; web plies are not affected (webs stay
+  centred). On a box with eight CFRP cap plies stacked on a 2 mm GFRP skin top and bottom and
+  ±45° GFRP webs (`tests/test_layup_sensitivity.py`,
+  `test_thickness_derivative_holds_the_laminate_offset`), against a blade that keeps its
+  outer mould line, the derivative of the flapwise EI is 6 % high for a cap ply and 20
+  times for a skin ply, and on a 4 m cantilever under a tip load the derivatives of the tip
+  flap deflection and of the compliance are 7 % high for a cap ply and 33 to 35 % for a skin
+  ply; web thicknesses agree to 1e-6. For a derivative at a fixed outer mould line, take
+  central differences of re-built blade jobs. The section model has been asked for an
+  offset derivative; until it has one, 1d-fem does not differentiate the offset.
 - Eigenvalue derivatives assume simple eigenvalues. For repeated frequencies (a doubly
   symmetric section) the derivative of each of them depends on the chosen modes.
 - Loads are taken as independent of the layup, so gravity and inertial loads, whose
