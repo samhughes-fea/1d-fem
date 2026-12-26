@@ -67,9 +67,13 @@ def write_run_manifest(
     job_dir: str | Path,
     wall_time_sec: float,
     simulation_settings: Mapping[str, Any] | None = None,
+    solver_status: Mapping[str, Any] | None = None,
 ) -> Path | None:
     """
     Write ``<job_results_dir>/logs/run_manifest.json``.
+
+    ``solver_status`` (for example ``result_status`` and ``load_factor_reached`` of a nonlinear
+    static run) is written under ``"solver_status"`` when given.
 
     Returns the written path, or None if the write failed.
     """
@@ -121,6 +125,8 @@ def write_run_manifest(
             else None,
         },
     }
+    if solver_status:
+        manifest["solver_status"] = _json_safe(dict(solver_status))
     if simulation_settings is not None:
         resolved = dict(simulation_settings)
         finalize_simulation_settings(resolved, type_line_explicit=("type" in resolved))

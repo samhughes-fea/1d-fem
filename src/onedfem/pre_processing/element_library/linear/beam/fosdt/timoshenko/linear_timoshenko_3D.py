@@ -111,6 +111,8 @@ class LinearTimoshenkoBeamElement3D(GeometricStiffnessMixin, Element1DBase):
     Loads: ``F_dist += w_g * N.T @ q * detJ`` like EB; optional logging.
     """
 
+    supports_thermal_load = True
+
     #: Builds ``D`` from ``self.section_analysis`` (thin-walled anisotropic sections).
     supports_section_analysis = True
     supports_element_frame = True

@@ -178,6 +178,33 @@ The parsed result reaches every element as `element.section_analysis` (a `Sectio
 
 Theory: [../r/R16_thin_walled_walls.md](../r/R16_thin_walled_walls.md).
 
+## `thermal_load.txt` (optional)
+
+Temperature and moisture changes from the stress-free state, on elements with a section meshed
+in 2D ([../r/R24_thermal_moisture_loads.md](../r/R24_thermal_moisture_loads.md)).
+
+```
+[Material_Expansion]
+[material_id] [alpha_1] [alpha_2] [alpha_3] [beta_1] [beta_2] [beta_3]
+1  -0.5e-6  27e-6  27e-6  0.0  0.6  0.6
+
+[Thermal_Load]
+[element_id] [dT] [dT_dy] [dT_dz] [dC] [dC_dy] [dC_dz]
+0  -100.0  0.0  0.0  0.0  0.0  0.0
+```
+
+- `[Material_Expansion]`: thermal (1/K) and moisture (per unit mass fraction) expansion
+  coefficients along the material axes, for the material ids of `[Ply_Material]` or `[Solid_Material]`.
+  The three `beta` columns may be left out. A material without a row does not expand.
+- `[Thermal_Load]`: the change `dT + dT_dy y + dT_dz z` about the section origin, constant along the
+  element, and the same for the moisture content. Columns may be left out from the right; rows of
+  one element add up. A cure residual is `dT = T_service - T_stress_free`.
+
+The load works in static and linear buckling jobs with Euler-Bernoulli, Timoshenko, Benscoter and
+mode-basis elements, and in nonlinear static jobs with their corotational versions. The residual
+stresses are in `section_stresses.csv`, `interface_stresses.csv` and `ply_failure.csv`. In a buckling job
+the load factor scales the temperature with the other loads.
+
 ## `section_taper.txt` (optional)
 
 The taper coupling of each element's section (`SectionTaper`), in right-handed section

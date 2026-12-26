@@ -205,6 +205,6 @@ The checks along the span of ASM's basis live here: ASM's reference beams stay f
 3. Spectral bases once ASM's spectrum lands: mesh check, checks 4 to 9 and 11.
 4. Geometric stiffness, tapered members and the corotational version: checks 10, 12, 13.
 5. Stresses and ply failure from ASM's recovery (E4a, check 14); thermal and moisture loads
-   (E4b); lateral, body and tip loads on every field (E4c); layup sensitivities.
+   (E4b, [R24](R24_thermal_moisture_loads.md)); lateral, body and tip loads on every field (E4c); layup sensitivities.
 
 Each step pairs with an ASM contract minor (released together).

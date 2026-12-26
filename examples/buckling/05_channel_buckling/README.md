@@ -6,7 +6,7 @@
 |---|---|---|---|
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | linear buckling with Benscoter elements and P-delta with Timoshenko elements |
 | [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | 40cc01a | the open thin-walled channel section (shear and tension centres, warping) |
-| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.12.0 | the steel walls as isotropic ply cards (`Ply`) |
+| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.13.0 | the steel walls as isotropic ply cards (`Ply`) |
 
 ## The example
 

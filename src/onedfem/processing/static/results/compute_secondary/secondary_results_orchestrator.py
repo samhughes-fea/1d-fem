@@ -160,6 +160,8 @@ class SecondaryResultsOrchestrator:
             elem_energy = []
             elem_coords = []
             elem_weights = []
+            # a thermal or moisture load's free strain carries no stress (thermal_load.txt)
+            thermal = getattr(element, "thermal_load", None) is not None
             
             for k, gp in enumerate(elem_obj.gauss_data):
                 xi = float(getattr(gp, "xi", np.nan))
@@ -169,8 +171,9 @@ class SecondaryResultsOrchestrator:
                 elem_weights.append(weight)
                 # Use cached B and D matrices - no shape function recomputation!
                 strain = gp.B_matrix @ U_e
-                stress = gp.D_matrix @ strain
-                energy_density = 0.5 * (strain.T @ stress)
+                elastic = strain - element.thermal_strain(strain.size) if thermal else strain
+                stress = gp.D_matrix @ elastic
+                energy_density = 0.5 * (elastic.T @ stress)
                 
                 elem_strains.append(strain)
                 elem_stresses.append(stress)
