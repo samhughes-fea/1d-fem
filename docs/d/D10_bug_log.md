@@ -20,7 +20,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-002](#ex-002) | examples | The blade examples looked for the IEA 15 MW data at a path the blade database does not use | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-003](#ex-003) | examples | `blade_section_2d` stopped with an `AttributeError` on laminate-constitutive-model 0.7.0's `MaterialCard` | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-004](#ex-004) | examples | The CalculiX prism references ran multithreaded SPOOLES, which is not repeatable | Fixed | [#214](https://github.com/samhughes-fea/1d-fem/issues/214) |
-| [EX-005](#ex-005) | examples | `11_blade_section_2d` and two IEA 15 MW validation tests no longer match their committed numbers | Open | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
+| [EX-005](#ex-005) | examples | `11_blade_section_2d` and two IEA 15 MW validation tests no longer match their committed numbers | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
 
@@ -381,7 +381,7 @@ single-threaded rerun to confirm, which needs the blade database.
 
 ### EX-005
 
-**Status:** Open, found 2026-12-09.
+**Status:** Fixed, found 2026-12-09.
 
 **Symptom.** Run against the blade database, `11_blade_section_2d` gives a cap stress
 difference of −4.0 % against its README's −5.2 %, a largest interlaminar shear of 2.28 MPa
@@ -397,9 +397,13 @@ old path, so the lookup fix of [EX-002](#ex-002) did not cause them.
 database, so they have not been re-run since. EX-001 fixed the `03_ply_failure` part of that
 issue and refreshed 09 and 10; this entry is what the issue still holds open.
 
-**Cause.** Not traced. The same reduced-rule shear recovery (#113) that moved EX-001 is the
-first suspect.
+**Cause.** The section model's own mesher, which moves a cap's edge to a web's far face and
+stops short of a sharp trailing point. How its numbers came to drift past the bounds was not
+traced; that mesher is deprecated and these cases no longer use it.
 
-**Intended fix.** Re-run against the blade database, trace the change, regenerate the README
-and `summary.json` (or fix the cause), and update the two test bounds only if the new
-numbers are shown right, with the `golden-change` label.
+**Fix.** The example and the validation use the geometry kernel's mesh of the cut's own
+material (#286). Its caps end on the webs' inner faces, so they hold less carbon than the
+thin-walled caps where they held more, and the bounds on the cap's carbon and stress changed
+sign with that. The bounds with the carbon matched are the old ones, and pass. The interlaminar
+shear agrees with a new CalculiX prism of the same mesh, well inside the example's 12 %. The
+committed numbers are gone since #285.

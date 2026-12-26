@@ -39,7 +39,8 @@ class _PrismField:
         if ref["n_elements_2d"] != len(mesh.elements):
             raise ValueError("the prism reference was made from another mesh")
         self.mesh = mesh
-        self.s = np.asarray(ref["gauss_stress"])                   # (n_el, n_ip, 6), section axes
+        # per element (n_ip, 6) in section axes; None for a triangle, which has no Gauss lines
+        self.s = [None if el is None else np.asarray(el) for el in ref["gauss_stress"]]
         self.a = float(ref["ip_scale"])
         self.ip = {(int(i), int(j)): k for k, (i, j) in enumerate(ref["ip_xi_eta"])}
         self.levels = sorted({int(j) for _, j in ref["ip_xi_eta"]})
@@ -50,7 +51,7 @@ class _PrismField:
         T = self._T.get(al)
         if T is None:
             T = self._T[al] = np.linalg.inv(bond_matrix(material_axes(0.0, al)))
-        sig = self.s[e, self.ip[(int(round(xi / self.a)), int(round(eta / self.a)))]]
+        sig = self.s[e][self.ip[(int(round(xi / self.a)), int(round(eta / self.a)))]]
         return (T @ sig)[2:5]                                       # sigma_nn, tau_sn, tau_xn
 
 
@@ -83,6 +84,8 @@ def compare(sa, mesh, forces, ref: dict, te: Optional[tuple] = None, te_radius: 
     stations = [prism.a * j for j in prism.levels]
     rows: List[dict] = []
     for e, f in sa.ply_interfaces():
+        if prism.s[e] is None or prism.s[f] is None:          # the triangles at the trailing-edge tip
+            continue
         same = int(mesh.elements[e][3]) == int(mesh.elements[f][0])
         for xi in stations:
             vals = {}

@@ -1,7 +1,7 @@
 """A 3D solid check of a 2D section: the section extruded into a CalculiX ``C3D20R`` prism.
 
-The 2D section mesh (``Q8``) is extruded along ``x`` into 20-node bricks, each with its
-ply's material in its ply axes. The root face is clamped and the tip face is tied to a
+The 2D section mesh is extruded along ``x``, its ``Q8`` elements into 20-node bricks and its
+``T6`` elements into 15-node wedges (``C3D15``), each with its ply's material in its ply axes. The root face is clamped and the tip face is tied to a
 reference point at the section origin (``*RIGID BODY``). Unit tip loads in ``FORCES`` order
 (``N``, ``M_y``, ``M_z``, ``V_y``, ``V_z``, ``T``) and their 15 pairs are applied one per
 step, and CalculiX prints the strain energy of the middle part of the prism, away from
@@ -42,11 +42,12 @@ def _fmt(v: float) -> str:
 
 
 def _midside_edges(elements) -> Dict[int, Tuple[int, int]]:
-    """The two corner nodes on each side of every ``Q8`` midside node."""
+    """The two corner nodes on each side of every midside node."""
     out = {}
     for conn in elements:
-        for m, (a, b) in zip(conn[4:8], ((0, 1), (1, 2), (2, 3), (3, 0))):
-            out[int(m)] = (int(conn[a]), int(conn[b]))
+        nc = len(conn) // 2
+        for a, m in enumerate(conn[nc:]):
+            out[int(m)] = (int(conn[a]), int(conn[(a + 1) % nc]))
     return out
 
 
@@ -95,13 +96,14 @@ def write_deck(mesh: SectionMesh, length: float, n_along: int, path: str, statio
     energy is printed. ``steps``, when given, replaces the unit load steps with these deck
     lines (the tip reference node is ``REF`` and its rotation node ``ROT`` in them; the
     returned ids say which nodes those are). ``element`` is ``C3D20R`` (reduced integration,
-    the stiffness runs) or ``C3D20`` (full integration, for stresses in thin plies).
+    the stiffness runs) or ``C3D20`` (full integration, for stresses in thin plies); a ``T6``
+    of the section becomes a ``C3D15`` with either.
     """
     nodes2d = mesh.nodes
     n2 = nodes2d.shape[0]
     corner = np.zeros(n2, dtype=bool)
     for conn in mesh.elements:
-        corner[conn[:4]] = True
+        corner[conn[:len(conn) // 2]] = True
     # node ids: level k (0..2 n_along); even levels hold every 2D node, odd levels only corners
     nid = {}
     lines = []
@@ -128,16 +130,20 @@ def write_deck(mesh: SectionMesh, length: float, n_along: int, path: str, statio
         key = (mesh.material_ids[e], round(float(mesh.theta[e]), 6), round(float(mesh.alpha[e]), 6))
         for j in range(n_along):
             k0, k1, km = 2 * j, 2 * j + 2, 2 * j + 1
-            c = [nid[(k0, i)] for i in conn[:4]] + [nid[(k1, i)] for i in conn[:4]] \
-                + [nid[(k0, i)] for i in conn[4:8]] + [nid[(k1, i)] for i in conn[4:8]] \
-                + [nid[(km, i)] for i in conn[:4]]
+            corners, mids = conn[:len(conn) // 2], conn[len(conn) // 2:]
+            c = [nid[(k0, i)] for i in corners] + [nid[(k1, i)] for i in corners] \
+                + [nid[(k0, i)] for i in mids] + [nid[(k1, i)] for i in mids] \
+                + [nid[(km, i)] for i in corners]
             elem_lines.append((key, eid, c))
             groups.setdefault(key, []).append(eid)
             eid += 1
-    out.append(f"*ELEMENT, TYPE={element}, ELSET=EALL")
-    for _, e_, c in elem_lines:
-        out.append(f"{e_}, " + ", ".join(map(str, c[:15])) + ",")
-        out.append(", ".join(map(str, c[15:])))
+    for kind, size in ((element, 20), ("C3D15", 15)):
+        rows = [(e_, c) for _, e_, c in elem_lines if len(c) == size]
+        if rows:
+            out.append(f"*ELEMENT, TYPE={kind}, ELSET=EALL")
+        for e_, c in rows:
+            out.append(f"{e_}, " + ", ".join(map(str, c[:10])) + ",")
+            out.append(", ".join(map(str, c[10:])))
     for g, (key, ids) in enumerate(groups.items()):
         out.append(f"*ELSET, ELSET=G{g}")
         for a in range(0, len(ids), 12):
