@@ -45,7 +45,7 @@ script that produces it.
 | [Short cantilevers with section modes](/validation/short_cantilever_modes/README.md) | Beams with and without section modes against CalculiX `C3D20` on short box cantilevers: twist near the clamp, warping, shear lag, distortion behind a rib, local frequencies |
 | [Nonlinear solid box](/validation/nonlinear_solid_box/README.md) | The corotational beam against a CalculiX NLGEOM solid composite box |
 | [Shell validation](/validation/abaqus/shell_validation/README.md), [CalculiX report](/validation/abaqus/shell_validation/report_calculix_linear.md) | Second-order and corotational beams against Abaqus and CalculiX shell models |
-| [IEA 15 MW sections](/validation/iea15mw_sections/README.md), [report](/validation/iea15mw_sections/report.md) | The thin-walled and 2D section models on three stations of the IEA 15 MW blade |
+| [IEA 15 MW sections](/validation/iea15mw_sections/README.md) | The thin-walled and 2D section models on three stations of the IEA 15 MW blade |
 | [Roark verification](/verification/README_ROARK_VERIFICATION.md), [derivations](/verification/roark/ROARK_DEFLECTION_ROTATION_DERIVATIONS.md) | Deflections and rotations against Roark's closed forms |
 
 ```{toctree}
@@ -93,7 +93,6 @@ V19_worked_examples
 /validation/abaqus/shell_validation/README
 /validation/abaqus/shell_validation/report_calculix_linear
 /validation/iea15mw_sections/README
-/validation/iea15mw_sections/report
 ```
 
 ```{toctree}

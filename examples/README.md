@@ -37,7 +37,7 @@ numbers, and that table against the example's imports and the pins in `pyproject
 | | 18 | [Curved beams](geometry/18_curved_beam/README.md) | Thick curved bars with and without the Winkler correction; a quarter circle loaded out of its plane | Winkler-Bach; Castigliano | `[plot]` | 23 s |
 | **Design** | 27 | [Ply checks over load cases and their envelope](design/27_load_case_envelopes/README.md) | Five load cases through `section_forces.txt`: ply checks per case and station, the envelope and its layup sensitivities | each case job's own ply check; the envelope by hand; finite differences | `[plot]`; full lane | 150 s |
 | | 28 | [Sizing ply thicknesses to a first-ply-failure target](design/28_strength_driven_layup/README.md) | Newton sizing of cap and web ply thicknesses on KS strength responses and their adjoint derivatives, flap and torsion | finite differences; the KS bound | `[plot]`; full lane | 130 s |
-| **Blades** | 11 | [2D section stresses of a blade section](blade/11_blade_section_2d/README.md) | Ply and interlaminar stresses of an IEA 15 MW section and a sandwich panel | CalculiX `C3D20` prism (committed) | `[plot]`, `requirements/geometry.txt`, blade database | 53 s |
+| **Blades** | 11 | [2D section stresses of a blade section](blade/11_blade_section_2d/README.md) | Ply and interlaminar stresses of an IEA 15 MW section and a sandwich panel | CalculiX `C3D20` prism | `[plot]`, `requirements/geometry.txt`, blade database | 53 s |
 | | 29 | [The IEA 15 MW blade as a beam, built ply by ply](blade/29_iea15_blade_beam/README.md) | windIO file to beam through the kernel, plybook and layered sections: section properties, blade mass, first flap and edge modes, mesh study | the windIO file's published beam properties (sections and a beam on them) | `[plot]`, `requirements/geometry.txt`, plybook, blade database; full lane | 240 s |
 | | 30 | [Ply failure along the IEA 15 MW blade at rated wind](blade/30_iea15_blade_ply_failure/README.md) | The blade of 29 under the rated-wind thrust and torque: Gauss-point section forces and every ply checked by four criteria along the span | statics of the applied load; classical laminated-beam theory by hand | `[plot]`, `requirements/geometry.txt`, plybook, blade database; full lane | 600 s |
 
@@ -61,13 +61,15 @@ python examples/thin_walled/01_box_spar/run.py
 ```
 
 Each script writes its jobs to `jobs/` and the 1d-fem results to `results/` (neither is
-tracked), then `summary.json` beside its README and the figures in `figures/`. Example 11 also needs
+tracked), then `summary.json` beside its README and the figures in `figures/`. The three blade
+examples read the blade database, so theirs are git-ignored too. Example 11 also needs
 `pip install -r requirements/geometry.txt` and a checkout of the blade database
 (see [`_shared/`](_shared/README.md)).
 
 ## Layout
 
-- `<group>/NN_name/`: `run.py`, its README, `summary.json` and the committed figures.
+- `<group>/NN_name/`: `run.py`, its README, `summary.json` and the committed figures (none of these for `blade/`, whose
+  results come from the blade database).
 - [`_shared/`](_shared/README.md): code more than one example uses: the cantilever job
   writer, the blade database lookup and the IEA 15 MW stations. Nothing there runs on its own.
 - A comparison that needs a second solver tool of the suite (1d-fem against shell-fem's

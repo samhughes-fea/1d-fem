@@ -20,7 +20,10 @@ def test_v19_table_matches_saved_results():
 
 
 def test_every_example_records_passing_checks():
-    for number, name, rel, summary in _module().examples():
+    mod = _module()
+    for number, name, rel, summary in mod.examples():
+        if mod.reads_database(rel):
+            continue  # its results stay out of the repository (test_example_layout)
         rows = summary.get("checks", [])
         assert rows, f"example {number} ({rel}) records no checks in its summary.json"
         assert all(r["passed"] for r in rows), f"example {number}: {[r['check'] for r in rows if not r['passed']]}"

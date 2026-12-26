@@ -42,8 +42,7 @@ reference twice:
 
 The definition report (Gaertner et al. 2020, Table 2-1) gives 65,250 kg, 0.555 Hz flap and
 0.642 Hz edge. Those are shown for context and not checked: the tables of this windIO file
-add up to 66,912 kg, so they describe a later structural design than the report's, and a
-beam on them gives 0.507 Hz flap and 0.693 Hz edge.
+describe a later structural design than the report's.
 
 ## Model
 
@@ -55,57 +54,24 @@ beam on them gives 0.507 Hz flap and 0.693 Hz edge.
 | Analysis | eigen, 6 modes; no stress stations, so no modal ply stresses are written |
 | Mesh study | 10, 20, 40 and 80 elements, both beams |
 
-In three short span ranges the kernel builds walls that no windIO layer reaches
-([implicit-geometry-kernel#281](https://github.com/samhughes-fea/implicit-geometry-kernel/issues/281)):
-
-- the webs and the skin bays between them from 11.65 m to 11.94 m, where the web layers start;
-- the suction-side skin bay between the webs from 23.88 m to about 24.7 m;
-- the webs from 109.84 m, where the web layers end, to 114.2 m.
-
+In three short span ranges (where the web layers start, where they end near the tip, and on
+one suction-side skin bay between the webs) the kernel builds walls that no windIO layer
+reaches ([implicit-geometry-kernel#281](https://github.com/samhughes-fea/implicit-geometry-kernel/issues/281)).
 Such a segment keeps its wall label at the kernel's wall thickness. The example gives it a
 stand-in ply at that thickness: the web's skin ply on a web and the outer skin ply on a
-skin. With 80 elements, the stand-ins are the webs of the six cuts from 110.4 m to 114.1 m
-and one suction skin segment at 24.1 m (`stand_ins` in `summary.json`).
+skin. The run lists the segments that take one (`stand_ins` in `summary.json`).
 
 ## Results
 
-![Section properties](figures/sections.png)
+The script writes `summary.json` and two figures beside this file, all git-ignored:
 
-The layered sections against the published tables, element by element (filled squares at
-each cut) and station by station (hollow diamonds).
+- `figures/sections.png`: the layered sections against the published tables, element by
+  element and station by station;
+- `figures/modes.png`: the first flap and edge modes of the layered beam and of the beam on
+  the tables, and the mesh study.
 
-- **Root to 2.2 m.** The section is a circle of one laminate, and it matches the tables
-  to 0.2 % in mass, bending and torsion. This tests the chain's geometry, units and frames.
-- **Mass.** The blade comes to 67.40 t, against 66.92 t from the tables on the same
-  elements, 0.7 % more. Locally the difference runs from −12 % to +9 % up to 112 m.
-- **3.7 to 9.5 m, the root transition before the webs.** The layered sections are 4 to
-  14 % stiffer.
-- **11 to 17 m, where the webs begin.** Flap bending is 11 to 18 % lower and torsion 11 to
-  23 % lower. The kernel's webs start at 11.65 m, and the tables interpolate linearly
-  between stations at 11.7 m and 17.55 m.
-- **30 to 90 m.** Flap bending is 4 to 11 % above the tables. Edge bending peaks at +17 %
-  near 65 m, where the mass is also 9 % above them. Torsion is between −13 % and +1 %.
-- **91 to 112 m.** Edge bending is 11 to 42 % below the tables and torsion 16 to 29 %
-  below.
-- **The last 4 m.** Sections and tables shrink by orders of magnitude here, and the
-  tables' last station is the tip itself, so the relative differences there say little.
-
-The differences are within what two section models of one layup give when they read it
-differently: here thin walls on the mould line against the tables' own section tool.
-
-![Modes and mesh study](figures/modes.png)
-
-| | Layered sections | Published tables | Difference | Report (earlier design) |
-|---|---|---|---|---|
-| First flap mode | 0.5115 Hz | 0.5065 Hz | +1.0 % | 0.555 Hz |
-| First edge mode | 0.6893 Hz | 0.6931 Hz | −0.5 % | 0.642 Hz |
-| Blade mass | 67.40 t | 66.92 t | +0.7 % | 65.25 t |
-
-The two beams' first flap and edge modes have the same shape (each element's field drawn
-through its shape functions, nodal values as triangles). The mesh study shows the layered
-beam's flap frequency rising 1.1 %, 0.6 % and 0.3 % with each doubling of the elements.
-Each doubling also halves the spacing of its section cuts. The table beam converges faster
-because its sections interpolate 26 stations.
+Every number and figure here is computed from the blade database's files, so none is
+committed ([G-0026](https://github.com/samhughes-fea/repository-guidelines/blob/main/decisions/G-0026-public-reference-designs-can-be-local.md)).
 
 ## Checks
 

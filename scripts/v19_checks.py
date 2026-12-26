@@ -5,6 +5,9 @@ Every worked example records its checks against its references in its ``summary.
 ``<!-- checks:start -->`` and ``<!-- checks:end -->`` markers, so no number on that page is
 typed by hand. ``tests/test_v19_checks.py`` fails when the page and the saved results differ.
 
+An example that reads the blade database commits no results (guidelines decision G-0026), so
+its row only says so; a ``summary.json`` left on this machine by a run is not read.
+
 Usage, from the repository root::
 
     python scripts/v19_checks.py            # rewrite the table
@@ -21,6 +24,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "examples"
 V19 = ROOT / "docs" / "v" / "V19_worked_examples.md"
+#: how a README's Repositories used table names the private blade database
+DATABASE_ROW = "| blade database"
+NOT_COMMITTED = "checks run with the blade database; results are not committed"
 START, END = "<!-- checks:start -->", "<!-- checks:end -->"
 
 sys.path.insert(0, str(EXAMPLES / "_shared"))
@@ -40,12 +46,20 @@ def examples() -> list:
     return out
 
 
+def reads_database(readme: str) -> bool:
+    """Whether an example (its README path relative to the root) reads the blade database."""
+    return DATABASE_ROW in (ROOT / readme).read_text(encoding="utf-8")
+
+
 def table() -> str:
     lines = [
         "| # | Example | Check | 1d-fem | Reference | Tolerance | Result | Reference from |",
         "|---|---|---|---|---|---|---|---|",
     ]
     for number, name, rel, summary in examples():
+        if reads_database(rel):
+            lines.append(f"| {number} | [{name}](/{rel}) | {NOT_COMMITTED} | | | | | see the README |")
+            continue
         rows = summary.get("checks", [])
         if not rows:
             lines.append(f"| {number} | [{name}](/{rel}) | no checks recorded | | | | | |")

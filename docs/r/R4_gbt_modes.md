@@ -308,9 +308,7 @@ station's, and wall stresses and layup sensitivities of these elements are refus
 
 The Resal taper coupling and the pretwist coupling (`with_taper`, `with_pretwist`) act on the
 beam strains only, so they are added to the leading 6×6 block of `gbt_stiffness`, as for the
-Benscoter section. On the IEA 15 MW outboard segment (20 elements, 2D sections, tapered and
-pretwisted), GBT with the modes held gives the Timoshenko 2D tip deflections within 0.28 % in
-flap and 0.09 % in edge; in torsion it is 3.7 % stiffer, from the root's warping restraint.
+Benscoter section.
 
 ## Corotational GBT
 

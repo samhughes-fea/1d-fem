@@ -10,7 +10,15 @@ pytest.importorskip("implicit_geometry_kernel")
 pytestmark = pytest.mark.private_data
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
+REFERENCE = os.path.join(ROOT, "validation", "iea15mw_sections", "reference")
 RUN = os.path.join(ROOT, "validation", "iea15mw_sections", "run.py")
+
+
+def _needs(*names):
+    """Skip unless the references were made on this machine; they are never committed (G-0026)."""
+    missing = [n for n in names if not os.path.exists(os.path.join(REFERENCE, n))]
+    if missing:
+        pytest.skip(f"make {missing} with validation/iea15mw_sections/make_*_reference.py")
 
 
 def _load(path, name):
@@ -32,6 +40,7 @@ def iea():
 
 
 def test_root_tube_all_models_agree(iea, tmp_path):
+    _needs("prism_0.json", "precomp_idealised.json")
     s = iea.main(stations=(0,), plot=False, out_dir=str(tmp_path))["stations"]["0"]
     for model in ("solid_2d", "prism"):
         for q in iea.QUANTITIES:
@@ -61,8 +70,8 @@ def test_seventy_percent_span_prism_end_restraint():
     """The longer prism keeps EA and EI and loses most of its extra shear and torsion stiffness."""
     import json
 
-    ref = os.path.join(ROOT, "validation", "iea15mw_sections", "reference")
-    short, long = (np.linalg.inv(np.array(json.load(open(os.path.join(ref, f)))["K"]))
+    _needs("prism_20.json", "prism_20_4chords.json")
+    short, long = (np.linalg.inv(np.array(json.load(open(os.path.join(REFERENCE, f)))["K"]))
                    for f in ("prism_20.json", "prism_20_4chords.json"))
     ratio = np.diag(short) / np.diag(long)       # long-prism over short-prism effective stiffness
     assert np.abs(ratio[:3] - 1.0).max() < 1e-3   # N, M_y, M_z
