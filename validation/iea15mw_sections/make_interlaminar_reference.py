@@ -11,7 +11,7 @@ bricks, which the stiffness runs use, give interlaminar shear that alternates in
 one thin ply element to the next here: their bricks are up to 500 times longer than a ply
 row is thick.)
 
-The output, ``reference/prism_20_interlaminar.json``, holds per brick the in-plane Gauss
+The output, ``reference/prism_20_interlaminar.json`` (git-ignored, G-0026), holds per brick the in-plane Gauss
 point stresses in section axes (``[xx, yy, zz, yz, xz, xy]``). The interface stresses are
 taken from them by the same fit as ``SolidSectionAnalysis.interface_stress`` uses
 (``examples/blade/11_blade_section_2d/run.py``). Needs ``ccx`` and implicit-geometry-kernel, and

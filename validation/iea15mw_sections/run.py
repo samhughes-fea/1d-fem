@@ -16,7 +16,9 @@ are cut by implicit-geometry-kernel with the idealisation of
 - **prism:** the 2D mesh extruded into CalculiX ``C3D20R`` bricks,
   ``reference/prism_*.json`` (``make_prism_reference.py``).
 
-Writes ``summary.json``, ``report.md`` and the figures next to this file.
+A reference that has not been made on this machine is left out. Writes ``summary.json``,
+``report.md`` and the figures next to this file, all git-ignored: numbers computed from the
+blade database are never committed (G-0026).
 """
 
 from __future__ import annotations

@@ -428,6 +428,7 @@ def main(plot: bool = True, rows_per_ply: int = 2, element_size=None, out_dir: s
         res = prism_check.compare(sa, mesh, forces, ref, te=trailing_edge(mesh))
         summary["prism_interlaminar"] = {k: v for k, v in res.items() if k != "rows"}
         if plot:
+            os.makedirs(os.path.join(out_dir, "figures"), exist_ok=True)
             prism_check.figure(res, os.path.join(out_dir, "figures", "prism_interlaminar.png"))
     if plot:
         figures({"mesh": mesh, "sa": sa, "forces": forces, "interfaces": interfaces, "worst": worst,
@@ -445,7 +446,7 @@ def checks(summary: dict) -> list:
     if pr:
         out.append(Check("Largest interlaminar shear, pressure-side cap by the rear web", pr["worst_2d"]["shear"],
                          pr["worst_2d"]["prism_there"], 0.12,
-                         "CalculiX C3D20 prism of the same mesh (committed reference)", "MPa", 1e-6, 3))
+                         "CalculiX C3D20 prism of the same mesh", "MPa", 1e-6, 3))
         out.append(Check("Interlaminar shear τxn, RMS difference over the interfaces / largest value",
                          pr["rms_difference_over_max"][2], None, 0.02, "the same prism", "%", 100, 2))
     return out

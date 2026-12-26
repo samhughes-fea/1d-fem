@@ -253,11 +253,9 @@ buckling responses of that box tapered (depth +10 %/m, width -5 %/m) with its ta
 2D cuts either side (`[Section_Taper_2D]`), for a ply angle and a ply thickness (all to
 \(2\times10^{-5}\); the tapered 2D box agrees to about \(10^{-6}\)), and
 static, eigen and buckling responses of GBT cantilevers with two distortional modes, with and
-without two shear-lag modes (to \(3\times10^{-6}\), and \(2\times10^{-5}\) with the shear-lag modes). On the IEA 15 MW
-outboard segment (tapered, pretwisted, 6 elements) the cap angle derivatives of tip
-deflection, twist, compliance and frequencies agree with re-built jobs to \(10^{-5}\). The web
-core thickness derivatives agree to \(4\times10^{-4}\): the derivative holds the wall
-mid-lines, while a re-cut loft moves the walls with the thickness.
+without two shear-lag modes (to \(3\times10^{-6}\), and \(2\times10^{-5}\) with the shear-lag modes). On a
+tapered, pretwisted blade the derivative to a web core's thickness holds the wall mid-lines,
+while a re-cut loft moves the walls with the thickness.
 
 ## Example
 

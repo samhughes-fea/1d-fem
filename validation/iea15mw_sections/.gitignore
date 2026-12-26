@@ -1,1 +1,6 @@
 output/
+# Results computed from the blade database stay out of this public repository (G-0026)
+summary.json
+report.md
+reference/
+*.png

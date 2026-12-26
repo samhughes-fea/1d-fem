@@ -1,9 +1,9 @@
 """PreComp on the idealised IEA 15 MW sections (the layups every 1d-fem model here uses).
 
-Needs WISDEM (``pip install wisdem``), which 1d-fem does not depend on, so the output,
-``reference/precomp_idealised.json``, is committed, with
+Needs WISDEM (``pip install wisdem``), which 1d-fem does not depend on, and the blade
+database. The output, ``reference/precomp_idealised.json`` with
 ``reference/precomp_idealised_te_clipped.json`` (trailing-edge skins clipped, see
-``precomp_inputs``). To regenerate it::
+``precomp_inputs``), is git-ignored (G-0026)::
 
     python validation/iea15mw_sections/make_precomp_reference.py
 

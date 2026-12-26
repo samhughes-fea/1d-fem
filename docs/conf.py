@@ -73,7 +73,6 @@ include_patterns = [
     "validation/README_VALIDATION_ABAQUS.md",
     "validation/*/README*.md",
     "validation/gbt_2d_box/study/README.md",
-    "validation/iea15mw_sections/report.md",
     "validation/abaqus/shell_validation/*.md",
     "verification/README_ROARK_VERIFICATION.md",
     "verification/roark/*.md",

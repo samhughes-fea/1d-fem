@@ -60,8 +60,7 @@ Taper
 Each element is a prismatic beam of its mid-span section plus the taper (Resal) coupling of
 ``thin_walled.taper``: the caps and skins of a tapered blade are inclined to its axis, so they
 carry part of the shear and the beam is stiffer in shear than a prismatic one. It is written to
-``section_taper.txt`` (``taper=False`` leaves it out). On the outboard 20 m of the IEA 15 MW
-blade it takes the flapwise tip deflection from 5.5 % above a shell model to within 0.5 %.
+``section_taper.txt`` (``taper=False`` leaves it out).
 
 Cuts lie in planes of constant ``z``, not normal to a prebent or swept axis; the
 difference is second order in the axis slope.

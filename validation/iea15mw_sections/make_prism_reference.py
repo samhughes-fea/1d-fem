@@ -1,7 +1,7 @@
 """CalculiX ``C3D20R`` prisms of the 2D IEA 15 MW sections (``prism.py``).
 
-Needs ``ccx`` (CalculiX) on the PATH and about an hour per station on four cores, so the
-output, ``reference/prism_<index>.json``, is committed. To regenerate it::
+Needs ``ccx`` (CalculiX) on the PATH, the blade database and about an hour per station on
+four cores. The output, ``reference/prism_<index>.json``, is git-ignored (G-0026)::
 
     python validation/iea15mw_sections/make_prism_reference.py [index ...]
 

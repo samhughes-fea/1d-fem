@@ -1,3 +1,7 @@
 # what the example scripts write when they run (job inputs and 1d-fem results)
 jobs/
 results/
+
+# Results computed from the blade database stay out of this public repository (G-0026)
+blade/*/summary.json
+blade/*/figures/
