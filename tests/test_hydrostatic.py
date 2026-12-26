@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import shutil
+import warnings
 
 import numpy as np
 import pytest
@@ -206,3 +207,25 @@ def test_eigen_job_hydrostatic_block_changes_the_modes(tmp_path):
     assert (res / "primary_results" / "hydrostatic" / "hydrostatic_model.txt").is_file()
     n = min(f0.size, f1.size)
     assert np.any(np.abs(f1[:n] - f0[:n]) > 1e-9 * f0[:n])
+
+
+def test_given_buoyancy_is_the_deprecated_density_and_area(tmp_path):
+    """Both inputs give the same load and load stiffness; only the old one warns."""
+    n, area = 3, np.array([0.02, 0.015, 0.01])
+    els, xyz, conn, K, M, bc = _cantilever(tmp_path, n)
+    g = (3.0, -4.0, 9.0)
+    old = {"gravity": g, "rho_fluid": 1025.0, "area": area, "centre": (0.05, 0.02)}
+    new = {"gravity": g, "buoyancy_per_length": 1025.0 * area * np.linalg.norm(g), "centre": (0.05, 0.02)}
+    with pytest.warns(DeprecationWarning, match="removed in 0.9.0"):
+        models_old = hydrostatic_per_element({"hydrostatic": old}, n)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        models_new = hydrostatic_per_element({"hydrostatic": new}, n)
+    f_old, K_old = assemble_hydrostatic(els, xyz, conn, models_old, K.shape[0])[:2]
+    f_new, K_new = assemble_hydrostatic(els, xyz, conn, models_new, K.shape[0])[:2]
+    np.testing.assert_allclose(f_new, f_old, rtol=0.0, atol=1e-14 * np.abs(f_old).max())
+    np.testing.assert_allclose(K_new.toarray(), K_old.toarray(), rtol=0.0, atol=1e-14 * np.abs(K_old).max())
+    with pytest.raises(ValueError, match="not both"):
+        hydrostatic_per_element({"hydrostatic": {**old, "buoyancy_per_length": 1.0}}, n)
+    with pytest.raises(ValueError, match="not zero"):
+        Hydrostatic(gravity=(0.0, 0.0, 0.0), buoyancy_per_length=1.0)
