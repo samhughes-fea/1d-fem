@@ -11,14 +11,23 @@ changelog.
 
 | Name | Use instead | Removed in |
 |---|---|---|
-| The frame name `public` in `section_matrix.txt` and `section_forces.txt` (read as `swapped`) | `swapped`, the same order; or `beamdyn` for the blade frame B | 0.8.0, which refuses it (#139) |
-| `ComputeTotalStrainEnergyPerElement` (`processing.static.results.compute_secondary.total_strain_energy`) | `ComputeIntegratedElementalResults` in `compute_tertiary/integrated_elemental_results.py` | not set yet |
 | `onedfem.interfaces.blade.solid_sections.section_mesh_from_cut`, and `blade_beam_job(kind="2d")` without `section_mesher` (the section model's own mesher) | `solid_sections.section_mesh(cut, laminates, mesher)` and `blade_beam_job(..., kind="2d", section_mesher=)` with `implicit_geometry_kernel.mesh.section_solid_mesh` | once the kernel's mesher takes every blade section, not before 0.10.0 (#286) |
 | `rho_fluid`, `chord` and `rotary_inertia` in `[AddedMass]`, and as arguments of `AddedMass` | `mass_per_length` and `inertia_per_length`: `rho_fluid * pi * (chord/2)**2` and `rho_fluid * pi * (chord/2)**4 / 8` for a flat plate | 0.9.0 |
 | `strip_heave_added_mass_per_length`, `strip_pitch_added_inertia_per_length` (`pre_processing.element_library.added_mass`) | the same formulas, computed by the caller or by [bem](https://github.com/samhughes-fea/bem) | 0.9.0 |
+| `with_curvature` (`pre_processing.element_library.section_curvature`) | `onedfem.sections.element_curvature`, the same arguments and result (the section provider's `SectionAnalysis.with_curvature`) | 0.9.0 |
 | `rho_fluid` and `area` in `[Hydrostatic]`, and as arguments of `Hydrostatic` | `buoyancy_per_length`: `rho_fluid * area * \|g\|` | 0.9.0 |
 
 A row stays until the release in "Removed in" removes the name.
+
+## Removed names
+
+Gone in 0.8.0 (#PRNUM):
+
+| Removed | Use instead |
+|---|---|
+| The frame name `public` in `section_matrix.txt` and `section_forces.txt`, now refused with an error (it warned in 0.7.0, #139) | `swapped`, the same order; or `beamdyn` for the blade frame B |
+| `BucklingSimulationRunner` (`simulation_runner.buckling`) | `LinearBucklingSimulationRunner`, the same class (also `onedfem.LinearBucklingSimulationRunner`) |
+| `ComputeTotalStrainEnergyPerElement` (`processing.static.results.compute_secondary.total_strain_energy`) | `ComputeIntegratedElementalResults` in `compute_tertiary/integrated_elemental_results.py`, which the static runner already uses (`tertiary_results/elemental/total_strain_energy.csv`) |
 
 ## Removed module paths
 

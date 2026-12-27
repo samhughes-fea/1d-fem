@@ -22,8 +22,7 @@ File layout (comments start with ``#``)::
   - ``engine``: 1d-fem's ``[N, M_y, M_z, V_y, V_z, T]``, beam axis x, right-handed;
   - ``swapped``: ``[F_x, F_y, N, M_x, M_y, M_z]`` in the swapped order (x towards the
     trailing edge, y towards the suction side, beam axis z), anisotropic-section-model's
-    public frame before 0.11 (``public``, its old name, is deprecated and read as
-    ``swapped`` with a ``DeprecationWarning``);
+    public frame before 0.11 (``public``, its old name, is refused from 0.8.0);
   - ``beamdyn``: the same order in BeamDyn's blade frame, which is anisotropic-section-model's
     frame B from 0.11 (X flapwise towards the suction side, Y edgewise towards the trailing edge).
 
@@ -42,7 +41,7 @@ from typing import List, Tuple
 import numpy as np
 
 from onedfem.pre_processing.parsing.laminate_parser import preprocess_lines, split_blocks, to_int, tokens_match
-from onedfem.pre_processing.parsing.section_matrix_parser import DEPRECATED_FRAMES, FRAMES, frame_name
+from onedfem.pre_processing.parsing.section_matrix_parser import FRAMES, REMOVED_FRAMES, frame_name, removed_frame_message
 
 SECTION_FORCES_FILE = "section_forces.txt"
 SECTION_FORCES_HEADER = "[section_forces]"
@@ -63,15 +62,13 @@ def parse_section_forces_file(filepath: str) -> List[SectionForceRow]:
         raise ValueError(f"[Section_Forces] sub-header must be: {' '.join(SECTION_FORCES_SUBHEADER)}")
     out: List[SectionForceRow] = []
     seen = set()
-    deprecated = set()
     for ln in rows:
         tok = ln.split()
         if len(tok) != 10:
             raise ValueError(f"Malformed [Section_Forces] row (expected 10 columns): {ln!r}")
         case, eid, frame = tok[0], to_int(tok[1], "element_id", ln), tok[3].lower()
-        if frame in DEPRECATED_FRAMES:
-            deprecated.add(frame)
-            frame = DEPRECATED_FRAMES[frame]
+        if frame in REMOVED_FRAMES:
+            raise ValueError(removed_frame_message(frame, f"[Section_Forces] in {filepath}"))
         if frame not in FRAMES:
             raise ValueError(f"[Section_Forces] frame must be one of {FRAMES}: {ln!r}")
         try:
@@ -85,8 +82,6 @@ def parse_section_forces_file(filepath: str) -> List[SectionForceRow]:
         out.append((case, eid, x, frame, f))
     if not out:
         raise ValueError(f"[Section_Forces] in {filepath} has no rows")
-    for old in sorted(deprecated):
-        frame_name(old, f"[Section_Forces] in {filepath}")
     return out
 
 

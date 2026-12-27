@@ -238,8 +238,8 @@ def test_section_force_sensitivities_match_rebuilt_jobs(tmp_path):
             assert e["load_case"] == "heavy"
 
 
-def test_public_forces_frame_is_the_deprecated_name_of_swapped(tmp_path):
-    """``public`` rows read as ``swapped`` with a ``DeprecationWarning``; the forces agree."""
+def test_public_forces_frame_is_refused(tmp_path):
+    """``public`` rows, removed in 0.8.0, are refused with the name to write instead."""
     from onedfem.pre_processing.parsing.section_forces_parser import (format_section_forces_file,
                                                                       parse_section_forces_file, to_b_forces)
 
@@ -247,9 +247,7 @@ def test_public_forces_frame_is_the_deprecated_name_of_swapped(tmp_path):
     p = tmp_path / "section_forces.txt"
     p.write_text(format_section_forces_file([("a", 0, 0.5, "swapped", f)]).replace(" swapped ", " public "),
                  encoding="utf-8")
-    with pytest.warns(DeprecationWarning, match="'public' is deprecated"):
-        rows = parse_section_forces_file(str(p))
-    assert rows[0][3] == "swapped"
-    with pytest.warns(DeprecationWarning):
-        old = to_b_forces(f, "public")
-    np.testing.assert_array_equal(old, to_b_forces(f, "swapped"))
+    with pytest.raises(ValueError, match="'public' was removed in 0.8.0.*write 'swapped'"):
+        parse_section_forces_file(str(p))
+    with pytest.raises(ValueError, match="write 'swapped'"):
+        to_b_forces(f, "public")

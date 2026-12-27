@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import logging
-import warnings
 
 from onedfem.simulation_runner.spectral import VibrationBucklingBackend
 from onedfem.stage_log import stage
@@ -27,15 +26,3 @@ class LinearBucklingSimulationRunner(VibrationBucklingBackend):
         from onedfem.post_processing.limit_states import buckling_result
 
         return buckling_result(self)
-
-
-class BucklingSimulationRunner(LinearBucklingSimulationRunner):
-    """Deprecated alias for :class:`LinearBucklingSimulationRunner`."""
-
-    def __init__(self, *args, **kwargs):
-        warnings.warn(
-            "BucklingSimulationRunner is deprecated; use LinearBucklingSimulationRunner.",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        super().__init__(*args, **kwargs)
