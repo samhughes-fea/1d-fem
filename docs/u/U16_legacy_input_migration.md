@@ -30,7 +30,7 @@ The repository search for `simulation_runner.modal` is **complete for this tree*
 
 1. Grep for `simulation_runner.modal`, `_vibration_buckling_backend`, `log_modal_diagnostics`.
 2. Replace with `simulation_runner.spectral` imports as in the table above.
-3. Replace `DynamicSimulationRunner` / `BucklingSimulationRunner` with canonical names when updating dependencies.
+3. Replace `DynamicSimulationRunner` and `BucklingSimulationRunner`, both removed, with their canonical names (`LinearBucklingSimulationRunner` for the second, removed in 0.8.0).
 
 ## Parser and `processing.modal`
 

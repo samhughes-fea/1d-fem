@@ -113,7 +113,7 @@ def test_malformed_files_are_refused(tmp_path):
     K, M = _tables()
     text = format_section_matrix_file({1: ("engine", K, M)})
     p = tmp_path / "section_matrix.txt"
-    p.write_text(text.replace("1 engine mass 6", "1 public mass 6"), encoding="utf-8")
+    p.write_text(text.replace("1 engine mass 6", "1 swapped mass 6"), encoding="utf-8")
     with pytest.raises(ValueError, match="two frames"):
         parse_section_matrix_file(str(p))
     p.write_text("\n".join(ln for ln in text.splitlines() if "stiffness 3" not in ln), encoding="utf-8")
@@ -141,9 +141,9 @@ def test_twisted_elements_keep_the_tables_as_given():
     assert np.all(np.isfinite(a))
 
 
-def test_public_frame_is_the_deprecated_name_of_swapped(tmp_path):
-    """``public`` still reads as ``swapped`` (the same section), with a ``DeprecationWarning``;
-    the writer writes ``swapped``."""
+def test_public_frame_is_refused(tmp_path):
+    """``public``, removed in 0.8.0, is refused by the reader, the writer and ``frame_name``,
+    each naming ``swapped``, the same order."""
     from onedfem.pre_processing.parsing.section_matrix_parser import format_section_matrix_file, frame_name
 
     K, M = _tables("swapped")
@@ -152,16 +152,12 @@ def test_public_frame_is_the_deprecated_name_of_swapped(tmp_path):
     old = tmp_path / "public.txt"
     old.write_text(new.read_text(encoding="utf-8").replace(" swapped ", " public "), encoding="utf-8")
     assert " public " in old.read_text(encoding="utf-8")
-    with pytest.warns(DeprecationWarning, match="'public' is deprecated"):
-        got = parse_section_matrix_file(str(old))
-    ref = parse_section_matrix_file(str(new))
-    assert got[1][0] == ref[1][0] == "swapped"
-    np.testing.assert_array_equal(got[1][1], ref[1][1])
-    np.testing.assert_array_equal(got[1][2], ref[1][2])
-    with pytest.warns(DeprecationWarning):
-        text = format_section_matrix_file({1: ("public", K, M)})
-    assert " public " not in text and " swapped " in text
-    with pytest.warns(DeprecationWarning):
-        assert frame_name("PUBLIC") == "swapped"
+    with pytest.raises(ValueError, match="'public' was removed in 0.8.0.*write 'swapped'"):
+        parse_section_matrix_file(str(old))
+    assert parse_section_matrix_file(str(new))[1][0] == "swapped"
+    with pytest.raises(ValueError, match="write 'swapped'"):
+        format_section_matrix_file({1: ("public", K, M)})
+    with pytest.raises(ValueError, match="write 'swapped'"):
+        frame_name("PUBLIC")
     with pytest.raises(ValueError, match="frame must be one of"):
         frame_name("blade")

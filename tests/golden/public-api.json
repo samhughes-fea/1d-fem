@@ -5829,61 +5829,6 @@
     "prescribed_displacements"
    ]
   },
-  "onedfem.simulation_runner.buckling.BucklingSimulationRunner": {
-   "kind": "class",
-   "bases": [
-    "onedfem.LinearBucklingSimulationRunner"
-   ],
-   "signature": "(*args, **kwargs)",
-   "members": {
-    "assemble_spectral_global_system": "(self, job_results_dir: 'str', ke_list, me_list)",
-    "finalize_buckling_optional_post": "(self, mode_shapes: 'np.ndarray') -> 'None'",
-    "finalize_vibration_secondary_or_post": "(self, frequencies, mode_shapes, M_mod) -> 'None'",
-    "modify_spectral_global_system": "(self, K_global, M_global, job_results_dir: 'str')",
-    "prepare_spectral_local_matrices": "(self, job_results_dir: 'str')",
-    "run": "(self)",
-    "save_buckling_primary_results": "(self, load_factors: 'np.ndarray', mode_shapes: 'np.ndarray') -> 'None'",
-    "save_vibration_primary_results": "(self, frequencies, mode_shapes) -> 'None'",
-    "setup_simulation": "(self)",
-    "solve_buckling_linearized_problem": "(self, K_global, job_results_dir: 'str', num_modes: 'int', buck_cfg: 'dict', monitor: 'RuntimeMonitorTelemetry | None' = None) -> 'tuple[np.ndarray, np.ndarray]'",
-    "solve_modal_vibration": "(self, K_mod, M_mod, num_modes, job_results_dir, *, dense_threshold=512)",
-    "solve_vibration_eigenpairs": "(self, K_mod, M_mod, num_modes: 'int', job_results_dir: 'str', *, dense_threshold: 'int' = 512)"
-   },
-   "attributes": [
-    "K_global",
-    "K_mod",
-    "M_global",
-    "M_mod",
-    "added_mass_objects",
-    "buckling_constrained_dofs",
-    "buckling_load_factors",
-    "buckling_mode_shapes",
-    "buckling_prestress_u",
-    "buckling_stiffness",
-    "diagnostics_dir",
-    "element_mass_matrices",
-    "element_stiffness_matrices",
-    "elements",
-    "hydrostatic_state",
-    "job_name",
-    "logs_dir",
-    "mesh_dictionary",
-    "modal_element_strain_energy",
-    "primary_results",
-    "primary_results_dir",
-    "results_root",
-    "rotating_frame_result",
-    "secondary_results",
-    "secondary_results_dir",
-    "settings",
-    "simulation_settings",
-    "solver_name",
-    "start_time",
-    "tertiary_results_dir",
-    "vibration_frequencies_hz",
-    "vibration_mode_shapes"
-   ]
-  },
   "onedfem.simulation_runner.buckling.LinearBucklingSimulationRunner": {
    "same as": "onedfem.LinearBucklingSimulationRunner"
   },
