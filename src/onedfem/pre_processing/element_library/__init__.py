@@ -7,6 +7,7 @@
 
 from .element_factory import ElementFactory
 from .element_1D_base import Element1DBase
+from .element_dictionary_keys import NODE_FRAMES_KEY, SECTION_LOAD_KEY
 
 # Linear elements (re-export from linear subpackage)
 from .linear import (
@@ -18,6 +19,8 @@ from .linear import (
 )
 
 __all__ = [
+    "NODE_FRAMES_KEY",
+    "SECTION_LOAD_KEY",
     "ElementFactory",
     "Element1DBase",
     "LinearEulerBernoulliBeamElement3D",

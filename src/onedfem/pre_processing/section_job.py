@@ -10,15 +10,17 @@ from typing import Dict
 
 import numpy as np
 
-from onedfem.pre_processing.parsing.laminate_parser import parse_laminate_file
-from onedfem.pre_processing.parsing.section_geometry_parser import (
+from onedfem.pre_processing.parsing import (
+    parse_laminate_file,
     parse_section_geometry_file,
     parse_section_junctions,
     parse_section_mesh,
     parse_section_mesh_2d_block,
+    SECTION_LOAD_FILE,
+    parse_section_load_file,
+    THERMAL_LOAD_FILE,
+    parse_thermal_load_file,
 )
-from onedfem.pre_processing.parsing.section_load_parser import SECTION_LOAD_FILE, parse_section_load_file
-from onedfem.pre_processing.parsing.thermal_load_parser import THERMAL_LOAD_FILE, parse_thermal_load_file
 from onedfem.pre_processing.section_loads import SECTION_LOAD_KEY, section_loads_per_element
 from onedfem.pre_processing.thermal_loads import (
     THERMAL_KEY,
@@ -138,7 +140,7 @@ def solid_tapers(rows_2d, tapers, solid) -> Dict[int, "SectionTaper"]:
 
 
 def _gbt_taper_rows(taper_path: str) -> dict:
-    from onedfem.pre_processing.parsing.section_taper_parser import parse_section_taper_gbt
+    from onedfem.pre_processing.parsing import parse_section_taper_gbt
 
     return parse_section_taper_gbt(taper_path)
 
@@ -179,7 +181,7 @@ def gbt_taper_sections(rows, assignment, modes_of, shear_of, analyses) -> Dict[i
 def _expanding_ply_materials(laminate_path: str, expansions) -> dict:
     """``{ply material: SolidMaterial}`` with the expansion coefficients of ``expansions``. Laminates
     know their plies by material, not by id, so equal materials need equal coefficients."""
-    from onedfem.pre_processing.parsing.laminate_parser import material_key, parse_ply_material_file
+    from onedfem.pre_processing.parsing import material_key, parse_ply_material_file
 
     SolidMaterial = section_import("solid", "SolidMaterial")
     seen: dict = {}
@@ -202,7 +204,7 @@ def solid_analyses_from_files(mesh_path: str, laminate_path=None, expansions=Non
     ``laminate.txt`` (``SolidMaterial.from_ply``). ``expansions`` (``{material_id:
     HygrothermalProperties}``, ``thermal_load.txt``) gives materials their expansion coefficients.
     """
-    from onedfem.pre_processing.parsing.laminate_parser import parse_ply_material_file
+    from onedfem.pre_processing.parsing import parse_ply_material_file
     SolidMaterial = section_import("solid", "SolidMaterial")
     parse_section_mesh_2d = section_import("solid", "parse_section_mesh_2d")
     SolidSectionAnalysis = section_import("solid", "SolidSectionAnalysis")
@@ -539,11 +541,12 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
 
     import numpy as np
 
-    from onedfem.pre_processing.parsing.element_section_parser import (
+    from onedfem.pre_processing.parsing import (
         parse_element_section_bases,
         parse_element_section_modes,
+        SECTION_MATRIX_FILE,
+        section_matrix_analyses,
     )
-    from onedfem.pre_processing.parsing.section_matrix_parser import SECTION_MATRIX_FILE, section_matrix_analyses
 
     paths = [os.path.join(job_dir, f) for f in (LAMINATE_FILE, SECTION_GEOMETRY_FILE, ELEMENT_SECTION_FILE)]
     present = [os.path.exists(p) for p in paths]
@@ -582,7 +585,7 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
     solid = solid_analyses_from_files(mesh_path, paths[0] if present[0] else None, expansions) if has_mesh else {}
     meshed = solid_analyses_from_geometry(paths[0], paths[1], expansions) if present[1] else {}
     if has_thermal:
-        from onedfem.pre_processing.parsing.laminate_parser import parse_ply_material_file
+        from onedfem.pre_processing.parsing import parse_ply_material_file
 
         plies = set(parse_ply_material_file(paths[0])) if present[0] else set()
         check_material_ids(expansions, plies.union(*(a.mesh.materials for a in solid.values())))
@@ -613,7 +616,7 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
         raise ValueError(f"element_section.txt names unknown sections {unknown_sec}")
     types = element_dictionary.get("types")
     type_of = {} if types is None else {e: str(t) for e, t in zip(ids, np.asarray(types).ravel())}
-    from onedfem.pre_processing.element_library.element_factory import ElementFactory
+    from onedfem.pre_processing.element_library import ElementFactory
 
     def has_modes(e):
         t = type_of.get(e, "")
@@ -675,10 +678,7 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
     per_element = tuple(per_section[assignment[e]] if e in assignment else None for e in ids)
     tapers = {}
     if os.path.exists(taper_path):
-        from onedfem.pre_processing.parsing.section_taper_parser import (
-            parse_section_taper_2d,
-            parse_section_taper_file,
-        )
+        from onedfem.pre_processing.parsing import parse_section_taper_2d, parse_section_taper_file
 
         tapers = parse_section_taper_file(taper_path)
         rows_2d = parse_section_taper_2d(taper_path)
@@ -756,7 +756,7 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
 
     wl_path = os.path.join(job_dir, WALL_LOAD_FILE)
     if os.path.exists(wl_path):
-        from onedfem.pre_processing.parsing.wall_load_parser import parse_wall_load_file
+        from onedfem.pre_processing.parsing import parse_wall_load_file
         CrossSectionModes = section_import("thin_walled.cross_section_modes", "CrossSectionModes")
 
         loads = parse_wall_load_file(wl_path)

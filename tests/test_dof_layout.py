@@ -10,12 +10,11 @@ import numpy as np
 import pytest
 
 from onedfem.pre_processing.element_library.dof_layout import (
-    dof_name_map,
-    dof_names,
     mesh_dof_per_node,
     mesh_extra_dofs,
     row_extra_dofs,
 )
+from onedfem.pre_processing.parsing import dof_name_map, dof_names
 from onedfem.pre_processing.parsing.prescribed_displacement_parser import parse_prescribed_displacement
 
 TS = "LinearTimoshenkoBeamElement3D"

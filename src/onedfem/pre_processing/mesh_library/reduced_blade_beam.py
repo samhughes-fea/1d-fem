@@ -39,7 +39,7 @@ def _reduced_section_types() -> list[str]:
     (GEBT, Benscoter, GBT, the third-order beams) stays out: this writer emits six
     DOFs and an isotropic ``section.txt``, and linear or corotational settings.
     """
-    from onedfem.pre_processing.element_library.element_factory import ElementFactory
+    from onedfem.pre_processing.element_library import ElementFactory
 
     return ElementFactory.types_with("reduced_isotropic_section", own=True)
 

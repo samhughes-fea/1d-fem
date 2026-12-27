@@ -597,7 +597,8 @@ def write_layup_sensitivity(job_dir: str, job_results_dir: str, element_dictiona
     params, responses = parse_layup_sensitivity_file(os.path.join(job_dir, LAYUP_SENSITIVITY_FILE))
     if not params:
         return None
-    from onedfem.pre_processing.element_library.dof_layout import dof_names, mesh_dof_per_node
+    from onedfem.pre_processing.element_library.dof_layout import mesh_dof_per_node
+    from onedfem.pre_processing.parsing import dof_names
 
     tw = element_dictionary.get("thin_walled_analysis_per_element")
     if tw is None:
