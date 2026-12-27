@@ -1,8 +1,8 @@
 # processing/buckling/linear_buckling.py
 """Linear buckling: global geometric stiffness from prestress and eigenpairs for K_L + λ K_σ.
 
-§5 assembly is ``onedfem.processing.common``'s (``assemble_global_geometric_stiffness``, which this
-module still offers under its old path) and the constraints are §2's (``onedfem.processing.eigen``).
+§5 assembly is ``onedfem.processing.common``'s (``assemble_global_geometric_stiffness``, which the
+``buckling`` door offers) and the constraints are §2's (``onedfem.processing.eigen``).
 """
 
 from __future__ import annotations
@@ -14,7 +14,6 @@ import numpy as np
 from scipy import linalg
 from scipy.sparse import csr_matrix
 
-from onedfem.processing.common import assemble_global_geometric_stiffness  # noqa: F401  (moved to common; its old path)
 from onedfem.processing.eigen import apply_boundary_conditions
 
 logger = logging.getLogger(__name__)

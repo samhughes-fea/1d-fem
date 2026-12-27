@@ -151,7 +151,7 @@ past-door simulation_runner/spectral/vibration_buckling_backend.py -> simulation
 past-door simulation_runner/spectral/vibration_buckling_backend.py -> simulation_runner.static.nonlinear_static_simulation
 past-door simulation_runner/static/linear_static_simulation.py -> pre_processing.element_library.dof_layout
 past-door simulation_runner/static/linear_static_simulation.py -> pre_processing.element_library.rotating_frame
-past-door simulation_runner/static/linear_static_simulation.py -> processing.buckling.linear_buckling
+past-door simulation_runner/static/linear_static_simulation.py -> processing.buckling
 past-door simulation_runner/static/linear_static_simulation.py -> processing.eigen.rotating_frame
 past-door simulation_runner/static/linear_static_simulation.py -> processing.static.diagnostics.linear_static_diagnostic
 past-door simulation_runner/static/linear_static_simulation.py -> processing.static.diagnostics.runtime_monitor_telemetry
