@@ -21,14 +21,14 @@ from typing import Sequence, Tuple
 import numpy as np
 import numpy.typing as npt
 
-from onedfem.pre_processing.element_library.beam_load_interpolation import beam_field_interpolation
+from onedfem.pre_processing import beam_field_interpolation
 
 __all__ = ["interpolation_kind", "beam_curve"]
 
 
 def interpolation_kind(element_type: str) -> str:
     """The type's ``bending_interpolation`` (``"hermite"`` or ``"linear"``), as ``_bending_kind`` uses."""
-    from onedfem.pre_processing.element_library.element_factory import ElementFactory
+    from onedfem.pre_processing import ElementFactory
 
     return str(ElementFactory.capability(element_type, "bending_interpolation", "linear"))
 

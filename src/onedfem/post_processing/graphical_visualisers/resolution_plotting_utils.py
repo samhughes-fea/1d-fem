@@ -66,9 +66,7 @@ class _B2CoefficientAdapter:
         self._d2N = d2N_coeffs
 
     def natural_coordinate_form(self, xi: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-        from onedfem.pre_processing.element_library.utilities.shape_function_coefficient_evaluator import (
-            evaluate_shape_functions_from_coefficients,
-        )
+        from onedfem.pre_processing import evaluate_shape_functions_from_coefficients
         return evaluate_shape_functions_from_coefficients(
             self._N, self._dN, self._d2N, np.asarray(xi)
         )

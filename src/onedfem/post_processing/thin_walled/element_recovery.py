@@ -80,7 +80,7 @@ def element_wall_field(element, U_e: npt.ArrayLike, xi: float, analysis, wall_id
     Returns the field and the hoop condition to complete it with.
     """
     SaintVenantRecovery = section_import("thin_walled.stress_recovery", "SaintVenantRecovery")
-    from onedfem.pre_processing.element_library.framed_element import local_state
+    from onedfem.pre_processing import local_state
 
     # a rotated element's displacements in its own axes; a curved one's sub-element at xi
     element, U, xi = local_state(element, U_e, xi)

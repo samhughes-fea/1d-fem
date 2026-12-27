@@ -36,11 +36,7 @@ import scipy.linalg as sla
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
-from onedfem.pre_processing.element_library.rotating_frame import (
-    Rotation,
-    RotatingFrameObject,
-    element_rotating_frame,
-)
+from onedfem.pre_processing import Rotation, RotatingFrameObject, element_rotating_frame
 
 __all__ = ["RotatingFrameResult", "assemble_rotating_frame", "rotating_frame_vibration", "campbell"]
 
