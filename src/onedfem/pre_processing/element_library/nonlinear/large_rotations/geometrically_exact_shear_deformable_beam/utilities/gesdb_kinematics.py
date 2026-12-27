@@ -11,7 +11,7 @@ from typing import Any, Tuple
 
 import numpy as np
 
-from onedfem.pre_processing.element_library.nonlinear.timoshenko.total_lagrangian.utilities.tl_green_lagrange_voigt import (
+from onedfem.pre_processing.element_library.nonlinear.timoshenko import (
     chord_frame_green_lagrange_voigt_timoshenko_12,
 )
 

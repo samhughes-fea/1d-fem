@@ -6,9 +6,7 @@ from typing import Tuple
 
 import numpy as np
 
-from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.local_map import (
-    battini_p_batch,
-)
+from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational import battini_p_batch
 
 _H2 = 1e-4
 

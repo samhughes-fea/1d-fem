@@ -12,26 +12,16 @@ from __future__ import annotations
 
 import numpy as np
 
-from onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.linear_euler_bernoulli_3D import (
+from onedfem.pre_processing.element_library.linear import (
     LinearEulerBernoulliBeamElement3D,
+    EulerBernoulliStrainDisplacementOperator as StrainDisplacementOperator,
 )
-from onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.B_matrix import (
-    StrainDisplacementOperator,
-)
-from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities.config_update import (
+from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities import (
     ConfigurationUpdateOperator,
-)
-from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities.current_chord import (
     CurrentChordFrameOperator,
     UpdatedLagrangianChordMixin,
-)
-from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities.current_strain import (
     CurrentConfigurationStrainOperator,
-)
-from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities.geometric_stiffness import (
     GeometricStiffnessOperator,
-)
-from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities.stress_resultant import (
     StressResultantOperator,
 )
 from onedfem.pre_processing.element_library.shape_function_registry import get_shape_function_operator

@@ -8,26 +8,18 @@ from __future__ import annotations
 
 import numpy as np
 
-from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D import (
+from onedfem.pre_processing.element_library.linear import (
     LinearTimoshenkoBeamElement3D,
+    TimoshenkoStrainDisplacementOperator as StrainDisplacementOperator,
 )
-from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.B_matrix import (
-    StrainDisplacementOperator,
-)
-from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities.current_chord import (
+from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli import (
     CurrentChordFrameOperator,
     UpdatedLagrangianChordMixin,
 )
-from onedfem.pre_processing.element_library.nonlinear.timoshenko.updated_lagrangian.utilities.config_update import (
+from onedfem.pre_processing.element_library.nonlinear.timoshenko.updated_lagrangian.utilities import (
     ConfigurationUpdateOperator,
-)
-from onedfem.pre_processing.element_library.nonlinear.timoshenko.updated_lagrangian.utilities.current_strain import (
     CurrentConfigurationStrainOperator,
-)
-from onedfem.pre_processing.element_library.nonlinear.timoshenko.updated_lagrangian.utilities.geometric_stiffness import (
     GeometricStiffnessOperator,
-)
-from onedfem.pre_processing.element_library.nonlinear.timoshenko.updated_lagrangian.utilities.stress_resultant import (
     StressResultantOperator,
 )
 from onedfem.pre_processing.element_library.shape_function_registry import get_shape_function_operator

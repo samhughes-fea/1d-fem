@@ -35,11 +35,9 @@ import numpy as np
 
 from onedfem.pre_processing.element_library.element_1D_base import Element1DBase
 from onedfem.pre_processing.element_library.gauss_point_data import ElementObject, ForceObject, MassObject
-from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.frame import (
+from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities import (
     block_twelve as _block_twelve,
     orthogonal_basis_from_chord as _orthogonal_basis_from_chord,
-)
-from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.k_local import (
     K_local as _assemble_K_local,
 )
 
@@ -191,14 +189,10 @@ class CorotationalBeamElement3D(Element1DBase):
             quadrature_order=self.quadrature_order,
         )
         if self.kernel == "timoshenko":
-            from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D import (
-                LinearTimoshenkoBeamElement3D,
-            )
+            from onedfem.pre_processing.element_library.linear import LinearTimoshenkoBeamElement3D
 
             return LinearTimoshenkoBeamElement3D(**kwargs)
-        from onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.linear_euler_bernoulli_3D import (
-            LinearEulerBernoulliBeamElement3D,
-        )
+        from onedfem.pre_processing.element_library.linear import LinearEulerBernoulliBeamElement3D
 
         return LinearEulerBernoulliBeamElement3D(**kwargs)
 

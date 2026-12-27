@@ -2,4 +2,13 @@
 
 from .linear_euler_bernoulli_3D import LinearEulerBernoulliBeamElement3D
 
-__all__ = ["LinearEulerBernoulliBeamElement3D"]
+from .utilities import MaterialStiffnessOperator, StrainDisplacementOperator
+
+from .utilities import ShapeFunctionOperator
+
+__all__ = [
+    "LinearEulerBernoulliBeamElement3D",
+    "MaterialStiffnessOperator",
+    "ShapeFunctionOperator",
+    "StrainDisplacementOperator",
+]

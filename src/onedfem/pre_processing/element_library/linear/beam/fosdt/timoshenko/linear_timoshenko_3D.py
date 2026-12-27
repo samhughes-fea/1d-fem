@@ -30,7 +30,7 @@ true value across an element (a ``-500 N`` cantilever showed ``-18 800`` and ``+
 
 import numpy as np
 from onedfem.pre_processing.element_library.beam_load_interpolation import beam_field_interpolation
-from onedfem.pre_processing.element_library.linear.beam.second_order import GeometricStiffnessMixin, _linear_rows
+from onedfem.pre_processing.element_library.linear.beam.second_order import GeometricStiffnessMixin, linear_rows
 from typing import Callable, Optional, Sequence, Tuple
 
 
@@ -642,7 +642,7 @@ class LinearTimoshenkoBeamElement3D(GeometricStiffnessMixin, Element1DBase):
         e = strains(xi)
         e[3:5] = strains(0.0)[3:5]
         F = self._D6() @ e
-        return _linear_rows(self.L, xi, self._n_dof), self._geometric_terms_matrix() @ F
+        return linear_rows(self.L, xi, self._n_dof), self._geometric_terms_matrix() @ F
 
     def element_mass_matrix(self):
         """Consistent mass from the section mass per length: translations ``m``, twist ``I_p``,

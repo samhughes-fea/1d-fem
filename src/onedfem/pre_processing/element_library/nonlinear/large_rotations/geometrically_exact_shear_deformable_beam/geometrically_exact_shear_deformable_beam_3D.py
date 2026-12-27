@@ -21,9 +21,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from onedfem.pre_processing.element_library.nonlinear.timoshenko.total_lagrangian.nonlinear_timoshenko_3D import (
-    NonlinearTimoshenkoBeamElement3D,
-)
+from onedfem.pre_processing.element_library.nonlinear.timoshenko import NonlinearTimoshenkoBeamElement3D
 
 _NL_STD = 12
 
@@ -89,12 +87,12 @@ class GeometricallyExactShearDeformableBeam3D(NonlinearTimoshenkoBeamElement3D):
         if self._gesdb_tl_fallback or self._n_dof != _NL_STD:
             return super()._tl_voigt_strain_at_gauss(U_e, xi_g)
         if self._gesdb_kernel == "native":
-            from onedfem.pre_processing.element_library.nonlinear.large_rotations.geometrically_exact_shear_deformable_beam.utilities.gesdb_kinematics import (
+            from onedfem.pre_processing.element_library.nonlinear.large_rotations.geometrically_exact_shear_deformable_beam.utilities import (
                 native_engineering_voigt_strain_timoshenko_12,
             )
 
             return native_engineering_voigt_strain_timoshenko_12(self, U_e, xi_g)
-        from onedfem.pre_processing.element_library.nonlinear.large_rotations.geometrically_exact_shear_deformable_beam.utilities.gesdb_kinematics import (
+        from onedfem.pre_processing.element_library.nonlinear.large_rotations.geometrically_exact_shear_deformable_beam.utilities import (
             gesdb_director_voigt_strain_timoshenko_12,
         )
 
@@ -107,7 +105,7 @@ class GeometricallyExactShearDeformableBeam3D(NonlinearTimoshenkoBeamElement3D):
         if self._n_dof != _NL_STD:
             return super().internal_force_vector(U_e)
 
-        from onedfem.pre_processing.element_library.nonlinear.large_rotations.geometrically_exact_shear_deformable_beam.utilities.native_weak_form import (
+        from onedfem.pre_processing.element_library.nonlinear.large_rotations.geometrically_exact_shear_deformable_beam.utilities import (
             native_internal_force,
         )
 
@@ -120,7 +118,7 @@ class GeometricallyExactShearDeformableBeam3D(NonlinearTimoshenkoBeamElement3D):
         if self._n_dof != _NL_STD:
             return super().tangent_stiffness_matrix(U_e)
 
-        from onedfem.pre_processing.element_library.nonlinear.large_rotations.geometrically_exact_shear_deformable_beam.utilities.native_weak_form import (
+        from onedfem.pre_processing.element_library.nonlinear.large_rotations.geometrically_exact_shear_deformable_beam.utilities import (
             native_tangent_stiffness,
         )
 

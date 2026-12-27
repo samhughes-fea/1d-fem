@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import numpy as np
 
-from onedfem.pre_processing.element_library.linear.beam.tosdt.third_order_beam import (
-    N_DOF,
+from onedfem.pre_processing.element_library.linear import (
+    THIRD_ORDER_N_DOF as N_DOF,
     ThirdOrderShearBeamElement3D,
-    _N_GAUSS,
+    THIRD_ORDER_N_GAUSS as N_GAUSS,
 )
 from onedfem.pre_processing.element_library.nonlinear.tosdt.utilities import (
     GeometricStiffnessOperator,
@@ -67,7 +67,7 @@ class NonlinearThirdOrderShearBeamElement3D(ThirdOrderShearBeamElement3D):
         D = self.D_matrix()
         detJ = self.jacobian_determinant
         F = np.zeros(N_DOF, dtype=np.float64)
-        for xi_g, w_g in zip(*np.polynomial.legendre.leggauss(_N_GAUSS)):
+        for xi_g, w_g in zip(*np.polynomial.legendre.leggauss(N_GAUSS)):
             B_lin, B_nl, E, *_ = self._tl_at(U_e, float(xi_g))
             B_tot = B_lin + B_nl
             T, Dt = self._test_and_D(B_tot, D)
@@ -82,7 +82,7 @@ class NonlinearThirdOrderShearBeamElement3D(ThirdOrderShearBeamElement3D):
         K_delta = np.zeros((N_DOF, N_DOF), dtype=np.float64)
         K_sigma = np.zeros((N_DOF, N_DOF), dtype=np.float64)
         op = self.green_lagrange_strain_operator
-        for xi_g, w_g in zip(*np.polynomial.legendre.leggauss(_N_GAUSS)):
+        for xi_g, w_g in zip(*np.polynomial.legendre.leggauss(N_GAUSS)):
             B_lin, B_nl, E, dN_dx, d2N_dx2, N = self._tl_at(U_e, float(xi_g))
             B_tot = B_lin + B_nl
             if self.variational:

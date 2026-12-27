@@ -14,29 +14,29 @@ ShapeFunctionOperatorFactory = Callable[[float], Any]
 
 
 def _eb_operator(L: float) -> Any:
-    from onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.shape_functions import (
-        ShapeFunctionOperator,
+    from onedfem.pre_processing.element_library.linear import (
+        EulerBernoulliShapeFunctionOperator as ShapeFunctionOperator,
     )
     return ShapeFunctionOperator(element_length=L)
 
 
 def _timoshenko_operator(L: float) -> Any:
-    from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.shape_functions import (
-        ShapeFunctionOperator,
+    from onedfem.pre_processing.element_library.linear import (
+        TimoshenkoShapeFunctionOperator as ShapeFunctionOperator,
     )
     return ShapeFunctionOperator(element_length=L)
 
 
 def _bar_operator(L: float) -> Any:
-    from onedfem.pre_processing.element_library.linear.bar.utilities.shape_functions import (
-        ShapeFunctionOperator,
+    from onedfem.pre_processing.element_library.linear import (
+        BarShapeFunctionOperator as ShapeFunctionOperator,
     )
     return ShapeFunctionOperator(element_length=L)
 
 
 def _truss_operator(L: float) -> Any:
-    from onedfem.pre_processing.element_library.linear.truss.utilities.shape_functions import (
-        ShapeFunctionOperator,
+    from onedfem.pre_processing.element_library.linear import (
+        TrussShapeFunctionOperator as ShapeFunctionOperator,
     )
     return ShapeFunctionOperator(element_length=L)
 

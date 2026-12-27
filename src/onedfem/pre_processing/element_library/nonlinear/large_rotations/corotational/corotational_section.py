@@ -54,39 +54,24 @@ from typing import TYPE_CHECKING, Any, Tuple
 import numpy as np
 import numpy.typing as npt
 
-from onedfem.pre_processing.element_library.linear.beam.fosdt.benscoter.linear_benscoter_3D import (
+from onedfem.pre_processing.element_library.linear import (
     LinearBenscoterBeamElement3D,
-)
-from onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.linear_gbt_3D import (
     LinearGBTBeamElement3D,
-)
-from onedfem.pre_processing.element_library.linear.beam.fosdt.mode_basis.linear_mode_basis_3D import (
     LinearGeneralisedModeBeamElement3D,
-)
-from onedfem.pre_processing.element_library.linear.beam.second_order import GeometricStiffnessMixin, _linear_rows
-from onedfem.pre_processing.element_library.linear.beam.tosdt.levinson.linear_levinson_3D import (
+    GeometricStiffnessMixin,
+    linear_rows,
     LinearLevinsonBeamElement3D,
-)
-from onedfem.pre_processing.element_library.linear.beam.tosdt.reddy.linear_reddy_3D import (
     LinearReddyBeamElement3D,
-)
-from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D import (
     LinearTimoshenkoBeamElement3D,
-)
-from onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.linear_euler_bernoulli_3D import (
     LinearEulerBernoulliBeamElement3D,
 )
-from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.frame import (
+from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities import (
     reference_frame as _reference_frame,
-)
-from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.local_energy import (
     cubic_quartic_force_and_tangent,
-)
-from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.local_map import (
     battini_p_batch,
 )
 # re-exported: tests and the API reference import them from here
-from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.rotation import (  # noqa: F401
+from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities import (  # noqa: F401
     rotation_exp,
     rotation_log,
 )
@@ -134,24 +119,22 @@ class CorotationalMixin:
         sa = self.section_analysis
         if getattr(self, "benscoter_material_stiffness_operator", None) is not None:
             if sa.benscoter_stiffness is not None:
-                from onedfem.pre_processing.element_library.linear.beam.fosdt.benscoter.utilities.D_matrix import (
-                    MaterialStiffnessOperator as BenscoterD,
+                from onedfem.pre_processing.element_library.linear import (
+                    BenscoterMaterialStiffnessOperator as BenscoterD,
                 )
 
                 self.benscoter_material_stiffness_operator = BenscoterD(
                     D=np.array(sa.benscoter_stiffness, dtype=np.float64)
                 )
         if getattr(self, "gbt_material_stiffness_operator", None) is not None:
-            from onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.D_matrix import (
-                MaterialStiffnessOperator as GBTD,
-            )
+            from onedfem.pre_processing.element_library.linear import GBTMaterialStiffnessOperator as GBTD
 
             K, M = sa.gbt_matrices(self.n_modes, self.n_shear)
             self.gbt_material_stiffness_operator = GBTD(D=K, M=M)
             self._D_gbt, self._M_gbt = K, M
         if getattr(self, "_D8", None) is not None and sa.third_order_stiffness is not None:
-            from onedfem.pre_processing.element_library.linear.beam.tosdt.utilities.D_matrix import (
-                MaterialStiffnessOperator as ThirdOrderD,
+            from onedfem.pre_processing.element_library.linear import (
+                ThirdOrderMaterialStiffnessOperator as ThirdOrderD,
             )
 
             self._D8 = np.asarray(sa.third_order_stiffness, dtype=np.float64)
@@ -460,7 +443,7 @@ class CorotationalGBTBeamElement3D(CorotationalMixin, LinearGBTBeamElement3D):
         e[r] = (self._B_at(0.0)[0] @ U_e)[r]
         e[:6] -= self._E_0_voigt
         F = self._D_gbt[:6] @ e
-        return _linear_rows(self.L, float(xi), self._n_dof), self._geometric_terms_matrix() @ F
+        return linear_rows(self.L, float(xi), self._n_dof), self._geometric_terms_matrix() @ F
 
 
 class CorotationalGeneralisedModeBeamElement3D(CorotationalMixin, LinearGeneralisedModeBeamElement3D):
@@ -517,7 +500,7 @@ class CorotationalGeneralisedModeBeamElement3D(CorotationalMixin, LinearGenerali
         """
         U_e = np.asarray(U_e, dtype=np.float64).ravel()
         F = self._D_q[:6] @ (self.strain_operator(0.0) @ U_e - self._E_0_voigt)
-        return _linear_rows(self.L, float(xi), self._n_dof), self._geometric_terms_matrix() @ F
+        return linear_rows(self.L, float(xi), self._n_dof), self._geometric_terms_matrix() @ F
 
     def _cr_setup(self) -> None:
         if getattr(self, "_cr_ready", False):
