@@ -6,7 +6,7 @@ Reference: [FORMULATION_DOCSTRING_STANDARDS.md](D3_formulation_docstrings.md) §
 |----------------|-------|----------|-----------|-------|---------|---------|-------|-------|
 | `linear_euler_bernoulli_3D` | Gauss | Gauss | `N(ξ_p)ᵀ P` | Gauss | — | — | — | |
 | `linear_timoshenko_3D` | Gauss (selective) | Gauss | same | Gauss | — | — | — | Two Gauss-style blocks for bend/shear |
-| `linear_euler_bernoulli_3D` + warping (`euler_bernoulli_with_warp/utilities/`) | Gauss | Gauss | same | Gauss | — | — | — | 7 DOF when `[warping]` on; thin `LinearWarping*` alias removed |
+| `linear_euler_bernoulli_3D` + warping (`zosdt/euler_bernoulli/warping/`) | Gauss | Gauss | same | Gauss | — | — | — | 7 DOF when `[warping]` on; thin `LinearWarping*` alias removed |
 | `linear_timoshenko_3D` + warping | Gauss | Gauss | same | Gauss | — | — | — | Same; use baseline type + `[warping]` |
 | `linear_levinson_3D` | Gauss (selective) | Gauss | same | Gauss | — | — | — | |
 | `linear_reddy_3D` | Gauss (selective) | Gauss | same | Gauss | — | — | — | |

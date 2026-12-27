@@ -2,7 +2,7 @@
 
 This document is a formulation reference for the 2-node 3D **Euler–Bernoulli** beam in **zero-order shear deformation theory** (ZOSDT): transverse shear strains are set to zero kinematically. The implementation is [`LinearEulerBernoulliBeamElement3D`](linear_euler_bernoulli_3D.py). Voigt ordering follows [`docs/d/D3_formulation_docstrings.md`](../../../../../docs/d/D3_formulation_docstrings.md).
 
-**Relationship to other elements.** The 12-DOF displacement block and the first six strain rows of **B** / **D** are the baseline embedded unchanged in the warping extension: see [Euler–Bernoulli with Vlasov warping](../euler_bernoulli_with_warp/README.md).
+**Relationship to other elements.** The 12-DOF displacement block and the first six strain rows of **B** / **D** are the baseline embedded unchanged in the warping extension: see [Euler–Bernoulli with Vlasov warping](warping/README.md).
 
 ---
 
@@ -77,7 +77,7 @@ These are the assumptions that define the discrete operators:
 5. **Linear elastic**, homogeneous, **isotropic** material in the 1D sense (axial/bending use \(E\); St. Venant torsion uses \(G\) and \(J_t\)).
 6. **Uniform** cross-section properties along the element.
 7. **Uncoupled bending planes** in **D**: no shear-centre or centroid offset coupling in the implemented diagonal **D**.
-8. **St. Venant torsion only** in this element: **no** warping DOF, **no** bimoment. For open thin-walled sections with non-uniform torsion, use [warping EB](../euler_bernoulli_with_warp/README.md).
+8. **St. Venant torsion only** in this element: **no** warping DOF, **no** bimoment. For open thin-walled sections with non-uniform torsion, use [warping EB](warping/README.md).
 
 ---
 
@@ -201,7 +201,7 @@ Assembly uses shape functions \(\mathbf{N}_g\) and a **pairwise average** \(m_{i
 | Topic | Consequence |
 |-------|-------------|
 | No shear strain \(\gamma_{xy}, \gamma_{xz}\) | Beam is **kinematically** stiffer than Timoshenko; for **short/deep** beams (low span-to-depth), a shear-deformable theory is often more accurate. |
-| St. Venant torsion only | **No** warping restraint / **no** bimoment; open thin-walled sections may need [warping EB](../euler_bernoulli_with_warp/README.md). |
+| St. Venant torsion only | **No** warping restraint / **no** bimoment; open thin-walled sections may need [warping EB](warping/README.md). |
 | Straight reference geometry | **Curved** geometry is not modelled by this element; see the curved-beam element family if applicable. |
 | Geometric linearity | **No** large deflection or buckling in **K**; no follower loads in the linearization. |
 | Diagonal **D**, no shear-centre coupling | No coupled bending–torsion from offset; specialised sections may need richer section models. |

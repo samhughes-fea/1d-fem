@@ -13,7 +13,7 @@ from typing import Callable
 
 import numpy as np
 
-from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.B_matrix import (
+from ...timoshenko import (
     StrainDisplacementOperator as TimoshenkoStrainDisplacementOperator,
 )
 

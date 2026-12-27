@@ -1,4 +1,4 @@
-# pre_processing/element_library/linear/beam/zosdt/euler_bernoulli_with_warp/utilities/shape_functions.py
+# pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/warping/shape_functions.py
 """Extend registry EB shape tensor (12, 6) to (14, 6) for warping χ DOFs (consistent mass).
 
 The shape-function registry returns ``N``, ``∂N/∂ξ``, ``∂²N/∂ξ²`` with batch shape (n_gp, 12, 6) for

@@ -1,10 +1,10 @@
 # Euler–Bernoulli beam with Vlasov warping (7 DOF / node)
 
 **Operators only.** This package has no `*_3D.py`. Warping is a `[warping]` flag on
-[`LinearEulerBernoulliBeamElement3D`](../euler_bernoulli/linear_euler_bernoulli_3D.py);
-`utilities/` here holds the 7-row **B**, 7×7 **D**, and extended **N** used by that path.
+[`LinearEulerBernoulliBeamElement3D`](../linear_euler_bernoulli_3D.py);
+This directory holds the 7-row **B**, 7×7 **D**, and extended **N** used by that path.
 
-This document is a formulation reference for the 2-node 3D **Euler–Bernoulli** beam extended with **Vlasov-type** non-uniform torsion: two extra nodal degrees of freedom carry a **warping intensity** \(\chi\). Rows **0–5** of strain/stress and columns **0–11** of **B** match the linear EB element documented in [linear Euler–Bernoulli (3D)](../euler_bernoulli/README.md). Voigt ordering for those rows follows [`docs/d/D3_formulation_docstrings.md`](../../../../../docs/d/D3_formulation_docstrings.md).
+This document is a formulation reference for the 2-node 3D **Euler–Bernoulli** beam extended with **Vlasov-type** non-uniform torsion: two extra nodal degrees of freedom carry a **warping intensity** \(\chi\). Rows **0–5** of strain/stress and columns **0–11** of **B** match the linear EB element documented in [linear Euler–Bernoulli (3D)](../README.md). Voigt ordering for those rows follows [`docs/d/D3_formulation_docstrings.md`](../../../../../../../../../docs/d/D3_formulation_docstrings.md).
 
 ---
 
@@ -18,13 +18,13 @@ This document is a formulation reference for the 2-node 3D **Euler–Bernoulli**
 | Kinematics | ZOSDT Euler–Bernoulli + **non-uniform torsion** (warping strain row) |
 | Stiffness | Geometrically linear |
 
-**Embedding.** The first **12** displacement components and the first **six** strain rows are the same operators as in [standard EB](../euler_bernoulli/README.md). Indices **12–13** are warping intensities \(\chi^1, \chi^2\).
+**Embedding.** The first **12** displacement components and the first **six** strain rows are the same operators as in [standard EB](../README.md). Indices **12–13** are warping intensities \(\chi^1, \chi^2\).
 
 ---
 
 ## 2. Reference configuration and coordinate mapping
 
-Identical to linear EB: straight chord of length \(L\), isoparametric \(\xi \in [-1,1]\), \(\det J = L/2\), chain rules \(\partial\xi/\partial x = 2/L\), \(\partial^2\xi/\partial x^2 = 4/L^2\). See §2 of the [EB README](../euler_bernoulli/README.md).
+Identical to linear EB: straight chord of length \(L\), isoparametric \(\xi \in [-1,1]\), \(\det J = L/2\), chain rules \(\partial\xi/\partial x = 2/L\), \(\partial^2\xi/\partial x^2 = 4/L^2\). See §2 of the [EB README](../README.md).
 
 ---
 
@@ -39,7 +39,7 @@ u_x^2,\, u_y^2,\, u_z^2,\, \theta_x^2,\, \theta_y^2,\, \theta_z^2,\, \chi^1,\, \
 
 | Indices | Content |
 |---------|---------|
-| 0–11 | Standard 12-DOF EB packing (same as [EB README](../euler_bernoulli/README.md) §3) |
+| 0–11 | Standard 12-DOF EB packing (same as [EB README](../README.md) §3) |
 | 12–13 | Nodal warping intensities \(\chi^1, \chi^2\) (sectorial / warping amplitude; implementation uses them as the discrete warping DOFs paired with \(E\Gamma\) stiffness) |
 
 ---
@@ -67,13 +67,13 @@ In this 1D discrete model:
 
 - **Stiffness row 6 of B** does **not** use an extended \(\partial\mathbf{N}/\partial\xi\) for \(\chi\). Instead, `WarpingStrainDisplacementOperator` forms row 6 from the existing **EB** \(\mathbf{B}_{6\times12}\): twist part from **row 5**, \(\partial\chi/\partial x\) from the **same** linear slopes as axial strain (row 0, columns 0 and 6), mapped to columns 12–13. See §10.
 
-**Code:** [../euler_bernoulli/utilities/shape_functions.py](../euler_bernoulli/utilities/shape_functions.py), [utilities/shape_functions.py](utilities/shape_functions.py).
+**Code:** [../utilities/shape_functions.py](../utilities/shape_functions.py), [shape_functions.py](shape_functions.py).
 
 ---
 
 ## 6. Kinematic assumptions
 
-All assumptions in [EB README §5](../euler_bernoulli/README.md) apply (no transverse shear, small displacements, straight element, uniform section along the element, diagonal **D** without shear-centre coupling in the implemented matrices).
+All assumptions in [EB README §5](../README.md) apply (no transverse shear, small displacements, straight element, uniform section along the element, diagonal **D** without shear-centre coupling in the implemented matrices).
 
 **Additional / modified for warping:**
 
@@ -131,7 +131,7 @@ D[6, 6]      = E * Gamma
 D[6, i] = D[i, 6] = 0  for i = 0..5
 ```
 
-**Code:** `WarpingMaterialStiffnessOperator.assembly_form` in [utilities/D_matrix.py](utilities/D_matrix.py).
+**Code:** `WarpingMaterialStiffnessOperator.assembly_form` in [D_matrix.py](D_matrix.py).
 
 ---
 
@@ -149,7 +149,7 @@ D[6, i] = D[i, 6] = 0  for i = 0..5
 
 For 2-node linear \(L_1, L_2\), row 6 is **constant** across Gauss points.
 
-**Code:** `WarpingStrainDisplacementOperator.physical_coordinate_form` in [utilities/B_matrix.py](utilities/B_matrix.py).
+**Code:** `WarpingStrainDisplacementOperator.physical_coordinate_form` in [B_matrix.py](B_matrix.py).
 
 ---
 
@@ -162,7 +162,7 @@ For 2-node linear \(L_1, L_2\), row 6 is **constant** across Gauss points.
 
 **Force vector** \(\mathbf{F}_e \in \mathbb{R}^{14}\): distributed and point loads populate **only the first 12 entries** via the same EB shape tensor **(12, 6)** as linear EB. **No** direct external load is assembled on \(\chi\) DOFs (indices 12–13) in the current implementation; warping is driven by stiffness coupling and boundary conditions.
 
-**Code:** `element_stiffness_matrix`, `element_force_vector` in [linear_euler_bernoulli_3D.py](../euler_bernoulli/linear_euler_bernoulli_3D.py).
+**Code:** `element_stiffness_matrix`, `element_force_vector` in [linear_euler_bernoulli_3D.py](../linear_euler_bernoulli_3D.py).
 
 ---
 
@@ -170,13 +170,13 @@ For 2-node linear \(L_1, L_2\), row 6 is **constant** across Gauss points.
 
 Same Gauss loop pattern as EB, with per-DOF weights extended by **\(\rho\Gamma\)** on DOFs 12 and 13. The shape-function matrix \(\mathbf{N}_g\) is **(14, 6)** from `extend_natural_shape_to_warping`. Pairwise averaging \(m_{ij} = \tfrac{1}{2}(\mu_i + \mu_j)\) as in EB.
 
-**Code:** `element_mass_matrix` in [linear_euler_bernoulli_3D.py](../euler_bernoulli/linear_euler_bernoulli_3D.py).
+**Code:** `element_mass_matrix` in [linear_euler_bernoulli_3D.py](../linear_euler_bernoulli_3D.py).
 
 ---
 
 ## 13. Capabilities
 
-- All capabilities of [linear EB](../euler_bernoulli/README.md) on the first 12 DOFs (axial, bending, St. Venant torsion, consistent mass for those DOFs).
+- All capabilities of [linear EB](../README.md) on the first 12 DOFs (axial, bending, St. Venant torsion, consistent mass for those DOFs).
 - Additional **warping stiffness** \(E\Gamma\) and **warping mass** contribution when \(\Gamma > 0\) and density is set.
 - **Graceful degradation:** if \(\Gamma = 0\), \(D_{66} = 0\); the model has no warping stiffness but remains a 14-DOF element.
 
@@ -186,7 +186,7 @@ Same Gauss loop pattern as EB, with per-DOF weights extended by **\(\rho\Gamma\)
 
 | Topic | Limitation |
 |-------|------------|
-| EB baseline | Same as [EB §13](../euler_bernoulli/README.md) (no shear deformation, geometric linearity, straight element, …). |
+| EB baseline | Same as [EB §13](../README.md) (no shear deformation, geometric linearity, straight element, …). |
 | Vlasov thin-wall | Intended for **open** thin-walled sections; **closed** tubes or thick-walled distortion are not represented by this 1D warping DOF. |
 | Linear \(\chi\) | Piecewise constant \(\partial\chi/\partial x\) per element; mesh refinement near warping restraints may be needed. |
 | **D** structure | No coupling between warping and bending/torsion off-diagonals; no shear-centre offset in **D**. |
@@ -200,10 +200,10 @@ Same Gauss loop pattern as EB, with per-DOF weights extended by **\(\rho\Gamma\)
 
 | Concept | Class / method | File |
 |---------|----------------|------|
-| Shape functions **N** (12×6) | `ShapeFunctionOperator.natural_coordinate_form` | [../euler_bernoulli/utilities/shape_functions.py](../euler_bernoulli/utilities/shape_functions.py) |
-| Extended **N** (14×6) for mass | `extend_natural_shape_to_warping` | [utilities/shape_functions.py](utilities/shape_functions.py) |
-| Strain–displacement **B** (7×14) | `WarpingStrainDisplacementOperator.physical_coordinate_form` | [utilities/B_matrix.py](utilities/B_matrix.py) |
-| Material **D** (7×7) | `WarpingMaterialStiffnessOperator.assembly_form` | [utilities/D_matrix.py](utilities/D_matrix.py) |
-| \(\mathbf{K}_e\) (14×14) | `element_stiffness_matrix` | [linear_euler_bernoulli_3D.py](../euler_bernoulli/linear_euler_bernoulli_3D.py) |
-| \(\mathbf{F}_e\) (14,) | `element_force_vector` | [linear_euler_bernoulli_3D.py](../euler_bernoulli/linear_euler_bernoulli_3D.py) |
-| \(\mathbf{M}_e\) (14×14) | `element_mass_matrix` | [linear_euler_bernoulli_3D.py](../euler_bernoulli/linear_euler_bernoulli_3D.py) |
+| Shape functions **N** (12×6) | `ShapeFunctionOperator.natural_coordinate_form` | [../utilities/shape_functions.py](../utilities/shape_functions.py) |
+| Extended **N** (14×6) for mass | `extend_natural_shape_to_warping` | [shape_functions.py](shape_functions.py) |
+| Strain–displacement **B** (7×14) | `WarpingStrainDisplacementOperator.physical_coordinate_form` | [B_matrix.py](B_matrix.py) |
+| Material **D** (7×7) | `WarpingMaterialStiffnessOperator.assembly_form` | [D_matrix.py](D_matrix.py) |
+| \(\mathbf{K}_e\) (14×14) | `element_stiffness_matrix` | [linear_euler_bernoulli_3D.py](../linear_euler_bernoulli_3D.py) |
+| \(\mathbf{F}_e\) (14,) | `element_force_vector` | [linear_euler_bernoulli_3D.py](../linear_euler_bernoulli_3D.py) |
+| \(\mathbf{M}_e\) (14×14) | `element_mass_matrix` | [linear_euler_bernoulli_3D.py](../linear_euler_bernoulli_3D.py) |

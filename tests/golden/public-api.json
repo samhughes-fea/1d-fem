@@ -1295,77 +1295,16 @@
     "section_geometric_terms": "(self, U_e: 'np.ndarray', xi: 'float' = 0.0) -> 'np.ndarray'"
    }
   },
-  "onedfem.pre_processing.element_library.linear.beam.fosdt.benscoter.LinearBenscoterBeamElement3D": {
+  "onedfem.pre_processing.element_library.linear.beam.LinearBenscoterBeamElement3D": {
    "same as": "onedfem.pre_processing.element_library.linear.LinearBenscoterBeamElement3D"
   },
-  "onedfem.pre_processing.element_library.linear.beam.fosdt.benscoter.utilities.MaterialStiffnessOperator": {
-   "kind": "class",
-   "signature": "(D: 'np.ndarray') -> None",
-   "members": {
-    "assembly_form": "(self) -> 'np.ndarray'",
-    "postprocess_form": "(self) -> 'np.ndarray'"
-   },
-   "attributes": [
-    "D"
-   ]
+  "onedfem.pre_processing.element_library.linear.beam.LinearEulerBernoulliBeamElement3D": {
+   "same as": "onedfem.pre_processing.element_library.LinearEulerBernoulliBeamElement3D"
   },
-  "onedfem.pre_processing.element_library.linear.beam.fosdt.benscoter.utilities.StrainDisplacementOperator": {
-   "kind": "class",
-   "signature": "(element_length: 'float', n_dof: 'int', psi_cols: 'tuple', parent: 'TimoshenkoStrainDisplacementOperator') -> None",
-   "members": {
-    "physical_coordinate_form": "(self, dN_dξ: 'np.ndarray', d2N_dξ2: 'np.ndarray', N: 'np.ndarray', xi=None) -> 'np.ndarray'"
-   },
-   "attributes": [
-    "element_length",
-    "n_dof",
-    "parent",
-    "psi_cols"
-   ]
-  },
-  "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.LinearGBTBeamElement3D": {
+  "onedfem.pre_processing.element_library.linear.beam.LinearGBTBeamElement3D": {
    "same as": "onedfem.pre_processing.element_library.linear.LinearGBTBeamElement3D"
   },
-  "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.MaterialStiffnessOperator": {
-   "kind": "class",
-   "signature": "(D: 'np.ndarray', M: 'np.ndarray | None' = None) -> None",
-   "members": {
-    "assembly_form": "(self) -> 'np.ndarray'",
-    "mass_form": "(self) -> 'np.ndarray | None'"
-   },
-   "attributes": [
-    "D",
-    "M"
-   ]
-  },
-  "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.StrainDisplacementOperator": {
-   "kind": "class",
-   "signature": "(element_length: 'float', n_dof: 'int', n_modes: 'int', n_warping: 'int', parent: 'TimoshenkoStrainDisplacementOperator', warping_cols: 'Callable[[int], tuple]', mode_cols: 'Callable[[int], tuple]', reduced_rows: 'np.ndarray', natural_shape: 'Callable[[np.ndarray], tuple]') -> None",
-   "members": {
-    "at": "(self, xi_g: 'float', shear_block: 'int') -> 'tuple[np.ndarray, np.ndarray, np.ndarray]'",
-    "raw_at": "(self, xi_g: 'float') -> 'tuple[np.ndarray, np.ndarray, np.ndarray]'",
-    "reduced_projection": "(self, xi: 'float', shear_block: 'int') -> 'np.ndarray'"
-   },
-   "attributes": [
-    "element_length",
-    "mode_cols",
-    "n_dof",
-    "n_modes",
-    "n_warping",
-    "natural_shape",
-    "parent",
-    "reduced_rows",
-    "warping_cols"
-   ]
-  },
-  "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.gbt_modes_of_row": {
-   "kind": "function",
-   "signature": "(element_dictionary: 'dict', idx: 'int', key: 'str' = 'gbt_modes') -> 'int'"
-  },
-  "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.hermite_x": {
-   "kind": "function",
-   "signature": "(xi: 'float', L: 'float')"
-  },
-  "onedfem.pre_processing.element_library.linear.beam.fosdt.mode_basis.LinearGeneralisedModeBeamElement3D": {
+  "onedfem.pre_processing.element_library.linear.beam.LinearGeneralisedModeBeamElement3D": {
    "kind": "class",
    "bases": [
     "abc.ABC"
@@ -1451,10 +1390,28 @@
     "x_start"
    ]
   },
-  "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.LinearTimoshenkoBeamElement3D": {
+  "onedfem.pre_processing.element_library.linear.beam.LinearLevinsonBeamElement3D": {
+   "same as": "onedfem.pre_processing.element_library.LinearLevinsonBeamElement3D"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.LinearReddyBeamElement3D": {
+   "same as": "onedfem.pre_processing.element_library.linear.LinearReddyBeamElement3D"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.LinearTimoshenkoBeamElement3D": {
    "same as": "onedfem.pre_processing.element_library.LinearTimoshenkoBeamElement3D"
   },
-  "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.LoadInterpolationOperator": {
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.LinearBenscoterBeamElement3D": {
+   "same as": "onedfem.pre_processing.element_library.linear.LinearBenscoterBeamElement3D"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.LinearGBTBeamElement3D": {
+   "same as": "onedfem.pre_processing.element_library.linear.LinearGBTBeamElement3D"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.LinearGeneralisedModeBeamElement3D": {
+   "same as": "onedfem.pre_processing.element_library.linear.beam.LinearGeneralisedModeBeamElement3D"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.LinearTimoshenkoBeamElement3D": {
+   "same as": "onedfem.pre_processing.element_library.LinearTimoshenkoBeamElement3D"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.TimoshenkoLoadInterpolationOperator": {
    "kind": "class",
    "signature": "(distributed_loads_array: numpy.ndarray, boundary_mode: str = 'error', interpolation_order: str = 'linear', n_gauss_points: int = 3) -> None",
    "members": {
@@ -1467,7 +1424,89 @@
     "n_gauss_points"
    ]
   },
-  "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.MaterialStiffnessOperator": {
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.benscoter.LinearBenscoterBeamElement3D": {
+   "same as": "onedfem.pre_processing.element_library.linear.LinearBenscoterBeamElement3D"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.benscoter.utilities.MaterialStiffnessOperator": {
+   "kind": "class",
+   "signature": "(D: 'np.ndarray') -> None",
+   "members": {
+    "assembly_form": "(self) -> 'np.ndarray'",
+    "postprocess_form": "(self) -> 'np.ndarray'"
+   },
+   "attributes": [
+    "D"
+   ]
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.benscoter.utilities.StrainDisplacementOperator": {
+   "kind": "class",
+   "signature": "(element_length: 'float', n_dof: 'int', psi_cols: 'tuple', parent: 'TimoshenkoStrainDisplacementOperator') -> None",
+   "members": {
+    "physical_coordinate_form": "(self, dN_dξ: 'np.ndarray', d2N_dξ2: 'np.ndarray', N: 'np.ndarray', xi=None) -> 'np.ndarray'"
+   },
+   "attributes": [
+    "element_length",
+    "n_dof",
+    "parent",
+    "psi_cols"
+   ]
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.LinearGBTBeamElement3D": {
+   "same as": "onedfem.pre_processing.element_library.linear.LinearGBTBeamElement3D"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.gbt_modes_of_row": {
+   "kind": "function",
+   "signature": "(element_dictionary: 'dict', idx: 'int', key: 'str' = 'gbt_modes') -> 'int'"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.MaterialStiffnessOperator": {
+   "kind": "class",
+   "signature": "(D: 'np.ndarray', M: 'np.ndarray | None' = None) -> None",
+   "members": {
+    "assembly_form": "(self) -> 'np.ndarray'",
+    "mass_form": "(self) -> 'np.ndarray | None'"
+   },
+   "attributes": [
+    "D",
+    "M"
+   ]
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.StrainDisplacementOperator": {
+   "kind": "class",
+   "signature": "(element_length: 'float', n_dof: 'int', n_modes: 'int', n_warping: 'int', parent: 'TimoshenkoStrainDisplacementOperator', warping_cols: 'Callable[[int], tuple]', mode_cols: 'Callable[[int], tuple]', reduced_rows: 'np.ndarray', natural_shape: 'Callable[[np.ndarray], tuple]') -> None",
+   "members": {
+    "at": "(self, xi_g: 'float', shear_block: 'int') -> 'tuple[np.ndarray, np.ndarray, np.ndarray]'",
+    "raw_at": "(self, xi_g: 'float') -> 'tuple[np.ndarray, np.ndarray, np.ndarray]'",
+    "reduced_projection": "(self, xi: 'float', shear_block: 'int') -> 'np.ndarray'"
+   },
+   "attributes": [
+    "element_length",
+    "mode_cols",
+    "n_dof",
+    "n_modes",
+    "n_warping",
+    "natural_shape",
+    "parent",
+    "reduced_rows",
+    "warping_cols"
+   ]
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.gbt_modes_of_row": {
+   "same as": "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.gbt_modes_of_row"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.hermite_x": {
+   "kind": "function",
+   "signature": "(xi: 'float', L: 'float')"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.mode_basis.LinearGeneralisedModeBeamElement3D": {
+   "same as": "onedfem.pre_processing.element_library.linear.beam.LinearGeneralisedModeBeamElement3D"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.LinearTimoshenkoBeamElement3D": {
+   "same as": "onedfem.pre_processing.element_library.LinearTimoshenkoBeamElement3D"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.LoadInterpolationOperator": {
+   "same as": "onedfem.pre_processing.element_library.linear.beam.fosdt.TimoshenkoLoadInterpolationOperator"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.MaterialStiffnessOperator": {
    "kind": "class",
    "signature": "(youngs_modulus: float, shear_modulus: float, cross_section_area: float, moment_inertia_y: float, moment_inertia_z: float, torsion_constant: float, shear_correction_factor: float = 0.8333333333333334, y_sc: float = 0.0, z_sc: float = 0.0) -> None",
    "members": {
@@ -1488,6 +1527,35 @@
     "z_sc"
    ]
   },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.StrainDisplacementOperator": {
+   "kind": "class",
+   "signature": "(element_length: float) -> None",
+   "members": {
+    "d2ξ_dx2": "property -> float",
+    "dξ_dx": "property -> float",
+    "jacobian": "property -> float",
+    "natural_coordinate_form": "(self, dN_dξ: numpy.ndarray, d2N_dξ2: numpy.ndarray, N: Optional[numpy.ndarray] = None) -> numpy.ndarray",
+    "physical_coordinate_form": "(self, dN_dξ: numpy.ndarray, d2N_dξ2: numpy.ndarray, N: Optional[numpy.ndarray] = None) -> numpy.ndarray",
+    "verify_coordinate_transforms": "(self, tol: float = 1e-12) -> Tuple[bool, str]"
+   },
+   "attributes": [
+    "element_length"
+   ]
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.assemble_timoshenko_K0": {
+   "kind": "function",
+   "signature": "(shape_function_operator: 'Any', strain_displacement_operator: 'Any', D: 'np.ndarray', detJ: 'float', orders: 'TimoshenkoQuadratureOrders') -> 'np.ndarray'"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.reduced_rows_projection": {
+   "kind": "function",
+   "signature": "(B_at: Callable[[float], numpy.ndarray], xi: float, rows: Sequence[int], n_keep: int, n_quad: int) -> numpy.ndarray"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.LoadInterpolationOperator": {
+   "same as": "onedfem.pre_processing.element_library.linear.beam.fosdt.TimoshenkoLoadInterpolationOperator"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.MaterialStiffnessOperator": {
+   "same as": "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.MaterialStiffnessOperator"
+  },
   "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.ShapeFunctionOperator": {
    "kind": "class",
    "signature": "(element_length: float) -> None",
@@ -1505,19 +1573,7 @@
    ]
   },
   "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.StrainDisplacementOperator": {
-   "kind": "class",
-   "signature": "(element_length: float) -> None",
-   "members": {
-    "d2ξ_dx2": "property -> float",
-    "dξ_dx": "property -> float",
-    "jacobian": "property -> float",
-    "natural_coordinate_form": "(self, dN_dξ: numpy.ndarray, d2N_dξ2: numpy.ndarray, N: Optional[numpy.ndarray] = None) -> numpy.ndarray",
-    "physical_coordinate_form": "(self, dN_dξ: numpy.ndarray, d2N_dξ2: numpy.ndarray, N: Optional[numpy.ndarray] = None) -> numpy.ndarray",
-    "verify_coordinate_transforms": "(self, tol: float = 1e-12) -> Tuple[bool, str]"
-   },
-   "attributes": [
-    "element_length"
-   ]
+   "same as": "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.StrainDisplacementOperator"
   },
   "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.TimoshenkoQuadratureOrders": {
    "kind": "class",
@@ -1538,8 +1594,7 @@
    ]
   },
   "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.assemble_timoshenko_K0": {
-   "kind": "function",
-   "signature": "(shape_function_operator: 'Any', strain_displacement_operator: 'Any', D: 'np.ndarray', detJ: 'float', orders: 'TimoshenkoQuadratureOrders') -> 'np.ndarray'"
+   "same as": "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.assemble_timoshenko_K0"
   },
   "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.timoshenko_quadrature_orders_from_element_array": {
    "kind": "function",
@@ -1548,6 +1603,12 @@
   "onedfem.pre_processing.element_library.linear.beam.geometric_section_matrix": {
    "kind": "function",
    "signature": "(c: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.tosdt.LinearLevinsonBeamElement3D": {
+   "same as": "onedfem.pre_processing.element_library.LinearLevinsonBeamElement3D"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.tosdt.LinearReddyBeamElement3D": {
+   "same as": "onedfem.pre_processing.element_library.linear.LinearReddyBeamElement3D"
   },
   "onedfem.pre_processing.element_library.linear.beam.tosdt.N_DOF": {
    "kind": "constant",
@@ -1639,6 +1700,10 @@
     "x_start"
    ]
   },
+  "onedfem.pre_processing.element_library.linear.beam.tosdt.hermite_x": {
+   "kind": "function",
+   "signature": "(xi: 'float', L: 'float')"
+  },
   "onedfem.pre_processing.element_library.linear.beam.tosdt.levinson.LinearLevinsonBeamElement3D": {
    "same as": "onedfem.pre_processing.element_library.LinearLevinsonBeamElement3D"
   },
@@ -1646,7 +1711,7 @@
    "same as": "onedfem.pre_processing.element_library.linear.LinearReddyBeamElement3D"
   },
   "onedfem.pre_processing.element_library.linear.beam.tosdt.utilities.LoadInterpolationOperator": {
-   "same as": "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.LoadInterpolationOperator"
+   "same as": "onedfem.pre_processing.element_library.linear.beam.fosdt.TimoshenkoLoadInterpolationOperator"
   },
   "onedfem.pre_processing.element_library.linear.beam.tosdt.utilities.MaterialStiffnessOperator": {
    "kind": "class",
@@ -1681,8 +1746,10 @@
    ]
   },
   "onedfem.pre_processing.element_library.linear.beam.tosdt.utilities.hermite_x": {
-   "kind": "function",
-   "signature": "(xi: 'float', L: 'float')"
+   "same as": "onedfem.pre_processing.element_library.linear.beam.tosdt.hermite_x"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.zosdt.LinearEulerBernoulliBeamElement3D": {
+   "same as": "onedfem.pre_processing.element_library.LinearEulerBernoulliBeamElement3D"
   },
   "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.LinearEulerBernoulliBeamElement3D": {
    "same as": "onedfem.pre_processing.element_library.LinearEulerBernoulliBeamElement3D"
@@ -1748,23 +1815,23 @@
     "element_length"
    ]
   },
-  "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.N_DOF": {
+  "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.warping.N_DOF": {
    "kind": "constant",
    "value": "14"
   },
-  "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.N_STANDARD_DOF": {
+  "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.warping.N_STANDARD_DOF": {
    "kind": "constant",
    "value": "12"
   },
-  "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.N_STRAIN": {
+  "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.warping.N_STRAIN": {
    "kind": "constant",
    "value": "7"
   },
-  "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.N_WARPING_DOF": {
+  "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.warping.N_WARPING_DOF": {
    "kind": "constant",
    "value": "2"
   },
-  "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.WarpingMaterialStiffnessOperator": {
+  "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.warping.WarpingMaterialStiffnessOperator": {
    "kind": "class",
    "signature": "(base_material_operator: 'MaterialStiffnessOperator', youngs_modulus: 'float', warping_gamma: 'float') -> None",
    "members": {
@@ -1776,7 +1843,7 @@
     "youngs_modulus"
    ]
   },
-  "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.WarpingStrainDisplacementOperator": {
+  "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.warping.WarpingStrainDisplacementOperator": {
    "kind": "class",
    "signature": "(element_length: 'float', base_strain_operator: 'StrainDisplacementOperator') -> None",
    "members": {
@@ -1787,7 +1854,7 @@
     "element_length"
    ]
   },
-  "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.extend_natural_shape_to_warping": {
+  "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.warping.extend_natural_shape_to_warping": {
    "kind": "function",
    "signature": "(N12: numpy.ndarray, xi: float) -> numpy.ndarray"
   },
