@@ -4928,192 +4928,17 @@
    "kind": "function",
    "signature": "(forces, frame: 'str') -> 'np.ndarray'"
   },
-  "onedfem.processing.buckling.apply_buckling_boundary_conditions": {
-   "kind": "function",
-   "signature": "(K_global: 'csr_matrix', Kg_global: 'csr_matrix', prescribed_displacements: 'Optional[dict]' = None, fixed_dofs: 'Optional[Sequence[int]]' = None) -> 'Tuple[csr_matrix, csr_matrix, np.ndarray]'"
-  },
-  "onedfem.processing.buckling.assemble_global_geometric_stiffness": {
-   "kind": "function",
-   "signature": "(elements: 'List[Any]', U_global: 'np.ndarray', total_dof: 'int') -> 'csr_matrix'"
-  },
-  "onedfem.processing.buckling.solve_linear_buckling_eigenpairs": {
-   "kind": "function",
-   "signature": "(K_mod: 'csr_matrix', Kg_mod: 'csr_matrix', num_modes: 'int', constrained_dofs: 'Optional[np.ndarray]' = None) -> 'Tuple[np.ndarray, np.ndarray]'"
-  },
-  "onedfem.processing.common.assemble_global_geometric_stiffness": {
-   "same as": "onedfem.processing.buckling.assemble_global_geometric_stiffness"
-  },
-  "onedfem.processing.common.compute_local_global_dof_map": {
-   "kind": "function",
-   "signature": "(elements: List, total_dof: int) -> List[numpy.ndarray]"
-  },
-  "onedfem.processing.common.init_stage_logger": {
-   "kind": "function",
-   "signature": "(class_name: 'str', job_results_dir: 'Optional[Union[str, Path]]') -> 'logging.Logger'"
-  },
-  "onedfem.processing.common.scatter_element_matrix": {
-   "kind": "function",
-   "signature": "(mat: Union[numpy.ndarray, scipy.sparse._coo.coo_matrix], dof_map: numpy.ndarray) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]"
-  },
-  "onedfem.processing.common.timed_operation": {
-   "kind": "function",
-   "signature": "(method)"
-  },
-  "onedfem.processing.eigen.PENALTY": {
-   "kind": "constant",
-   "value": "1e+36"
-  },
-  "onedfem.processing.eigen._compute_local_global_dof_map": {
-   "same as": "onedfem.processing.common.compute_local_global_dof_map"
-  },
-  "onedfem.processing.eigen._scatter_element_matrix": {
-   "same as": "onedfem.processing.common.scatter_element_matrix"
-  },
-  "onedfem.processing.eigen.apply_boundary_conditions": {
-   "kind": "function",
-   "signature": "(K_global: scipy.sparse._csr.csr_matrix, M_global: scipy.sparse._csr.csr_matrix, fixed_dofs: Union[Sequence[int], numpy.ndarray, NoneType] = None, prescribed_displacements: Optional[dict] = None) -> Tuple[scipy.sparse._csr.csr_matrix, scipy.sparse._csr.csr_matrix, numpy.ndarray]"
-  },
-  "onedfem.processing.eigen.assemble_global_matrices": {
-   "kind": "function",
-   "signature": "(elements: List, element_stiffness_matrices: Optional[List] = None, element_mass_matrices: Optional[List] = None, total_dof: Optional[int] = None, job_results_dir: Optional[str] = None) -> Tuple[scipy.sparse._csr.csr_matrix, scipy.sparse._csr.csr_matrix, List[numpy.ndarray]]"
-  },
-  "onedfem.processing.eigen.metrics.global_uz_unit_pattern": {
-   "kind": "function",
-   "signature": "(total_dof: 'int', dof_per_node: 'int') -> 'np.ndarray'"
-  },
-  "onedfem.processing.eigen.metrics.modal_effective_mass_fraction_z": {
-   "kind": "function",
-   "signature": "(M_mod: 'csr_matrix', mode_shapes: 'np.ndarray', *, dof_per_node: 'int') -> 'np.ndarray | None'"
-  },
-  "onedfem.processing.eigen.smallest_generalized_eigenpairs": {
-   "kind": "function",
-   "signature": "(K_mod: 'csr_matrix', M_mod: 'csr_matrix', num_modes: 'int', *, dense_threshold: 'int' = 512, context: 'str' = 'generalized eigenproblem') -> 'Tuple[np.ndarray, np.ndarray]'"
-  },
-  "onedfem.processing.harmonic.diagnostics.log_harmonic_structural_summary": {
-   "kind": "function",
-   "signature": "(K_mod: 'csr_matrix', M_mod: 'csr_matrix', C_mod: 'csr_matrix', F_mod: 'np.ndarray', *, n_bc_dofs: 'int', job_results_dir: 'Optional[Union[str, Path]]' = None) -> 'None'"
-  },
-  "onedfem.processing.harmonic.frequency_grid_hz": {
-   "kind": "function",
-   "signature": "(f_min_hz: 'float', f_max_hz: 'float', n_points: 'int') -> 'np.ndarray'"
-  },
-  "onedfem.processing.harmonic.harmonic_damping_matrix": {
-   "kind": "function",
-   "signature": "(M_mod: 'csr_matrix', K_mod: 'csr_matrix', zeta: 'float', omega_ref_rad: 'float', rayleigh_alpha: 'float', rayleigh_beta: 'float') -> 'csr_matrix'"
-  },
-  "onedfem.processing.harmonic.harmonic_displacement_modal_superposition": {
-   "kind": "function",
-   "signature": "(omega_natural_rad: 'np.ndarray', mode_shapes: 'np.ndarray', F: 'np.ndarray', frequencies_hz: 'np.ndarray', zeta: 'float', *, zeta_per_mode: 'Optional[np.ndarray]' = None) -> 'np.ndarray'"
-  },
-  "onedfem.processing.harmonic.mass_proportional_damping": {
-   "kind": "function",
-   "signature": "(M_mod: 'csr_matrix', zeta: 'float', omega_ref_rad: 'float') -> 'csr_matrix'"
-  },
-  "onedfem.processing.harmonic.operations.AssembleHarmonicLoadVector": {
+  "onedfem.processing.ArcLengthSystem": {
    "kind": "class",
-   "signature": "(elements: 'List', element_stiffness_matrices: 'List', element_force_vectors: 'List', total_dof: 'int', job_results_dir: 'Optional[Union[str, Path]]' = None)",
-   "members": {
-    "run": "(self) -> 'np.ndarray'"
-   },
+   "signature": "(K: 'object', R: 'np.ndarray', F_ref: 'np.ndarray', dofs: 'np.ndarray') -> None",
    "attributes": [
-    "element_force_vectors",
-    "element_stiffness_matrices",
-    "elements",
-    "job_results_dir",
-    "total_dof"
+    "F_ref",
+    "K",
+    "R",
+    "dofs"
    ]
   },
-  "onedfem.processing.harmonic.operations.AssembleHarmonicStructuralMatrices": {
-   "kind": "class",
-   "signature": "(elements: 'List', element_stiffness_matrices: 'List', element_mass_matrices: 'List', total_dof: 'int', job_results_dir: 'Optional[Union[str, Path]]' = None)",
-   "members": {
-    "run": "(self) -> 'tuple[csr_matrix, csr_matrix, list]'"
-   },
-   "attributes": [
-    "element_mass_matrices",
-    "element_stiffness_matrices",
-    "elements",
-    "job_results_dir",
-    "total_dof"
-   ]
-  },
-  "onedfem.processing.harmonic.operations.BuildHarmonicDampingMatrix": {
-   "kind": "class",
-   "signature": "(job_results_dir: 'Optional[Union[str, Path]]' = None)",
-   "members": {
-    "run": "(self, M_mod: 'csr_matrix', K_mod: 'csr_matrix', zeta: 'float', omega_ref: 'float', rayleigh_alpha: 'float', rayleigh_beta: 'float') -> 'csr_matrix'"
-   },
-   "attributes": [
-    "job_results_dir"
-   ]
-  },
-  "onedfem.processing.harmonic.operations.HarmonicSweepConfig": {
-   "kind": "class",
-   "signature": "(use_modal: 'bool', num_modal: 'int', basis_dir: 'Optional[str]', basis_job: 'Optional[str]', zeta: 'float', use_parallel: 'bool', mp_ref: 'str', rayleigh_alpha: 'float', rayleigh_beta: 'float', lin_solver: 'str', zpf: 'Optional[np.ndarray]', ft_tab: 'Any', zt_tab: 'Any') -> None",
-   "attributes": [
-    "basis_dir",
-    "basis_job",
-    "ft_tab",
-    "lin_solver",
-    "mp_ref",
-    "num_modal",
-    "rayleigh_alpha",
-    "rayleigh_beta",
-    "use_modal",
-    "use_parallel",
-    "zeta",
-    "zpf",
-    "zt_tab"
-   ]
-  },
-  "onedfem.processing.harmonic.operations.ModifyHarmonicStructuralMatrices": {
-   "kind": "class",
-   "signature": "(prescribed_displacements: 'Optional[dict]' = None, job_results_dir: 'Optional[Union[str, Path]]' = None, fixed_dofs: 'Optional[Sequence[int]]' = None)",
-   "members": {
-    "run": "(self, K_global: 'csr_matrix', M_global: 'csr_matrix', F_global: 'np.ndarray') -> 'Tuple[csr_matrix, csr_matrix, np.ndarray, np.ndarray]'"
-   },
-   "attributes": [
-    "fixed_dofs",
-    "job_results_dir",
-    "prescribed_displacements"
-   ]
-  },
-  "onedfem.processing.harmonic.operations.SolveHarmonicFrequencySweep": {
-   "kind": "class",
-   "signature": "(job_results_dir: 'Optional[Union[str, Path]]' = None, resolve_job_path: 'Optional[Callable[[str], str]]' = None)",
-   "members": {
-    "run": "(self, K_mod: 'csr_matrix', M_mod: 'csr_matrix', C_mod: 'csr_matrix', F_use: 'np.ndarray', freqs_hz: 'np.ndarray', u_template: 'Optional[np.ndarray]', dof_unknown: 'Optional[np.ndarray]', cfg: 'HarmonicSweepConfig') -> 'np.ndarray'"
-   },
-   "attributes": [
-    "job_results_dir",
-    "resolve_job_path"
-   ]
-  },
-  "onedfem.processing.harmonic.rayleigh_damping": {
-   "kind": "function",
-   "signature": "(M_mod: 'csr_matrix', K_mod: 'csr_matrix', alpha: 'float', beta: 'float') -> 'csr_matrix'"
-  },
-  "onedfem.processing.harmonic.solve_one_frequency": {
-   "kind": "function",
-   "signature": "(K_mod: 'csr_matrix', M_mod: 'csr_matrix', C_mod: 'csr_matrix', F_mod: 'np.ndarray', omega_rad: 'float', *, linear_solver: 'str' = 'spsolve', sparsity_signature_cache: 'Optional[list]' = None, splu_csc_workspace: 'Optional[dict]' = None) -> 'np.ndarray'"
-  },
-  "onedfem.processing.harmonic.sweep_displacements": {
-   "kind": "function",
-   "signature": "(K_mod: 'csr_matrix', M_mod: 'csr_matrix', C_mod: 'csr_matrix', F_mod: 'np.ndarray', frequencies_hz: 'np.ndarray', *, u_prescribed: 'Optional[np.ndarray]' = None, dof_unknown: 'Optional[np.ndarray]' = None, parallel: 'bool' = False, max_workers: 'Optional[int]' = None, mp_damping_reference: 'str' = 'geometric_mean', zeta_mp: 'float' = 0.0, rayleigh_alpha_mp: 'float' = 0.0, rayleigh_beta_mp: 'float' = 0.0, linear_solver: 'str' = 'spsolve', zeta_per_frequency: 'Optional[np.ndarray]' = None, geometric_omega_ref_rad: 'Optional[float]' = None) -> 'np.ndarray'"
-  },
-  "onedfem.processing.harmonic.undamped_natural_modes": {
-   "kind": "function",
-   "signature": "(K_mod: 'csr_matrix', M_mod: 'csr_matrix', num_modes: 'int', *, dense_threshold: 'int' = 512) -> 'tuple[np.ndarray, np.ndarray]'"
-  },
-  "onedfem.processing.spectral.log_spectral_constrained_dofs": {
-   "kind": "function",
-   "signature": "(bc_dofs, total_dof: int | None = None, job_results_dir=None)"
-  },
-  "onedfem.processing.spectral.log_spectral_diagnostics": {
-   "kind": "function",
-   "signature": "(K, M, job_results_dir=None)"
-  },
-  "onedfem.processing.spectral.operations.AssembleBucklingGeometricStiffness": {
+  "onedfem.processing.AssembleBucklingGeometricStiffness": {
    "kind": "class",
    "signature": "(elements: 'List', U_global: 'np.ndarray', total_dof: 'int', job_results_dir: 'Optional[Union[str, Path]]' = None)",
    "members": {
@@ -5126,79 +4951,7 @@
     "total_dof"
    ]
   },
-  "onedfem.processing.spectral.operations.AssembleSpectralGlobalSystem": {
-   "kind": "class",
-   "signature": "(elements: 'List', element_stiffness_matrices: 'List', element_mass_matrices: 'List', total_dof: 'int', job_results_dir: 'Optional[Union[str, Path]]' = None)",
-   "members": {
-    "run": "(self) -> 'tuple[csr_matrix, csr_matrix, list]'"
-   },
-   "attributes": [
-    "element_mass_matrices",
-    "element_stiffness_matrices",
-    "elements",
-    "job_results_dir",
-    "total_dof"
-   ]
-  },
-  "onedfem.processing.spectral.operations.ModifyBucklingGlobalMatrices": {
-   "kind": "class",
-   "signature": "(job_results_dir: 'Optional[Union[str, Path]]' = None, prescribed_displacements: 'Optional[dict]' = None, fixed_dofs: 'Optional[Sequence[int]]' = None)",
-   "members": {
-    "run": "(self, K_global: 'csr_matrix', Kg_global: 'csr_matrix') -> 'Tuple[csr_matrix, csr_matrix, np.ndarray]'"
-   },
-   "attributes": [
-    "fixed_dofs",
-    "job_results_dir",
-    "prescribed_displacements"
-   ]
-  },
-  "onedfem.processing.spectral.operations.ModifySpectralGlobalSystem": {
-   "kind": "class",
-   "signature": "(job_results_dir: 'Optional[Union[str, Path]]' = None, fixed_dofs: 'Optional[Sequence[int]]' = None, prescribed_displacements: 'Optional[dict]' = None)",
-   "members": {
-    "run": "(self, K_global: 'csr_matrix', M_global: 'csr_matrix') -> 'Tuple[csr_matrix, csr_matrix, np.ndarray]'"
-   },
-   "attributes": [
-    "fixed_dofs",
-    "job_results_dir",
-    "prescribed_displacements"
-   ]
-  },
-  "onedfem.processing.spectral.operations.PrepareSpectralLocalMatrices": {
-   "kind": "class",
-   "signature": "(element_stiffness_matrices: 'Optional[Sequence]' = None, element_mass_matrices: 'Optional[Sequence]' = None, job_results_dir: 'Optional[Union[str, Path]]' = None)",
-   "members": {
-    "run": "(self) -> 'tuple[List[coo_matrix], List[coo_matrix]]'"
-   },
-   "attributes": [
-    "job_results_dir"
-   ]
-  },
-  "onedfem.processing.spectral.operations.SolveGeneralizedEigenproblem": {
-   "kind": "class",
-   "signature": "(num_modes: 'int', context: 'str' = 'eigen vibration', dense_threshold: 'int' = 512, job_results_dir: 'Optional[Union[str, Path]]' = None)",
-   "members": {
-    "run": "(self, K_mod: 'csr_matrix', M_mod: 'csr_matrix') -> 'Tuple[np.ndarray, np.ndarray, np.ndarray]'"
-   },
-   "attributes": [
-    "context",
-    "dense_threshold",
-    "job_results_dir",
-    "num_modes"
-   ]
-  },
-  "onedfem.processing.spectral.operations.SolveLinearBucklingEigenpairs": {
-   "kind": "class",
-   "signature": "(num_modes: 'int', job_results_dir: 'Optional[Union[str, Path]]' = None)",
-   "members": {
-    "run": "(self, K_mod: 'csr_matrix', Kg_mod: 'csr_matrix', constrained_dofs: 'np.ndarray') -> 'Tuple[np.ndarray, np.ndarray]'"
-   },
-   "attributes": [
-    "job_results_dir",
-    "num_modes"
-   ]
-  },
-  "onedfem.processing.static.AssembleGlobalSystem": {
+  "onedfem.processing.AssembleGlobalSystem": {
    "kind": "class",
    "signature": "(elements: List[object], element_stiffness_matrices: Optional[List[scipy.sparse._coo.coo_matrix]] = None, element_force_vectors: Optional[List[numpy.ndarray]] = None, total_dof: Optional[int] = None, job_results_dir: Optional[str] = None, symmetry_tol: float = 1e-08)",
    "members": {
@@ -5221,7 +4974,74 @@
     "total_dof"
    ]
   },
-  "onedfem.processing.static.CondenseModifiedSystem": {
+  "onedfem.processing.AssembleHarmonicLoadVector": {
+   "kind": "class",
+   "signature": "(elements: 'List', element_stiffness_matrices: 'List', element_force_vectors: 'List', total_dof: 'int', job_results_dir: 'Optional[Union[str, Path]]' = None)",
+   "members": {
+    "run": "(self) -> 'np.ndarray'"
+   },
+   "attributes": [
+    "element_force_vectors",
+    "element_stiffness_matrices",
+    "elements",
+    "job_results_dir",
+    "total_dof"
+   ]
+  },
+  "onedfem.processing.AssembleHarmonicStructuralMatrices": {
+   "kind": "class",
+   "signature": "(elements: 'List', element_stiffness_matrices: 'List', element_mass_matrices: 'List', total_dof: 'int', job_results_dir: 'Optional[Union[str, Path]]' = None)",
+   "members": {
+    "run": "(self) -> 'tuple[csr_matrix, csr_matrix, list]'"
+   },
+   "attributes": [
+    "element_mass_matrices",
+    "element_stiffness_matrices",
+    "elements",
+    "job_results_dir",
+    "total_dof"
+   ]
+  },
+  "onedfem.processing.AssembleSpectralGlobalSystem": {
+   "kind": "class",
+   "signature": "(elements: 'List', element_stiffness_matrices: 'List', element_mass_matrices: 'List', total_dof: 'int', job_results_dir: 'Optional[Union[str, Path]]' = None)",
+   "members": {
+    "run": "(self) -> 'tuple[csr_matrix, csr_matrix, list]'"
+   },
+   "attributes": [
+    "element_mass_matrices",
+    "element_stiffness_matrices",
+    "elements",
+    "job_results_dir",
+    "total_dof"
+   ]
+  },
+  "onedfem.processing.AssembleTransientGlobalSystem": {
+   "kind": "class",
+   "signature": "(elements: 'List', element_stiffness_matrices, element_mass_matrices, total_dof: 'int', job_results_dir: 'Optional[Union[str, Path]]' = None, element_damping_matrices=None)",
+   "members": {
+    "run": "(self) -> 'tuple[csr_matrix, csr_matrix, Optional[csr_matrix], list]'"
+   },
+   "attributes": [
+    "element_damping_matrices",
+    "element_mass_matrices",
+    "element_stiffness_matrices",
+    "elements",
+    "job_results_dir",
+    "total_dof"
+   ]
+  },
+  "onedfem.processing.BuildHarmonicDampingMatrix": {
+   "kind": "class",
+   "signature": "(job_results_dir: 'Optional[Union[str, Path]]' = None)",
+   "members": {
+    "run": "(self, M_mod: 'csr_matrix', K_mod: 'csr_matrix', zeta: 'float', omega_ref: 'float', rayleigh_alpha: 'float', rayleigh_beta: 'float') -> 'csr_matrix'"
+   },
+   "attributes": [
+    "job_results_dir"
+   ]
+  },
+  "onedfem.processing.CondenseModifiedSystem": {
    "kind": "class",
    "signature": "(K_mod: scipy.sparse._csr.csr_matrix, F_mod: numpy.ndarray, fixed_dofs: Union[Sequence[int], numpy.ndarray], local_global_dof_map: list[numpy.ndarray], job_results_dir: Optional[str] = None, base_tol: float = 1e-12)",
    "members": {
@@ -5249,7 +5069,26 @@
     "original_to_condensed"
    ]
   },
-  "onedfem.processing.static.DisassembleGlobalSystem": {
+  "onedfem.processing.DiagnoseLinearStaticSystem": {
+   "kind": "class",
+   "signature": "(*, stage: str, A_current: Union[numpy.ndarray, scipy.sparse._matrix.spmatrix], b_current: numpy.ndarray, A_full: Union[numpy.ndarray, scipy.sparse._matrix.spmatrix], b_full: numpy.ndarray, fixed_dofs: Union[Sequence[int], numpy.ndarray], condensed_dofs: Union[Sequence[int], numpy.ndarray, NoneType], job_results_dir: str | pathlib.Path, filename: str = 'DiagnoseLinearStaticSystem.log') -> None",
+   "attributes": [
+    "A_cur",
+    "A_full",
+    "DENSE_LIMIT",
+    "EIG_LIMIT",
+    "b_cur",
+    "b_full",
+    "diag_dir",
+    "fixed",
+    "job_root",
+    "kept",
+    "log_path",
+    "logger",
+    "stage"
+   ]
+  },
+  "onedfem.processing.DisassembleGlobalSystem": {
    "kind": "class",
    "signature": "(*, U_global: numpy.ndarray, R_global: numpy.ndarray, R_residual: numpy.ndarray, local_global_dof_map: Sequence[numpy.ndarray], job_results_dir: str | pathlib.Path | None = None, F_e: Optional[Sequence[numpy.ndarray]] = None) -> None",
    "members": {
@@ -5269,7 +5108,175 @@
     "logger"
    ]
   },
-  "onedfem.processing.static.ModifyGlobalSystem": {
+  "onedfem.processing.ElementFormulationProcessor": {
+   "kind": "class",
+   "signature": "(K_e: Sequence[Union[scipy.sparse._csr.csr_matrix, scipy.sparse._coo.coo_matrix]], F_e: Sequence[numpy.ndarray])",
+   "members": {
+    "process": "(self) -> tuple[typing.List[scipy.sparse._csr.csr_matrix], typing.List[numpy.ndarray]]"
+   },
+   "attributes": [
+    "F_e",
+    "K_e"
+   ]
+  },
+  "onedfem.processing.ElementalResults": {
+   "kind": "class",
+   "signature": "(K_e: Optional[list[scipy.sparse._csr.csr_matrix]] = None, F_e: Optional[list[numpy.ndarray]] = None, U_e: Optional[list[numpy.ndarray]] = None, R_e: Optional[list[numpy.ndarray]] = None, R_residual_e: Optional[list[numpy.ndarray]] = None, total_strain_energy: Optional[list[float]] = None) -> None",
+   "attributes": [
+    "F_e",
+    "K_e",
+    "R_e",
+    "R_residual_e",
+    "U_e",
+    "total_strain_energy"
+   ]
+  },
+  "onedfem.processing.FollowerLoads": {
+   "kind": "class",
+   "signature": "(rows: 'npt.ArrayLike', coordinates: 'npt.ArrayLike', dof_per_node: 'int', total_dof: 'int')",
+   "members": {
+    "forces": "(self, U: 'npt.ArrayLike') -> 'npt.NDArray[np.float64]'",
+    "stiffness": "(self, U: 'npt.ArrayLike', h: 'float' = 1e-07) -> 'sp.csr_matrix'"
+   },
+   "attributes": [
+    "dof_per_node",
+    "loads",
+    "total_dof"
+   ]
+  },
+  "onedfem.processing.FormulationResultSet": {
+   "kind": "class",
+   "signature": "(element_objects: List[onedfem.ElementObject] = <factory>, force_objects: List[onedfem.ForceObject] = <factory>) -> None",
+   "attributes": [
+    "element_objects",
+    "force_objects"
+   ]
+  },
+  "onedfem.processing.GaussianResults": {
+   "kind": "class",
+   "signature": "(gauss_coords: Optional[List[numpy.ndarray]] = None, gauss_weights: Optional[List[numpy.ndarray]] = None, gauss_points: Optional[List[tuple]] = None, strain: Optional[List[List[numpy.ndarray]]] = None, stress: Optional[List[List[numpy.ndarray]]] = None, internal_energy_density: Optional[List[List[numpy.ndarray]]] = None) -> None",
+   "attributes": [
+    "gauss_coords",
+    "gauss_points",
+    "gauss_weights",
+    "internal_energy_density",
+    "strain",
+    "stress"
+   ]
+  },
+  "onedfem.processing.GlobalResults": {
+   "kind": "class",
+   "signature": "(F_global: Optional[numpy.ndarray] = None, K_global: Optional[scipy.sparse._csr.csr_matrix] = None, F_mod: Optional[numpy.ndarray] = None, K_mod: Optional[scipy.sparse._csr.csr_matrix] = None, F_cond: Optional[numpy.ndarray] = None, K_cond: Optional[scipy.sparse._csr.csr_matrix] = None, U_cond: Optional[numpy.ndarray] = None, U_global: Optional[numpy.ndarray] = None, R_global: Optional[numpy.ndarray] = None, R_residual: Optional[numpy.ndarray] = None, newton_converged: Optional[bool] = None, newton_iterations_total: Optional[int] = None, load_increments_completed: Optional[int] = None, load_increments_requested: Optional[int] = None, load_factor_reached: Optional[float] = None, result_status: Optional[str] = None) -> None",
+   "attributes": [
+    "F_cond",
+    "F_global",
+    "F_mod",
+    "K_cond",
+    "K_global",
+    "K_mod",
+    "R_global",
+    "R_residual",
+    "U_cond",
+    "U_global",
+    "load_factor_reached",
+    "load_increments_completed",
+    "load_increments_requested",
+    "newton_converged",
+    "newton_iterations_total",
+    "result_status"
+   ]
+  },
+  "onedfem.processing.HarmonicSweepConfig": {
+   "kind": "class",
+   "signature": "(use_modal: 'bool', num_modal: 'int', basis_dir: 'Optional[str]', basis_job: 'Optional[str]', zeta: 'float', use_parallel: 'bool', mp_ref: 'str', rayleigh_alpha: 'float', rayleigh_beta: 'float', lin_solver: 'str', zpf: 'Optional[np.ndarray]', ft_tab: 'Any', zt_tab: 'Any') -> None",
+   "attributes": [
+    "basis_dir",
+    "basis_job",
+    "ft_tab",
+    "lin_solver",
+    "mp_ref",
+    "num_modal",
+    "rayleigh_alpha",
+    "rayleigh_beta",
+    "use_modal",
+    "use_parallel",
+    "zeta",
+    "zpf",
+    "zt_tab"
+   ]
+  },
+  "onedfem.processing.ImperfectionConfig": {
+   "kind": "class",
+   "signature": "(source: 'Optional[str]' = None, mode_index: 'int' = 0, scale: 'float' = 0.0) -> None",
+   "attributes": [
+    "mode_index",
+    "scale",
+    "source"
+   ]
+  },
+  "onedfem.processing.IndexMapSet": {
+   "kind": "class",
+   "signature": "(assembly_map: Optional[List[onedfem.MapEntry]] = None, modification_map: Optional[List[onedfem.MapEntry]] = None, condensation_map: Optional[List[onedfem.MapEntry]] = None, reconstruction_map: Optional[List[onedfem.MapEntry]] = None) -> None",
+   "attributes": [
+    "assembly_map",
+    "condensation_map",
+    "modification_map",
+    "reconstruction_map"
+   ]
+  },
+  "onedfem.processing.IntegrateTransientSystem": {
+   "kind": "class",
+   "signature": "(t_grid: 'np.ndarray', force_func: 'Callable[[float], np.ndarray]', job_results_dir: 'Optional[Union[str, Path]]' = None)",
+   "members": {
+    "run": "(self, K_mod: 'csr_matrix', M_mod: 'csr_matrix', C_mod: 'Optional[csr_matrix]', u0: 'np.ndarray', v0: 'np.ndarray') -> 'tuple[np.ndarray, np.ndarray, np.ndarray]'"
+   },
+   "attributes": [
+    "force_func",
+    "job_results_dir",
+    "t_grid"
+   ]
+  },
+  "onedfem.processing.InternalStateAssembler": {
+   "kind": "class",
+   "signature": "(elements: 'Sequence[Any]', element_stiffness_matrices: 'Sequence[Any]', total_dof: 'int')",
+   "members": {
+    "__call__": "(self, U: 'np.ndarray') -> 'Tuple[np.ndarray, csr_matrix]'",
+    "any_nonlinear": "property -> bool",
+    "update_reference_configurations": "(self, U: 'np.ndarray') -> 'None'"
+   },
+   "attributes": [
+    "K_linear",
+    "elements",
+    "maps",
+    "nonlinear",
+    "total_dof"
+   ]
+  },
+  "onedfem.processing.ModelTotals": {
+   "kind": "class",
+   "signature": "(strain_energy: float, external_work: float, equilibrium_residual: float) -> None",
+   "members": {
+    "to_csv": "(self, path: Union[str, pathlib.Path]) -> pathlib.Path"
+   },
+   "attributes": [
+    "equilibrium_residual",
+    "external_work",
+    "strain_energy"
+   ]
+  },
+  "onedfem.processing.ModifyBucklingGlobalMatrices": {
+   "kind": "class",
+   "signature": "(job_results_dir: 'Optional[Union[str, Path]]' = None, prescribed_displacements: 'Optional[dict]' = None, fixed_dofs: 'Optional[Sequence[int]]' = None)",
+   "members": {
+    "run": "(self, K_global: 'csr_matrix', Kg_global: 'csr_matrix') -> 'Tuple[csr_matrix, csr_matrix, np.ndarray]'"
+   },
+   "attributes": [
+    "fixed_dofs",
+    "job_results_dir",
+    "prescribed_displacements"
+   ]
+  },
+  "onedfem.processing.ModifyGlobalSystem": {
    "kind": "class",
    "signature": "(K_global: scipy.sparse._csr.csr_matrix, F_global: numpy.ndarray, local_global_dof_map: Sequence[numpy.ndarray], job_results_dir: Optional[str] = None, fixed_dofs: Union[Sequence[int], numpy.ndarray, NoneType] = None, prescribed_displacements: Optional[dict] = None)",
    "members": {
@@ -5295,7 +5302,67 @@
     "prescribed_values_nonzero"
    ]
   },
-  "onedfem.processing.static.PrepareLocalSystem": {
+  "onedfem.processing.ModifyHarmonicStructuralMatrices": {
+   "kind": "class",
+   "signature": "(prescribed_displacements: 'Optional[dict]' = None, job_results_dir: 'Optional[Union[str, Path]]' = None, fixed_dofs: 'Optional[Sequence[int]]' = None)",
+   "members": {
+    "run": "(self, K_global: 'csr_matrix', M_global: 'csr_matrix', F_global: 'np.ndarray') -> 'Tuple[csr_matrix, csr_matrix, np.ndarray, np.ndarray]'"
+   },
+   "attributes": [
+    "fixed_dofs",
+    "job_results_dir",
+    "prescribed_displacements"
+   ]
+  },
+  "onedfem.processing.ModifySpectralGlobalSystem": {
+   "kind": "class",
+   "signature": "(job_results_dir: 'Optional[Union[str, Path]]' = None, fixed_dofs: 'Optional[Sequence[int]]' = None, prescribed_displacements: 'Optional[dict]' = None)",
+   "members": {
+    "run": "(self, K_global: 'csr_matrix', M_global: 'csr_matrix') -> 'Tuple[csr_matrix, csr_matrix, np.ndarray]'"
+   },
+   "attributes": [
+    "fixed_dofs",
+    "job_results_dir",
+    "prescribed_displacements"
+   ]
+  },
+  "onedfem.processing.ModifyTransientGlobalSystem": {
+   "kind": "class",
+   "signature": "(fixed_dofs: 'Optional[Sequence[int]]' = None, prescribed_displacements: 'Optional[dict]' = None, job_results_dir: 'Optional[Union[str, Path]]' = None)",
+   "members": {
+    "run": "(self, K_global: 'csr_matrix', M_global: 'csr_matrix', C_global: 'Optional[csr_matrix]') -> 'Tuple[csr_matrix, csr_matrix, Optional[csr_matrix], np.ndarray]'"
+   },
+   "attributes": [
+    "fixed_dofs",
+    "job_results_dir",
+    "prescribed_displacements"
+   ]
+  },
+  "onedfem.processing.NodalResults": {
+   "kind": "class",
+   "signature": "(strain: Optional[numpy.ndarray] = None, stress: Optional[numpy.ndarray] = None, strain_energy_density: Optional[numpy.ndarray] = None) -> None",
+   "attributes": [
+    "strain",
+    "strain_energy_density",
+    "stress"
+   ]
+  },
+  "onedfem.processing.NonlinearEquilibriumIterationRecord": {
+   "kind": "class",
+   "signature": "(load_increment_index: 'int', load_factor: 'float', newton_iter: 'int', norm_R_full: 'float', norm_F_cond: 'float', threshold: 'float', norm_delta_u: 'float', alpha: 'float', residual_ok: 'bool') -> None",
+   "attributes": [
+    "alpha",
+    "load_factor",
+    "load_increment_index",
+    "newton_iter",
+    "norm_F_cond",
+    "norm_R_full",
+    "norm_delta_u",
+    "residual_ok",
+    "threshold"
+   ]
+  },
+  "onedfem.processing.PrepareLocalSystem": {
    "kind": "class",
    "signature": "(Ke_raw: Union[List[Union[numpy.ndarray, scipy.sparse._coo.coo_matrix]], numpy.ndarray], Fe_raw: Union[List[Union[numpy.ndarray, list]], numpy.ndarray], job_results_dir: Union[str, pathlib.Path, NoneType] = None)",
    "members": {
@@ -5308,7 +5375,46 @@
     "logger"
    ]
   },
-  "onedfem.processing.static.ReconstructGlobalSystem": {
+  "onedfem.processing.PrepareSpectralLocalMatrices": {
+   "kind": "class",
+   "signature": "(element_stiffness_matrices: 'Optional[Sequence]' = None, element_mass_matrices: 'Optional[Sequence]' = None, job_results_dir: 'Optional[Union[str, Path]]' = None)",
+   "members": {
+    "run": "(self) -> 'tuple[List[coo_matrix], List[coo_matrix]]'"
+   },
+   "attributes": [
+    "job_results_dir"
+   ]
+  },
+  "onedfem.processing.PrimaryResultSet": {
+   "kind": "class",
+   "signature": "(global_results: onedfem.GlobalResults, elemental_results: onedfem.ElementalResults, nodal_results: Optional[onedfem.NodalResults] = None, gaussian_results: Optional[onedfem.GaussianResults] = None) -> None",
+   "attributes": [
+    "elemental_results",
+    "gaussian_results",
+    "global_results",
+    "nodal_results"
+   ]
+  },
+  "onedfem.processing.PrimaryResultsOrchestrator": {
+   "kind": "class",
+   "signature": "(*, K_global: scipy.sparse._csr.csr_matrix, F_global: numpy.ndarray, U_global: numpy.ndarray, fixed_dofs: numpy.ndarray, job_results_dir: str | pathlib.Path | None = None)",
+   "members": {
+    "compute": "(self) -> tuple[numpy.ndarray, numpy.ndarray]"
+   },
+   "attributes": [
+    "F_global",
+    "K_global",
+    "U_global",
+    "fixed_dofs",
+    "job_results_dir",
+    "logger"
+   ]
+  },
+  "onedfem.processing.ROUND_OFF_STEP_EPS": {
+   "kind": "constant",
+   "value": "100.0"
+  },
+  "onedfem.processing.ReconstructGlobalSystem": {
    "kind": "class",
    "signature": "(active_dofs: numpy.ndarray, U_cond: numpy.ndarray, total_dofs: int, job_results_dir: pathlib.Path, *, local_global_dof_map: Sequence[numpy.ndarray], fixed_dofs: Optional[numpy.ndarray] = None, inactive_dofs: Optional[numpy.ndarray] = None)",
    "members": {
@@ -5331,7 +5437,94 @@
     "total_dofs"
    ]
   },
-  "onedfem.processing.static.SolveCondensedSystem": {
+  "onedfem.processing.RuntimeMonitorTelemetry": {
+   "kind": "class",
+   "signature": "(job_results_dir: 'str | Path', filename: 'str' = 'RuntimeMonitorTelemetry.log') -> 'None'",
+   "members": {
+    "sample": "(self, label: 'str') -> 'Dict[str, float]'",
+    "stage": "(self, label: 'str') -> \"'_StageTimer'\""
+   },
+   "attributes": [
+    "CPU_INTERVAL",
+    "HEADER_WIDTH",
+    "diag_dir",
+    "job_root",
+    "label",
+    "logger",
+    "m",
+    "path"
+   ]
+  },
+  "onedfem.processing.SaveFormulationData": {
+   "kind": "class",
+   "signature": "(formulation_cache=None, save_dir: str | pathlib.Path | None = None, save_gauss_data: bool = False)",
+   "members": {
+    "save_all": "(self)"
+   },
+   "attributes": [
+    "element_objects",
+    "element_type_file",
+    "force_dir",
+    "force_objects",
+    "formulation_dir",
+    "gauss_dir",
+    "save_dir",
+    "save_gauss_data",
+    "stiffness_dir"
+   ]
+  },
+  "onedfem.processing.SaveIndexMaps": {
+   "kind": "class",
+   "signature": "(index_map_set, save_dir)",
+   "members": {
+    "run": "(self)"
+   },
+   "attributes": [
+    "maps",
+    "save_dir"
+   ]
+  },
+  "onedfem.processing.SavePrimaryResults": {
+   "kind": "class",
+   "signature": "(primary_results_set, index_map_set, save_dir)",
+   "members": {
+    "run": "(self)"
+   },
+   "attributes": [
+    "deformation_dir",
+    "element_stiffness_dir",
+    "elemental_dir",
+    "external_force_dir",
+    "global_dir",
+    "maps",
+    "reaction_force_dir",
+    "residual_reaction_dir",
+    "results",
+    "save_dir"
+   ]
+  },
+  "onedfem.processing.SavePrimaryResultsSummary": {
+   "kind": "class",
+   "signature": "(primary_results_set, save_dir: str | pathlib.Path)",
+   "members": {
+    "save": "(self)"
+   },
+   "attributes": [
+    "results",
+    "save_dir"
+   ]
+  },
+  "onedfem.processing.SecondaryResultSet": {
+   "kind": "class",
+   "signature": "(global_results: Optional[onedfem.GlobalResults] = None, elemental_results: Optional[onedfem.ElementalResults] = None, nodal_results: Optional[onedfem.NodalResults] = None, gaussian_results: Optional[onedfem.GaussianResults] = None) -> None",
+   "attributes": [
+    "elemental_results",
+    "gaussian_results",
+    "global_results",
+    "nodal_results"
+   ]
+  },
+  "onedfem.processing.SolveCondensedSystem": {
    "kind": "class",
    "signature": "(K_cond: 'sp.spmatrix', F_cond: 'np.ndarray', solver_name: 'str', job_results_dir: 'str', *, preconditioner: 'str | None' = 'auto', max_mem_gb: 'float' = 10.0, tolerance: 'float' = 1e-06, max_iterations: 'int' = 1000, restart: 'int' = 20, ilu_drop_tol: 'float' = 1e-06, ilu_fill_factor: 'float' = 1.0, disable_scaling: 'bool' = False)",
    "members": {
@@ -5355,63 +5548,592 @@
     "tolerance"
    ]
   },
-  "onedfem.processing.static.diagnostics.DiagnoseLinearStaticSystem": {
+  "onedfem.processing.SolveGeneralizedEigenproblem": {
    "kind": "class",
-   "signature": "(*, stage: str, A_current: Union[numpy.ndarray, scipy.sparse._matrix.spmatrix], b_current: numpy.ndarray, A_full: Union[numpy.ndarray, scipy.sparse._matrix.spmatrix], b_full: numpy.ndarray, fixed_dofs: Union[Sequence[int], numpy.ndarray], condensed_dofs: Union[Sequence[int], numpy.ndarray, NoneType], job_results_dir: str | pathlib.Path, filename: str = 'DiagnoseLinearStaticSystem.log') -> None",
-   "attributes": [
-    "A_cur",
-    "A_full",
-    "DENSE_LIMIT",
-    "EIG_LIMIT",
-    "b_cur",
-    "b_full",
-    "diag_dir",
-    "fixed",
-    "job_root",
-    "kept",
-    "log_path",
-    "logger",
-    "stage"
-   ]
-  },
-  "onedfem.processing.static.diagnostics.RuntimeMonitorTelemetry": {
-   "kind": "class",
-   "signature": "(job_results_dir: 'str | Path', filename: 'str' = 'RuntimeMonitorTelemetry.log') -> 'None'",
+   "signature": "(num_modes: 'int', context: 'str' = 'eigen vibration', dense_threshold: 'int' = 512, job_results_dir: 'Optional[Union[str, Path]]' = None)",
    "members": {
-    "sample": "(self, label: 'str') -> 'Dict[str, float]'",
-    "stage": "(self, label: 'str') -> \"'_StageTimer'\""
+    "run": "(self, K_mod: 'csr_matrix', M_mod: 'csr_matrix') -> 'Tuple[np.ndarray, np.ndarray, np.ndarray]'"
    },
    "attributes": [
-    "CPU_INTERVAL",
-    "HEADER_WIDTH",
-    "diag_dir",
-    "job_root",
-    "label",
-    "logger",
-    "m",
-    "path"
+    "context",
+    "dense_threshold",
+    "job_results_dir",
+    "num_modes"
    ]
   },
+  "onedfem.processing.SolveHarmonicFrequencySweep": {
+   "kind": "class",
+   "signature": "(job_results_dir: 'Optional[Union[str, Path]]' = None, resolve_job_path: 'Optional[Callable[[str], str]]' = None)",
+   "members": {
+    "run": "(self, K_mod: 'csr_matrix', M_mod: 'csr_matrix', C_mod: 'csr_matrix', F_use: 'np.ndarray', freqs_hz: 'np.ndarray', u_template: 'Optional[np.ndarray]', dof_unknown: 'Optional[np.ndarray]', cfg: 'HarmonicSweepConfig') -> 'np.ndarray'"
+   },
+   "attributes": [
+    "job_results_dir",
+    "resolve_job_path"
+   ]
+  },
+  "onedfem.processing.SolveLinearBucklingEigenpairs": {
+   "kind": "class",
+   "signature": "(num_modes: 'int', job_results_dir: 'Optional[Union[str, Path]]' = None)",
+   "members": {
+    "run": "(self, K_mod: 'csr_matrix', Kg_mod: 'csr_matrix', constrained_dofs: 'np.ndarray') -> 'Tuple[np.ndarray, np.ndarray]'"
+   },
+   "attributes": [
+    "job_results_dir",
+    "num_modes"
+   ]
+  },
+  "onedfem.processing.StaticResult": {
+   "kind": "class",
+   "signature": "(displacements: numpy.ndarray, primary: onedfem.PrimaryResultSet, secondary: onedfem.SecondaryResultSet, tertiary: onedfem.TertiaryResults, totals: onedfem.ModelTotals) -> None",
+   "attributes": [
+    "displacements",
+    "primary",
+    "secondary",
+    "tertiary",
+    "totals"
+   ]
+  },
+  "onedfem.processing.add_labelled_added_mass": {
+   "kind": "function",
+   "signature": "(M: 'sp.spmatrix', *, elements: 'Sequence', coordinates: 'npt.ArrayLike', connectivity: 'Sequence', simulation_settings: 'Dict[str, Any]', total_dof: 'int', results_dir: 'Optional[str]' = None) -> 'Tuple[sp.csr_matrix, Optional[List[AddedMassObject]]]'"
+  },
+  "onedfem.processing.append_continuation_displacements_row": {
+   "kind": "function",
+   "signature": "(path: 'str', increment_index: 'int', load_factor: 'float', U: 'np.ndarray') -> 'None'"
+  },
+  "onedfem.processing.append_continuation_history_row": {
+   "kind": "function",
+   "signature": "(*, path: 'str', increment_index: 'int', load_factor: 'float', converged: 'bool', iterations_used: 'int', residual_norm: 'float | None', tip_dof: 'int', tip_displacement: 'float', continuation_method: 'str', predictor_load_factor: 'float') -> 'None'"
+  },
+  "onedfem.processing.arc_length_step": {
+   "kind": "function",
+   "signature": "(*, U_prev: 'np.ndarray', load_factor_prev: 'float', radius: 'float', psi: 'float', previous_increment: 'tuple[np.ndarray, float] | None', system: 'Callable[[np.ndarray, float], ArcLengthSystem]', newton_tol: 'float', newton_relative_tol: 'float | None', newton_tol_delta_u: 'float', newton_max_iter: 'int', load_increment_index: 'int', iteration_callback: 'Callable[[NonlinearEquilibriumIterationRecord], None] | None' = None) -> 'ArcLengthStepResult'"
+  },
+  "onedfem.processing.assemble_global_force_vector": {
+   "kind": "function",
+   "signature": "(elements: List, element_force_vectors: Optional[Sequence], total_dof: int, *, job_results_dir: Union[str, pathlib.Path, NoneType] = None, local_global_dof_map: Optional[List[numpy.ndarray]] = None) -> numpy.ndarray"
+  },
+  "onedfem.processing.assemble_global_geometric_stiffness": {
+   "kind": "function",
+   "signature": "(elements: 'List[Any]', U_global: 'np.ndarray', total_dof: 'int') -> 'csr_matrix'"
+  },
+  "onedfem.processing.assemble_hydrostatic": {
+   "kind": "function",
+   "signature": "(elements: 'Sequence', coordinates: 'npt.ArrayLike', connectivity: 'Sequence', models: 'Sequence[Hydrostatic]', total_dof: 'int')"
+  },
+  "onedfem.processing.assemble_rotating_frame": {
+   "kind": "function",
+   "signature": "(elements: 'Sequence', coordinates: 'npt.ArrayLike', connectivity: 'Sequence', rotation: 'Rotation', total_dof: 'int')"
+  },
+  "onedfem.processing.buckling.apply_buckling_boundary_conditions": {
+   "kind": "function",
+   "signature": "(K_global: 'csr_matrix', Kg_global: 'csr_matrix', prescribed_displacements: 'Optional[dict]' = None, fixed_dofs: 'Optional[Sequence[int]]' = None) -> 'Tuple[csr_matrix, csr_matrix, np.ndarray]'"
+  },
+  "onedfem.processing.buckling.assemble_global_geometric_stiffness": {
+   "same as": "onedfem.processing.assemble_global_geometric_stiffness"
+  },
+  "onedfem.processing.buckling.solve_linear_buckling_eigenpairs": {
+   "kind": "function",
+   "signature": "(K_mod: 'csr_matrix', Kg_mod: 'csr_matrix', num_modes: 'int', constrained_dofs: 'Optional[np.ndarray]' = None) -> 'Tuple[np.ndarray, np.ndarray]'"
+  },
+  "onedfem.processing.build_converged_formulation_cache": {
+   "kind": "function",
+   "signature": "(*, elements: 'List[Any]', reference_cache: 'FormulationResultSet', U_global: 'np.ndarray') -> 'FormulationResultSet'"
+  },
+  "onedfem.processing.build_harmonic_complex_snapshots": {
+   "kind": "function",
+   "signature": "(*, U_column: 'np.ndarray', frequency_index: 'int', displacement_component: 'str') -> 'list[HarmonicComplexSnapshot]'"
+  },
+  "onedfem.processing.build_transient_force_func": {
+   "kind": "function",
+   "signature": "(F_ref: 'np.ndarray', dyn_config: 'dict', *, total_dof: 'int', job_dir: 'Optional[str]', end_time: 'float') -> 'Callable[[float], np.ndarray]'"
+  },
+  "onedfem.processing.campbell": {
+   "kind": "function",
+   "signature": "(elements, coordinates, connectivity, K, M, bc_dofs, rotation: 'Rotation', omegas: 'Sequence[float]', num_modes: 'int', gyroscopic: 'bool' = True, prestress: 'bool' = True, static_load=None) -> 'npt.NDArray[np.float64]'"
+  },
+  "onedfem.processing.common.ArcLengthStepResult": {
+   "kind": "class",
+   "signature": "(U_global: 'np.ndarray', load_factor: 'float', converged: 'bool', iterations_used: 'int', last_norm_F_cond: 'Optional[float]', radius: 'float', predictor_load_factor: 'float', cuts: 'int' = 0) -> None",
+   "attributes": [
+    "U_global",
+    "converged",
+    "cuts",
+    "iterations_used",
+    "last_norm_F_cond",
+    "load_factor",
+    "predictor_load_factor",
+    "radius"
+   ]
+  },
+  "onedfem.processing.common.ArcLengthSystem": {
+   "same as": "onedfem.processing.ArcLengthSystem"
+  },
+  "onedfem.processing.common.ImperfectionConfig": {
+   "same as": "onedfem.processing.ImperfectionConfig"
+  },
+  "onedfem.processing.common.NonlinearEquilibriumIterationRecord": {
+   "same as": "onedfem.processing.NonlinearEquilibriumIterationRecord"
+  },
+  "onedfem.processing.common.ROUND_OFF_STEP_EPS": {
+   "kind": "constant",
+   "value": "100.0"
+  },
+  "onedfem.processing.common.append_continuation_displacements_row": {
+   "same as": "onedfem.processing.append_continuation_displacements_row"
+  },
+  "onedfem.processing.common.append_continuation_history_row": {
+   "same as": "onedfem.processing.append_continuation_history_row"
+  },
+  "onedfem.processing.common.arc_length_step": {
+   "same as": "onedfem.processing.arc_length_step"
+  },
+  "onedfem.processing.common.assemble_global_geometric_stiffness": {
+   "same as": "onedfem.processing.assemble_global_geometric_stiffness"
+  },
+  "onedfem.processing.common.build_harmonic_complex_snapshots": {
+   "same as": "onedfem.processing.build_harmonic_complex_snapshots"
+  },
+  "onedfem.processing.common.compute_local_global_dof_map": {
+   "kind": "function",
+   "signature": "(elements: List, total_dof: int) -> List[numpy.ndarray]"
+  },
+  "onedfem.processing.common.init_stage_logger": {
+   "kind": "function",
+   "signature": "(class_name: 'str', job_results_dir: 'Optional[Union[str, Path]]') -> 'logging.Logger'"
+  },
+  "onedfem.processing.common.newton_condensed_residual_converged": {
+   "same as": "onedfem.processing.newton_condensed_residual_converged"
+  },
+  "onedfem.processing.common.scatter_element_matrix": {
+   "kind": "function",
+   "signature": "(mat: Union[numpy.ndarray, scipy.sparse._coo.coo_matrix], dof_map: numpy.ndarray) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]"
+  },
+  "onedfem.processing.common.seed_initial_imperfection": {
+   "same as": "onedfem.processing.seed_initial_imperfection"
+  },
+  "onedfem.processing.common.solve_newton_equilibrium": {
+   "same as": "onedfem.processing.solve_newton_equilibrium"
+  },
+  "onedfem.processing.common.timed_operation": {
+   "kind": "function",
+   "signature": "(method)"
+  },
+  "onedfem.processing.common.write_continuation_displacements_header": {
+   "same as": "onedfem.processing.write_continuation_displacements_header"
+  },
+  "onedfem.processing.common.write_continuation_history_header": {
+   "same as": "onedfem.processing.write_continuation_history_header"
+  },
+  "onedfem.processing.common.write_continuation_summary": {
+   "same as": "onedfem.processing.write_continuation_summary"
+  },
+  "onedfem.processing.common.write_primary_artifact_manifest": {
+   "same as": "onedfem.processing.write_primary_artifact_manifest"
+  },
+  "onedfem.processing.compute_secondary_result_set": {
+   "kind": "function",
+   "signature": "(*, elements: 'List[Any]', grid_dictionary: 'dict', element_dictionary: 'dict', material_dictionary: 'dict', section_dictionary: 'dict', U_global: \"'np.ndarray'\", formulation_cache: \"'FormulationResultSet'\", job_results_dir: 'Path | str | None') -> \"'SecondaryResultSet'\""
+  },
+  "onedfem.processing.compute_tertiary_result_set": {
+   "kind": "function",
+   "signature": "(*, secondary_results_set: \"'SecondaryResultSet'\", formulation_cache: \"'FormulationResultSet'\", element_dictionary: 'dict', grid_dictionary: 'dict', tertiary_results_dir: 'Path | str') -> \"'TertiaryResults'\""
+  },
+  "onedfem.processing.eigen.PENALTY": {
+   "kind": "constant",
+   "value": "1e+36"
+  },
+  "onedfem.processing.eigen._compute_local_global_dof_map": {
+   "same as": "onedfem.processing.common.compute_local_global_dof_map"
+  },
+  "onedfem.processing.eigen._scatter_element_matrix": {
+   "same as": "onedfem.processing.common.scatter_element_matrix"
+  },
+  "onedfem.processing.eigen.add_labelled_added_mass": {
+   "same as": "onedfem.processing.add_labelled_added_mass"
+  },
+  "onedfem.processing.eigen.apply_boundary_conditions": {
+   "kind": "function",
+   "signature": "(K_global: scipy.sparse._csr.csr_matrix, M_global: scipy.sparse._csr.csr_matrix, fixed_dofs: Union[Sequence[int], numpy.ndarray, NoneType] = None, prescribed_displacements: Optional[dict] = None) -> Tuple[scipy.sparse._csr.csr_matrix, scipy.sparse._csr.csr_matrix, numpy.ndarray]"
+  },
+  "onedfem.processing.eigen.assemble_global_matrices": {
+   "kind": "function",
+   "signature": "(elements: List, element_stiffness_matrices: Optional[List] = None, element_mass_matrices: Optional[List] = None, total_dof: Optional[int] = None, job_results_dir: Optional[str] = None) -> Tuple[scipy.sparse._csr.csr_matrix, scipy.sparse._csr.csr_matrix, List[numpy.ndarray]]"
+  },
+  "onedfem.processing.eigen.assemble_hydrostatic": {
+   "same as": "onedfem.processing.assemble_hydrostatic"
+  },
+  "onedfem.processing.eigen.assemble_rotating_frame": {
+   "same as": "onedfem.processing.assemble_rotating_frame"
+  },
+  "onedfem.processing.eigen.campbell": {
+   "same as": "onedfem.processing.campbell"
+  },
+  "onedfem.processing.eigen.hydrostatic_prestress": {
+   "same as": "onedfem.processing.hydrostatic_prestress"
+  },
+  "onedfem.processing.eigen.mesh_arrays": {
+   "same as": "onedfem.processing.mesh_arrays"
+  },
+  "onedfem.processing.eigen.metrics.global_uz_unit_pattern": {
+   "kind": "function",
+   "signature": "(total_dof: 'int', dof_per_node: 'int') -> 'np.ndarray'"
+  },
+  "onedfem.processing.eigen.metrics.modal_effective_mass_fraction_z": {
+   "same as": "onedfem.processing.modal_effective_mass_fraction_z"
+  },
+  "onedfem.processing.eigen.modal_effective_mass_fraction_z": {
+   "same as": "onedfem.processing.modal_effective_mass_fraction_z"
+  },
+  "onedfem.processing.eigen.rotating_frame_vibration": {
+   "same as": "onedfem.processing.rotating_frame_vibration"
+  },
+  "onedfem.processing.eigen.smallest_generalized_eigenpairs": {
+   "kind": "function",
+   "signature": "(K_mod: 'csr_matrix', M_mod: 'csr_matrix', num_modes: 'int', *, dense_threshold: 'int' = 512, context: 'str' = 'generalized eigenproblem') -> 'Tuple[np.ndarray, np.ndarray]'"
+  },
+  "onedfem.processing.eigen.write_hydrostatic": {
+   "same as": "onedfem.processing.write_hydrostatic"
+  },
+  "onedfem.processing.frequency_grid_hz": {
+   "kind": "function",
+   "signature": "(f_min_hz: 'float', f_max_hz: 'float', n_points: 'int') -> 'np.ndarray'"
+  },
+  "onedfem.processing.harmonic.AssembleHarmonicLoadVector": {
+   "same as": "onedfem.processing.AssembleHarmonicLoadVector"
+  },
+  "onedfem.processing.harmonic.AssembleHarmonicStructuralMatrices": {
+   "same as": "onedfem.processing.AssembleHarmonicStructuralMatrices"
+  },
+  "onedfem.processing.harmonic.BuildHarmonicDampingMatrix": {
+   "same as": "onedfem.processing.BuildHarmonicDampingMatrix"
+  },
+  "onedfem.processing.harmonic.HarmonicSweepConfig": {
+   "same as": "onedfem.processing.HarmonicSweepConfig"
+  },
+  "onedfem.processing.harmonic.ModifyHarmonicStructuralMatrices": {
+   "same as": "onedfem.processing.ModifyHarmonicStructuralMatrices"
+  },
+  "onedfem.processing.harmonic.SolveHarmonicFrequencySweep": {
+   "same as": "onedfem.processing.SolveHarmonicFrequencySweep"
+  },
+  "onedfem.processing.harmonic.diagnostics.log_harmonic_structural_summary": {
+   "same as": "onedfem.processing.log_harmonic_structural_summary"
+  },
+  "onedfem.processing.harmonic.frequency_grid_hz": {
+   "same as": "onedfem.processing.frequency_grid_hz"
+  },
+  "onedfem.processing.harmonic.harmonic_damping_matrix": {
+   "kind": "function",
+   "signature": "(M_mod: 'csr_matrix', K_mod: 'csr_matrix', zeta: 'float', omega_ref_rad: 'float', rayleigh_alpha: 'float', rayleigh_beta: 'float') -> 'csr_matrix'"
+  },
+  "onedfem.processing.harmonic.harmonic_displacement_modal_superposition": {
+   "kind": "function",
+   "signature": "(omega_natural_rad: 'np.ndarray', mode_shapes: 'np.ndarray', F: 'np.ndarray', frequencies_hz: 'np.ndarray', zeta: 'float', *, zeta_per_mode: 'Optional[np.ndarray]' = None) -> 'np.ndarray'"
+  },
+  "onedfem.processing.harmonic.interpolate_zeta_hz": {
+   "same as": "onedfem.processing.interpolate_zeta_hz"
+  },
+  "onedfem.processing.harmonic.load_zeta_vs_frequency_hz": {
+   "same as": "onedfem.processing.load_zeta_vs_frequency_hz"
+  },
+  "onedfem.processing.harmonic.log_harmonic_structural_summary": {
+   "same as": "onedfem.processing.log_harmonic_structural_summary"
+  },
+  "onedfem.processing.harmonic.mass_proportional_damping": {
+   "kind": "function",
+   "signature": "(M_mod: 'csr_matrix', zeta: 'float', omega_ref_rad: 'float') -> 'csr_matrix'"
+  },
+  "onedfem.processing.harmonic.operations.AssembleHarmonicLoadVector": {
+   "same as": "onedfem.processing.AssembleHarmonicLoadVector"
+  },
+  "onedfem.processing.harmonic.operations.AssembleHarmonicStructuralMatrices": {
+   "same as": "onedfem.processing.AssembleHarmonicStructuralMatrices"
+  },
+  "onedfem.processing.harmonic.operations.BuildHarmonicDampingMatrix": {
+   "same as": "onedfem.processing.BuildHarmonicDampingMatrix"
+  },
+  "onedfem.processing.harmonic.operations.HarmonicSweepConfig": {
+   "same as": "onedfem.processing.HarmonicSweepConfig"
+  },
+  "onedfem.processing.harmonic.operations.ModifyHarmonicStructuralMatrices": {
+   "same as": "onedfem.processing.ModifyHarmonicStructuralMatrices"
+  },
+  "onedfem.processing.harmonic.operations.SolveHarmonicFrequencySweep": {
+   "same as": "onedfem.processing.SolveHarmonicFrequencySweep"
+  },
+  "onedfem.processing.harmonic.rayleigh_damping": {
+   "kind": "function",
+   "signature": "(M_mod: 'csr_matrix', K_mod: 'csr_matrix', alpha: 'float', beta: 'float') -> 'csr_matrix'"
+  },
+  "onedfem.processing.harmonic.solve_one_frequency": {
+   "kind": "function",
+   "signature": "(K_mod: 'csr_matrix', M_mod: 'csr_matrix', C_mod: 'csr_matrix', F_mod: 'np.ndarray', omega_rad: 'float', *, linear_solver: 'str' = 'spsolve', sparsity_signature_cache: 'Optional[list]' = None, splu_csc_workspace: 'Optional[dict]' = None) -> 'np.ndarray'"
+  },
+  "onedfem.processing.harmonic.sweep_displacements": {
+   "kind": "function",
+   "signature": "(K_mod: 'csr_matrix', M_mod: 'csr_matrix', C_mod: 'csr_matrix', F_mod: 'np.ndarray', frequencies_hz: 'np.ndarray', *, u_prescribed: 'Optional[np.ndarray]' = None, dof_unknown: 'Optional[np.ndarray]' = None, parallel: 'bool' = False, max_workers: 'Optional[int]' = None, mp_damping_reference: 'str' = 'geometric_mean', zeta_mp: 'float' = 0.0, rayleigh_alpha_mp: 'float' = 0.0, rayleigh_beta_mp: 'float' = 0.0, linear_solver: 'str' = 'spsolve', zeta_per_frequency: 'Optional[np.ndarray]' = None, geometric_omega_ref_rad: 'Optional[float]' = None) -> 'np.ndarray'"
+  },
+  "onedfem.processing.harmonic.undamped_natural_modes": {
+   "kind": "function",
+   "signature": "(K_mod: 'csr_matrix', M_mod: 'csr_matrix', num_modes: 'int', *, dense_threshold: 'int' = 512) -> 'tuple[np.ndarray, np.ndarray]'"
+  },
+  "onedfem.processing.hydrostatic_prestress": {
+   "kind": "function",
+   "signature": "(elements: 'Sequence', coordinates, connectivity, K: 'sp.spmatrix', bc_dofs, simulation_settings: 'Dict[str, Any]') -> 'Optional[HydrostaticState]'"
+  },
+  "onedfem.processing.integrate_nonlinear_transient": {
+   "kind": "function",
+   "signature": "(*, M: 'spmatrix', C: 'Optional[spmatrix]', internal_state: 'InternalState', external_force: 'Callable[[float], np.ndarray]', t_grid: 'np.ndarray', fixed_dofs: 'np.ndarray', u0: 'Optional[np.ndarray]' = None, v0: 'Optional[np.ndarray]' = None, follower_state: 'Optional[FollowerState]' = None, alpha: 'float' = 0.0, beta: 'Optional[float]' = None, gamma: 'Optional[float]' = None, tolerance: 'float' = 1e-08, relative_tolerance: 'float' = 1e-06, tolerance_delta_u: 'float' = 1e-10, max_iterations: 'int' = 30, after_step: 'Optional[Callable[[int, np.ndarray], None]]' = None) -> 'NonlinearTransientResult'"
+  },
+  "onedfem.processing.interpolate_zeta_hz": {
+   "kind": "function",
+   "signature": "(sample_hz: 'np.ndarray', f_table_hz: 'np.ndarray', zeta_table: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "onedfem.processing.is_geometrically_nonlinear": {
+   "kind": "function",
+   "signature": "(element: 'Any') -> 'bool'"
+  },
+  "onedfem.processing.load_zeta_vs_frequency_hz": {
+   "kind": "function",
+   "signature": "(path: 'str') -> 'tuple[np.ndarray, np.ndarray]'"
+  },
+  "onedfem.processing.log_harmonic_structural_summary": {
+   "kind": "function",
+   "signature": "(K_mod: 'csr_matrix', M_mod: 'csr_matrix', C_mod: 'csr_matrix', F_mod: 'np.ndarray', *, n_bc_dofs: 'int', job_results_dir: 'Optional[Union[str, Path]]' = None) -> 'None'"
+  },
+  "onedfem.processing.log_spectral_constrained_dofs": {
+   "kind": "function",
+   "signature": "(bc_dofs, total_dof: int | None = None, job_results_dir=None)"
+  },
+  "onedfem.processing.log_spectral_diagnostics": {
+   "kind": "function",
+   "signature": "(K, M, job_results_dir=None)"
+  },
+  "onedfem.processing.log_transient_modified_system": {
+   "kind": "function",
+   "signature": "(K_mod: 'csr_matrix', M_mod: 'csr_matrix', C_mod: 'Optional[csr_matrix]', *, n_bc_dofs: 'int', job_results_dir: 'Optional[Union[str, Path]]' = None) -> 'None'"
+  },
+  "onedfem.processing.mesh_arrays": {
+   "kind": "function",
+   "signature": "(settings: 'Dict[str, Any]')"
+  },
+  "onedfem.processing.modal_effective_mass_fraction_z": {
+   "kind": "function",
+   "signature": "(M_mod: 'csr_matrix', mode_shapes: 'np.ndarray', *, dof_per_node: 'int') -> 'np.ndarray | None'"
+  },
+  "onedfem.processing.newton_condensed_residual_converged": {
+   "kind": "function",
+   "signature": "(norm_r_cond: 'float', atol: 'float', rtol: 'float | None', ref_scale: 'float') -> 'bool'"
+  },
+  "onedfem.processing.resolve_penalty_fixed_dofs": {
+   "kind": "function",
+   "signature": "(*, total_dof: 'int', dof_per_node: 'int', prescribed_displacement_dict: 'Optional[Mapping[str, Any]]', section_settings: 'Optional[Mapping[str, Any]]', grid_node_ids: 'Optional[Sequence[Any]]' = None) -> 'Optional[np.ndarray]'"
+  },
+  "onedfem.processing.rotating_frame_vibration": {
+   "kind": "function",
+   "signature": "(elements: 'Sequence', coordinates, connectivity, K: 'sp.spmatrix', M: 'sp.spmatrix', bc_dofs, rotation: 'Rotation', num_modes: 'int', gyroscopic: 'bool' = True, prestress: 'bool' = True, static_load=None) -> 'RotatingFrameResult'"
+  },
+  "onedfem.processing.run_secondary_tertiary_from_formulation_cache": {
+   "kind": "function",
+   "signature": "(*, elements: 'List[Any]', grid_dictionary: 'dict', element_dictionary: 'dict', material_dictionary: 'dict', section_dictionary: 'dict', U_global: \"'np.ndarray'\", formulation_cache: \"'FormulationResultSet'\", results_root: 'Path | str', secondary_results_dir: 'Path | str', tertiary_results_dir: 'Path | str') -> \"Tuple['SecondaryResultSet', 'TertiaryResults']\""
+  },
+  "onedfem.processing.save_secondary_outputs": {
+   "kind": "function",
+   "signature": "(secondary_results_set: \"'SecondaryResultSet'\", secondary_results_dir: 'Path | str') -> 'None'"
+  },
+  "onedfem.processing.save_tertiary_outputs": {
+   "kind": "function",
+   "signature": "(tertiary_results: \"'TertiaryResults'\", results_root: 'Path | str') -> 'None'"
+  },
+  "onedfem.processing.seed_initial_imperfection": {
+   "kind": "function",
+   "signature": "(*, job_name: 'str', primary_results_dir: 'str', job_results_dir: 'str', U_global: 'np.ndarray', config: 'ImperfectionConfig') -> 'tuple[np.ndarray, dict | None]'"
+  },
+  "onedfem.processing.solve_newton_equilibrium": {
+   "kind": "function",
+   "signature": "(*, U_global: 'np.ndarray', F_ext_global: 'np.ndarray', load_factor: 'float', load_increment_index: 'int', newton_tol: 'float', newton_max_iter: 'int', newton_tol_delta_u: 'float', newton_relative_tol: 'float | None', newton_relative_reference: 'str', build_system: 'Callable[[np.ndarray], tuple[float, float, np.ndarray]]', solve_condensed_step: 'Callable[[int, float], np.ndarray]', reconstruct_delta: 'Callable[[np.ndarray], np.ndarray]', condensed_residual_norm: 'Callable[[np.ndarray, np.ndarray], float]', iteration_callback: 'Callable[[NonlinearEquilibriumIterationRecord], None]', line_search_enabled: 'bool' = False, line_search_shrink: 'float' = 0.5, line_search_max_backtracks: 'int' = 6) -> 'NonlinearEquilibriumResult'"
+  },
+  "onedfem.processing.spectral.AssembleBucklingGeometricStiffness": {
+   "same as": "onedfem.processing.AssembleBucklingGeometricStiffness"
+  },
+  "onedfem.processing.spectral.AssembleSpectralGlobalSystem": {
+   "same as": "onedfem.processing.AssembleSpectralGlobalSystem"
+  },
+  "onedfem.processing.spectral.ModifyBucklingGlobalMatrices": {
+   "same as": "onedfem.processing.ModifyBucklingGlobalMatrices"
+  },
+  "onedfem.processing.spectral.ModifySpectralGlobalSystem": {
+   "same as": "onedfem.processing.ModifySpectralGlobalSystem"
+  },
+  "onedfem.processing.spectral.PrepareSpectralLocalMatrices": {
+   "same as": "onedfem.processing.PrepareSpectralLocalMatrices"
+  },
+  "onedfem.processing.spectral.SolveGeneralizedEigenproblem": {
+   "same as": "onedfem.processing.SolveGeneralizedEigenproblem"
+  },
+  "onedfem.processing.spectral.SolveLinearBucklingEigenpairs": {
+   "same as": "onedfem.processing.SolveLinearBucklingEigenpairs"
+  },
+  "onedfem.processing.spectral.log_spectral_constrained_dofs": {
+   "same as": "onedfem.processing.log_spectral_constrained_dofs"
+  },
+  "onedfem.processing.spectral.log_spectral_diagnostics": {
+   "same as": "onedfem.processing.log_spectral_diagnostics"
+  },
+  "onedfem.processing.spectral.operations.AssembleBucklingGeometricStiffness": {
+   "same as": "onedfem.processing.AssembleBucklingGeometricStiffness"
+  },
+  "onedfem.processing.spectral.operations.AssembleSpectralGlobalSystem": {
+   "same as": "onedfem.processing.AssembleSpectralGlobalSystem"
+  },
+  "onedfem.processing.spectral.operations.ModifyBucklingGlobalMatrices": {
+   "same as": "onedfem.processing.ModifyBucklingGlobalMatrices"
+  },
+  "onedfem.processing.spectral.operations.ModifySpectralGlobalSystem": {
+   "same as": "onedfem.processing.ModifySpectralGlobalSystem"
+  },
+  "onedfem.processing.spectral.operations.PrepareSpectralLocalMatrices": {
+   "same as": "onedfem.processing.PrepareSpectralLocalMatrices"
+  },
+  "onedfem.processing.spectral.operations.SolveGeneralizedEigenproblem": {
+   "same as": "onedfem.processing.SolveGeneralizedEigenproblem"
+  },
+  "onedfem.processing.spectral.operations.SolveLinearBucklingEigenpairs": {
+   "same as": "onedfem.processing.SolveLinearBucklingEigenpairs"
+  },
+  "onedfem.processing.static.AssembleGlobalSystem": {
+   "same as": "onedfem.processing.AssembleGlobalSystem"
+  },
+  "onedfem.processing.static.CondenseModifiedSystem": {
+   "same as": "onedfem.processing.CondenseModifiedSystem"
+  },
+  "onedfem.processing.static.DiagnoseLinearStaticSystem": {
+   "same as": "onedfem.processing.DiagnoseLinearStaticSystem"
+  },
+  "onedfem.processing.static.DisassembleGlobalSystem": {
+   "same as": "onedfem.processing.DisassembleGlobalSystem"
+  },
+  "onedfem.processing.static.ElementFormulationProcessor": {
+   "same as": "onedfem.processing.ElementFormulationProcessor"
+  },
+  "onedfem.processing.static.ElementalResults": {
+   "same as": "onedfem.processing.ElementalResults"
+  },
+  "onedfem.processing.static.FollowerLoads": {
+   "same as": "onedfem.processing.FollowerLoads"
+  },
+  "onedfem.processing.static.FormulationResultSet": {
+   "same as": "onedfem.processing.FormulationResultSet"
+  },
+  "onedfem.processing.static.GaussianResults": {
+   "same as": "onedfem.processing.GaussianResults"
+  },
+  "onedfem.processing.static.GlobalResults": {
+   "same as": "onedfem.processing.GlobalResults"
+  },
+  "onedfem.processing.static.IndexMapSet": {
+   "same as": "onedfem.processing.IndexMapSet"
+  },
+  "onedfem.processing.static.ModelTotals": {
+   "same as": "onedfem.processing.ModelTotals"
+  },
+  "onedfem.processing.static.ModifyGlobalSystem": {
+   "same as": "onedfem.processing.ModifyGlobalSystem"
+  },
+  "onedfem.processing.static.NodalResults": {
+   "same as": "onedfem.processing.NodalResults"
+  },
+  "onedfem.processing.static.PrepareLocalSystem": {
+   "same as": "onedfem.processing.PrepareLocalSystem"
+  },
+  "onedfem.processing.static.PrimaryResultSet": {
+   "same as": "onedfem.processing.PrimaryResultSet"
+  },
+  "onedfem.processing.static.PrimaryResultsOrchestrator": {
+   "same as": "onedfem.processing.PrimaryResultsOrchestrator"
+  },
+  "onedfem.processing.static.ReconstructGlobalSystem": {
+   "same as": "onedfem.processing.ReconstructGlobalSystem"
+  },
+  "onedfem.processing.static.RuntimeMonitorTelemetry": {
+   "same as": "onedfem.processing.RuntimeMonitorTelemetry"
+  },
+  "onedfem.processing.static.SaveFormulationData": {
+   "same as": "onedfem.processing.SaveFormulationData"
+  },
+  "onedfem.processing.static.SaveIndexMaps": {
+   "same as": "onedfem.processing.SaveIndexMaps"
+  },
+  "onedfem.processing.static.SavePrimaryResults": {
+   "same as": "onedfem.processing.SavePrimaryResults"
+  },
+  "onedfem.processing.static.SavePrimaryResultsSummary": {
+   "same as": "onedfem.processing.SavePrimaryResultsSummary"
+  },
+  "onedfem.processing.static.SecondaryResultSet": {
+   "same as": "onedfem.processing.SecondaryResultSet"
+  },
+  "onedfem.processing.static.SolveCondensedSystem": {
+   "same as": "onedfem.processing.SolveCondensedSystem"
+  },
+  "onedfem.processing.static.StaticResult": {
+   "same as": "onedfem.processing.StaticResult"
+  },
+  "onedfem.processing.static.build_converged_formulation_cache": {
+   "same as": "onedfem.processing.build_converged_formulation_cache"
+  },
+  "onedfem.processing.static.compute_secondary_result_set": {
+   "same as": "onedfem.processing.compute_secondary_result_set"
+  },
+  "onedfem.processing.static.compute_tertiary_result_set": {
+   "same as": "onedfem.processing.compute_tertiary_result_set"
+  },
+  "onedfem.processing.static.diagnostics.DiagnoseLinearStaticSystem": {
+   "same as": "onedfem.processing.DiagnoseLinearStaticSystem"
+  },
+  "onedfem.processing.static.diagnostics.RuntimeMonitorTelemetry": {
+   "same as": "onedfem.processing.RuntimeMonitorTelemetry"
+  },
   "onedfem.processing.static.operations.AssembleGlobalSystem": {
-   "same as": "onedfem.processing.static.AssembleGlobalSystem"
+   "same as": "onedfem.processing.AssembleGlobalSystem"
   },
   "onedfem.processing.static.operations.CondenseModifiedSystem": {
-   "same as": "onedfem.processing.static.CondenseModifiedSystem"
+   "same as": "onedfem.processing.CondenseModifiedSystem"
   },
   "onedfem.processing.static.operations.DisassembleGlobalSystem": {
-   "same as": "onedfem.processing.static.DisassembleGlobalSystem"
+   "same as": "onedfem.processing.DisassembleGlobalSystem"
   },
   "onedfem.processing.static.operations.ModifyGlobalSystem": {
-   "same as": "onedfem.processing.static.ModifyGlobalSystem"
+   "same as": "onedfem.processing.ModifyGlobalSystem"
   },
   "onedfem.processing.static.operations.PrepareLocalSystem": {
-   "same as": "onedfem.processing.static.PrepareLocalSystem"
+   "same as": "onedfem.processing.PrepareLocalSystem"
   },
   "onedfem.processing.static.operations.ReconstructGlobalSystem": {
-   "same as": "onedfem.processing.static.ReconstructGlobalSystem"
+   "same as": "onedfem.processing.ReconstructGlobalSystem"
   },
   "onedfem.processing.static.operations.SolveCondensedSystem": {
-   "same as": "onedfem.processing.static.SolveCondensedSystem"
+   "same as": "onedfem.processing.SolveCondensedSystem"
+  },
+  "onedfem.processing.static.results.ElementFormulationProcessor": {
+   "same as": "onedfem.processing.ElementFormulationProcessor"
+  },
+  "onedfem.processing.static.results.ElementalResults": {
+   "same as": "onedfem.processing.ElementalResults"
+  },
+  "onedfem.processing.static.results.FormulationResultSet": {
+   "same as": "onedfem.processing.FormulationResultSet"
+  },
+  "onedfem.processing.static.results.GaussianResults": {
+   "same as": "onedfem.processing.GaussianResults"
+  },
+  "onedfem.processing.static.results.GlobalResults": {
+   "same as": "onedfem.processing.GlobalResults"
+  },
+  "onedfem.processing.static.results.IndexMapSet": {
+   "same as": "onedfem.processing.IndexMapSet"
   },
   "onedfem.processing.static.results.MapEntry": {
    "kind": "class",
@@ -5427,90 +6149,44 @@
     "zero_flag"
    ]
   },
+  "onedfem.processing.static.results.ModelTotals": {
+   "same as": "onedfem.processing.ModelTotals"
+  },
+  "onedfem.processing.static.results.NodalResults": {
+   "same as": "onedfem.processing.NodalResults"
+  },
+  "onedfem.processing.static.results.PrimaryResultSet": {
+   "same as": "onedfem.processing.PrimaryResultSet"
+  },
+  "onedfem.processing.static.results.PrimaryResultsOrchestrator": {
+   "same as": "onedfem.processing.PrimaryResultsOrchestrator"
+  },
   "onedfem.processing.static.results.SaveFormulationData": {
-   "kind": "class",
-   "signature": "(formulation_cache=None, save_dir: str | pathlib.Path | None = None, save_gauss_data: bool = False)",
-   "members": {
-    "save_all": "(self)"
-   },
-   "attributes": [
-    "element_objects",
-    "element_type_file",
-    "force_dir",
-    "force_objects",
-    "formulation_dir",
-    "gauss_dir",
-    "save_dir",
-    "save_gauss_data",
-    "stiffness_dir"
-   ]
+   "same as": "onedfem.processing.SaveFormulationData"
   },
   "onedfem.processing.static.results.SaveIndexMaps": {
-   "kind": "class",
-   "signature": "(index_map_set, save_dir)",
-   "members": {
-    "run": "(self)"
-   },
-   "attributes": [
-    "maps",
-    "save_dir"
-   ]
+   "same as": "onedfem.processing.SaveIndexMaps"
   },
   "onedfem.processing.static.results.SavePrimaryResults": {
-   "kind": "class",
-   "signature": "(primary_results_set, index_map_set, save_dir)",
-   "members": {
-    "run": "(self)"
-   },
-   "attributes": [
-    "deformation_dir",
-    "element_stiffness_dir",
-    "elemental_dir",
-    "external_force_dir",
-    "global_dir",
-    "maps",
-    "reaction_force_dir",
-    "residual_reaction_dir",
-    "results",
-    "save_dir"
-   ]
+   "same as": "onedfem.processing.SavePrimaryResults"
   },
   "onedfem.processing.static.results.SavePrimaryResultsSummary": {
-   "kind": "class",
-   "signature": "(primary_results_set, save_dir: str | pathlib.Path)",
-   "members": {
-    "save": "(self)"
-   },
-   "attributes": [
-    "results",
-    "save_dir"
-   ]
+   "same as": "onedfem.processing.SavePrimaryResultsSummary"
+  },
+  "onedfem.processing.static.results.SecondaryResultSet": {
+   "same as": "onedfem.processing.SecondaryResultSet"
+  },
+  "onedfem.processing.static.results.StaticResult": {
+   "same as": "onedfem.processing.StaticResult"
+  },
+  "onedfem.processing.static.results.build_converged_formulation_cache": {
+   "same as": "onedfem.processing.build_converged_formulation_cache"
   },
   "onedfem.processing.static.results.compute_primary.ElementFormulationProcessor": {
-   "kind": "class",
-   "signature": "(K_e: Sequence[Union[scipy.sparse._csr.csr_matrix, scipy.sparse._coo.coo_matrix]], F_e: Sequence[numpy.ndarray])",
-   "members": {
-    "process": "(self) -> tuple[typing.List[scipy.sparse._csr.csr_matrix], typing.List[numpy.ndarray]]"
-   },
-   "attributes": [
-    "F_e",
-    "K_e"
-   ]
+   "same as": "onedfem.processing.ElementFormulationProcessor"
   },
   "onedfem.processing.static.results.compute_primary.PrimaryResultsOrchestrator": {
-   "kind": "class",
-   "signature": "(*, K_global: scipy.sparse._csr.csr_matrix, F_global: numpy.ndarray, U_global: numpy.ndarray, fixed_dofs: numpy.ndarray, job_results_dir: str | pathlib.Path | None = None)",
-   "members": {
-    "compute": "(self) -> tuple[numpy.ndarray, numpy.ndarray]"
-   },
-   "attributes": [
-    "F_global",
-    "K_global",
-    "U_global",
-    "fixed_dofs",
-    "job_results_dir",
-    "logger"
-   ]
+   "same as": "onedfem.processing.PrimaryResultsOrchestrator"
   },
   "onedfem.processing.static.results.compute_secondary.NodalResultProjector": {
    "kind": "class",
@@ -5550,8 +6226,7 @@
    ]
   },
   "onedfem.processing.static.results.compute_secondary_result_set": {
-   "kind": "function",
-   "signature": "(*, elements: 'List[Any]', grid_dictionary: 'dict', element_dictionary: 'dict', material_dictionary: 'dict', section_dictionary: 'dict', U_global: \"'np.ndarray'\", formulation_cache: \"'FormulationResultSet'\", job_results_dir: 'Path | str | None') -> \"'SecondaryResultSet'\""
+   "same as": "onedfem.processing.compute_secondary_result_set"
   },
   "onedfem.processing.static.results.compute_tertiary.ComputePrincipalStress": {
    "kind": "class",
@@ -5605,127 +6280,40 @@
    "signature": "(gaussian_results, formulation_cache, nodal_results, element_dictionary) -> 'Optional[ElementErrorEstimate]'"
   },
   "onedfem.processing.static.results.compute_tertiary_result_set": {
-   "kind": "function",
-   "signature": "(*, secondary_results_set: \"'SecondaryResultSet'\", formulation_cache: \"'FormulationResultSet'\", element_dictionary: 'dict', grid_dictionary: 'dict', tertiary_results_dir: 'Path | str') -> \"'TertiaryResults'\""
+   "same as": "onedfem.processing.compute_tertiary_result_set"
   },
   "onedfem.processing.static.results.containers.ElementalResults": {
-   "kind": "class",
-   "signature": "(K_e: Optional[list[scipy.sparse._csr.csr_matrix]] = None, F_e: Optional[list[numpy.ndarray]] = None, U_e: Optional[list[numpy.ndarray]] = None, R_e: Optional[list[numpy.ndarray]] = None, R_residual_e: Optional[list[numpy.ndarray]] = None, total_strain_energy: Optional[list[float]] = None) -> None",
-   "attributes": [
-    "F_e",
-    "K_e",
-    "R_e",
-    "R_residual_e",
-    "U_e",
-    "total_strain_energy"
-   ]
+   "same as": "onedfem.processing.ElementalResults"
   },
   "onedfem.processing.static.results.containers.FormulationResultSet": {
-   "kind": "class",
-   "signature": "(element_objects: List[onedfem.ElementObject] = <factory>, force_objects: List[onedfem.ForceObject] = <factory>) -> None",
-   "attributes": [
-    "element_objects",
-    "force_objects"
-   ]
+   "same as": "onedfem.processing.FormulationResultSet"
   },
   "onedfem.processing.static.results.containers.GaussianResults": {
-   "kind": "class",
-   "signature": "(gauss_coords: Optional[List[numpy.ndarray]] = None, gauss_weights: Optional[List[numpy.ndarray]] = None, gauss_points: Optional[List[tuple]] = None, strain: Optional[List[List[numpy.ndarray]]] = None, stress: Optional[List[List[numpy.ndarray]]] = None, internal_energy_density: Optional[List[List[numpy.ndarray]]] = None) -> None",
-   "attributes": [
-    "gauss_coords",
-    "gauss_points",
-    "gauss_weights",
-    "internal_energy_density",
-    "strain",
-    "stress"
-   ]
+   "same as": "onedfem.processing.GaussianResults"
   },
   "onedfem.processing.static.results.containers.GlobalResults": {
-   "kind": "class",
-   "signature": "(F_global: Optional[numpy.ndarray] = None, K_global: Optional[scipy.sparse._csr.csr_matrix] = None, F_mod: Optional[numpy.ndarray] = None, K_mod: Optional[scipy.sparse._csr.csr_matrix] = None, F_cond: Optional[numpy.ndarray] = None, K_cond: Optional[scipy.sparse._csr.csr_matrix] = None, U_cond: Optional[numpy.ndarray] = None, U_global: Optional[numpy.ndarray] = None, R_global: Optional[numpy.ndarray] = None, R_residual: Optional[numpy.ndarray] = None, newton_converged: Optional[bool] = None, newton_iterations_total: Optional[int] = None, load_increments_completed: Optional[int] = None, load_increments_requested: Optional[int] = None, load_factor_reached: Optional[float] = None, result_status: Optional[str] = None) -> None",
-   "attributes": [
-    "F_cond",
-    "F_global",
-    "F_mod",
-    "K_cond",
-    "K_global",
-    "K_mod",
-    "R_global",
-    "R_residual",
-    "U_cond",
-    "U_global",
-    "load_factor_reached",
-    "load_increments_completed",
-    "load_increments_requested",
-    "newton_converged",
-    "newton_iterations_total",
-    "result_status"
-   ]
+   "same as": "onedfem.processing.GlobalResults"
   },
   "onedfem.processing.static.results.containers.IndexMapSet": {
-   "kind": "class",
-   "signature": "(assembly_map: Optional[List[onedfem.MapEntry]] = None, modification_map: Optional[List[onedfem.MapEntry]] = None, condensation_map: Optional[List[onedfem.MapEntry]] = None, reconstruction_map: Optional[List[onedfem.MapEntry]] = None) -> None",
-   "attributes": [
-    "assembly_map",
-    "condensation_map",
-    "modification_map",
-    "reconstruction_map"
-   ]
+   "same as": "onedfem.processing.IndexMapSet"
   },
   "onedfem.processing.static.results.containers.MapEntry": {
    "same as": "onedfem.processing.static.results.MapEntry"
   },
   "onedfem.processing.static.results.containers.ModelTotals": {
-   "kind": "class",
-   "signature": "(strain_energy: float, external_work: float, equilibrium_residual: float) -> None",
-   "members": {
-    "to_csv": "(self, path: Union[str, pathlib.Path]) -> pathlib.Path"
-   },
-   "attributes": [
-    "equilibrium_residual",
-    "external_work",
-    "strain_energy"
-   ]
+   "same as": "onedfem.processing.ModelTotals"
   },
   "onedfem.processing.static.results.containers.NodalResults": {
-   "kind": "class",
-   "signature": "(strain: Optional[numpy.ndarray] = None, stress: Optional[numpy.ndarray] = None, strain_energy_density: Optional[numpy.ndarray] = None) -> None",
-   "attributes": [
-    "strain",
-    "strain_energy_density",
-    "stress"
-   ]
+   "same as": "onedfem.processing.NodalResults"
   },
   "onedfem.processing.static.results.containers.PrimaryResultSet": {
-   "kind": "class",
-   "signature": "(global_results: onedfem.GlobalResults, elemental_results: onedfem.ElementalResults, nodal_results: Optional[onedfem.NodalResults] = None, gaussian_results: Optional[onedfem.GaussianResults] = None) -> None",
-   "attributes": [
-    "elemental_results",
-    "gaussian_results",
-    "global_results",
-    "nodal_results"
-   ]
+   "same as": "onedfem.processing.PrimaryResultSet"
   },
   "onedfem.processing.static.results.containers.SecondaryResultSet": {
-   "kind": "class",
-   "signature": "(global_results: Optional[onedfem.GlobalResults] = None, elemental_results: Optional[onedfem.ElementalResults] = None, nodal_results: Optional[onedfem.NodalResults] = None, gaussian_results: Optional[onedfem.GaussianResults] = None) -> None",
-   "attributes": [
-    "elemental_results",
-    "gaussian_results",
-    "global_results",
-    "nodal_results"
-   ]
+   "same as": "onedfem.processing.SecondaryResultSet"
   },
   "onedfem.processing.static.results.containers.StaticResult": {
-   "kind": "class",
-   "signature": "(displacements: numpy.ndarray, primary: onedfem.PrimaryResultSet, secondary: onedfem.SecondaryResultSet, tertiary: onedfem.TertiaryResults, totals: onedfem.ModelTotals) -> None",
-   "attributes": [
-    "displacements",
-    "primary",
-    "secondary",
-    "tertiary",
-    "totals"
-   ]
+   "same as": "onedfem.processing.StaticResult"
   },
   "onedfem.processing.static.results.containers.TertiaryResultSet": {
    "kind": "class",
@@ -5751,83 +6339,136 @@
    ]
   },
   "onedfem.processing.static.results.containers.strict_shape_functions_validation_from_env": {
+   "same as": "onedfem.processing.strict_shape_functions_validation_from_env"
+  },
+  "onedfem.processing.static.results.containers.validate_shape_functions_populated": {
+   "same as": "onedfem.processing.validate_shape_functions_populated"
+  },
+  "onedfem.processing.static.results.run_secondary_tertiary_from_formulation_cache": {
+   "same as": "onedfem.processing.run_secondary_tertiary_from_formulation_cache"
+  },
+  "onedfem.processing.static.results.save_secondary_outputs": {
+   "same as": "onedfem.processing.save_secondary_outputs"
+  },
+  "onedfem.processing.static.results.save_tertiary_outputs": {
+   "same as": "onedfem.processing.save_tertiary_outputs"
+  },
+  "onedfem.processing.static.results.strict_shape_functions_validation_from_env": {
+   "same as": "onedfem.processing.strict_shape_functions_validation_from_env"
+  },
+  "onedfem.processing.static.results.validate_shape_functions_populated": {
+   "same as": "onedfem.processing.validate_shape_functions_populated"
+  },
+  "onedfem.processing.static.results.write_nonlinear_static_tip_history_summary": {
+   "same as": "onedfem.processing.write_nonlinear_static_tip_history_summary"
+  },
+  "onedfem.processing.static.run_secondary_tertiary_from_formulation_cache": {
+   "same as": "onedfem.processing.run_secondary_tertiary_from_formulation_cache"
+  },
+  "onedfem.processing.static.save_secondary_outputs": {
+   "same as": "onedfem.processing.save_secondary_outputs"
+  },
+  "onedfem.processing.static.save_tertiary_outputs": {
+   "same as": "onedfem.processing.save_tertiary_outputs"
+  },
+  "onedfem.processing.static.strict_shape_functions_validation_from_env": {
+   "same as": "onedfem.processing.strict_shape_functions_validation_from_env"
+  },
+  "onedfem.processing.static.validate_shape_functions_populated": {
+   "same as": "onedfem.processing.validate_shape_functions_populated"
+  },
+  "onedfem.processing.static.write_nonlinear_static_tip_history_summary": {
+   "same as": "onedfem.processing.write_nonlinear_static_tip_history_summary"
+  },
+  "onedfem.processing.strict_shape_functions_validation_from_env": {
    "kind": "function",
    "signature": "() -> bool"
   },
-  "onedfem.processing.static.results.containers.validate_shape_functions_populated": {
-   "kind": "function",
-   "signature": "(element_objects: List[onedfem.ElementObject], force_objects: List[onedfem.ForceObject], *, strict: bool = False) -> None"
+  "onedfem.processing.transient.AssembleTransientGlobalSystem": {
+   "same as": "onedfem.processing.AssembleTransientGlobalSystem"
   },
-  "onedfem.processing.static.results.run_secondary_tertiary_from_formulation_cache": {
-   "kind": "function",
-   "signature": "(*, elements: 'List[Any]', grid_dictionary: 'dict', element_dictionary: 'dict', material_dictionary: 'dict', section_dictionary: 'dict', U_global: \"'np.ndarray'\", formulation_cache: \"'FormulationResultSet'\", results_root: 'Path | str', secondary_results_dir: 'Path | str', tertiary_results_dir: 'Path | str') -> \"Tuple['SecondaryResultSet', 'TertiaryResults']\""
+  "onedfem.processing.transient.IntegrateTransientSystem": {
+   "same as": "onedfem.processing.IntegrateTransientSystem"
   },
-  "onedfem.processing.static.results.save_secondary_outputs": {
-   "kind": "function",
-   "signature": "(secondary_results_set: \"'SecondaryResultSet'\", secondary_results_dir: 'Path | str') -> 'None'"
+  "onedfem.processing.transient.InternalStateAssembler": {
+   "same as": "onedfem.processing.InternalStateAssembler"
   },
-  "onedfem.processing.static.results.save_tertiary_outputs": {
-   "kind": "function",
-   "signature": "(tertiary_results: \"'TertiaryResults'\", results_root: 'Path | str') -> 'None'"
-  },
-  "onedfem.processing.static.results.write_nonlinear_static_tip_history_summary": {
-   "kind": "function",
-   "signature": "(*, primary_results_dir: 'str', job_name: 'str', load_factors: 'np.ndarray', tip_displacements: 'np.ndarray') -> 'str'"
+  "onedfem.processing.transient.ModifyTransientGlobalSystem": {
+   "same as": "onedfem.processing.ModifyTransientGlobalSystem"
   },
   "onedfem.processing.transient.apply_boundary_conditions": {
    "kind": "function",
    "signature": "(K_global: scipy.sparse._csr.csr_matrix, M_global: scipy.sparse._csr.csr_matrix, C_global: Optional[scipy.sparse._csr.csr_matrix] = None, fixed_dofs: Union[Sequence[int], numpy.ndarray, NoneType] = None, prescribed_displacements: Optional[dict] = None) -> Tuple[scipy.sparse._csr.csr_matrix, scipy.sparse._csr.csr_matrix, Optional[scipy.sparse._csr.csr_matrix], numpy.ndarray]"
   },
+  "onedfem.processing.transient.assemble_global_force_vector": {
+   "same as": "onedfem.processing.assemble_global_force_vector"
+  },
   "onedfem.processing.transient.assemble_global_system": {
    "kind": "function",
    "signature": "(elements: List, element_stiffness_matrices: Optional[List] = None, element_mass_matrices: Optional[List] = None, element_damping_matrices: Optional[List] = None, total_dof: Optional[int] = None, job_results_dir: Optional[str] = None) -> Tuple[scipy.sparse._csr.csr_matrix, scipy.sparse._csr.csr_matrix, Optional[scipy.sparse._csr.csr_matrix], List[numpy.ndarray]]"
   },
+  "onedfem.processing.transient.build_transient_force_func": {
+   "same as": "onedfem.processing.build_transient_force_func"
+  },
   "onedfem.processing.transient.diagnostics.log_transient_modified_system": {
-   "kind": "function",
-   "signature": "(K_mod: 'csr_matrix', M_mod: 'csr_matrix', C_mod: 'Optional[csr_matrix]', *, n_bc_dofs: 'int', job_results_dir: 'Optional[Union[str, Path]]' = None) -> 'None'"
+   "same as": "onedfem.processing.log_transient_modified_system"
+  },
+  "onedfem.processing.transient.integrate_nonlinear_transient": {
+   "same as": "onedfem.processing.integrate_nonlinear_transient"
+  },
+  "onedfem.processing.transient.is_geometrically_nonlinear": {
+   "same as": "onedfem.processing.is_geometrically_nonlinear"
+  },
+  "onedfem.processing.transient.log_transient_modified_system": {
+   "same as": "onedfem.processing.log_transient_modified_system"
   },
   "onedfem.processing.transient.newmark_integrate": {
    "kind": "function",
    "signature": "(K: scipy.sparse._csr.csr_matrix, M: scipy.sparse._csr.csr_matrix, C: Optional[scipy.sparse._csr.csr_matrix], u0: numpy.ndarray, v0: numpy.ndarray, t_grid: numpy.ndarray, F_func: Callable[[float], numpy.ndarray], beta: float = 0.25, gamma: float = 0.5) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]"
   },
   "onedfem.processing.transient.operations.AssembleTransientGlobalSystem": {
-   "kind": "class",
-   "signature": "(elements: 'List', element_stiffness_matrices, element_mass_matrices, total_dof: 'int', job_results_dir: 'Optional[Union[str, Path]]' = None, element_damping_matrices=None)",
-   "members": {
-    "run": "(self) -> 'tuple[csr_matrix, csr_matrix, Optional[csr_matrix], list]'"
-   },
-   "attributes": [
-    "element_damping_matrices",
-    "element_mass_matrices",
-    "element_stiffness_matrices",
-    "elements",
-    "job_results_dir",
-    "total_dof"
-   ]
+   "same as": "onedfem.processing.AssembleTransientGlobalSystem"
   },
   "onedfem.processing.transient.operations.IntegrateTransientSystem": {
-   "kind": "class",
-   "signature": "(t_grid: 'np.ndarray', force_func: 'Callable[[float], np.ndarray]', job_results_dir: 'Optional[Union[str, Path]]' = None)",
-   "members": {
-    "run": "(self, K_mod: 'csr_matrix', M_mod: 'csr_matrix', C_mod: 'Optional[csr_matrix]', u0: 'np.ndarray', v0: 'np.ndarray') -> 'tuple[np.ndarray, np.ndarray, np.ndarray]'"
-   },
-   "attributes": [
-    "force_func",
-    "job_results_dir",
-    "t_grid"
-   ]
+   "same as": "onedfem.processing.IntegrateTransientSystem"
   },
   "onedfem.processing.transient.operations.ModifyTransientGlobalSystem": {
-   "kind": "class",
-   "signature": "(fixed_dofs: 'Optional[Sequence[int]]' = None, prescribed_displacements: 'Optional[dict]' = None, job_results_dir: 'Optional[Union[str, Path]]' = None)",
-   "members": {
-    "run": "(self, K_global: 'csr_matrix', M_global: 'csr_matrix', C_global: 'Optional[csr_matrix]') -> 'Tuple[csr_matrix, csr_matrix, Optional[csr_matrix], np.ndarray]'"
-   },
-   "attributes": [
-    "fixed_dofs",
-    "job_results_dir",
-    "prescribed_displacements"
-   ]
+   "same as": "onedfem.processing.ModifyTransientGlobalSystem"
+  },
+  "onedfem.processing.transient.write_transient_primary_summary": {
+   "same as": "onedfem.processing.write_transient_primary_summary"
+  },
+  "onedfem.processing.validate_shape_functions_populated": {
+   "kind": "function",
+   "signature": "(element_objects: List[onedfem.ElementObject], force_objects: List[onedfem.ForceObject], *, strict: bool = False) -> None"
+  },
+  "onedfem.processing.write_continuation_displacements_header": {
+   "kind": "function",
+   "signature": "(path: 'str', n_dof: 'int') -> 'None'"
+  },
+  "onedfem.processing.write_continuation_history_header": {
+   "kind": "function",
+   "signature": "(path: 'str') -> 'None'"
+  },
+  "onedfem.processing.write_continuation_summary": {
+   "kind": "function",
+   "signature": "(path: 'str', payload: 'dict') -> 'None'"
+  },
+  "onedfem.processing.write_hydrostatic": {
+   "kind": "function",
+   "signature": "(objs: 'Sequence[HydrostaticObject]', f_s, U_s, out_dir: 'str') -> 'str'"
+  },
+  "onedfem.processing.write_nonlinear_static_tip_history_summary": {
+   "kind": "function",
+   "signature": "(*, primary_results_dir: 'str', job_name: 'str', load_factors: 'np.ndarray', tip_displacements: 'np.ndarray') -> 'str'"
+  },
+  "onedfem.processing.write_primary_artifact_manifest": {
+   "kind": "function",
+   "signature": "(job_results_root: 'str | Path', *, family: 'str', job_name: 'str', artifacts: 'Mapping[str, str]') -> 'Path | None'"
+  },
+  "onedfem.processing.write_transient_primary_summary": {
+   "kind": "function",
+   "signature": "(*, primary_results_dir: 'str', job_name: 'str', t_grid: 'np.ndarray', U: 'np.ndarray', V: 'np.ndarray', A: 'np.ndarray', damping_source: 'str', n_bc_dofs: 'int') -> 'str'"
   },
   "onedfem.simulation_runner.buckling.LinearBucklingSimulationRunner": {
    "same as": "onedfem.LinearBucklingSimulationRunner"
@@ -5953,10 +6594,10 @@
    ]
   },
   "onedfem.simulation_runner.spectral.log_spectral_constrained_dofs": {
-   "same as": "onedfem.processing.spectral.log_spectral_constrained_dofs"
+   "same as": "onedfem.processing.log_spectral_constrained_dofs"
   },
   "onedfem.simulation_runner.spectral.log_spectral_diagnostics": {
-   "same as": "onedfem.processing.spectral.log_spectral_diagnostics"
+   "same as": "onedfem.processing.log_spectral_diagnostics"
   },
   "onedfem.simulation_runner.static.LinearStaticSimulationRunner": {
    "same as": "onedfem.LinearStaticSimulationRunner"

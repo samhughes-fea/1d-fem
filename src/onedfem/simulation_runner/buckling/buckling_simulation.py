@@ -23,6 +23,6 @@ class LinearBucklingSimulationRunner(VibrationBucklingBackend):
         except Exception as exc:
             logger.exception("Buckling simulation failed")
             raise RuntimeError("Buckling simulation aborted") from exc
-        from onedfem.post_processing.limit_states import buckling_result
+        from onedfem.post_processing import buckling_result
 
         return buckling_result(self)

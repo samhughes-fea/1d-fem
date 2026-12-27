@@ -10,23 +10,24 @@ from typing import Any, Dict, List
 import numpy as np
 from scipy.sparse import coo_matrix
 
-from onedfem.processing.common.primary_artifact_manifest import write_primary_artifact_manifest
-from onedfem.processing.common.harmonic_complex_post import build_harmonic_complex_snapshots
-from onedfem.processing.harmonic.damping_table import interpolate_zeta_hz, load_zeta_vs_frequency_hz
-from onedfem.processing.harmonic.diagnostics.harmonic_run_diagnostic import log_harmonic_structural_summary
-from onedfem.processing.harmonic.frequency_response import frequency_grid_hz
-from onedfem.processing.boundary_supports import resolve_penalty_fixed_dofs
-from onedfem.processing.harmonic.operations import (
+from onedfem.processing import (
+    write_primary_artifact_manifest,
+    build_harmonic_complex_snapshots,
+    interpolate_zeta_hz,
+    load_zeta_vs_frequency_hz,
+    log_harmonic_structural_summary,
+    frequency_grid_hz,
+    resolve_penalty_fixed_dofs,
     AssembleHarmonicLoadVector,
     AssembleHarmonicStructuralMatrices,
     BuildHarmonicDampingMatrix,
     HarmonicSweepConfig,
     ModifyHarmonicStructuralMatrices,
     SolveHarmonicFrequencySweep,
+    RuntimeMonitorTelemetry,
 )
-from onedfem.processing.static.diagnostics.runtime_monitor_telemetry import RuntimeMonitorTelemetry
 from onedfem.pre_processing import mesh_dof_per_node
-from onedfem.processing.eigen.added_mass import add_labelled_added_mass, mesh_arrays
+from onedfem.processing import add_labelled_added_mass, mesh_arrays
 
 logger = logging.getLogger(__name__)
 
@@ -269,12 +270,10 @@ class HarmonicSimulationRunner:
         *,
         results_subdir: str | None = None,
     ) -> None:
-        from onedfem.processing.static.results.containers.formulation_results import (
+        from onedfem.processing import (
             FormulationResultSet,
             strict_shape_functions_validation_from_env,
             validate_shape_functions_populated,
-        )
-        from onedfem.processing.static.results.postprocess_secondary_tertiary import (
             run_secondary_tertiary_from_formulation_cache,
         )
 

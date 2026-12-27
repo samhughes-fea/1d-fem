@@ -25,6 +25,6 @@ class EigenSimulationRunner(VibrationBucklingBackend):
         except Exception as exc:
             logger.exception("Eigen simulation failed")
             raise RuntimeError("Eigen simulation aborted") from exc
-        from onedfem.post_processing.limit_states import blade_vibration_modes
+        from onedfem.post_processing import blade_vibration_modes
 
         return blade_vibration_modes(self)

@@ -8,9 +8,9 @@ import os
 import datetime
 from scipy.sparse import coo_matrix, csr_matrix, spmatrix
 
-from onedfem.processing.static.diagnostics.runtime_monitor_telemetry import RuntimeMonitorTelemetry
+from onedfem.processing import RuntimeMonitorTelemetry
 from onedfem.stage_log import stage
-from onedfem.processing.spectral.operations import (
+from onedfem.processing import (
     AssembleBucklingGeometricStiffness,
     AssembleSpectralGlobalSystem,
     ModifyBucklingGlobalMatrices,
@@ -20,18 +20,21 @@ from onedfem.processing.spectral.operations import (
     SolveLinearBucklingEigenpairs,
 )
 from onedfem.pre_processing import effective_buckling_config, effective_eigen_config
-from onedfem.processing.boundary_supports import resolve_penalty_fixed_dofs
+from onedfem.processing import resolve_penalty_fixed_dofs
 from onedfem.pre_processing import rotation_from_settings
-from onedfem.processing.eigen.added_mass import add_labelled_added_mass, mesh_arrays
-from onedfem.processing.eigen.hydrostatic import (
+from onedfem.processing import (
+    add_labelled_added_mass,
+    mesh_arrays,
     assemble_hydrostatic,
     hydrostatic_prestress,
     write_hydrostatic,
 )
 from onedfem.pre_processing import hydrostatic_per_element
-from onedfem.processing.common.primary_artifact_manifest import write_primary_artifact_manifest
-from onedfem.processing.transient.assembly import assemble_global_force_vector
-from onedfem.processing.eigen.metrics.directional_effective_mass import modal_effective_mass_fraction_z
+from onedfem.processing import (
+    write_primary_artifact_manifest,
+    assemble_global_force_vector,
+    modal_effective_mass_fraction_z,
+)
 from onedfem.pre_processing import mesh_dof_per_node
 
 logger = logging.getLogger(__name__)
@@ -617,12 +620,10 @@ class VibrationBucklingBackend:
         return bm[:, k] * amp
 
     def _run_secondary_tertiary_from_formulation_cache(self, U_global: np.ndarray) -> None:
-        from onedfem.processing.static.results.containers.formulation_results import (
+        from onedfem.processing import (
             FormulationResultSet,
             strict_shape_functions_validation_from_env,
             validate_shape_functions_populated,
-        )
-        from onedfem.processing.static.results.postprocess_secondary_tertiary import (
             run_secondary_tertiary_from_formulation_cache,
         )
 
@@ -859,7 +860,7 @@ class VibrationBucklingBackend:
         Returns the frequencies (Hz) and the real part of the modes, each scaled so its largest
         component is 1; the complex modes of a gyroscopic run are written in full as well.
         """
-        from onedfem.processing.eigen.rotating_frame import campbell, rotating_frame_vibration
+        from onedfem.processing import campbell, rotating_frame_vibration
         from onedfem.pre_processing import Rotation
 
         rotation = rotation_from_settings(self.simulation_settings)
