@@ -171,7 +171,8 @@ def test_blade_adapters_live_in_interfaces():
                  "onedfem.interfaces.blade.solid_sections"}
     for old, new in moved.items():
         assert importlib.import_module(old) is importlib.import_module(new)
-    core = [p for p in SRC.rglob("*.py") if "interfaces" not in p.relative_to(SRC).parts]
+    # the front door offers them; the rest of the core does not use them
+    core = [p for p in SRC.rglob("*.py") if "interfaces" not in p.relative_to(SRC).parts and p != SRC / "__init__.py"]
     users = [str(p.relative_to(SRC)) for p in core if "onedfem.interfaces" in p.read_text(encoding="utf-8-sig")
              and p.stem not in ("blade_beam_job", "from_geometry")]
     assert not users, f"core modules import the interfaces: {users}"
