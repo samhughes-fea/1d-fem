@@ -11,8 +11,11 @@ from onedfem.pre_processing.element_library.nonlinear.timoshenko.total_lagrangia
     GeometricStiffnessOperator,
 )
 
+from .tl_green_lagrange_voigt import chord_frame_green_lagrange_voigt_timoshenko_12
+
 __all__ = [
+    "chord_frame_green_lagrange_voigt_timoshenko_12",
+    "GeometricStiffnessOperator",
     "GreenLagrangeStrainOperator",
     "StressResultantOperator",
-    "GeometricStiffnessOperator",
 ]

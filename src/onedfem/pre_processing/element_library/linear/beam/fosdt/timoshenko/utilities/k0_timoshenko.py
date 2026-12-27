@@ -8,6 +8,8 @@ from typing import Any
 
 import numpy as np
 
+__all__ = ["TimoshenkoQuadratureOrders", "assemble_timoshenko_K0", "timoshenko_quadrature_orders_from_element_array"]
+
 
 @dataclass(frozen=True)
 class TimoshenkoQuadratureOrders:

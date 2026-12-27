@@ -5,4 +5,9 @@ from onedfem.pre_processing.element_library.nonlinear.tosdt.levinson.nonlinear_l
     NonlinearLevinsonBeamElement3D,
 )
 
-__all__ = ["NonlinearLevinsonBeamElement3D"]
+from .updated_lagrangian import UpdatedLagrangianLevinsonBeamElement3D
+
+__all__ = [
+    "NonlinearLevinsonBeamElement3D",
+    "UpdatedLagrangianLevinsonBeamElement3D",
+]

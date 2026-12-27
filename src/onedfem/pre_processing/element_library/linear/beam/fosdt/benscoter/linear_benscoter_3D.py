@@ -196,14 +196,14 @@ class LinearBenscoterBeamElement3D(LinearTimoshenkoBeamElement3D):
         of ``[d, psi']``; the ``psi'`` part is the bimoment's axial stress, which adds to
         the Wagner term.
         """
-        from onedfem.pre_processing.element_library.linear.beam.second_order import _linear_rows
+        from onedfem.pre_processing.element_library.linear.beam.second_order import linear_rows
 
         sa = self.section_analysis
         e = self._B_at(xi)[0] @ U_e
         e[_REDUCED_ROWS] = self._B_at(0.0)[0][_REDUCED_ROWS] @ U_e  # as the reduced rule sees them
         e[:6] -= self._E_0_voigt
         c = self._geometric_terms_matrix() @ (sa.stiffness @ e[:6]) + sa.benscoter_geometric_terms @ e[6:8]
-        return _linear_rows(self.L, xi, self._n_dof), c
+        return linear_rows(self.L, xi, self._n_dof), c
 
     # ------------------------------------------------------------------ #
     # Mass

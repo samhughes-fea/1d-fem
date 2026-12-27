@@ -52,7 +52,7 @@ class MaterialStiffnessOperator:
         Sparse-by-design matrix used inside the element stiffness loop.
     _D_postprocess : ndarray, shape (6, 6)
         Copy of D kept intact for stress/energy post-processing.
-    _energy_components : dict[str, ndarray]
+    _energy_components : dict of str to ndarray
         Pre-factored diagonal blocks for each deformation mode.
 
 
@@ -60,31 +60,31 @@ class MaterialStiffnessOperator:
     -----
     **Sparsity structure of D (Euler-Bernoulli, Voigt order)**
 
-    ```text
-    S = D ε
-    ε = [ε_x,  κ_y,  κ_z,  γ_xy, γ_xz, φ_x]^T
-    S = [N,    M_y,  M_z,  V_y,  V_z,  T  ]^T
+    .. code-block:: text
 
-    D =
-    [ EA    0     0     0    0    0   ]
-    [ 0    EI_y   0     0    0    0   ]
-    [ 0     0    EI_z   0    0    0   ]
-    [ 0     0     0     0    0    0   ]
-    [ 0     0     0     0    0    0   ]
-    [ 0     0     0     0    0   GJ_t ]
-    ```
+        S = D ε
+        ε = [ε_x,  κ_y,  κ_z,  γ_xy, γ_xz, φ_x]^T
+        S = [N,    M_y,  M_z,  V_y,  V_z,  T  ]^T
+
+        D =
+        [ EA    0     0     0    0    0   ]
+        [ 0    EI_y   0     0    0    0   ]
+        [ 0     0    EI_z   0    0    0   ]
+        [ 0     0     0     0    0    0   ]
+        [ 0     0     0     0    0    0   ]
+        [ 0     0     0     0    0   GJ_t ]
 
     **Component definitions — D ∈ ℝ^{6×6}, diagonal, rank-2**
 
-    ```text
-    D[0,0] = E·A      (axial stiffness)
-    D[1,1] = E·I_y    (bending stiffness about y)
-    D[2,2] = E·I_z    (bending stiffness about z)
-    D[3,3] = 0        (no constitutive shear; γ_xy = 0 by EB kinematic constraint)
-    D[4,4] = 0        (no constitutive shear; γ_xz = 0 by EB kinematic constraint)
-    D[5,5] = G·J_t    (St. Venant torsional stiffness)
-    D[i,j] = 0  for all i ≠ j   (uncoupled; no shear-centre offset terms)
-    ```
+    .. code-block:: text
+
+        D[0,0] = E·A      (axial stiffness)
+        D[1,1] = E·I_y    (bending stiffness about y)
+        D[2,2] = E·I_z    (bending stiffness about z)
+        D[3,3] = 0        (no constitutive shear; γ_xy = 0 by EB kinematic constraint)
+        D[4,4] = 0        (no constitutive shear; γ_xz = 0 by EB kinematic constraint)
+        D[5,5] = G·J_t    (St. Venant torsional stiffness)
+        D[i,j] = 0  for all i ≠ j   (uncoupled; no shear-centre offset terms)
 
     **Weak-form assembly linkage**
 
@@ -179,7 +179,7 @@ class MaterialStiffnessOperator:
         
         Returns
         -------
-        Dict[str, float]
+        dict of str to float
             Components with keys:
             - 'total' : Total strain energy density
             - 'axial' : Axial deformation energy

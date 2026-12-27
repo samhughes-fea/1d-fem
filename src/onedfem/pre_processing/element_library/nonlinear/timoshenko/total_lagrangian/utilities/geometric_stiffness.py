@@ -17,8 +17,8 @@ split by ``_material_rules``; the operator form has no shear-block split.
 The operator instance on the Timoshenko element is kept for the beam-column
 prestress path (``linear_geometric_stiffness_matrix``), not the Newton ``K_T``.
 """
-from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.total_lagrangian.utilities.geometric_stiffness import (
-    GeometricStiffnessOperator,
+from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli import (
+    EulerBernoulliTotalLagrangianGeometricStiffnessOperator as GeometricStiffnessOperator,
 )
 
 __all__ = ["GeometricStiffnessOperator"]
