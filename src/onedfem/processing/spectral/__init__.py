@@ -11,5 +11,24 @@ from onedfem.processing.spectral.spectral_diagnostics import (
     log_spectral_constrained_dofs,
     log_spectral_diagnostics,
 )
+from .operations import (
+    AssembleBucklingGeometricStiffness,
+    AssembleSpectralGlobalSystem,
+    ModifyBucklingGlobalMatrices,
+    ModifySpectralGlobalSystem,
+    PrepareSpectralLocalMatrices,
+    SolveGeneralizedEigenproblem,
+    SolveLinearBucklingEigenpairs,
+)
 
-__all__ = ["log_spectral_constrained_dofs", "log_spectral_diagnostics"]
+__all__ = [
+    "AssembleBucklingGeometricStiffness",
+    "AssembleSpectralGlobalSystem",
+    "log_spectral_constrained_dofs",
+    "log_spectral_diagnostics",
+    "ModifyBucklingGlobalMatrices",
+    "ModifySpectralGlobalSystem",
+    "PrepareSpectralLocalMatrices",
+    "SolveGeneralizedEigenproblem",
+    "SolveLinearBucklingEigenpairs",
+]

@@ -5,9 +5,7 @@ import os
 import tempfile
 
 from onedfem.pre_processing.parsing.simulation_settings_parser import parse_simulation_settings
-from onedfem.simulation_runner.static.nonlinear_static_simulation import (
-    newton_condensed_residual_converged,
-)
+from onedfem.processing import newton_condensed_residual_converged
 
 
 class TestNewtonCondensedResidualConverged:

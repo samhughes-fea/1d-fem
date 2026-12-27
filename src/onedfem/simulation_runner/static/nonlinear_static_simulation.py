@@ -10,43 +10,44 @@ from pathlib import Path
 from scipy.sparse import coo_matrix
 
 # Diagnostics
-from onedfem.processing.static.diagnostics.runtime_monitor_telemetry import RuntimeMonitorTelemetry
+from onedfem.processing import RuntimeMonitorTelemetry
 
 # Operations
-from onedfem.processing.static.operations.preparation import PrepareLocalSystem
-from onedfem.processing.static.operations.assembly import AssembleGlobalSystem
-from onedfem.processing.static.operations.modification import ModifyGlobalSystem
-from onedfem.processing.static.operations.condensation import CondenseModifiedSystem
-from onedfem.processing.static.operations.solver import SolveCondensedSystem
-from onedfem.processing.static.operations.reconstruction import ReconstructGlobalSystem
-from onedfem.processing.static.operations.disassembly import DisassembleGlobalSystem
+from onedfem.processing import (
+    PrepareLocalSystem,
+    AssembleGlobalSystem,
+    ModifyGlobalSystem,
+    CondenseModifiedSystem,
+    SolveCondensedSystem,
+    ReconstructGlobalSystem,
+    DisassembleGlobalSystem,
+)
 
 # Results: containers
-from onedfem.processing.static.results.containers.global_results import GlobalResults
-from onedfem.processing.static.results.containers.elemental_results import ElementalResults
-from onedfem.processing.static.results.containers.nodal_results import NodalResults
-from onedfem.processing.static.results.containers.gaussian_results import GaussianResults
-from onedfem.processing.static.results.containers.container_hopper import PrimaryResultSet, SecondaryResultSet, IndexMapSet
+from onedfem.processing import (
+    GlobalResults,
+    ElementalResults,
+    NodalResults,
+    GaussianResults,
+    PrimaryResultSet,
+    SecondaryResultSet,
+    IndexMapSet,
+)
 
 # Results: compute
-from onedfem.processing.static.results.compute_primary.element_formulation_processor import ElementFormulationProcessor
-from onedfem.processing.static.results.compute_primary.primary_results_orchestrator import PrimaryResultsOrchestrator
+from onedfem.processing import ElementFormulationProcessor, PrimaryResultsOrchestrator
 # Results: save
-from onedfem.processing.static.results.save_primary_container import SavePrimaryResults, SavePrimaryResultsSummary
-from onedfem.processing.static.results.save_index_map_container import SaveIndexMaps
-from onedfem.processing.static.results.postprocess_secondary_tertiary import (
+from onedfem.processing import (
+    SavePrimaryResults,
+    SavePrimaryResultsSummary,
+    SaveIndexMaps,
     compute_secondary_result_set,
     compute_tertiary_result_set,
     save_secondary_outputs,
     save_tertiary_outputs,
-)
-from onedfem.processing.static.results.build_converged_formulation_cache import build_converged_formulation_cache
-from onedfem.processing.static.results.save_nonlinear_static_validation_summary import (
+    build_converged_formulation_cache,
     write_nonlinear_static_tip_history_summary,
-)
-from onedfem.processing.common.nonlinear_equilibrium import (
     NonlinearEquilibriumIterationRecord,
-    newton_condensed_residual_converged,  # noqa: F401  (re-exported; tests import it from here)
     ROUND_OFF_STEP_EPS,
     solve_newton_equilibrium,
 )
@@ -83,7 +84,7 @@ class NonlinearStaticSimulationRunner:
         job_results_dir,
         simulation_settings=None,
     ):
-        from onedfem.processing.static.results.containers import (
+        from onedfem.processing import (
             FormulationResultSet,
             strict_shape_functions_validation_from_env,
             validate_shape_functions_populated,
@@ -841,7 +842,7 @@ class NonlinearStaticSimulationRunner:
             return R_global
         fl = getattr(self, "_follower_loads", None)
         if fl is None:
-            from onedfem.processing.static.follower_loads import FollowerLoads
+            from onedfem.processing import FollowerLoads
 
             fl = self._follower_loads = FollowerLoads(
                 rows, self.grid_dictionary["coordinates"], self.dof_per_node, self.total_dof)
@@ -1178,7 +1179,7 @@ class NonlinearStaticSimulationRunner:
             # 8  Save formulation cache
             # -----------------------------------------------------------------
             with self.monitor.stage("SaveFormulationCache"):
-                from onedfem.processing.static.results.save_formulation_container import SaveFormulationData
+                from onedfem.processing import SaveFormulationData
                 SaveFormulationData(
                     formulation_cache=self.formulation_cache,
                     save_dir=self.primary_results_dir,

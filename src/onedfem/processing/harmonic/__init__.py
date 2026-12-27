@@ -18,14 +18,33 @@ from onedfem.processing.harmonic.modal_superposition import (
     harmonic_displacement_modal_superposition,
     undamped_natural_modes,
 )
+from .operations import (
+    AssembleHarmonicLoadVector,
+    AssembleHarmonicStructuralMatrices,
+    BuildHarmonicDampingMatrix,
+    HarmonicSweepConfig,
+    ModifyHarmonicStructuralMatrices,
+    SolveHarmonicFrequencySweep,
+)
+from .damping_table import interpolate_zeta_hz, load_zeta_vs_frequency_hz
+from .diagnostics import log_harmonic_structural_summary
 
 __all__ = [
+    "AssembleHarmonicLoadVector",
+    "AssembleHarmonicStructuralMatrices",
+    "BuildHarmonicDampingMatrix",
     "frequency_grid_hz",
     "harmonic_damping_matrix",
     "harmonic_displacement_modal_superposition",
+    "HarmonicSweepConfig",
+    "interpolate_zeta_hz",
+    "load_zeta_vs_frequency_hz",
+    "log_harmonic_structural_summary",
     "mass_proportional_damping",
+    "ModifyHarmonicStructuralMatrices",
     "rayleigh_damping",
     "solve_one_frequency",
+    "SolveHarmonicFrequencySweep",
     "sweep_displacements",
     "undamped_natural_modes",
 ]
