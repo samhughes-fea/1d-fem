@@ -34,7 +34,7 @@ if _TYPE_CHECKING:
         deflection_profile,
         extreme_fibre_profile,
     )
-    from .pre_processing.element_library import ElementFactory
+    from .pre_processing import ElementFactory
     from .simulation_runner.buckling import LinearBucklingSimulationRunner
     from .simulation_runner.eigen import EigenSimulationRunner
     from .simulation_runner.static import LinearStaticSimulationRunner
@@ -61,7 +61,7 @@ _HOMES = {
                      "extreme_fibre_profile"), "onedfem.post_processing.limit_states"),
     "thin_walled_from_cut": "onedfem.interfaces.blade.thin_walled_sections",
     "write_section_mesh_2d": "onedfem.interfaces.blade.solid_sections",
-    "ElementFactory": "onedfem.pre_processing.element_library",
+    "ElementFactory": "onedfem.pre_processing",
     "LinearBucklingSimulationRunner": "onedfem.simulation_runner.buckling",
     "EigenSimulationRunner": "onedfem.simulation_runner.eigen",
     "LinearStaticSimulationRunner": "onedfem.simulation_runner.static",

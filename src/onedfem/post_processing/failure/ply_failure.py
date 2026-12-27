@@ -48,7 +48,7 @@ def _ply_material_keys(job_dir: str, strengths: Mapping[int, Any]) -> Dict[objec
     path = os.path.join(job_dir, "laminate.txt")
     if not os.path.exists(path):
         return {}
-    from onedfem.pre_processing.parsing.laminate_parser import material_key, parse_ply_material_file
+    from onedfem.pre_processing import material_key, parse_ply_material_file
 
     out: Dict[object, tuple] = {}
     for mid, card in parse_ply_material_file(path).items():
@@ -72,7 +72,7 @@ def gauss_xi(element_object) -> List[float]:
 def _thin_walled_points(element, U_e, xi, analysis, keys, points_per_wall):
     ply_stress_from_wall = section_import("ply_failure", "ply_stress_from_wall")
     from onedfem.post_processing.thin_walled import element_wall_stress
-    from onedfem.pre_processing.parsing.laminate_parser import material_key
+    from onedfem.pre_processing import material_key
 
     for w in analysis.section.walls:
         lam = analysis.laminates[w.laminate_id]
@@ -111,7 +111,7 @@ def write_ply_failure(job_dir: str, job_results_dir: str, elements: Sequence, el
     from onedfem.post_processing.thin_walled import MANY_WALLS
 
     if strengths is None:
-        from onedfem.pre_processing.parsing.ply_strength_parser import PLY_STRENGTH_FILE, parse_ply_strength_file
+        from onedfem.pre_processing import PLY_STRENGTH_FILE, parse_ply_strength_file
 
         strengths = parse_ply_strength_file(os.path.join(job_dir, PLY_STRENGTH_FILE))
     if not strengths:

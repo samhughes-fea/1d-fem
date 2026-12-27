@@ -163,7 +163,7 @@ class LinearStaticSimulationRunner:
         else:
             raise KeyError("grid_dictionary must contain an 'ids' array of node IDs")
 
-        from onedfem.pre_processing.element_library.dof_layout import mesh_dof_per_node
+        from onedfem.pre_processing import mesh_dof_per_node
 
         _dpn = mesh_dof_per_node(self.element_dictionary)
         self.dof_per_node = _dpn
@@ -801,7 +801,7 @@ class LinearStaticSimulationRunner:
         """``[Rotation]``: add the centrifugal load and the spin-softening and rotation-load
         stiffness (``onedfem.pre_processing.element_library.rotating_frame``) to the assembled system.
         The centrifugal stiffening of the deformed state is not included (a linear solve)."""
-        from onedfem.pre_processing.element_library.rotating_frame import rotation_from_settings
+        from onedfem.pre_processing import rotation_from_settings
 
         rotation = rotation_from_settings({"rotation": self.rotation_config})
         if rotation is None:

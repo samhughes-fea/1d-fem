@@ -18,12 +18,7 @@ import numpy as np
 import numpy.typing as npt
 import scipy.sparse as sp
 
-from onedfem.pre_processing.element_library.added_mass import (
-    AddedMass,
-    AddedMassObject,
-    added_mass_per_element,
-    element_added_mass,
-)
+from onedfem.pre_processing import AddedMass, AddedMassObject, added_mass_per_element, element_added_mass
 
 __all__ = [
     "assemble_added_mass",

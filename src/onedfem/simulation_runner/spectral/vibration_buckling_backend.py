@@ -19,29 +19,26 @@ from onedfem.processing.spectral.operations import (
     SolveGeneralizedEigenproblem,
     SolveLinearBucklingEigenpairs,
 )
-from onedfem.pre_processing.parsing.simulation_settings_resolution import (
-    effective_buckling_config,
-    effective_eigen_config,
-)
+from onedfem.pre_processing import effective_buckling_config, effective_eigen_config
 from onedfem.processing.boundary_supports import resolve_penalty_fixed_dofs
-from onedfem.pre_processing.element_library.rotating_frame import rotation_from_settings
+from onedfem.pre_processing import rotation_from_settings
 from onedfem.processing.eigen.added_mass import add_labelled_added_mass, mesh_arrays
 from onedfem.processing.eigen.hydrostatic import (
     assemble_hydrostatic,
     hydrostatic_prestress,
     write_hydrostatic,
 )
-from onedfem.pre_processing.element_library.hydrostatic import hydrostatic_per_element
+from onedfem.pre_processing import hydrostatic_per_element
 from onedfem.processing.common.primary_artifact_manifest import write_primary_artifact_manifest
 from onedfem.processing.transient.assembly import assemble_global_force_vector
 from onedfem.processing.eigen.metrics.directional_effective_mass import modal_effective_mass_fraction_z
-from onedfem.pre_processing.element_library.dof_layout import mesh_dof_per_node
+from onedfem.pre_processing import mesh_dof_per_node
 
 logger = logging.getLogger(__name__)
 
 def _nonlinear_twin(type_name: str):
     """The type's ``nonlinear_counterpart`` (declared on its own class), or ``None``."""
-    from onedfem.pre_processing.element_library.element_factory import ElementFactory
+    from onedfem.pre_processing import ElementFactory
 
     return ElementFactory.capability(type_name, "nonlinear_counterpart", None, own=True)
 
@@ -55,7 +52,7 @@ def _nonlinear_twin_element_dictionary(element_dictionary: dict) -> dict:
         ts = str(t)
         twin = _nonlinear_twin(ts)
         if twin is None:
-            from onedfem.pre_processing.element_library.element_factory import ElementFactory
+            from onedfem.pre_processing import ElementFactory
 
             raise ValueError(
                 "modal.buckling_nonlinear_prestress_twins: unsupported element type "
@@ -408,7 +405,7 @@ class VibrationBucklingBackend:
         Used when ``modal.buckling_nonlinear_prestress_twins`` is true so ``element.txt`` may list
         linear types while the nonlinear static prestress run uses registered nonlinear twins.
         """
-        from onedfem.pre_processing.element_library.element_factory import ElementFactory
+        from onedfem.pre_processing import ElementFactory
 
         ed = self.settings["element_dictionary"]
         nl_ed = _nonlinear_twin_element_dictionary(ed)
@@ -863,7 +860,7 @@ class VibrationBucklingBackend:
         component is 1; the complex modes of a gyroscopic run are written in full as well.
         """
         from onedfem.processing.eigen.rotating_frame import campbell, rotating_frame_vibration
-        from onedfem.pre_processing.element_library.rotating_frame import Rotation
+        from onedfem.pre_processing import Rotation
 
         rotation = rotation_from_settings(self.simulation_settings)
         base = rotation or Rotation(1.0, tuple(rot_cfg.get("axis", (0.0, 0.0, 1.0))),

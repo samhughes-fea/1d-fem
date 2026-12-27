@@ -537,6 +537,228 @@
    "kind": "function",
    "signature": "(job_results_dir: 'str', elements: 'Sequence', analyses: 'Sequence', U_global: 'np.ndarray', points_per_wall: 'Optional[int]' = None, stations: 'Optional[Sequence]' = None, modes: 'Optional[np.ndarray]' = None, wall_points: 'Optional[Sequence]' = None) -> 'str'"
   },
+  "onedfem.pre_processing.AddedMass": {
+   "kind": "class",
+   "signature": "(rho_fluid: 'Optional[float]' = None, chord: 'Optional[float]' = None, heave_local_axis: 'str' = 'z', model: 'str' = 'strip_heave', midchord: 'Tuple[float, float]' = (0.0, 0.0), chord_direction: 'Optional[Tuple[float, float]]' = None, rotary_inertia: 'bool' = False, mass_per_length: 'Optional[float]' = None, inertia_per_length: 'Optional[float]' = None) -> None",
+   "members": {
+    "formula": "property -> str",
+    "heave_and_offset_local": "(self) -> 'Tuple[np.ndarray, np.ndarray]'",
+    "source": "property -> str"
+   },
+   "attributes": [
+    "chord",
+    "chord_direction",
+    "heave_local_axis",
+    "inertia_per_length",
+    "mass_per_length",
+    "midchord",
+    "model",
+    "rho_fluid",
+    "rotary_inertia"
+   ]
+  },
+  "onedfem.pre_processing.AddedMassObject": {
+   "kind": "class",
+   "signature": "(element_id: 'int', model: 'AddedMass', M_a: 'npt.NDArray[np.float64]', gauss_data: 'List[AddedMassGaussPointData]' = <factory>) -> None",
+   "attributes": [
+    "M_a",
+    "element_id",
+    "gauss_data",
+    "model"
+   ]
+  },
+  "onedfem.pre_processing.ElementFactory": {
+   "same as": "onedfem.ElementFactory"
+  },
+  "onedfem.pre_processing.ElementObject": {
+   "kind": "class",
+   "signature": "(element_id: int, element_type: str, K_e: numpy.ndarray, gauss_data: List[onedfem.StiffnessGaussPointData] = <factory>, integration_scheme: str = 'Gauss-Legendre', evaluate_shape_functions: Optional[Callable[[numpy.ndarray], Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]]] = None, shape_function_N_coefficients: Optional[numpy.ndarray] = None, shape_function_dN_dxi_coefficients: Optional[numpy.ndarray] = None, shape_function_d2N_dxi2_coefficients: Optional[numpy.ndarray] = None) -> None",
+   "members": {
+    "get_gauss_point": "(self, index: int) -> onedfem.StiffnessGaussPointData",
+    "n_gauss_points": "property -> int"
+   },
+   "attributes": [
+    "K_e",
+    "element_id",
+    "element_type",
+    "evaluate_shape_functions",
+    "gauss_data",
+    "integration_scheme",
+    "shape_function_N_coefficients",
+    "shape_function_d2N_dxi2_coefficients",
+    "shape_function_dN_dxi_coefficients"
+   ]
+  },
+  "onedfem.pre_processing.ElementParser": {
+   "kind": "class",
+   "signature": "(filepath: str, job_results_dir: str) -> None",
+   "members": {
+    "parse": "(self) -> Dict[str, Dict[str, NDArray]]"
+   },
+   "attributes": [
+    "OPTIONAL_COLUMNS",
+    "expected_subheader",
+    "filepath",
+    "job_results_dir",
+    "optional_curvature_header",
+    "optional_curvature_warping_header",
+    "optional_warping_header",
+    "output_filename"
+   ]
+  },
+  "onedfem.pre_processing.ForceObject": {
+   "kind": "class",
+   "signature": "(element_id: int, element_type: str, F_e: numpy.ndarray, gauss_data: List[onedfem.ForceGaussPointData] = <factory>, point_loads: Optional[numpy.ndarray] = None) -> None",
+   "members": {
+    "get_gauss_point": "(self, index: int) -> onedfem.ForceGaussPointData",
+    "n_gauss_points": "property -> int"
+   },
+   "attributes": [
+    "F_e",
+    "element_id",
+    "element_type",
+    "gauss_data",
+    "point_loads"
+   ]
+  },
+  "onedfem.pre_processing.GridParser": {
+   "kind": "class",
+   "signature": "(filepath: str, job_results_dir: str) -> None",
+   "members": {
+    "parse": "(self) -> Dict[str, Dict[str, NDArray]]"
+   },
+   "attributes": [
+    "expected_subheader",
+    "filepath",
+    "job_results_dir",
+    "output_filename"
+   ]
+  },
+  "onedfem.pre_processing.Hydrostatic": {
+   "kind": "class",
+   "signature": "(gravity: 'Tuple[float, float, float]', weight: 'bool' = True, rho_fluid: 'float' = 0.0, area: 'float' = 0.0, centre: 'Tuple[float, float]' = (0.0, 0.0), buoyancy_per_length: 'Optional[float]' = None) -> None",
+   "members": {
+    "centre_local": "(self) -> 'npt.NDArray[np.float64]'"
+   },
+   "attributes": [
+    "area",
+    "buoyancy_per_length",
+    "centre",
+    "gravity",
+    "rho_fluid",
+    "weight"
+   ]
+  },
+  "onedfem.pre_processing.HydrostaticObject": {
+   "kind": "class",
+   "signature": "(element_id: 'int', model: 'Hydrostatic', f_s: 'npt.NDArray[np.float64]', K_load: 'npt.NDArray[np.float64]', gauss_data: 'List[HydrostaticGaussPointData]' = <factory>) -> None",
+   "attributes": [
+    "K_load",
+    "element_id",
+    "f_s",
+    "gauss_data",
+    "model"
+   ]
+  },
+  "onedfem.pre_processing.JUNCTIONS": {
+   "kind": "constant",
+   "value": "('points', 'faces')"
+  },
+  "onedfem.pre_processing.LAYUP_SENSITIVITY_FILE": {
+   "kind": "constant",
+   "value": "'layup_sensitivity.txt'"
+  },
+  "onedfem.pre_processing.PLY_STRENGTH_FILE": {
+   "kind": "constant",
+   "value": "'ply_strength.txt'"
+  },
+  "onedfem.pre_processing.Response": {
+   "kind": "class",
+   "signature": "(type: 'str', node_id: 'Optional[int]' = None, dof: 'Optional[str]' = None, mode: 'Optional[int]' = None, rho: 'Optional[float]' = None) -> None",
+   "members": {
+    "label": "property -> str"
+   },
+   "attributes": [
+    "dof",
+    "mode",
+    "node_id",
+    "rho",
+    "type"
+   ]
+  },
+  "onedfem.pre_processing.RotatingFrameObject": {
+   "kind": "class",
+   "signature": "(element_id: 'int', rotation: 'Rotation', f_c: 'npt.NDArray[np.float64]', K_soft: 'npt.NDArray[np.float64]', K_rot: 'npt.NDArray[np.float64]', G: 'npt.NDArray[np.float64]', gauss_data: 'List[RotatingFrameGaussPointData]' = <factory>) -> None",
+   "attributes": [
+    "G",
+    "K_rot",
+    "K_soft",
+    "element_id",
+    "f_c",
+    "gauss_data",
+    "rotation"
+   ]
+  },
+  "onedfem.pre_processing.Rotation": {
+   "kind": "class",
+   "signature": "(omega: 'float', axis: 'Tuple[float, float, float]' = (0.0, 0.0, 1.0), origin: 'Tuple[float, float, float]' = (0.0, 0.0, 0.0)) -> None",
+   "members": {
+    "W": "property -> npt.NDArray[np.float64]",
+    "vector": "property -> npt.NDArray[np.float64]",
+    "with_omega": "(self, omega: 'float') -> \"'Rotation'\""
+   },
+   "attributes": [
+    "axis",
+    "omega",
+    "origin"
+   ]
+  },
+  "onedfem.pre_processing.SECTION_FORCES_FILE": {
+   "kind": "constant",
+   "value": "'section_forces.txt'"
+  },
+  "onedfem.pre_processing.added_mass_per_element": {
+   "kind": "function",
+   "signature": "(simulation_settings: 'Dict[str, Any]', n_elements: 'int') -> 'Optional[List[AddedMass]]'"
+  },
+  "onedfem.pre_processing.beam_field_interpolation": {
+   "kind": "function",
+   "signature": "(xi: 'float', L: 'float', bending: 'str' = 'hermite') -> 'np.ndarray'"
+  },
+  "onedfem.pre_processing.chain": {
+   "kind": "function",
+   "signature": "(element) -> '_Chain'"
+  },
+  "onedfem.pre_processing.dof_names": {
+   "kind": "function",
+   "signature": "(dof_per_node: 'int') -> 'List[str]'"
+  },
+  "onedfem.pre_processing.effective_buckling_config": {
+   "kind": "function",
+   "signature": "(settings: 'Dict[str, Any]') -> 'Dict[str, Any]'"
+  },
+  "onedfem.pre_processing.effective_eigen_config": {
+   "kind": "function",
+   "signature": "(settings: 'Dict[str, Any]') -> 'Dict[str, Any]'"
+  },
+  "onedfem.pre_processing.effective_transient_config": {
+   "kind": "function",
+   "signature": "(settings: 'Dict[str, Any]') -> 'Dict[str, Any]'"
+  },
+  "onedfem.pre_processing.element_added_mass": {
+   "kind": "function",
+   "signature": "(element, p0: 'npt.ArrayLike', p1: 'npt.ArrayLike', model: 'AddedMass', R0: 'Optional[np.ndarray]' = None, R1: 'Optional[np.ndarray]' = None, n_dof: 'Optional[int]' = None, n_gauss: 'int' = 4) -> 'AddedMassObject'"
+  },
+  "onedfem.pre_processing.element_hydrostatic": {
+   "kind": "function",
+   "signature": "(element, p0: 'npt.ArrayLike', p1: 'npt.ArrayLike', model: 'Hydrostatic', R0: 'Optional[np.ndarray]' = None, R1: 'Optional[np.ndarray]' = None, n_dof: 'Optional[int]' = None, n_gauss: 'int' = 4) -> 'HydrostaticObject'"
+  },
+  "onedfem.pre_processing.element_library.AddedMass": {
+   "same as": "onedfem.pre_processing.AddedMass"
+  },
+  "onedfem.pre_processing.element_library.AddedMassObject": {
+   "same as": "onedfem.pre_processing.AddedMassObject"
+  },
   "onedfem.pre_processing.element_library.Element1DBase": {
    "kind": "class",
    "bases": [
@@ -590,6 +812,18 @@
   },
   "onedfem.pre_processing.element_library.ElementFactory": {
    "same as": "onedfem.ElementFactory"
+  },
+  "onedfem.pre_processing.element_library.ElementObject": {
+   "same as": "onedfem.pre_processing.ElementObject"
+  },
+  "onedfem.pre_processing.element_library.ForceObject": {
+   "same as": "onedfem.pre_processing.ForceObject"
+  },
+  "onedfem.pre_processing.element_library.Hydrostatic": {
+   "same as": "onedfem.pre_processing.Hydrostatic"
+  },
+  "onedfem.pre_processing.element_library.HydrostaticObject": {
+   "same as": "onedfem.pre_processing.HydrostaticObject"
   },
   "onedfem.pre_processing.element_library.LinearBarElement3D": {
    "kind": "class",
@@ -975,9 +1209,39 @@
    "kind": "constant",
    "value": "'mode_basis_node_frames'"
   },
+  "onedfem.pre_processing.element_library.RotatingFrameObject": {
+   "same as": "onedfem.pre_processing.RotatingFrameObject"
+  },
+  "onedfem.pre_processing.element_library.Rotation": {
+   "same as": "onedfem.pre_processing.Rotation"
+  },
   "onedfem.pre_processing.element_library.SECTION_LOAD_KEY": {
    "kind": "constant",
    "value": "'section_load_per_element'"
+  },
+  "onedfem.pre_processing.element_library.added_mass_per_element": {
+   "same as": "onedfem.pre_processing.added_mass_per_element"
+  },
+  "onedfem.pre_processing.element_library.beam_field_interpolation": {
+   "same as": "onedfem.pre_processing.beam_field_interpolation"
+  },
+  "onedfem.pre_processing.element_library.chain": {
+   "same as": "onedfem.pre_processing.chain"
+  },
+  "onedfem.pre_processing.element_library.element_added_mass": {
+   "same as": "onedfem.pre_processing.element_added_mass"
+  },
+  "onedfem.pre_processing.element_library.element_hydrostatic": {
+   "same as": "onedfem.pre_processing.element_hydrostatic"
+  },
+  "onedfem.pre_processing.element_library.element_rotating_frame": {
+   "same as": "onedfem.pre_processing.element_rotating_frame"
+  },
+  "onedfem.pre_processing.element_library.evaluate_shape_functions_from_coefficients": {
+   "same as": "onedfem.pre_processing.evaluate_shape_functions_from_coefficients"
+  },
+  "onedfem.pre_processing.element_library.hydrostatic_per_element": {
+   "same as": "onedfem.pre_processing.hydrostatic_per_element"
   },
   "onedfem.pre_processing.element_library.linear.BarShapeFunctionOperator": {
    "kind": "class",
@@ -2144,6 +2408,12 @@
   "onedfem.pre_processing.element_library.linear.truss.utilities.direction_cosines_and_transverse": {
    "kind": "function",
    "signature": "(node_coords: numpy.ndarray) -> tuple[numpy.ndarray, numpy.ndarray]"
+  },
+  "onedfem.pre_processing.element_library.local_state": {
+   "same as": "onedfem.pre_processing.local_state"
+  },
+  "onedfem.pre_processing.element_library.mesh_dof_per_node": {
+   "same as": "onedfem.pre_processing.mesh_dof_per_node"
   },
   "onedfem.pre_processing.element_library.nonlinear.CorotationalBeamElement3D": {
    "kind": "class",
@@ -4130,6 +4400,12 @@
   "onedfem.pre_processing.element_library.nonlinear.tosdt.utilities.StressResultantOperator": {
    "same as": "onedfem.pre_processing.element_library.nonlinear.timoshenko.TimoshenkoTotalLagrangianStressResultantOperator"
   },
+  "onedfem.pre_processing.element_library.rotation_from_settings": {
+   "same as": "onedfem.pre_processing.rotation_from_settings"
+  },
+  "onedfem.pre_processing.element_library.straight_frame": {
+   "same as": "onedfem.pre_processing.straight_frame"
+  },
   "onedfem.pre_processing.element_library.utilities.GeometricStiffnessOperator": {
    "same as": "onedfem.pre_processing.element_library.nonlinear.EulerBernoulliTotalLagrangianGeometricStiffnessOperator"
   },
@@ -4161,6 +4437,9 @@
    "kind": "function",
    "signature": "(shape_function_derivatives, node_coordinates)"
   },
+  "onedfem.pre_processing.element_library.utilities.evaluate_shape_functions_from_coefficients": {
+   "same as": "onedfem.pre_processing.evaluate_shape_functions_from_coefficients"
+  },
   "onedfem.pre_processing.element_library.utilities.expand_force_vector": {
    "kind": "function",
    "signature": "(reduced_Fe, full_size=12, dof_map_binary=None)"
@@ -4184,6 +4463,42 @@
   "onedfem.pre_processing.element_library.utilities.integrate_vector": {
    "kind": "function",
    "signature": "(n_gauss, integrand_func, jacobian_func, dim=1)"
+  },
+  "onedfem.pre_processing.element_rotating_frame": {
+   "kind": "function",
+   "signature": "(element, p0: 'npt.ArrayLike', p1: 'npt.ArrayLike', rotation: 'Rotation', R0: 'Optional[np.ndarray]' = None, R1: 'Optional[np.ndarray]' = None, n_dof: 'Optional[int]' = None, n_gauss: 'int' = 4) -> 'RotatingFrameObject'"
+  },
+  "onedfem.pre_processing.evaluate_shape_functions_from_coefficients": {
+   "kind": "function",
+   "signature": "(N_coeffs: numpy.ndarray, dN_dxi_coeffs: numpy.ndarray, d2N_dxi2_coeffs: numpy.ndarray, xi: numpy.ndarray) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]"
+  },
+  "onedfem.pre_processing.format_laminate_file": {
+   "kind": "function",
+   "signature": "(laminates: 'Dict[int, WallLaminate]') -> 'str'"
+  },
+  "onedfem.pre_processing.format_section_geometry": {
+   "kind": "function",
+   "signature": "(sections: 'Dict[int, MidlineGeometry]', n_sub: 'Optional[Dict[int, int]]' = None, mesh_2d: 'Optional[Dict[int, Tuple[int, int]]]' = None, junctions: 'Optional[Dict[int, str]]' = None) -> 'str'"
+  },
+  "onedfem.pre_processing.format_section_taper_file": {
+   "kind": "function",
+   "signature": "(tapers: \"Dict[int, 'SectionTaper']\", tapers_2d: 'Optional[Dict[int, Tuple[int, int, float]]]' = None, tapers_gbt: 'Optional[Dict[int, GBTTaperRow]]' = None) -> 'str'"
+  },
+  "onedfem.pre_processing.hydrostatic_per_element": {
+   "kind": "function",
+   "signature": "(simulation_settings: 'Dict[str, Any]', n_elements: 'int') -> 'Optional[List[Hydrostatic]]'"
+  },
+  "onedfem.pre_processing.local_state": {
+   "kind": "function",
+   "signature": "(element, U_e, xi: 'float')"
+  },
+  "onedfem.pre_processing.material_key": {
+   "kind": "function",
+   "signature": "(material)"
+  },
+  "onedfem.pre_processing.mesh_dof_per_node": {
+   "kind": "function",
+   "signature": "(element_dictionary: 'Dict[str, Any] | None') -> 'int'"
   },
   "onedfem.pre_processing.mesh_library.ElementSpec": {
    "kind": "class",
@@ -4288,35 +4603,39 @@
    "kind": "function",
    "signature": "(base_dir: 'str | Path', spec: 'JobSpec') -> 'Path'"
   },
+  "onedfem.pre_processing.parse_distributed_load": {
+   "kind": "function",
+   "signature": "(file_path)"
+  },
+  "onedfem.pre_processing.parse_laminate_file": {
+   "kind": "function",
+   "signature": "(filepath: 'str') -> 'Dict[int, WallLaminate]'"
+  },
+  "onedfem.pre_processing.parse_layup_sensitivity_file": {
+   "kind": "function",
+   "signature": "(path: 'str') -> 'Tuple[List[LayupParameter], List[Response]]'"
+  },
+  "onedfem.pre_processing.parse_ply_material_file": {
+   "kind": "function",
+   "signature": "(filepath: 'str') -> 'Dict[int, MaterialCard]'"
+  },
+  "onedfem.pre_processing.parse_ply_strength_file": {
+   "kind": "function",
+   "signature": "(path: 'str') -> 'Dict[int, Any]'"
+  },
+  "onedfem.pre_processing.parse_point_load": {
+   "kind": "function",
+   "signature": "(file_path)"
+  },
+  "onedfem.pre_processing.parse_section_forces_file": {
+   "kind": "function",
+   "signature": "(filepath: 'str') -> 'List[SectionForceRow]'"
+  },
   "onedfem.pre_processing.parsing.ElementParser": {
-   "kind": "class",
-   "signature": "(filepath: str, job_results_dir: str) -> None",
-   "members": {
-    "parse": "(self) -> Dict[str, Dict[str, NDArray]]"
-   },
-   "attributes": [
-    "OPTIONAL_COLUMNS",
-    "expected_subheader",
-    "filepath",
-    "job_results_dir",
-    "optional_curvature_header",
-    "optional_curvature_warping_header",
-    "optional_warping_header",
-    "output_filename"
-   ]
+   "same as": "onedfem.pre_processing.ElementParser"
   },
   "onedfem.pre_processing.parsing.GridParser": {
-   "kind": "class",
-   "signature": "(filepath: str, job_results_dir: str) -> None",
-   "members": {
-    "parse": "(self) -> Dict[str, Dict[str, NDArray]]"
-   },
-   "attributes": [
-    "expected_subheader",
-    "filepath",
-    "job_results_dir",
-    "output_filename"
-   ]
+   "same as": "onedfem.pre_processing.GridParser"
   },
   "onedfem.pre_processing.parsing.JUNCTIONS": {
    "kind": "constant",
@@ -4344,18 +4663,7 @@
    "value": "'ply_strength.txt'"
   },
   "onedfem.pre_processing.parsing.Response": {
-   "kind": "class",
-   "signature": "(type: 'str', node_id: 'Optional[int]' = None, dof: 'Optional[str]' = None, mode: 'Optional[int]' = None, rho: 'Optional[float]' = None) -> None",
-   "members": {
-    "label": "property -> str"
-   },
-   "attributes": [
-    "dof",
-    "mode",
-    "node_id",
-    "rho",
-    "type"
-   ]
+   "same as": "onedfem.pre_processing.Response"
   },
   "onedfem.pre_processing.parsing.SECTION_FORCES_FILE": {
    "kind": "constant",
@@ -4406,20 +4714,16 @@
    "signature": "(dof_per_node: 'int') -> 'Dict[str, int]'"
   },
   "onedfem.pre_processing.parsing.dof_names": {
-   "kind": "function",
-   "signature": "(dof_per_node: 'int') -> 'List[str]'"
+   "same as": "onedfem.pre_processing.dof_names"
   },
   "onedfem.pre_processing.parsing.effective_buckling_config": {
-   "kind": "function",
-   "signature": "(settings: 'Dict[str, Any]') -> 'Dict[str, Any]'"
+   "same as": "onedfem.pre_processing.effective_buckling_config"
   },
   "onedfem.pre_processing.parsing.effective_eigen_config": {
-   "kind": "function",
-   "signature": "(settings: 'Dict[str, Any]') -> 'Dict[str, Any]'"
+   "same as": "onedfem.pre_processing.effective_eigen_config"
   },
   "onedfem.pre_processing.parsing.effective_transient_config": {
-   "kind": "function",
-   "signature": "(settings: 'Dict[str, Any]') -> 'Dict[str, Any]'"
+   "same as": "onedfem.pre_processing.effective_transient_config"
   },
   "onedfem.pre_processing.parsing.element_reference_strain_voigt": {
    "kind": "function",
@@ -4430,8 +4734,7 @@
    "signature": "(settings: 'Dict[str, Any]', *, type_line_explicit: 'bool') -> 'None'"
   },
   "onedfem.pre_processing.parsing.format_laminate_file": {
-   "kind": "function",
-   "signature": "(laminates: 'Dict[int, WallLaminate]') -> 'str'"
+   "same as": "onedfem.pre_processing.format_laminate_file"
   },
   "onedfem.pre_processing.parsing.format_layup_sensitivity_file": {
    "kind": "function",
@@ -4450,28 +4753,24 @@
    "signature": "(rows) -> 'str'"
   },
   "onedfem.pre_processing.parsing.format_section_geometry": {
-   "kind": "function",
-   "signature": "(sections: 'Dict[int, MidlineGeometry]', n_sub: 'Optional[Dict[int, int]]' = None, mesh_2d: 'Optional[Dict[int, Tuple[int, int]]]' = None, junctions: 'Optional[Dict[int, str]]' = None) -> 'str'"
+   "same as": "onedfem.pre_processing.format_section_geometry"
   },
   "onedfem.pre_processing.parsing.format_section_matrix_file": {
    "kind": "function",
    "signature": "(sections: 'Dict[int, Tuple[str, np.ndarray, Optional[np.ndarray]]]') -> 'str'"
   },
   "onedfem.pre_processing.parsing.format_section_taper_file": {
-   "kind": "function",
-   "signature": "(tapers: \"Dict[int, 'SectionTaper']\", tapers_2d: 'Optional[Dict[int, Tuple[int, int, float]]]' = None, tapers_gbt: 'Optional[Dict[int, GBTTaperRow]]' = None) -> 'str'"
+   "same as": "onedfem.pre_processing.format_section_taper_file"
   },
   "onedfem.pre_processing.parsing.frame_name": {
    "kind": "function",
    "signature": "(frame: 'str', where: 'str' = 'section file') -> 'str'"
   },
   "onedfem.pre_processing.parsing.material_key": {
-   "kind": "function",
-   "signature": "(material)"
+   "same as": "onedfem.pre_processing.material_key"
   },
   "onedfem.pre_processing.parsing.parse_distributed_load": {
-   "kind": "function",
-   "signature": "(file_path)"
+   "same as": "onedfem.pre_processing.parse_distributed_load"
   },
   "onedfem.pre_processing.parsing.parse_element_section_bases": {
    "kind": "function",
@@ -4486,24 +4785,19 @@
    "signature": "(filepath: 'str') -> 'Dict[int, Tuple[int, int, int]]'"
   },
   "onedfem.pre_processing.parsing.parse_laminate_file": {
-   "kind": "function",
-   "signature": "(filepath: 'str') -> 'Dict[int, WallLaminate]'"
+   "same as": "onedfem.pre_processing.parse_laminate_file"
   },
   "onedfem.pre_processing.parsing.parse_layup_sensitivity_file": {
-   "kind": "function",
-   "signature": "(path: 'str') -> 'Tuple[List[LayupParameter], List[Response]]'"
+   "same as": "onedfem.pre_processing.parse_layup_sensitivity_file"
   },
   "onedfem.pre_processing.parsing.parse_ply_material_file": {
-   "kind": "function",
-   "signature": "(filepath: 'str') -> 'Dict[int, MaterialCard]'"
+   "same as": "onedfem.pre_processing.parse_ply_material_file"
   },
   "onedfem.pre_processing.parsing.parse_ply_strength_file": {
-   "kind": "function",
-   "signature": "(path: 'str') -> 'Dict[int, Any]'"
+   "same as": "onedfem.pre_processing.parse_ply_strength_file"
   },
   "onedfem.pre_processing.parsing.parse_point_load": {
-   "kind": "function",
-   "signature": "(file_path)"
+   "same as": "onedfem.pre_processing.parse_point_load"
   },
   "onedfem.pre_processing.parsing.parse_precurvature": {
    "kind": "function",
@@ -4518,8 +4812,7 @@
    "signature": "(filepath: 'str', laminate_ids: 'Optional[Iterable[int]]' = None) -> 'Dict[str, int]'"
   },
   "onedfem.pre_processing.parsing.parse_section_forces_file": {
-   "kind": "function",
-   "signature": "(filepath: 'str') -> 'List[SectionForceRow]'"
+   "same as": "onedfem.pre_processing.parse_section_forces_file"
   },
   "onedfem.pre_processing.parsing.parse_section_geometry_file": {
    "kind": "function",
@@ -4578,8 +4871,7 @@
    "signature": "(k_xyz: 'npt.NDArray[np.float64]') -> 'npt.NDArray[np.float64]'"
   },
   "onedfem.pre_processing.parsing.region_laminates": {
-   "kind": "function",
-   "signature": "(mapping) -> \"'RegionLaminates'\""
+   "same as": "onedfem.pre_processing.region_laminates"
   },
   "onedfem.pre_processing.parsing.section_matrix_analyses": {
    "kind": "function",
@@ -4594,8 +4886,7 @@
    "signature": "(st: 'Any') -> 'Dict[str, Any]'"
   },
   "onedfem.pre_processing.parsing.to_b_forces": {
-   "kind": "function",
-   "signature": "(forces, frame: 'str') -> 'np.ndarray'"
+   "same as": "onedfem.pre_processing.to_b_forces"
   },
   "onedfem.pre_processing.parsing.to_engine_forces": {
    "kind": "function",
@@ -4612,6 +4903,22 @@
   "onedfem.pre_processing.parsing.voigt_standard_beam_to_third_order_beam": {
    "kind": "function",
    "signature": "(E_standard: 'npt.NDArray[np.float64]') -> 'npt.NDArray[np.float64]'"
+  },
+  "onedfem.pre_processing.region_laminates": {
+   "kind": "function",
+   "signature": "(mapping) -> \"'RegionLaminates'\""
+  },
+  "onedfem.pre_processing.rotation_from_settings": {
+   "kind": "function",
+   "signature": "(simulation_settings: 'Dict[str, Any]') -> 'Optional[Rotation]'"
+  },
+  "onedfem.pre_processing.straight_frame": {
+   "kind": "function",
+   "signature": "(p0: 'npt.ArrayLike', p1: 'npt.ArrayLike', twist_deg: 'float' = 0.0) -> 'np.ndarray'"
+  },
+  "onedfem.pre_processing.to_b_forces": {
+   "kind": "function",
+   "signature": "(forces, frame: 'str') -> 'np.ndarray'"
   },
   "onedfem.processing.buckling.apply_buckling_boundary_conditions": {
    "kind": "function",

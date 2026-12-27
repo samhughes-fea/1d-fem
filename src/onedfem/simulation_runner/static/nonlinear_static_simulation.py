@@ -148,7 +148,7 @@ class NonlinearStaticSimulationRunner:
         else:
             raise KeyError("grid_dictionary must contain an 'ids' array of node IDs")
 
-        from onedfem.pre_processing.element_library.dof_layout import mesh_dof_per_node
+        from onedfem.pre_processing import mesh_dof_per_node
 
         _dpn = mesh_dof_per_node(self.element_dictionary)
         self.dof_per_node = _dpn

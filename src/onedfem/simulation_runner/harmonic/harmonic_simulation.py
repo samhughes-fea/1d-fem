@@ -25,7 +25,7 @@ from onedfem.processing.harmonic.operations import (
     SolveHarmonicFrequencySweep,
 )
 from onedfem.processing.static.diagnostics.runtime_monitor_telemetry import RuntimeMonitorTelemetry
-from onedfem.pre_processing.element_library.dof_layout import mesh_dof_per_node
+from onedfem.pre_processing import mesh_dof_per_node
 from onedfem.processing.eigen.added_mass import add_labelled_added_mass, mesh_arrays
 
 logger = logging.getLogger(__name__)

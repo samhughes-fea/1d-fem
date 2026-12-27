@@ -28,8 +28,7 @@ from onedfem.processing.transient.operations import (
 from onedfem.processing.transient.transient_forcing import build_transient_force_func
 from onedfem.processing.transient.assembly import assemble_global_force_vector
 from onedfem.processing.static.diagnostics.runtime_monitor_telemetry import RuntimeMonitorTelemetry
-from onedfem.pre_processing.element_library.dof_layout import mesh_dof_per_node
-from onedfem.pre_processing.parsing.simulation_settings_resolution import effective_transient_config
+from onedfem.pre_processing import mesh_dof_per_node, effective_transient_config
 from onedfem.processing.eigen.added_mass import add_labelled_added_mass, mesh_arrays
 
 logger = logging.getLogger(__name__)

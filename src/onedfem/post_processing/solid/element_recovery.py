@@ -44,7 +44,7 @@ def element_section_state(element, U_e: npt.ArrayLike, xi: float, analysis
     """``(forces, benscoter)`` at ``xi``: right-handed section forces (6,) for Euler-Bernoulli and
     Timoshenko elements, or right-handed Benscoter strains (8,) for Benscoter elements (the other
     entry ``None``)."""
-    from onedfem.pre_processing.element_library.framed_element import local_state
+    from onedfem.pre_processing import local_state
 
     element, U, xi = local_state(element, np.asarray(U_e, dtype=np.float64), xi)
     kind = element_kind(element)
@@ -72,7 +72,7 @@ def element_recovery_state(element, U_e: npt.ArrayLike, xi: float, analysis) -> 
     ``interface_stresses``: ``forces``, ``benscoter``, or ``mode_basis`` with ``modes`` (2n,).
     Elastic part only (without the residual stresses of a thermal load)."""
     if getattr(element, "needs_mode_basis", False):
-        from onedfem.pre_processing.element_library.framed_element import local_state
+        from onedfem.pre_processing import local_state
 
         el, U, _ = local_state(element, np.asarray(U_e, dtype=np.float64), xi)
         return {"mode_basis": el.mode_basis, "modes": el.strain_operator(0.0) @ U - el._E_0_voigt}

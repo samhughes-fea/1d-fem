@@ -25,8 +25,7 @@ import numpy as np
 
 from onedfem.paths import jobs_root, results_root
 
-from onedfem.pre_processing.parsing.grid_parser import GridParser  # type: ignore
-from onedfem.pre_processing.parsing.element_parser import ElementParser  # type: ignore
+from onedfem.pre_processing import GridParser, ElementParser
 from onedfem.post_processing.graphical_visualisers.job_discovery_utils import parse_job_result_dir_name
 from onedfem.post_processing.graphical_visualisers.resolution_plotting_utils import (
     get_element_node_coords,

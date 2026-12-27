@@ -24,7 +24,7 @@ import numpy.typing as npt
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
-from onedfem.pre_processing.element_library.hydrostatic import (
+from onedfem.pre_processing import (
     Hydrostatic,
     HydrostaticObject,
     element_hydrostatic,
