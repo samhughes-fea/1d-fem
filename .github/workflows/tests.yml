@@ -37,7 +37,7 @@ jobs:
       setup: "pip install -r requirements/sections.txt -r requirements/geometry.txt"
       install: "pip install -r requirements/ci.txt -e ."
       coverage: true
-      core-install-skip: ""
+      core-install-skip: "onedfem.post_processing.graphical_visualisers.resolution_plotting_utils onedfem.post_processing.graphical_visualisers.tertiary_visualisers.mohrs_circle_3d.mohrs_circle_3d_visualisation onedfem.post_processing.graphical_visualisers.tertiary_visualisers.principal_stress.principal_stress_visualisation onedfem.post_processing.graphical_visualisers.tertiary_visualisers.section_forces.section_forces_visualisation onedfem.pre_processing.mesh_library.mesh_visualiser"
       dist: "worksteal"
       coverage-floor: 0
       examples-shards: 4

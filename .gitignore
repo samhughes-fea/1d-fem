@@ -9,6 +9,7 @@ __pycache__/
 # jobs/ (a tool repository holds no results of its own runs; reference numbers live in
 # tests/golden/, validation/ and verification/).
 results/
+!src/onedfem/processing/static/results/
 
 # Validation: do not ignore; allow tracking Abaqus generated scripts and result CSVs
 #post_processing/validation_visualisers/abaqus/generated/
