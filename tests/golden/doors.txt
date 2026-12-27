@@ -106,58 +106,11 @@ past-door pre_processing/section_loads.py -> pre_processing.element_library.elem
 past-door pre_processing/section_loads.py -> pre_processing.parsing.section_load_parser
 past-door pre_processing/thermal_loads.py -> pre_processing.element_library.element_factory
 past-door pre_processing/thermal_loads.py -> pre_processing.parsing.thermal_load_parser
-past-door processing/buckling/linear_buckling.py -> processing.eigen.assembly
-past-door processing/buckling/linear_buckling.py -> processing.eigen.boundary_conditions
 past-door processing/eigen/added_mass.py -> pre_processing.element_library.added_mass
 past-door processing/eigen/hydrostatic.py -> pre_processing.element_library.hydrostatic
-past-door processing/eigen/hydrostatic.py -> processing.buckling.linear_buckling
 past-door processing/eigen/rotating_frame.py -> pre_processing.element_library.rotating_frame
-past-door processing/eigen/rotating_frame.py -> processing.buckling.linear_buckling
-past-door processing/harmonic/modal_superposition.py -> processing.eigen.smallest_generalized_eigenpairs
-past-door processing/harmonic/operations/_logging.py -> processing.common.stage_logging
-past-door processing/harmonic/operations/assemble_harmonic_load_vector.py -> processing.common.stage_logging
-past-door processing/harmonic/operations/assemble_harmonic_load_vector.py -> processing.static.operations.assembly
-past-door processing/harmonic/operations/assemble_harmonic_structural.py -> processing.common.stage_logging
-past-door processing/harmonic/operations/assemble_harmonic_structural.py -> processing.eigen.assembly
-past-door processing/harmonic/operations/assemble_harmonic_structural.py -> processing.spectral.spectral_diagnostics
-past-door processing/harmonic/operations/build_harmonic_damping.py -> processing.common.stage_logging
-past-door processing/harmonic/operations/modify_harmonic_structural.py -> processing.common.stage_logging
-past-door processing/harmonic/operations/modify_harmonic_structural.py -> processing.eigen.boundary_conditions
-past-door processing/harmonic/operations/modify_harmonic_structural.py -> processing.spectral.spectral_diagnostics
-past-door processing/harmonic/operations/solve_harmonic_frequency_sweep.py -> processing.common.stage_logging
-past-door processing/spectral/operations/assemble_spectral_global.py -> processing.common.stage_logging
-past-door processing/spectral/operations/assemble_spectral_global.py -> processing.eigen.assembly
-past-door processing/spectral/operations/buckling_stages.py -> processing.common.stage_logging
-past-door processing/spectral/operations/modify_spectral_global.py -> processing.common.stage_logging
-past-door processing/spectral/operations/modify_spectral_global.py -> processing.eigen.boundary_conditions
-past-door processing/spectral/operations/prepare_spectral_local.py -> processing.common.stage_logging
-past-door processing/spectral/operations/solve_generalized_eigenproblem.py -> processing.common.stage_logging
-past-door processing/spectral/operations/solve_generalized_eigenproblem.py -> processing.eigen.smallest_generalized_eigenpairs
-past-door processing/static/__init__.py -> processing.static.operations.assembly
-past-door processing/static/__init__.py -> processing.static.operations.condensation
-past-door processing/static/__init__.py -> processing.static.operations.disassembly
-past-door processing/static/__init__.py -> processing.static.operations.modification
-past-door processing/static/__init__.py -> processing.static.operations.preparation
-past-door processing/static/__init__.py -> processing.static.operations.reconstruction
-past-door processing/static/__init__.py -> processing.static.operations.solver
-past-door processing/static/operations/assembly.py -> processing.static.results.containers.map_results
-past-door processing/static/operations/condensation.py -> processing.static.results.containers.map_results
-past-door processing/static/operations/modification.py -> processing.static.results.containers.map_results
-past-door processing/static/operations/reconstruction.py -> processing.static.results.containers.map_results
-past-door processing/static/results/build_converged_formulation_cache.py -> processing.static.results.containers.formulation_results
 past-door processing/static/results/compute_secondary/secondary_results_orchestrator.py -> post_processing.stations
-past-door processing/static/results/compute_tertiary/tertiary_results_orchestrator.py -> processing.static.results.containers.tertiary_results
 past-door processing/static/results/containers/formulation_results.py -> pre_processing.element_library.gauss_point_data
-past-door processing/static/results/map_reader.py -> processing.static.results.containers.map_results
-past-door processing/static/results/postprocess_secondary_tertiary.py -> processing.static.results.compute_secondary.secondary_results_orchestrator
-past-door processing/static/results/postprocess_secondary_tertiary.py -> processing.static.results.compute_tertiary.tertiary_results_orchestrator
-past-door processing/static/results/postprocess_secondary_tertiary.py -> processing.static.results.containers.container_hopper
-past-door processing/static/results/postprocess_secondary_tertiary.py -> processing.static.results.containers.formulation_results
-past-door processing/static/results/postprocess_secondary_tertiary.py -> processing.static.results.containers.tertiary_results
-past-door processing/transient/operations/_logging.py -> processing.common.stage_logging
-past-door processing/transient/operations/assemble_transient_global.py -> processing.common.stage_logging
-past-door processing/transient/operations/integrate_transient_system.py -> processing.common.stage_logging
-past-door processing/transient/operations/modify_transient_global.py -> processing.common.stage_logging
 past-door simulation_runner/buckling/buckling_simulation.py -> post_processing.limit_states
 past-door simulation_runner/buckling/buckling_simulation.py -> simulation_runner.spectral.vibration_buckling_backend
 past-door simulation_runner/buckling/nonlinear_buckling_simulation.py -> processing.common.nonlinear_buckling_continuation
@@ -198,7 +151,7 @@ past-door simulation_runner/spectral/vibration_buckling_backend.py -> simulation
 past-door simulation_runner/spectral/vibration_buckling_backend.py -> simulation_runner.static.nonlinear_static_simulation
 past-door simulation_runner/static/linear_static_simulation.py -> pre_processing.element_library.dof_layout
 past-door simulation_runner/static/linear_static_simulation.py -> pre_processing.element_library.rotating_frame
-past-door simulation_runner/static/linear_static_simulation.py -> processing.buckling.linear_buckling
+past-door simulation_runner/static/linear_static_simulation.py -> processing.buckling
 past-door simulation_runner/static/linear_static_simulation.py -> processing.eigen.rotating_frame
 past-door simulation_runner/static/linear_static_simulation.py -> processing.static.diagnostics.linear_static_diagnostic
 past-door simulation_runner/static/linear_static_simulation.py -> processing.static.diagnostics.runtime_monitor_telemetry
@@ -296,10 +249,7 @@ private post_processing/solid/element_recovery.py -> post_processing.thin_walled
 private post_processing/solid/element_recovery.py -> post_processing.thin_walled.element_recovery:_beam_strains
 private post_processing/solid/element_recovery.py -> post_processing.thin_walled.element_recovery:_kind
 private post_processing/solid/element_recovery.py -> post_processing.thin_walled.element_recovery:_sign
-private processing/buckling/linear_buckling.py -> processing.eigen.assembly:_compute_local_global_dof_map
-private processing/buckling/linear_buckling.py -> processing.eigen.assembly:_scatter_element_matrix
 two-way .: interfaces <-> pre_processing
 two-way pre_processing/element_library: (modules) <-> linear
 two-way pre_processing: (modules) <-> element_library
 two-way pre_processing: element_library <-> parsing
-two-way processing: buckling <-> eigen

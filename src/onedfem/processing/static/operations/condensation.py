@@ -6,7 +6,7 @@ import pandas as pd
 from scipy.sparse import csr_matrix, coo_matrix, issparse   # add coo_matrix
 from typing import Sequence, Union, Optional   # Dict gets used below
 from pathlib import Path
-from onedfem.processing.static.results.containers.map_results import MapEntry
+from onedfem.processing.static.results import MapEntry
 
 class CondenseModifiedSystem:
     """Static condensation system with advanced validation and adaptive numerics."""

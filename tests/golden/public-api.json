@@ -4577,21 +4577,34 @@
    "kind": "function",
    "signature": "(K_mod: 'csr_matrix', Kg_mod: 'csr_matrix', num_modes: 'int', constrained_dofs: 'Optional[np.ndarray]' = None) -> 'Tuple[np.ndarray, np.ndarray]'"
   },
+  "onedfem.processing.common.assemble_global_geometric_stiffness": {
+   "same as": "onedfem.processing.buckling.assemble_global_geometric_stiffness"
+  },
+  "onedfem.processing.common.compute_local_global_dof_map": {
+   "kind": "function",
+   "signature": "(elements: List, total_dof: int) -> List[numpy.ndarray]"
+  },
   "onedfem.processing.common.init_stage_logger": {
    "kind": "function",
    "signature": "(class_name: 'str', job_results_dir: 'Optional[Union[str, Path]]') -> 'logging.Logger'"
+  },
+  "onedfem.processing.common.scatter_element_matrix": {
+   "kind": "function",
+   "signature": "(mat: Union[numpy.ndarray, scipy.sparse._coo.coo_matrix], dof_map: numpy.ndarray) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]"
+  },
+  "onedfem.processing.common.timed_operation": {
+   "kind": "function",
+   "signature": "(method)"
   },
   "onedfem.processing.eigen.PENALTY": {
    "kind": "constant",
    "value": "1e+36"
   },
   "onedfem.processing.eigen._compute_local_global_dof_map": {
-   "kind": "function",
-   "signature": "(elements: List, total_dof: int) -> List[numpy.ndarray]"
+   "same as": "onedfem.processing.common.compute_local_global_dof_map"
   },
   "onedfem.processing.eigen._scatter_element_matrix": {
-   "kind": "function",
-   "signature": "(mat: Union[numpy.ndarray, scipy.sparse._coo.coo_matrix], dof_map: numpy.ndarray) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]"
+   "same as": "onedfem.processing.common.scatter_element_matrix"
   },
   "onedfem.processing.eigen.apply_boundary_conditions": {
    "kind": "function",
@@ -4608,6 +4621,10 @@
   "onedfem.processing.eigen.metrics.modal_effective_mass_fraction_z": {
    "kind": "function",
    "signature": "(M_mod: 'csr_matrix', mode_shapes: 'np.ndarray', *, dof_per_node: 'int') -> 'np.ndarray | None'"
+  },
+  "onedfem.processing.eigen.smallest_generalized_eigenpairs": {
+   "kind": "function",
+   "signature": "(K_mod: 'csr_matrix', M_mod: 'csr_matrix', num_modes: 'int', *, dense_threshold: 'int' = 512, context: 'str' = 'generalized eigenproblem') -> 'Tuple[np.ndarray, np.ndarray]'"
   },
   "onedfem.processing.harmonic.diagnostics.log_harmonic_structural_summary": {
    "kind": "function",
@@ -5033,6 +5050,20 @@
   "onedfem.processing.static.operations.SolveCondensedSystem": {
    "same as": "onedfem.processing.static.SolveCondensedSystem"
   },
+  "onedfem.processing.static.results.MapEntry": {
+   "kind": "class",
+   "signature": "(element_id: int, local_dof: numpy.ndarray, global_dof: numpy.ndarray, fixed_flag: Optional[numpy.ndarray] = None, zero_flag: Optional[numpy.ndarray] = None, active_flag: Optional[numpy.ndarray] = None, condensed_dof: Optional[numpy.ndarray] = None, reconstructed_values: Optional[numpy.ndarray] = None) -> None",
+   "attributes": [
+    "active_flag",
+    "condensed_dof",
+    "element_id",
+    "fixed_flag",
+    "global_dof",
+    "local_dof",
+    "reconstructed_values",
+    "zero_flag"
+   ]
+  },
   "onedfem.processing.static.results.SaveFormulationData": {
    "kind": "class",
    "signature": "(formulation_cache=None, save_dir: str | pathlib.Path | None = None, save_gauss_data: bool = False)",
@@ -5279,18 +5310,7 @@
    ]
   },
   "onedfem.processing.static.results.containers.MapEntry": {
-   "kind": "class",
-   "signature": "(element_id: int, local_dof: numpy.ndarray, global_dof: numpy.ndarray, fixed_flag: Optional[numpy.ndarray] = None, zero_flag: Optional[numpy.ndarray] = None, active_flag: Optional[numpy.ndarray] = None, condensed_dof: Optional[numpy.ndarray] = None, reconstructed_values: Optional[numpy.ndarray] = None) -> None",
-   "attributes": [
-    "active_flag",
-    "condensed_dof",
-    "element_id",
-    "fixed_flag",
-    "global_dof",
-    "local_dof",
-    "reconstructed_values",
-    "zero_flag"
-   ]
+   "same as": "onedfem.processing.static.results.MapEntry"
   },
   "onedfem.processing.static.results.containers.ModelTotals": {
    "kind": "class",

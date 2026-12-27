@@ -417,7 +417,7 @@ def test_gbt_geometric_stiffness_checks_the_dof_count():
 def test_processing_buckling_path_matches_direct_eigensolve():
     from scipy.sparse import csr_matrix
 
-    from onedfem.processing.buckling.linear_buckling import (
+    from onedfem.processing.buckling import (
         apply_buckling_boundary_conditions,
         assemble_global_geometric_stiffness,
         solve_linear_buckling_eigenpairs,

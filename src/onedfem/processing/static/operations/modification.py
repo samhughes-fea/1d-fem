@@ -7,7 +7,7 @@ from pathlib import Path
 import time
 from scipy.sparse import csr_matrix, coo_matrix
 from typing import Sequence, Tuple, Optional, Union
-from onedfem.processing.static.results.containers.map_results import MapEntry
+from onedfem.processing.static.results import MapEntry
 
 FLOAT_FORMAT = "%.17e"        # keep full float64 precision
 

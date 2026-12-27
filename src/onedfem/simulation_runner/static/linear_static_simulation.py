@@ -936,7 +936,7 @@ class LinearStaticSimulationRunner:
         (``linear_geometric_stiffness_matrix`` of every element) and re-solves with the same
         boundary conditions. Writes ``p_delta_iterations.csv`` to the primary results.
         """
-        from onedfem.processing.buckling.linear_buckling import assemble_global_geometric_stiffness
+        from onedfem.processing.buckling import assemble_global_geometric_stiffness
 
         tol = float(self.static_config.get("p_delta_tolerance", 1e-8))
         max_it = int(self.static_config.get("p_delta_max_iterations", 50))

@@ -2,7 +2,7 @@
 """
 Assemble global stiffness and mass matrices for §2 eigen / undamped vibration analysis.
 
-Shared scatter utilities are reused by §5 linear buckling (``onedfem.processing.buckling``); no imports
+The element scatter is ``onedfem.processing.common``'s, which §5 linear buckling shares; no imports
 from ``onedfem.processing.static``.
 """
 
@@ -10,45 +10,14 @@ import logging
 import numpy as np
 from pathlib import Path
 from scipy.sparse import coo_matrix, csr_matrix
-from typing import List, Optional, Tuple, Union
+from typing import List, Optional, Tuple
+
+from onedfem.processing.common import (
+    compute_local_global_dof_map as _compute_local_global_dof_map,
+    scatter_element_matrix as _scatter_element_matrix,
+)
 
 _logger = logging.getLogger(__name__)
-
-
-def _compute_local_global_dof_map(elements: List, total_dof: int) -> List[np.ndarray]:
-    """Compute global DOF indices for each element (same convention as static)."""
-    local_global_dof_map = []
-    for elem in elements:
-        element_id = int(elem.element_id)
-        dof = elem.assemble_global_dof_indices()
-        validated_dof = np.asarray(dof, dtype=np.int32).ravel()
-        if validated_dof.size == 0:
-            raise ValueError(f"Element {element_id}: empty DOF mapping")
-        if validated_dof.min() < 0:
-            raise ValueError(f"Element {element_id}: negative DOF index")
-        if validated_dof.max() >= total_dof:
-            raise ValueError(f"Element {element_id}: DOF index >= total_dof {total_dof}")
-        if len(np.unique(validated_dof)) != len(validated_dof):
-            raise ValueError(f"Element {element_id}: duplicate DOF indices")
-        local_global_dof_map.append(validated_dof)
-    return local_global_dof_map
-
-
-def _scatter_element_matrix(
-    mat: Union[np.ndarray, coo_matrix], dof_map: np.ndarray
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Return (rows, cols, data) in global indexing for one element matrix."""
-    if dof_map.size == 0:
-        return np.array([]), np.array([]), np.array([])
-    if isinstance(mat, np.ndarray):
-        coo = coo_matrix(mat)
-    else:
-        coo = mat.tocoo() if not isinstance(mat, coo_matrix) else mat
-    if coo.shape != (dof_map.size, dof_map.size):
-        raise ValueError(f"Matrix shape {coo.shape} does not match DOF size {dof_map.size}")
-    rows = dof_map[coo.row]
-    cols = dof_map[coo.col]
-    return rows.astype(np.int32), cols.astype(np.int32), coo.data.astype(np.float64)
 
 
 def assemble_global_matrices(
