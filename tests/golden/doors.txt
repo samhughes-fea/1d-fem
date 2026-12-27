@@ -78,6 +78,7 @@ past-door post_processing/sensitivity/layup_sensitivity.py -> post_processing.fa
 past-door post_processing/sensitivity/layup_sensitivity.py -> pre_processing.element_library.dof_layout
 past-door post_processing/sensitivity/layup_sensitivity.py -> pre_processing.element_library.element_factory
 past-door post_processing/sensitivity/layup_sensitivity.py -> pre_processing.element_library.framed_element
+past-door post_processing/sensitivity/layup_sensitivity.py -> pre_processing.parsing
 past-door post_processing/sensitivity/layup_sensitivity.py -> pre_processing.parsing.laminate_parser
 past-door post_processing/sensitivity/layup_sensitivity.py -> pre_processing.parsing.layup_sensitivity_parser
 past-door post_processing/sensitivity/layup_sensitivity.py -> pre_processing.parsing.ply_strength_parser
@@ -85,27 +86,9 @@ past-door post_processing/sensitivity/strength_sensitivity.py -> post_processing
 past-door post_processing/solid/element_recovery.py -> post_processing.thin_walled.element_recovery
 past-door post_processing/solid/element_recovery.py -> pre_processing.element_library.framed_element
 past-door post_processing/thin_walled/element_recovery.py -> pre_processing.element_library.framed_element
-past-door pre_processing/element_library/element_1D_base.py -> pre_processing.parsing.precurvature_parser
-past-door pre_processing/load_library/tidal_benchmark_load_visualiser.py -> pre_processing.parsing.distributed_load_parser
 past-door pre_processing/mesh_library/blade_beam_job.py -> interfaces.blade.blade_beam_job
-past-door pre_processing/mesh_library/reduced_blade_beam.py -> pre_processing.element_library.element_factory
-past-door pre_processing/mode_basis_supports.py -> pre_processing.parsing.laminate_parser
-past-door pre_processing/parsing/prescribed_displacement_parser.py -> pre_processing.element_library.dof_layout
 past-door pre_processing/section_integration/solid/from_geometry.py -> interfaces.blade.solid_sections
 past-door pre_processing/section_integration/thin_walled/from_geometry.py -> interfaces.blade.thin_walled_sections
-past-door pre_processing/section_job.py -> pre_processing.element_library.element_factory
-past-door pre_processing/section_job.py -> pre_processing.parsing.element_section_parser
-past-door pre_processing/section_job.py -> pre_processing.parsing.laminate_parser
-past-door pre_processing/section_job.py -> pre_processing.parsing.section_geometry_parser
-past-door pre_processing/section_job.py -> pre_processing.parsing.section_load_parser
-past-door pre_processing/section_job.py -> pre_processing.parsing.section_matrix_parser
-past-door pre_processing/section_job.py -> pre_processing.parsing.section_taper_parser
-past-door pre_processing/section_job.py -> pre_processing.parsing.thermal_load_parser
-past-door pre_processing/section_job.py -> pre_processing.parsing.wall_load_parser
-past-door pre_processing/section_loads.py -> pre_processing.element_library.element_factory
-past-door pre_processing/section_loads.py -> pre_processing.parsing.section_load_parser
-past-door pre_processing/thermal_loads.py -> pre_processing.element_library.element_factory
-past-door pre_processing/thermal_loads.py -> pre_processing.parsing.thermal_load_parser
 past-door processing/eigen/added_mass.py -> pre_processing.element_library.added_mass
 past-door processing/eigen/hydrostatic.py -> pre_processing.element_library.hydrostatic
 past-door processing/eigen/rotating_frame.py -> pre_processing.element_library.rotating_frame
@@ -250,6 +233,3 @@ private post_processing/solid/element_recovery.py -> post_processing.thin_walled
 private post_processing/solid/element_recovery.py -> post_processing.thin_walled.element_recovery:_kind
 private post_processing/solid/element_recovery.py -> post_processing.thin_walled.element_recovery:_sign
 two-way .: interfaces <-> pre_processing
-two-way pre_processing/element_library: (modules) <-> linear
-two-way pre_processing: (modules) <-> element_library
-two-way pre_processing: element_library <-> parsing

@@ -20,10 +20,11 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 import numpy as np
 import numpy.typing as npt
 
-from onedfem.pre_processing.parsing.section_load_parser import SECTION_LOAD_FILE
+from onedfem.pre_processing.element_library import SECTION_LOAD_KEY
+from onedfem.pre_processing.parsing import SECTION_LOAD_FILE
 from onedfem.sections import section_import
 
-SECTION_LOAD_KEY = "section_load_per_element"
+__all__ = ["SECTION_LOAD_KEY", "ElementSectionLoad", "end_traction_forces", "section_loads_per_element"]
 
 
 @dataclass
@@ -95,7 +96,7 @@ def section_loads_per_element(ids: Sequence[int], rows: Mapping[str, List[Tuple[
                               type_of: Mapping[int, str]) -> Tuple[Optional[ElementSectionLoad], ...]:
     """The ``ElementSectionLoad`` of every element in ``ids`` (``None`` without one). An end load goes
     to the last element at its node. Raises where a load cannot be applied."""
-    from onedfem.pre_processing.element_library.element_factory import ElementFactory
+    from onedfem.pre_processing.element_library import ElementFactory
 
     position = {e: i for i, e in enumerate(ids)}
     takes = ElementFactory.types_with("supports_section_load")

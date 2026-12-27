@@ -8,7 +8,7 @@ from abc import ABC, abstractmethod
 import os
 from onedfem.pre_processing.element_library.base_logger_operator import BaseLoggerOperator
 from onedfem.pre_processing.element_library.gauss_point_data import ElementObject, ForceObject
-from onedfem.pre_processing.parsing.precurvature_parser import element_reference_strain_voigt
+from onedfem.pre_processing.parsing import element_reference_strain_voigt
 from onedfem.sections import element_curvature, element_pretwist, element_solved_section, to_element_section
 
 # Configure module-level logger

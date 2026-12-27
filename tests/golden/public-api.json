@@ -951,6 +951,14 @@
     "x_start"
    ]
   },
+  "onedfem.pre_processing.element_library.NODE_FRAMES_KEY": {
+   "kind": "constant",
+   "value": "'mode_basis_node_frames'"
+  },
+  "onedfem.pre_processing.element_library.SECTION_LOAD_KEY": {
+   "kind": "constant",
+   "value": "'section_load_per_element'"
+  },
   "onedfem.pre_processing.element_library.linear.BarShapeFunctionOperator": {
    "kind": "class",
    "signature": "(element_length: float) -> None",
@@ -4341,6 +4349,14 @@
    "kind": "constant",
    "value": "'section_matrix.txt'"
   },
+  "onedfem.pre_processing.parsing.STANDARD_DOFS_PER_NODE": {
+   "kind": "constant",
+   "value": "6"
+  },
+  "onedfem.pre_processing.parsing.STANDARD_DOF_NAMES": {
+   "kind": "constant",
+   "value": "('UX', 'UY', 'UZ', 'RX', 'RY', 'RZ')"
+  },
   "onedfem.pre_processing.parsing.SectionParser": {
    "kind": "class",
    "signature": "(filepath: str, job_results_dir: str) -> None",
@@ -4360,6 +4376,18 @@
   "onedfem.pre_processing.parsing.THERMAL_LOAD_FILE": {
    "kind": "constant",
    "value": "'thermal_load.txt'"
+  },
+  "onedfem.pre_processing.parsing.WARPING_ALIASES": {
+   "kind": "constant",
+   "value": "('W', 'CHI')"
+  },
+  "onedfem.pre_processing.parsing.dof_name_map": {
+   "kind": "function",
+   "signature": "(dof_per_node: 'int') -> 'Dict[str, int]'"
+  },
+  "onedfem.pre_processing.parsing.dof_names": {
+   "kind": "function",
+   "signature": "(dof_per_node: 'int') -> 'List[str]'"
   },
   "onedfem.pre_processing.parsing.effective_buckling_config": {
    "kind": "function",

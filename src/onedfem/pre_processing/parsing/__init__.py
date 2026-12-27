@@ -1,6 +1,7 @@
 # pre_processing\parsing\__init__.py
 
 from .distributed_load_parser import parse_distributed_load
+from .dof_names import STANDARD_DOF_NAMES, STANDARD_DOFS_PER_NODE, WARPING_ALIASES, dof_name_map, dof_names
 from .element_parser import ElementParser
 from .element_section_parser import (
     parse_element_section_bases,
@@ -86,6 +87,7 @@ from .wall_load_parser import parse_wall_load_file
 
 # Inner names, for this repository's other directories (docs/d/D4_testing.md, section 12).
 __all__ = [
+    "STANDARD_DOF_NAMES", "STANDARD_DOFS_PER_NODE", "WARPING_ALIASES", "dof_name_map", "dof_names",
     "ElementParser", "GridParser", "JUNCTIONS", "LAYUP_SENSITIVITY_FILE", "MaterialParser",
     "PLY_STRENGTH_FILE", "Response", "SECTION_FORCES_FILE", "SECTION_LOAD_FILE", "SECTION_MATRIX_FILE",
     "SectionParser", "THERMAL_LOAD_FILE", "effective_buckling_config", "effective_eigen_config",

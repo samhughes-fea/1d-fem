@@ -67,3 +67,12 @@ __all__ = [
     "TimoshenkoStrainDisplacementOperator",
     "TrussShapeFunctionOperator",
 ]
+
+# The element library's shape-function registry takes the operators from here, so it imports no
+# element code (docs/r/shape_function_conventions.md).
+from ..shape_function_registry import register_shape_function_operator  # noqa: E402
+
+register_shape_function_operator("euler_bernoulli", EulerBernoulliShapeFunctionOperator)
+register_shape_function_operator("timoshenko", TimoshenkoShapeFunctionOperator)
+register_shape_function_operator("bar", BarShapeFunctionOperator)
+register_shape_function_operator("truss", TrussShapeFunctionOperator)
