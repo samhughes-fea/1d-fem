@@ -21,7 +21,7 @@ from onedfem.processing.static.results.containers import (
     NodalResults,
     FormulationResultSet
 )
-from onedfem.post_processing.stations import axis_point
+from onedfem.post_processing import axis_point
 
 
 def _gauss_axis_point(element, xi: float) -> np.ndarray:
