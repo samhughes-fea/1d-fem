@@ -87,7 +87,7 @@ def section_strength_checks(job_dir: str, element_ids: Sequence[int], thin_walle
     """``{element_id: (SectionStrength, material id per sampling point)}`` for every element with a
     thin-walled or 2D section; elements sharing a section share its check."""
     SectionStrength = section_import("section_strength", "SectionStrength")
-    from onedfem.post_processing.thin_walled.wall_stresses import MANY_WALLS
+    from onedfem.post_processing.thin_walled import MANY_WALLS
 
     from onedfem.pre_processing.parsing.laminate_parser import material_key
 

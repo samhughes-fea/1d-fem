@@ -15,7 +15,7 @@ from onedfem.processing.common.nonlinear_buckling_continuation import (
     write_continuation_summary,
 )
 from onedfem.processing.common.nonlinear_equilibrium import ArcLengthSystem, arc_length_step
-from onedfem.simulation_runner.static.nonlinear_static_simulation import NonlinearStaticSimulationRunner
+from onedfem.simulation_runner.static import NonlinearStaticSimulationRunner
 
 logger = logging.getLogger(__name__)
 

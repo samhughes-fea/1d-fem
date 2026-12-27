@@ -573,8 +573,7 @@ def _row(p: LayupParameter, value: float, r: Response, J: float, dJ: float) -> d
 
 def _strength_inputs(job_dir, elements, thin_walled, solid, element_objects, solver_type):
     """``(checks, gauss_xi)`` for ``strength`` responses (``layup_sensitivities(strength=)``)."""
-    from onedfem.post_processing.failure.ply_failure import _gauss_xi
-    from onedfem.post_processing.failure.section_force_checks import section_strength_checks
+    from onedfem.post_processing.failure import gauss_xi, section_strength_checks
     from onedfem.pre_processing.parsing.ply_strength_parser import PLY_STRENGTH_FILE, parse_ply_strength_file
 
     if solver_type != "static":
@@ -586,7 +585,7 @@ def _strength_inputs(job_dir, elements, thin_walled, solid, element_objects, sol
         raise ValueError("strength responses need the solved elements' Gauss points")
     ids = [int(el.element_id) for el in elements]
     checks = {eid: c for eid, (c, _) in section_strength_checks(job_dir, ids, thin_walled, solid, strengths).items()}
-    return checks, [_gauss_xi(obj) for obj in element_objects]
+    return checks, [gauss_xi(obj) for obj in element_objects]
 
 
 def write_layup_sensitivity(job_dir: str, job_results_dir: str, element_dictionary, elements, runner,
