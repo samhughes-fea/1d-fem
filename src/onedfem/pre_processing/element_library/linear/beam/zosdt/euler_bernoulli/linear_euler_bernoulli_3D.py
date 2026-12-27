@@ -40,26 +40,15 @@ from onedfem.pre_processing.element_library.beam_warping import (
     warn_if_degenerate_warping_stiffness,
 )
 
-# Import MaterialStiffnessOperator and StrainDisplacementOperator classes
-from onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.D_matrix import MaterialStiffnessOperator
-from onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.B_matrix import StrainDisplacementOperator
 from onedfem.pre_processing.element_library.shape_function_registry import get_shape_function_operator
 
-# Import LoadInterpolationOperator class
-from onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.interpolate_loads import LoadInterpolationOperator
+from .utilities import LoadInterpolationOperator, MaterialStiffnessOperator, StrainDisplacementOperator
 
-# Import warping utilities from ``euler_bernoulli_with_warp/utilities`` (separate from the main EB
-# package) to keep optional 7-DOF material/strain operators in one place.
-from onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.constants import (
+# The optional 7-DOF Vlasov warping operators (``warping/``)
+from .warping import (
     N_STANDARD_DOF as _EB_WARP_N_STANDARD_DOF,
-)
-from onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.D_matrix import (
     WarpingMaterialStiffnessOperator,
-)
-from onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.B_matrix import (
     WarpingStrainDisplacementOperator,
-)
-from onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.shape_functions import (
     extend_natural_shape_to_warping,
 )
 
@@ -539,9 +528,7 @@ class LinearEulerBernoulliBeamElement3D(GeometricStiffnessMixin, Element1DBase):
         shear-rigid element has no strain for, from the moment gradient over the element
         (``V_z = M_y'``, ``V_y = -M_z'`` right-handed).
         """
-        from onedfem.pre_processing.element_library.linear.beam.tosdt.utilities.shape_functions import (
-            hermite_x as _hermite_x,
-        )
+        from ...tosdt import hermite_x as _hermite_x
 
         D6 = self._D6()
 

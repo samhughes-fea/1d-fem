@@ -34,17 +34,13 @@ from __future__ import annotations
 
 import numpy as np
 
-from onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.B_matrix import (
-    StrainDisplacementOperator as GBTStrainDisplacementOperator,
-)
-from onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.D_matrix import (
+from .utilities import (
     MaterialStiffnessOperator as GBTMaterialStiffnessOperator,
-)
-from onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.shape_functions import (
+    StrainDisplacementOperator as GBTStrainDisplacementOperator,
     gbt_modes_of_row,
     hermite_x as _hermite_x,
 )
-from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D import (
+from ..timoshenko import (
     LinearTimoshenkoBeamElement3D,
 )
 

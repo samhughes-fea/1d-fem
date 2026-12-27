@@ -47,8 +47,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from onedfem.pre_processing.element_library.linear.beam.fosdt.gbt.utilities.shape_functions import gbt_modes_of_row
-from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D import (
+from ..gbt import gbt_modes_of_row
+from ..timoshenko import (
     LinearTimoshenkoBeamElement3D,
 )
 

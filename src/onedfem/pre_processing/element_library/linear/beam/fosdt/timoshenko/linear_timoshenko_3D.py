@@ -70,14 +70,12 @@ from onedfem.pre_processing.element_library.beam_warping import (
     warn_if_degenerate_warping_stiffness,
 )
 
-# Import MaterialStiffnessOperator and StrainDisplacementOperator classes
-from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.D_matrix import MaterialStiffnessOperator
-from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.B_matrix import StrainDisplacementOperator
 from onedfem.pre_processing.element_library.shape_function_registry import get_shape_function_operator
 
-# Import LoadInterpolationOperator class
-from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.interpolate_loads import LoadInterpolationOperator
-from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.k0_timoshenko import (
+from .utilities import (
+    LoadInterpolationOperator,
+    MaterialStiffnessOperator,
+    StrainDisplacementOperator,
     assemble_timoshenko_K0,
     timoshenko_quadrature_orders_from_element_array,
 )

@@ -14,9 +14,6 @@ no-door post_processing/graphical_visualisers/tertiary_visualisers/section_force
 no-door post_processing/graphical_visualisers/tertiary_visualisers/total_strain_energy
 no-door pre_processing
 no-door pre_processing/containers
-no-door pre_processing/element_library/linear/beam/fosdt
-no-door pre_processing/element_library/linear/beam/zosdt
-no-door pre_processing/element_library/linear/beam/zosdt/euler_bernoulli_with_warp
 no-door pre_processing/element_library/utilities/shape_function_library
 no-door pre_processing/load_library
 no-door pre_processing/load_library/schemes
@@ -89,45 +86,6 @@ past-door post_processing/solid/element_recovery.py -> post_processing.thin_wall
 past-door post_processing/solid/element_recovery.py -> pre_processing.element_library.framed_element
 past-door post_processing/thin_walled/element_recovery.py -> pre_processing.element_library.framed_element
 past-door pre_processing/element_library/element_1D_base.py -> pre_processing.parsing.precurvature_parser
-past-door pre_processing/element_library/linear/__init__.py -> pre_processing.element_library.linear.bar.linear_bar_3D
-past-door pre_processing/element_library/linear/__init__.py -> pre_processing.element_library.linear.beam.fosdt.benscoter.linear_benscoter_3D
-past-door pre_processing/element_library/linear/__init__.py -> pre_processing.element_library.linear.beam.fosdt.gbt.linear_gbt_3D
-past-door pre_processing/element_library/linear/__init__.py -> pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D
-past-door pre_processing/element_library/linear/__init__.py -> pre_processing.element_library.linear.beam.tosdt.levinson.linear_levinson_3D
-past-door pre_processing/element_library/linear/__init__.py -> pre_processing.element_library.linear.beam.tosdt.reddy.linear_reddy_3D
-past-door pre_processing/element_library/linear/__init__.py -> pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.linear_euler_bernoulli_3D
-past-door pre_processing/element_library/linear/__init__.py -> pre_processing.element_library.linear.truss.linear_truss_3D
-past-door pre_processing/element_library/linear/beam/fosdt/benscoter/linear_benscoter_3D.py -> pre_processing.element_library.linear.beam.fosdt.benscoter.utilities.B_matrix
-past-door pre_processing/element_library/linear/beam/fosdt/benscoter/linear_benscoter_3D.py -> pre_processing.element_library.linear.beam.fosdt.benscoter.utilities.D_matrix
-past-door pre_processing/element_library/linear/beam/fosdt/benscoter/linear_benscoter_3D.py -> pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D
-past-door pre_processing/element_library/linear/beam/fosdt/benscoter/utilities/B_matrix.py -> pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.B_matrix
-past-door pre_processing/element_library/linear/beam/fosdt/gbt/linear_gbt_3D.py -> pre_processing.element_library.linear.beam.fosdt.gbt.utilities.B_matrix
-past-door pre_processing/element_library/linear/beam/fosdt/gbt/linear_gbt_3D.py -> pre_processing.element_library.linear.beam.fosdt.gbt.utilities.D_matrix
-past-door pre_processing/element_library/linear/beam/fosdt/gbt/linear_gbt_3D.py -> pre_processing.element_library.linear.beam.fosdt.gbt.utilities.shape_functions
-past-door pre_processing/element_library/linear/beam/fosdt/gbt/linear_gbt_3D.py -> pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D
-past-door pre_processing/element_library/linear/beam/fosdt/gbt/utilities/B_matrix.py -> pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.B_matrix
-past-door pre_processing/element_library/linear/beam/fosdt/mode_basis/linear_mode_basis_3D.py -> pre_processing.element_library.linear.beam.fosdt.gbt.utilities.shape_functions
-past-door pre_processing/element_library/linear/beam/fosdt/mode_basis/linear_mode_basis_3D.py -> pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D
-past-door pre_processing/element_library/linear/beam/fosdt/timoshenko/linear_timoshenko_3D.py -> pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.B_matrix
-past-door pre_processing/element_library/linear/beam/fosdt/timoshenko/linear_timoshenko_3D.py -> pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.D_matrix
-past-door pre_processing/element_library/linear/beam/fosdt/timoshenko/linear_timoshenko_3D.py -> pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.interpolate_loads
-past-door pre_processing/element_library/linear/beam/fosdt/timoshenko/linear_timoshenko_3D.py -> pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.k0_timoshenko
-past-door pre_processing/element_library/linear/beam/tosdt/third_order_beam.py -> pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D
-past-door pre_processing/element_library/linear/beam/tosdt/third_order_beam.py -> pre_processing.element_library.linear.beam.tosdt.utilities.B_matrix
-past-door pre_processing/element_library/linear/beam/tosdt/third_order_beam.py -> pre_processing.element_library.linear.beam.tosdt.utilities.D_matrix
-past-door pre_processing/element_library/linear/beam/tosdt/third_order_beam.py -> pre_processing.element_library.linear.beam.tosdt.utilities.interpolate_loads
-past-door pre_processing/element_library/linear/beam/tosdt/third_order_beam.py -> pre_processing.element_library.linear.beam.tosdt.utilities.shape_functions
-past-door pre_processing/element_library/linear/beam/tosdt/utilities/interpolate_loads.py -> pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.interpolate_loads
-past-door pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/linear_euler_bernoulli_3D.py -> pre_processing.element_library.linear.beam.tosdt.utilities.shape_functions
-past-door pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/linear_euler_bernoulli_3D.py -> pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.B_matrix
-past-door pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/linear_euler_bernoulli_3D.py -> pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.D_matrix
-past-door pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/linear_euler_bernoulli_3D.py -> pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.interpolate_loads
-past-door pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/linear_euler_bernoulli_3D.py -> pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.B_matrix
-past-door pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/linear_euler_bernoulli_3D.py -> pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.D_matrix
-past-door pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/linear_euler_bernoulli_3D.py -> pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.constants
-past-door pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/linear_euler_bernoulli_3D.py -> pre_processing.element_library.linear.beam.zosdt.euler_bernoulli_with_warp.utilities.shape_functions
-past-door pre_processing/element_library/linear/beam/zosdt/euler_bernoulli_with_warp/utilities/B_matrix.py -> pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.B_matrix
-past-door pre_processing/element_library/linear/beam/zosdt/euler_bernoulli_with_warp/utilities/D_matrix.py -> pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.D_matrix
 past-door pre_processing/element_library/nonlinear/__init__.py -> pre_processing.element_library.nonlinear.euler_bernoulli.total_lagrangian.nonlinear_euler_bernoulli_3D
 past-door pre_processing/element_library/nonlinear/__init__.py -> pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.updated_lagrangian_euler_bernoulli_3D
 past-door pre_processing/element_library/nonlinear/__init__.py -> pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_3D
@@ -441,7 +399,6 @@ private pre_processing/element_library/nonlinear/tosdt/nonlinear_third_order_bea
 private processing/buckling/linear_buckling.py -> processing.eigen.assembly:_compute_local_global_dof_map
 private processing/buckling/linear_buckling.py -> processing.eigen.assembly:_scatter_element_matrix
 two-way .: interfaces <-> pre_processing
-two-way pre_processing/element_library/linear/beam/zosdt: euler_bernoulli <-> euler_bernoulli_with_warp
 two-way pre_processing/element_library: (modules) <-> linear
 two-way pre_processing: (modules) <-> element_library
 two-way pre_processing: element_library <-> parsing

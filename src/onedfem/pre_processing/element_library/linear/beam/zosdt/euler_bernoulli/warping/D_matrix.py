@@ -1,4 +1,4 @@
-# pre_processing/element_library/linear/beam/zosdt/euler_bernoulli_with_warp/utilities/D_matrix.py
+# pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/warping/D_matrix.py
 """Material stiffness D (7, 7) for Euler–Bernoulli beam with Vlasov warping.
 
 ``S = D ε`` embeds linear EB on rows/columns 0–5, St. Venant torsion ``G·J_t`` on ``D[5,5]`` (shear-dominated
@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ...euler_bernoulli.utilities.D_matrix import MaterialStiffnessOperator
+from ..utilities import MaterialStiffnessOperator
 
 from .constants import N_STRAIN
 
@@ -96,7 +96,7 @@ class WarpingMaterialStiffnessOperator:
     MaterialStiffnessOperator
         Linear EB ``D`` (6, 6) in ``euler_bernoulli/utilities/D_matrix.py``.
     WarpingStrainDisplacementOperator
-        ``B`` (7, 14) in ``euler_bernoulli_with_warp/utilities/B_matrix.py``.
+        ``B`` (7, 14) in ``euler_bernoulli/warping/B_matrix.py``.
     linear_euler_bernoulli_3D.LinearEulerBernoulliBeamElement3D
         Unified linear EB; use with `[warping]` / warping mesh for 14 local DOFs.
     docs/d/D3_formulation_docstrings.md

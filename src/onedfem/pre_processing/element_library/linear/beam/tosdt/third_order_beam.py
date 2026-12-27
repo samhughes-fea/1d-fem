@@ -49,20 +49,12 @@ import logging
 
 import numpy as np
 
-from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D import (
-    LinearTimoshenkoBeamElement3D,
-)
-from onedfem.pre_processing.element_library.linear.beam.tosdt.utilities.B_matrix import (
-    StrainDisplacementOperator as ThirdOrderStrainDisplacementOperator,
-)
-from onedfem.pre_processing.element_library.linear.beam.tosdt.utilities.D_matrix import (
-    MaterialStiffnessOperator as ThirdOrderMaterialStiffnessOperator,
-)
-from onedfem.pre_processing.element_library.linear.beam.tosdt.utilities.interpolate_loads import (
+from ..fosdt import LinearTimoshenkoBeamElement3D
+from .utilities import (
     LoadInterpolationOperator,
-)
-from onedfem.pre_processing.element_library.linear.beam.tosdt.utilities.shape_functions import (
+    MaterialStiffnessOperator as ThirdOrderMaterialStiffnessOperator,
     ShapeFunctionOperator as ThirdOrderShapeFunctionOperator,
+    StrainDisplacementOperator as ThirdOrderStrainDisplacementOperator,
     hermite_x as _hermite_x,
 )
 

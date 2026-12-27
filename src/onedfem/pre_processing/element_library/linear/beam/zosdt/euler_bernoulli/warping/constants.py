@@ -1,4 +1,4 @@
-# pre_processing/element_library/linear/beam/zosdt/euler_bernoulli_with_warp/utilities/constants.py
+# pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/warping/constants.py
 """Outer sizes for Vlasov warping EB: ``N_DOF`` = len(U_e), ``N_STRAIN`` = rows of B and D.
 
 ``N_DOF = 14`` (7 per node), ``N_STRAIN = 7``; ``B`` is (n_gp, N_STRAIN, N_DOF), ``D`` is (N_STRAIN, N_STRAIN).
