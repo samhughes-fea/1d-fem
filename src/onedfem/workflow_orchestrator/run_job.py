@@ -31,21 +31,12 @@ from onedfem.paths import project_root
 # jobs/ and results/ live under the project root (the repository in a source checkout)
 fem_model_root = str(project_root())
 
-# Parsing class imports
-
-from onedfem.pre_processing.parsing.element_parser import ElementParser
-from onedfem.pre_processing.parsing.grid_parser import GridParser
-from onedfem.pre_processing.parsing.material_parser import MaterialParser
-from onedfem.pre_processing.parsing.section_parser import SectionParser
-
-from onedfem.pre_processing.parsing.simulation_settings_parser import parse_simulation_settings
-from onedfem.pre_processing.parsing.point_load_parser import parse_point_load
-from onedfem.pre_processing.parsing.distributed_load_parser import parse_distributed_load
-from onedfem.pre_processing.parsing.prescribed_displacement_parser import parse_prescribed_displacement
-from onedfem.pre_processing.element_library.dof_layout import mesh_dof_per_node
-from onedfem.pre_processing.section_job import attach_section_analyses
-from onedfem.pre_processing.thermal_loads import THERMAL_KEY
-from onedfem.pre_processing.parsing.precurvature_parser import parse_precurvature
+from onedfem.workflow_orchestrator.job_model import (  # noqa: F401  (the two checks: tests import them here)
+    FOLLOWER_LOAD_FILE,
+    _check_thermal_job,
+    _needs_geometric_stiffness,
+    load_job,
+)
 
 #from onedfem.pre_processing.element_library.element_factory import ElementFactory # lazy import in process job
 
@@ -271,30 +262,6 @@ def _write_section_force_checks(job_dir, job_results_dir, element_dictionary, el
     write_section_force_sensitivity(job_dir, job_results_dir, elements, tw, solid)
 
 
-def _needs_geometric_stiffness(simulation_settings) -> bool:
-    """Whether the job assembles geometric stiffness: buckling, or a P-delta static solve."""
-    solver_type = str(simulation_settings.get("type", "")).lower()
-    second_order = str((simulation_settings.get("static") or {}).get("second_order", "none")).lower()
-    return solver_type == "buckling" or (solver_type == "static" and second_order != "none")
-
-
-def _check_thermal_job(element_dictionary, simulation_settings) -> None:
-    """Refuse ``thermal_load.txt`` in a job that would not apply it as a static load."""
-    loads = element_dictionary.get(THERMAL_KEY)
-    if loads is None:
-        return
-    solver_type = str(simulation_settings.get("type", "")).lower()
-    if solver_type not in ("static", "buckling"):
-        raise ValueError(f"thermal_load.txt is a static load: it works in static and buckling jobs, not in "
-                         f"'{solver_type}' ones")
-    newton = solver_type == "static" and simulation_settings.get("_resolved_static_kind", "linear") == "nonlinear"
-    loaded = {str(t) for t, x in zip(element_dictionary["types"], loads) if x is not None}
-    turning = sorted(t for t in loaded if t.startswith("Corotational"))
-    if turning and not newton:
-        raise ValueError(f"thermal loads on {', '.join(turning)} turn with the element, so they need a nonlinear "
-                         "static job; use the linear element type in linear static and buckling jobs")
-
-
 def _write_layup_sensitivity(job_dir, job_results_dir, element_dictionary, elements, runner, solver_type,
                              simulation_settings, element_objects=None) -> None:
     """``layup_sensitivity.csv`` of a linear static, eigen or linear buckling job with ``layup_sensitivity.txt``
@@ -346,92 +313,18 @@ def process_job(job_dir, job_results_dir, job_times, job_start_end_times, force_
         step_start = time.time()
 
 
-        element_dictionary = ElementParser(
-            filepath=os.path.join(job_dir, "element.txt"),
-            job_results_dir=job_results_dir
-        ).parse()["element_dictionary"]
-
-        precurvature_per_element, winkler_per_element = parse_precurvature(
-            os.path.join(job_dir, "precurvature.txt"),
-            element_dictionary["ids"],
-            with_winkler=True,
-        )
-        element_dictionary["winkler_curvature"] = winkler_per_element
-
-        grid_dictionary = GridParser(
-            filepath=os.path.join(job_dir, "grid.txt"),
-            job_results_dir=job_results_dir
-        ).parse()["grid_dictionary"]
-
-        material_dictionary = MaterialParser(
-            filepath=os.path.join(job_dir, "material.txt"),
-            job_results_dir=job_results_dir
-        ).parse()["material_dictionary"]
-
-        section_dictionary = SectionParser(
-            filepath=os.path.join(job_dir, "section.txt"),
-            job_results_dir=job_results_dir
-        ).parse()["section_dictionary"]
-
-        simulation_settings = parse_simulation_settings(os.path.join(job_dir, "simulation_settings.txt"))
-        element_dictionary = attach_section_analyses(
-            job_dir, element_dictionary, geometric_stiffness=_needs_geometric_stiffness(simulation_settings))
-        _check_thermal_job(element_dictionary, simulation_settings)
-        warping_cfg = simulation_settings.get("warping", {})
-        element_dictionary = {
-            **element_dictionary,
-            "_warping_config": {
-                "strict_gamma": bool(warping_cfg.get("strict_gamma", False)),
-            },
-        }
+        model = load_job(job_dir, job_results_dir)
+        element_dictionary, grid_dictionary = model.element, model.grid
+        material_dictionary, section_dictionary = model.material, model.section
+        precurvature_per_element, simulation_settings = model.precurvature, model.settings
+        point_load_array, distributed_load_array = model.point_loads, model.distributed_loads
+        prescribed_displacement_dict = model.prescribed_displacements
         if force_serial:
             if "parallel" not in simulation_settings:
                 simulation_settings["parallel"] = {}
             simulation_settings["parallel"]["enable_parallel_instantiation"] = False
             simulation_settings["parallel"]["enable_parallel_computation"] = False
             logger.info("Serial mode: per-job parallelism disabled (single process).")
-        point_load_array = np.array([])
-        distributed_load_array = np.array([])
-        prescribed_displacement_dict = None
-
-        point_load_path = os.path.join(job_dir, "point_load.txt")
-        if os.path.exists(point_load_path):
-            point_load_array = parse_point_load(point_load_path)
-
-        distributed_load_path = os.path.join(job_dir, "distributed_load.txt")
-        if os.path.exists(distributed_load_path):
-            distributed_load_array = parse_distributed_load(distributed_load_path)
-
-        prescribed_displacement_path = os.path.join(job_dir, "prescribed_displacement.txt")
-        if os.path.exists(prescribed_displacement_path):
-            _dpn_mesh = mesh_dof_per_node(element_dictionary)
-            prescribed_displacement_dict = parse_prescribed_displacement(
-                prescribed_displacement_path,
-                dof_per_node=_dpn_mesh,
-            )
-            # Convert to format expected by ModifyGlobalSystem
-            if len(prescribed_displacement_dict['global_dof']) > 0:
-                prescribed_displacement_dict = {
-                    'global_dof': prescribed_displacement_dict['global_dof'],
-                    'value': prescribed_displacement_dict['value']
-                }
-                logger.info(f"Loaded {len(prescribed_displacement_dict['global_dof'])} prescribed displacement conditions")
-            else:
-                prescribed_displacement_dict = None
-
-        from onedfem.pre_processing.mode_basis_supports import HOLDS_KEY, merge_holds, mesh_warnings
-
-        if element_dictionary.get(HOLDS_KEY):
-            prescribed_displacement_dict = merge_holds(
-                prescribed_displacement_dict, element_dictionary[HOLDS_KEY], mesh_dof_per_node(element_dictionary)
-            )
-        if "mode_basis_node_frames" in element_dictionary or element_dictionary.get("extra_dofs") is not None:
-            _dpn_w = mesh_dof_per_node(element_dictionary)
-            _nodes = set(element_dictionary.get(HOLDS_KEY) or {})
-            if prescribed_displacement_dict is not None:
-                _nodes |= {int(g) // _dpn_w for g in np.asarray(prescribed_displacement_dict["global_dof"])}
-            for _msg in mesh_warnings(element_dictionary, grid_dictionary, _nodes):
-                logger.warning(_msg)
 
         parsing_time = time.time() - step_start
         performance_data.append(["Parsing", parsing_time, *track_usage().values()])
@@ -645,14 +538,11 @@ def process_job(job_dir, job_results_dir, job_times, job_start_end_times, force_
                 )
             if prescribed_displacement_dict is not None:
                 runner.prescribed_displacements = prescribed_displacement_dict
-            from onedfem.processing.static.follower_loads import FOLLOWER_LOAD_FILE, parse_follower_load
-
-            follower_path = os.path.join(job_dir, FOLLOWER_LOAD_FILE)
-            if os.path.exists(follower_path):
+            if model.follower_load_rows is not None:
                 if resolved != "nonlinear":
                     raise ValueError(f"{FOLLOWER_LOAD_FILE} needs a nonlinear static job (a follower load "
                                      "turns with the structure)")
-                runner.follower_load_rows = parse_follower_load(follower_path)
+                runner.follower_load_rows = model.follower_load_rows
 
         elif solver_type == "eigen":
             from onedfem.simulation_runner.eigen.eigen_simulation import EigenSimulationRunner
@@ -767,12 +657,9 @@ def process_job(job_dir, job_results_dir, job_times, job_start_end_times, force_
                 "job_dir": job_dir,
             }
             runner = TransientSimulationRunner(settings=dynamic_settings, job_name=case_name)
-            from onedfem.processing.static.follower_loads import FOLLOWER_LOAD_FILE, parse_follower_load
-
-            follower_path = os.path.join(job_dir, FOLLOWER_LOAD_FILE)
-            if os.path.exists(follower_path):
+            if model.follower_load_rows is not None:
                 # the runner refuses them unless [Transient] nonlinear = true
-                runner.follower_load_rows = parse_follower_load(follower_path)
+                runner.follower_load_rows = model.follower_load_rows
 
         else:
             logger.error(f"❌ Unknown simulation type: '{solver_type}'")

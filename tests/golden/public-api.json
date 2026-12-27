@@ -16,6 +16,27 @@
     "mode_shapes"
    ]
   },
+  "onedfem.BuiltJob": {
+   "kind": "class",
+   "signature": "(model: 'JobModel', elements: 'np.ndarray', element_objects: 'np.ndarray', force_objects: 'np.ndarray', mass_objects: 'Optional[np.ndarray]', point_loads: 'np.ndarray', distributed_loads: 'np.ndarray', settings: 'Dict[str, Any]', work_dir: 'str', parallel: 'bool' = False, num_processes: 'Optional[int]' = None) -> None",
+   "members": {
+    "static_runner_inputs": "(self, job_name: 'str' = 'job') -> 'Dict[str, Any]'",
+    "with_loads": "(self, distributed_loads: 'Optional[npt.ArrayLike]' = None, point_loads: 'Optional[npt.ArrayLike]' = None, *, work_dir: 'Optional[str]' = None) -> \"'BuiltJob'\""
+   },
+   "attributes": [
+    "distributed_loads",
+    "element_objects",
+    "elements",
+    "force_objects",
+    "mass_objects",
+    "model",
+    "num_processes",
+    "parallel",
+    "point_loads",
+    "settings",
+    "work_dir"
+   ]
+  },
   "onedfem.DeflectionProfile": {
    "kind": "class",
    "signature": "(s: 'np.ndarray', position: 'np.ndarray', displacement: 'np.ndarray') -> None",
@@ -106,6 +127,36 @@
     "stress",
     "y",
     "z"
+   ]
+  },
+  "onedfem.JobBuildError": {
+   "kind": "class",
+   "bases": [
+    "RuntimeError",
+    "Exception",
+    "BaseException"
+   ],
+   "signature": ""
+  },
+  "onedfem.JobModel": {
+   "kind": "class",
+   "signature": "(job_dir: 'str', work_dir: 'str', element: 'Dict[str, Any]', grid: 'Dict[str, Any]', material: 'Dict[str, Any]', section: 'Dict[str, Any]', precurvature: 'Any', prescribed_displacements: 'Optional[Dict[str, np.ndarray]]', point_loads: 'np.ndarray', distributed_loads: 'np.ndarray', follower_load_rows: 'Any', settings: 'Dict[str, Any]') -> None",
+   "members": {
+    "build": "(self, distributed_loads: 'Optional[npt.ArrayLike]' = None, point_loads: 'Optional[npt.ArrayLike]' = None, settings: 'Optional[Dict[str, Any]]' = None, *, mass: 'bool' = False, parallel: 'bool' = False, num_processes: 'Optional[int]' = None, work_dir: 'Optional[str]' = None) -> \"'BuiltJob'\""
+   },
+   "attributes": [
+    "distributed_loads",
+    "element",
+    "follower_load_rows",
+    "grid",
+    "job_dir",
+    "material",
+    "point_loads",
+    "precurvature",
+    "prescribed_displacements",
+    "section",
+    "settings",
+    "work_dir"
    ]
   },
   "onedfem.LinearBucklingSimulationRunner": {
@@ -274,6 +325,10 @@
   "onedfem.job_to_blade": {
    "kind": "function",
    "signature": "(v: 'Sequence[float]') -> 'np.ndarray'"
+  },
+  "onedfem.load_job": {
+   "kind": "function",
+   "signature": "(job_dir: 'str', work_dir: 'str') -> 'JobModel'"
   },
   "onedfem.process_job": {
    "kind": "function",
@@ -5351,6 +5406,18 @@
     "t_grid",
     "tertiary_results_dir"
    ]
+  },
+  "onedfem.workflow_orchestrator.BuiltJob": {
+   "same as": "onedfem.BuiltJob"
+  },
+  "onedfem.workflow_orchestrator.JobBuildError": {
+   "same as": "onedfem.JobBuildError"
+  },
+  "onedfem.workflow_orchestrator.JobModel": {
+   "same as": "onedfem.JobModel"
+  },
+  "onedfem.workflow_orchestrator.load_job": {
+   "same as": "onedfem.load_job"
   },
   "onedfem.workflow_orchestrator.process_job": {
    "same as": "onedfem.process_job"

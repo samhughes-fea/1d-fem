@@ -71,6 +71,19 @@ results = setup_job_results_directory("my_job")    # under results/
 process_job("path/to/my_job", results, {}, {})
 ```
 
+To drive a runner yourself, for example several load cases on one beam, read the job
+directory into the runners' inputs with `load_job`:
+
+```python
+from onedfem import LinearStaticSimulationRunner, load_job
+
+model = load_job("path/to/my_job", "work/my_job")     # parsed, sections attached, holds merged
+built = model.build(mass=True)                         # elements, stiffness, force and mass objects
+runner = LinearStaticSimulationRunner(**built.static_runner_inputs(job_name="case_1"))
+runner.prescribed_displacements = model.prescribed_displacements
+case_2 = built.with_loads(point_loads=other_point_loads, work_dir="work/case_2")  # same stiffness
+```
+
 `onedfem-run-jobs` (or `python -m onedfem.workflow_orchestrator.run_job`) runs every
 `jobs/job_*` directory of the project root: the repository in a clone, otherwise the working
 directory or `ONEDFEM_PROJECT_ROOT`. A job
