@@ -174,19 +174,28 @@ class JobModel:
 
     Attributes
     ----------
-    job_dir, work_dir : str
-        The job directory, and the work directory element builds and runners write to.
-    element, grid, material, section : dict
-        The element, grid, material and section dictionaries as the runners take them. ``element``
-        holds the job's section analyses (``attach_section_analyses``), ``winkler_curvature``
-        and the warping options.
+    job_dir : str
+        The job directory.
+    work_dir : str
+        The work directory element builds and runners write to.
+    element : dict
+        The element dictionary as the runners take it, with the job's section analyses
+        (``attach_section_analyses``), ``winkler_curvature`` and the warping options.
+    grid : dict
+        The grid dictionary.
+    material : dict
+        The material dictionary.
+    section : dict
+        The section dictionary.
     precurvature : numpy.ndarray or None
         The pre-curvature of each element (``precurvature.txt``).
     prescribed_displacements : dict or None
         ``{"global_dof", "value"}``: the job's prescribed displacements with the holds of its
         mode-basis supports already merged in, or None when nothing is held.
-    point_loads, distributed_loads : numpy.ndarray
-        The job's point and distributed load arrays (empty when the job has none).
+    point_loads : numpy.ndarray
+        The job's point load array (empty when it has none).
+    distributed_loads : numpy.ndarray
+        The job's distributed load array (empty when it has none).
     follower_load_rows : list or None
         The rows of ``follower_load.txt``, or None without the file.
     settings : dict
