@@ -22,10 +22,8 @@ from typing import Optional, Union
 
 import numpy as np
 
-from onedfem.pre_processing.mesh_library.blade_beam_job import (
-    NONLINEAR_SETTINGS,
-    STANDARD_DOFS,
-)
+from ..parsing import STANDARD_DOF_NAMES as STANDARD_DOFS
+from .job_settings import NONLINEAR_SETTINGS
 
 _SETTINGS = "[Simulation]\n[Type]\nstatic\n\n[Solver]\ntype = direct\ntolerance = 1e-12\nmax_iterations = 500\n"
 _KAPPA = 5.0 / 6.0

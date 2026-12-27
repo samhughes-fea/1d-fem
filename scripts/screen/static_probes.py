@@ -33,10 +33,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "src" / "onedfem"
 ELEMENT_LIBRARY = SRC / "pre_processing" / "element_library"
-ADAPTERS = {"pre_processing/mesh_library/blade_beam_job.py",
-            "pre_processing/section_integration/thin_walled/from_geometry.py",
-            "pre_processing/section_integration/solid/from_geometry.py",
-            "interfaces/__init__.py",
+ADAPTERS = {"interfaces/__init__.py",
             "interfaces/blade/__init__.py",
             "interfaces/blade/blade_beam_job.py",
             "interfaces/blade/thin_walled_sections.py",
