@@ -5,4 +5,9 @@ from onedfem.pre_processing.element_library.nonlinear.tosdt.reddy.nonlinear_redd
     NonlinearReddyBeamElement3D,
 )
 
-__all__ = ["NonlinearReddyBeamElement3D"]
+from .updated_lagrangian import UpdatedLagrangianReddyBeamElement3D
+
+__all__ = [
+    "NonlinearReddyBeamElement3D",
+    "UpdatedLagrangianReddyBeamElement3D",
+]

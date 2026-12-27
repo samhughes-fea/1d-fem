@@ -10,13 +10,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.linear_euler_bernoulli_3D import (
-    LinearEulerBernoulliBeamElement3D,
-)
-from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.frame import (
-    reference_frame,
-)
-from onedfem.pre_processing.element_library.nonlinear.large_rotations.gebt_unshearable.utilities.kinematics import (
+from onedfem.pre_processing.element_library.linear import LinearEulerBernoulliBeamElement3D
+from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational import reference_frame
+from onedfem.pre_processing.element_library.nonlinear.large_rotations.gebt_unshearable.utilities import (
     hessian_contraction,
     jacobian_p,
     local_force,

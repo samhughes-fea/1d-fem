@@ -54,7 +54,7 @@ def geometric_section_matrix(c: np.ndarray) -> np.ndarray:
     ])
 
 
-def _linear_rows(L: float, xi: float, n_dof: int) -> np.ndarray:
+def linear_rows(L: float, xi: float, n_dof: int) -> np.ndarray:
     """``G`` (4, n_dof) for the two-node Timoshenko family (linear fields, node-major DOFs).
 
     The slopes are the section rotation plus the element's constant shear strain,

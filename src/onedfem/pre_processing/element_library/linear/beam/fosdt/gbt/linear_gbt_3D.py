@@ -217,14 +217,14 @@ class LinearGBTBeamElement3D(LinearTimoshenkoBeamElement3D):
     def _geometric_rows(self, xi: float) -> np.ndarray:
         """``G`` (2(3 + m), n_dof): ``[q', q]`` with ``q = [v, w, theta_x, a(m)]`` at ``xi``.
 
-        ``v'`` and ``w'`` are the linked slopes of the Timoshenko family (``_linear_rows``).
+        ``v'`` and ``w'`` are the linked slopes of the Timoshenko family (``linear_rows``).
         """
-        from onedfem.pre_processing.element_library.linear.beam.second_order import _linear_rows
+        from onedfem.pre_processing.element_library.linear.beam.second_order import linear_rows
 
         m = self.n_modes
         nq = 3 + m
         G = np.zeros((2 * nq, self._n_dof))
-        R = _linear_rows(self.L, xi, _N_STD)               # [v', w', phi', phi]
+        R = linear_rows(self.L, xi, _N_STD)               # [v', w', phi', phi]
         G[:3, :_N_STD] = R[:3]
         G[nq + 2, :_N_STD] = R[3]
         L1, L2 = 0.5 * (1.0 - xi), 0.5 * (1.0 + xi)

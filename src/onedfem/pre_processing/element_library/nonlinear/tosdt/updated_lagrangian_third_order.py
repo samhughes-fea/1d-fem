@@ -6,31 +6,19 @@ from __future__ import annotations
 
 import numpy as np
 
-from onedfem.pre_processing.element_library.linear.beam.tosdt.third_order_beam import (
-    N_DOF,
+from onedfem.pre_processing.element_library.linear import (
+    THIRD_ORDER_N_DOF as N_DOF,
     ThirdOrderShearBeamElement3D,
+    ThirdOrderStrainDisplacementOperator,
+    ThirdOrderShapeFunctionOperator,
 )
-from onedfem.pre_processing.element_library.linear.beam.tosdt.utilities.B_matrix import (
-    StrainDisplacementOperator as ThirdOrderStrainDisplacementOperator,
-)
-from onedfem.pre_processing.element_library.linear.beam.tosdt.utilities.shape_functions import (
-    ShapeFunctionOperator as ThirdOrderShapeFunctionOperator,
-)
-from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities.config_update import (
-    ConfigurationUpdateOperator,
-)
-from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities.current_chord import (
+from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli import (
+    EulerBernoulliUpdatedLagrangianConfigurationUpdateOperator as ConfigurationUpdateOperator,
     CurrentChordFrameOperator,
     UpdatedLagrangianChordMixin,
-)
-from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities.current_strain import (
-    CurrentConfigurationStrainOperator,
-)
-from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities.geometric_stiffness import (
-    GeometricStiffnessOperator,
-)
-from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.utilities.stress_resultant import (
-    StressResultantOperator,
+    EulerBernoulliUpdatedLagrangianCurrentConfigurationStrainOperator as CurrentConfigurationStrainOperator,
+    EulerBernoulliUpdatedLagrangianGeometricStiffnessOperator as GeometricStiffnessOperator,
+    EulerBernoulliUpdatedLagrangianStressResultantOperator as StressResultantOperator,
 )
 
 

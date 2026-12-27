@@ -1,34 +1,26 @@
 # pre_processing/element_library/nonlinear/__init__.py
 # Nonlinear (geometric) element formulations. Classes added as implemented.
 
-from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.total_lagrangian.nonlinear_euler_bernoulli_3D import (
+from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli import (
     NonlinearEulerBernoulliBeamElement3D,
 )
-from onedfem.pre_processing.element_library.nonlinear.timoshenko.total_lagrangian.nonlinear_timoshenko_3D import (
-    NonlinearTimoshenkoBeamElement3D,
-)
-from onedfem.pre_processing.element_library.nonlinear.tosdt.levinson.nonlinear_levinson_3D import (
+from onedfem.pre_processing.element_library.nonlinear.timoshenko import NonlinearTimoshenkoBeamElement3D
+from onedfem.pre_processing.element_library.nonlinear.tosdt import (
     NonlinearLevinsonBeamElement3D,
-)
-from onedfem.pre_processing.element_library.nonlinear.tosdt.reddy.nonlinear_reddy_3D import (
     NonlinearReddyBeamElement3D,
 )
-from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.updated_lagrangian_euler_bernoulli_3D import (
+from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli import (
     UpdatedLagrangianEulerBernoulliBeamElement3D,
 )
-from onedfem.pre_processing.element_library.nonlinear.timoshenko.updated_lagrangian.updated_lagrangian_timoshenko_3D import (
+from onedfem.pre_processing.element_library.nonlinear.timoshenko import (
     UpdatedLagrangianTimoshenkoBeamElement3D,
 )
-from onedfem.pre_processing.element_library.nonlinear.tosdt.levinson.updated_lagrangian.updated_lagrangian_levinson_3D import (
+from onedfem.pre_processing.element_library.nonlinear.tosdt import (
     UpdatedLagrangianLevinsonBeamElement3D,
-)
-from onedfem.pre_processing.element_library.nonlinear.tosdt.reddy.updated_lagrangian.updated_lagrangian_reddy_3D import (
     UpdatedLagrangianReddyBeamElement3D,
 )
-from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_3D import (
+from onedfem.pre_processing.element_library.nonlinear.large_rotations import (
     CorotationalBeamElement3D,
-)
-from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.corotational_section import (
     CorotationalBenscoterBeamElement3D,
     CorotationalEulerBernoulliBeamElement3D,
     CorotationalGBTBeamElement3D,
@@ -36,31 +28,30 @@ from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotation
     CorotationalLevinsonBeamElement3D,
     CorotationalReddyBeamElement3D,
     CorotationalTimoshenkoBeamElement3D,
-)
-from onedfem.pre_processing.element_library.nonlinear.large_rotations.geometrically_exact_shear_deformable_beam.geometrically_exact_shear_deformable_beam_3D import (
     GeometricallyExactShearDeformableBeam3D,
-)
-from onedfem.pre_processing.element_library.nonlinear.large_rotations.gebt_unshearable.gebt_unshearable_3D import (
     GEBTUnshearableBeamElement3D,
 )
 
+from .euler_bernoulli import EulerBernoulliTotalLagrangianGeometricStiffnessOperator
+
 __all__ = [
-    "NonlinearEulerBernoulliBeamElement3D",
-    "NonlinearTimoshenkoBeamElement3D",
-    "NonlinearLevinsonBeamElement3D",
-    "NonlinearReddyBeamElement3D",
-    "UpdatedLagrangianEulerBernoulliBeamElement3D",
-    "UpdatedLagrangianTimoshenkoBeamElement3D",
-    "UpdatedLagrangianLevinsonBeamElement3D",
-    "UpdatedLagrangianReddyBeamElement3D",
     "CorotationalBeamElement3D",
-    "CorotationalEulerBernoulliBeamElement3D",
-    "CorotationalTimoshenkoBeamElement3D",
     "CorotationalBenscoterBeamElement3D",
+    "CorotationalEulerBernoulliBeamElement3D",
     "CorotationalGBTBeamElement3D",
     "CorotationalGeneralisedModeBeamElement3D",
-    "CorotationalReddyBeamElement3D",
     "CorotationalLevinsonBeamElement3D",
-    "GeometricallyExactShearDeformableBeam3D",
+    "CorotationalReddyBeamElement3D",
+    "CorotationalTimoshenkoBeamElement3D",
+    "EulerBernoulliTotalLagrangianGeometricStiffnessOperator",
     "GEBTUnshearableBeamElement3D",
+    "GeometricallyExactShearDeformableBeam3D",
+    "NonlinearEulerBernoulliBeamElement3D",
+    "NonlinearLevinsonBeamElement3D",
+    "NonlinearReddyBeamElement3D",
+    "NonlinearTimoshenkoBeamElement3D",
+    "UpdatedLagrangianEulerBernoulliBeamElement3D",
+    "UpdatedLagrangianLevinsonBeamElement3D",
+    "UpdatedLagrangianReddyBeamElement3D",
+    "UpdatedLagrangianTimoshenkoBeamElement3D",
 ]

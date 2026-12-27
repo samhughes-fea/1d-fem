@@ -13,19 +13,11 @@ from typing import List, Tuple
 
 import numpy as np
 
-from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_timoshenko_3D import (
-    LinearTimoshenkoBeamElement3D,
-)
-from onedfem.pre_processing.element_library.nonlinear.timoshenko.total_lagrangian.utilities.geometric_stiffness import (
+from onedfem.pre_processing.element_library.linear import LinearTimoshenkoBeamElement3D
+from onedfem.pre_processing.element_library.nonlinear.timoshenko.total_lagrangian.utilities import (
     GeometricStiffnessOperator,
-)
-from onedfem.pre_processing.element_library.nonlinear.timoshenko.total_lagrangian.utilities.green_lagrange_strain import (
     GreenLagrangeStrainOperator,
-)
-from onedfem.pre_processing.element_library.nonlinear.timoshenko.total_lagrangian.utilities.stress_resultant import (
     StressResultantOperator,
-)
-from onedfem.pre_processing.element_library.nonlinear.timoshenko.total_lagrangian.utilities.tl_green_lagrange_voigt import (
     chord_frame_green_lagrange_voigt_timoshenko_12,
 )
 

@@ -65,7 +65,7 @@ SLOPE_DOFS = 2
 _V_COLS = [1, 12, 7, 14]   # v1, v'1, v2, v'2
 _W_COLS = [2, 13, 8, 15]   # w1, w'1, w2, w'2
 _SIGN8 = np.array([1.0, -1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0])
-_N_GAUSS = 4
+N_GAUSS = 4
 
 
 class ThirdOrderShearBeamElement3D(LinearTimoshenkoBeamElement3D):
@@ -142,7 +142,7 @@ class ThirdOrderShearBeamElement3D(LinearTimoshenkoBeamElement3D):
         detJ = self.jacobian_determinant
         Ke = np.zeros((N_DOF, N_DOF))
         gauss_cache = []
-        for xi_g, w_g in zip(*np.polynomial.legendre.leggauss(_N_GAUSS)):
+        for xi_g, w_g in zip(*np.polynomial.legendre.leggauss(N_GAUSS)):
             B = self._B_at(xi_g)
             T = B if self.variational else B[:6]
             Dt = D if self.variational else D[:6, :]
@@ -196,7 +196,7 @@ class ThirdOrderShearBeamElement3D(LinearTimoshenkoBeamElement3D):
             return np.zeros(N_DOF)
         E0 = np.concatenate([self._E_0_voigt, -self._R @ self._E_0_voigt])
         f_e = np.zeros(N_DOF)
-        for xi_g, w_g in zip(*np.polynomial.legendre.leggauss(_N_GAUSS)):
+        for xi_g, w_g in zip(*np.polynomial.legendre.leggauss(N_GAUSS)):
             B = self._B_at(xi_g)
             T = B if self.variational else B[:6]
             Dt = self._D8 if self.variational else self._D8[:6, :]
@@ -209,7 +209,7 @@ class ThirdOrderShearBeamElement3D(LinearTimoshenkoBeamElement3D):
         if f is None:
             return Fe
         f6 = np.asarray(f, dtype=np.float64)[:6]  # right-handed, as the DOFs
-        for xi_g, w_g in zip(*np.polynomial.legendre.leggauss(_N_GAUSS)):
+        for xi_g, w_g in zip(*np.polynomial.legendre.leggauss(N_GAUSS)):
             Fe += self._field_interpolation(xi_g, element_signs=False).T @ f6 * w_g * self.jacobian_determinant
         return Fe
 
@@ -222,7 +222,7 @@ class ThirdOrderShearBeamElement3D(LinearTimoshenkoBeamElement3D):
         gauss_cache = []
         detJ = self.jacobian_determinant
         if self.distributed_load_array.size > 0:
-            xi_g, w_g = np.polynomial.legendre.leggauss(max(self.quadrature_order, _N_GAUSS))
+            xi_g, w_g = np.polynomial.legendre.leggauss(max(self.quadrature_order, N_GAUSS))
             x_g = (xi_g + 1) * (self.L / 2) + self.x_start
             q_g = LoadInterpolationOperator(
                 distributed_loads_array=self.distributed_load_array,
@@ -267,7 +267,7 @@ class ThirdOrderShearBeamElement3D(LinearTimoshenkoBeamElement3D):
         self._assert_logging_ready()
         Ms = self.section_analysis.mass_matrix()
         M_e = np.zeros((N_DOF, N_DOF))
-        for xi_g, w_g in zip(*np.polynomial.legendre.leggauss(_N_GAUSS)):
+        for xi_g, w_g in zip(*np.polynomial.legendre.leggauss(N_GAUSS)):
             Nq = self._field_interpolation(xi_g, element_signs=False)
             M_e += Nq.T @ Ms @ Nq * w_g * self.jacobian_determinant
         return MassObject(element_id=self.element_id, element_type=self.element_type_name, M_e=0.5 * (M_e + M_e.T))

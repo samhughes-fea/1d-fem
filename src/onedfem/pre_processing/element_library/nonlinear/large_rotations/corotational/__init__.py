@@ -14,13 +14,17 @@ from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotation
     CorotationalTimoshenkoBeamElement3D,
 )
 
+from .utilities import battini_p_batch, reference_frame
+
 __all__ = [
+    "battini_p_batch",
     "CorotationalBeamElement3D",
-    "CorotationalEulerBernoulliBeamElement3D",
-    "CorotationalTimoshenkoBeamElement3D",
     "CorotationalBenscoterBeamElement3D",
+    "CorotationalEulerBernoulliBeamElement3D",
     "CorotationalGBTBeamElement3D",
     "CorotationalGeneralisedModeBeamElement3D",
-    "CorotationalReddyBeamElement3D",
     "CorotationalLevinsonBeamElement3D",
+    "CorotationalReddyBeamElement3D",
+    "CorotationalTimoshenkoBeamElement3D",
+    "reference_frame",
 ]
