@@ -148,7 +148,7 @@ def parse_section_geometry_file(
     laminate_ids : iterable of int, optional
         Known laminate ids (from ``laminate.txt``); walls naming others are rejected.
     """
-    MidlineGeometry, MidlineWall = section_import("thin_walled.thin_walled_geometry", "MidlineGeometry", "MidlineWall")
+    MidlineGeometry, MidlineWall = section_import("thin_walled", "MidlineGeometry", "MidlineWall")
     blocks = split_blocks(preprocess_lines(filepath), HEADERS)
     for h in (POINT_HEADER, WALL_HEADER):
         if h not in blocks:

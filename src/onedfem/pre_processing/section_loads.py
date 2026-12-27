@@ -58,7 +58,7 @@ def _force(mesh, v: npt.NDArray[np.float64], where: str) -> npt.NDArray[np.float
 
 
 def _pressure(mesh, v: npt.NDArray[np.float64], where: str) -> npt.NDArray[np.float64]:
-    SectionLoad = section_import("solid.section_loads", "SectionLoad")
+    SectionLoad = section_import("solid", "SectionLoad")
     hit: List[bool] = []
 
     def inside(y: float, z: float) -> bool:
@@ -72,7 +72,7 @@ def _pressure(mesh, v: npt.NDArray[np.float64], where: str) -> npt.NDArray[np.fl
 
 
 def _gravity(mesh, v: npt.NDArray[np.float64], where: str) -> npt.NDArray[np.float64]:
-    return section_import("solid.section_loads", "SectionLoad").gravity(mesh, v).force
+    return section_import("solid", "SectionLoad").gravity(mesh, v).force
 
 
 _LINE = {"[section_force]": _force, "[section_pressure]": _pressure, "[section_gravity]": _gravity}

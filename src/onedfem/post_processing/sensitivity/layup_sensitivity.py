@@ -499,7 +499,7 @@ def _section_derivative(an, p: LayupParameter, benscoter: bool, geometric: bool,
     section the laminates of its ply tags, for a taper split by laminate (contract 3.1)."""
     section_derivative = section_import("thin_walled.layup_sensitivity", "section_derivative")
     if _is_solid(an):
-        solid_section_derivative = section_import("solid.layup_sensitivity", "solid_section_derivative")
+        solid_section_derivative = section_import("solid", "solid_section_derivative")
 
         if laminates is not None:
             return solid_section_derivative(an, p, benscoter=benscoter, geometric=geometric, taper=taper,

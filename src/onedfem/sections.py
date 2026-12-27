@@ -77,7 +77,10 @@ ELEMENT_SIGN = np.diag([1.0, -1.0, 1.0, 1.0, 1.0, 1.0])
 #: ``SectionAnalysis.frame`` of a provider's section, and of 1d-fem's re-signed copy
 ENGINE_FRAME, ELEMENT_FRAME = "engine", "element"
 
-#: module (relative to the provider) -> names 1d-fem uses from it
+#: module (relative to the provider) -> names 1d-fem uses from it. A name the provider's
+#: ``thin_walled`` or ``solid`` package lists in its ``__all__`` is taken from the package;
+#: ``tests/test_section_import_strings.py`` checks this table against every
+#: ``section_import`` / ``section_module`` call.
 PROVIDER_MODULES: Dict[str, Tuple[str, ...]] = {
     "section_analysis": ("SectionAnalysis",),
     "axes": ("from_swapped",),
@@ -85,26 +88,22 @@ PROVIDER_MODULES: Dict[str, Tuple[str, ...]] = {
                     "ply_stress_from_wall"),
     "section_strength": ("SectionStrength",),
     "gbt_alignment": ("align_gbt_pair", "gbt_signature", "mass_transform"),
-    "thin_walled.laminate": ("DEFAULT_SHEAR_CORRECTION", "WallLaminate", "card_from_constants", "make_ply"),
-    "thin_walled.thin_walled_geometry": ("MidlineGeometry", "MidlineWall"),
-    "thin_walled.section_analysis": ("ThinWalledSectionAnalysis", "T_RATE"),
+    "mode_basis_alignment": ("align_mode_basis",),
+    "thin_walled": ("DEFAULT_SHEAR_CORRECTION", "MidlineGeometry", "MidlineWall", "ThinWalledSectionAnalysis",
+                    "WallLaminate"),
+    "thin_walled.laminate": ("card_from_constants", "make_ply"),
     "thin_walled.cross_section_modes": ("CrossSectionModes",),
-    "thin_walled.stress_recovery": ("KeptField", "SaintVenantRecovery", "WallPointStress", "wall_point_stress"),
+    "thin_walled.stress_recovery": ("SaintVenantRecovery", "wall_point_stress"),
     "thin_walled.taper": ("SectionTaper", "section_taper_from_geometry"),
     "thin_walled.hygrothermal": ("LinearSectionField",),
-    "thin_walled.from_geometry": ("thin_walled_from_cut",),
+    "thin_walled.from_geometry": ("GeometrySection", "laminate_lookup", "segment_laminates", "thin_walled_from_cut"),
     "thin_walled.matched_walls": ("matched_sections",),
     "thin_walled.layup_sensitivity": ("LayupParameter", "gbt_section_derivative", "section_analysis_derivative",
                                     "section_derivative"),
-    "solid.material": ("SolidMaterial", "HygrothermalProperties"),
-    "solid.mesh": ("SectionMesh", "parse_section_mesh_2d"),
-    "solid.section_loads": ("SectionLoad",),
+    "solid": ("SectionLoad", "SectionMesh", "SolidMaterial", "SolidSectionAnalysis", "parse_section_mesh_2d",
+              "solid_section_derivative", "solid_section_taper"),
     "solid.from_kernel": ("kernel_layer_split",),
-    "solid.elements": ("quadrature", "shape"),
-    "solid.section_analysis": ("SolidSectionAnalysis",),
     "solid.from_geometry": ("section_mesh_from_cut", "write_section_mesh_2d"),
-    "solid.layup_sensitivity": ("solid_section_derivative",),
-    "solid.taper": ("solid_section_taper",),
 }
 
 _provider: Optional[Union[str, ModuleType]] = None
@@ -480,7 +479,7 @@ def element_solved_section(solid, rate: float, k_y: float, k_z: float, taper=Non
     hit = _solved.get(key)
     if hit is not None and hit[0] is solid.mesh:
         return hit[1]
-    SolidSectionAnalysis = section_import("solid.section_analysis", "SolidSectionAnalysis")
+    SolidSectionAnalysis = section_import("solid", "SolidSectionAnalysis")
     SectionAnalysis = section_import("section_analysis", "SectionAnalysis")
     sa = SectionAnalysis.from_solid(SolidSectionAnalysis(solid.mesh, initial_curvature=rates), section_id)
     if taper is not None:

@@ -27,3 +27,18 @@ def test_patches_tile_the_element_and_reproduce_a_linear_field(kind):
     assert sum(area(P) for P in polys) == pytest.approx(area(C), rel=1e-12)
     assert all(area(P) > 0.0 for P in polys)
     assert values == pytest.approx([field(P.mean(axis=0)) for P in polys], rel=1e-9)
+
+
+@pytest.mark.parametrize("kind", ["T6", "Q8"])
+def test_own_shape_functions_and_gauss_points_match_the_provider(kind):
+    """1d-fem keeps its own copies (the provider's element module is internal): same
+    Gauss points in the same order, and the same shape functions in the same node order."""
+    from onedfem.post_processing.solid import gauss_projection as gp
+
+    shape, quadrature = section_import("solid.elements", "shape"), section_import("solid.elements", "quadrature")
+    points = quadrature(kind)[0]
+    assert gp._gauss_points(kind) == pytest.approx(points, abs=1e-15)
+    rng = np.random.default_rng(3)
+    samples = rng.uniform(0.0, 0.5, size=(5, 2)) if kind == "T6" else rng.uniform(-1.0, 1.0, size=(5, 2))
+    for xi, eta in [*points, *samples]:
+        assert gp._shape_values(kind, xi, eta) == pytest.approx(shape(kind, xi, eta)[0], abs=1e-14)

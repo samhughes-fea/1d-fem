@@ -155,7 +155,8 @@ def parse_laminate_offsets(sub: str, rows: Sequence[str]) -> Dict[int, float]:
 
 def parse_laminates(sub: str, rows: Sequence[str], materials: Dict[int, MaterialCard],
                     offsets: Dict[int, float] | None = None) -> Dict[int, WallLaminate]:
-    make_ply, WallLaminate = section_import("thin_walled.laminate", "make_ply", "WallLaminate")
+    make_ply = section_import("thin_walled.laminate", "make_ply")
+    WallLaminate = section_import("thin_walled", "WallLaminate")
     if not tokens_match(sub, LAMINATE_SUBHEADER):
         raise ValueError(
             f"[Laminate] sub-header must be (case-insensitive): {' '.join(LAMINATE_SUBHEADER)}"
@@ -225,7 +226,7 @@ def format_laminate_file(laminates: Dict[int, WallLaminate]) -> str:
     default 5/6. Laminates with an ``offset`` are listed in a ``[Laminate_Offset]``
     block.
     """
-    DEFAULT_SHEAR_CORRECTION = section_import("thin_walled.laminate", "DEFAULT_SHEAR_CORRECTION")
+    DEFAULT_SHEAR_CORRECTION = section_import("thin_walled", "DEFAULT_SHEAR_CORRECTION")
 
     mat_id: Dict[object, int] = {}
     mat_of: Dict[object, MaterialCard] = {}

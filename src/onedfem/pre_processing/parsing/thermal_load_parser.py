@@ -33,7 +33,6 @@ from typing import Any, Dict, List, Tuple
 import numpy as np
 
 from onedfem.pre_processing.parsing.laminate_parser import preprocess_lines, split_blocks, to_float, to_int
-from onedfem.sections import section_import
 
 THERMAL_LOAD_FILE = "thermal_load.txt"
 EXPANSION_HEADER = "[material_expansion]"
@@ -62,7 +61,8 @@ def _rows(block: Tuple[str, List[str]], columns: List[str], counts, header: str)
 def parse_thermal_load_file(filepath: str) -> Tuple[Dict[int, Any], Dict[int, np.ndarray]]:
     """``(expansions, loads)``: ``{material_id: HygrothermalProperties}`` and
     ``{element_id: (6,)}`` in the order of ``THERMAL_COMPONENTS``."""
-    HygrothermalProperties = section_import("solid.material", "HygrothermalProperties")   # LCM's, as the provider takes it
+    from laminate_constitutive_model import HygrothermalProperties   # the laminate model's, as the provider takes it
+
     blocks = split_blocks(preprocess_lines(filepath), [EXPANSION_HEADER, LOAD_HEADER])
     for h in (EXPANSION_HEADER, LOAD_HEADER):
         if h not in blocks:

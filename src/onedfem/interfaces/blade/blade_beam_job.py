@@ -461,8 +461,8 @@ def _layered_from_cut(cut, layers_for, laminate_for, thickness_tol, section_id):
     """
     segment_laminates, GeometrySection = section_import("thin_walled.from_geometry", "segment_laminates",
                                                         "GeometrySection")
-    MidlineGeometry, MidlineWall = section_import("thin_walled.thin_walled_geometry", "MidlineGeometry", "MidlineWall")
-    WallLaminate = section_import("thin_walled.laminate", "WallLaminate")
+    MidlineGeometry, MidlineWall = section_import("thin_walled", "MidlineGeometry", "MidlineWall")
+    WallLaminate = section_import("thin_walled", "WallLaminate")
     mid = cut.mid_surface()
     # a jet's segments are its builder cut's, in the same order, so the cut's layers bind
     layers = layers_for(cut.jet.cut if isinstance(cut, _JetCut) else cut)
@@ -753,7 +753,7 @@ def blade_beam_job(
         from onedfem.pre_processing.parsing.laminate_parser import format_laminate_file
         from onedfem.pre_processing.parsing.section_geometry_parser import format_section_geometry
         thin_walled_from_cut = section_import("thin_walled.from_geometry", "thin_walled_from_cut")
-        MidlineGeometry, MidlineWall = section_import("thin_walled.thin_walled_geometry", "MidlineGeometry", "MidlineWall")
+        MidlineGeometry, MidlineWall = section_import("thin_walled", "MidlineGeometry", "MidlineWall")
 
         lam_ids: Dict[object, int] = {}
         lam_by_id: Dict[int, object] = {}
@@ -795,7 +795,7 @@ def blade_beam_job(
             mesh_cut = section_import("solid.from_geometry", "section_mesh_from_cut")
         else:
             mesh_cut = functools.partial(section_mesh, mesher=section_mesher)
-        SolidMaterial = section_import("solid.material", "SolidMaterial")
+        SolidMaterial = section_import("solid", "SolidMaterial")
 
         shared: Dict[object, SolidMaterial] = {}
         for value in list(laminates.values()) + list((library or {}).values()):
