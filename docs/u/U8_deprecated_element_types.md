@@ -21,7 +21,7 @@ A row stays until the release in "Removed in" removes the name.
 
 ## Removed names
 
-Gone in 0.8.0 (#PRNUM):
+Gone in 0.8.0 (#328):
 
 | Removed | Use instead |
 |---|---|
