@@ -66,7 +66,7 @@ def section_mesh(
     SectionMesh
         The section provider's mesh, measured from the cut's pitch-axis point.
     """
-    kernel_layer_split = section_import("solid.from_kernel", "kernel_layer_split")
+    kernel_layer_split = section_import("solid", "kernel_layer_split")
     SectionMesh = section_import("solid", "SectionMesh")
     split = kernel_layer_split(cut, laminates, library, thickness_tol=thickness_tol)
     mesh = mesher(cut, element_size=element_size, rows_per_layer=rows_per_ply, order=2, regions="walls", split=split)
@@ -76,7 +76,7 @@ def section_mesh(
 
 def write_section_mesh_2d(*args: Any, **kwargs: Any) -> Any:
     """Write ``section_mesh_2d.txt``: the section provider's ``solid.from_geometry.write_section_mesh_2d``."""
-    return section_import("solid.from_geometry", "write_section_mesh_2d")(*args, **kwargs)
+    return section_import("solid", "write_section_mesh_2d")(*args, **kwargs)
 
 
 def section_mesh_from_cut(*args: Any, **kwargs: Any) -> Any:

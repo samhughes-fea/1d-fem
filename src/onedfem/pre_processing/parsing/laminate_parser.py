@@ -109,7 +109,7 @@ def material_key(material):
 def parse_ply_materials(sub: str, rows: Sequence[str]) -> Dict[int, MaterialCard]:
     """``{material_id: MaterialCard}`` of a ``[Ply_Material]`` block (laminate-constitutive-model
     cards from the 2D ply constants, through the section provider's ``card_from_constants``)."""
-    card_from_constants = section_import("thin_walled.laminate", "card_from_constants")
+    card_from_constants = section_import("thin_walled", "card_from_constants")
     if tokens_match(sub, PLY_MATERIAL_SUBHEADER_RHO):
         ncol = 8
     elif tokens_match(sub, PLY_MATERIAL_SUBHEADER):
@@ -155,7 +155,7 @@ def parse_laminate_offsets(sub: str, rows: Sequence[str]) -> Dict[int, float]:
 
 def parse_laminates(sub: str, rows: Sequence[str], materials: Dict[int, MaterialCard],
                     offsets: Dict[int, float] | None = None) -> Dict[int, WallLaminate]:
-    make_ply = section_import("thin_walled.laminate", "make_ply")
+    make_ply = section_import("thin_walled", "make_ply")
     WallLaminate = section_import("thin_walled", "WallLaminate")
     if not tokens_match(sub, LAMINATE_SUBHEADER):
         raise ValueError(

@@ -757,7 +757,7 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
     wl_path = os.path.join(job_dir, WALL_LOAD_FILE)
     if os.path.exists(wl_path):
         from onedfem.pre_processing.parsing import parse_wall_load_file
-        CrossSectionModes = section_import("thin_walled.cross_section_modes", "CrossSectionModes")
+        CrossSectionModes = section_import("thin_walled", "CrossSectionModes")
 
         loads = parse_wall_load_file(wl_path)
         not_thin = sorted(e for e in loads if e not in assignment or assignment[e] not in analyses)

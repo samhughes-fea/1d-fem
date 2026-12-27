@@ -155,7 +155,9 @@ def test_benscoter_section_stiffness_of_i_beam():
     K8 = sa.benscoter_stiffness
     np.testing.assert_allclose(K8[:6, :6], sa.stiffness, rtol=1e-12, atol=1e-12 * np.abs(sa.stiffness).max())
     assert K8[6, 6] == pytest.approx(G * 2 * b * tf * (h / 2) ** 2, rel=1e-10)
-    assert K8[7, 7] == pytest.approx(E * tf * b**3 * h**2 / 24, rel=1e-10)
+    # primary warping plus the walls' through-thickness (secondary) warping E t^3/12 int r_n^2 ds,
+    # which the section model counts from its 0.24.0 (its #467); hoop="free" bends the walls as beams
+    assert K8[7, 7] == pytest.approx(E * tf * b**3 * h**2 / 24 + E * tf**3 / 12 * (2 * b**3 + h**3) / 12, rel=1e-10)
     off = K8.copy()
     np.fill_diagonal(off, 0.0)
     assert np.abs(off[6:, :]).max() < 1e-9 * np.abs(K8).max()
@@ -170,9 +172,11 @@ def test_benscoter_stiffness_element_signs_and_warping_inertia():
     np.testing.assert_allclose(sa.benscoter_stiffness, S8 @ tw.benscoter_stiffness @ S8)
     np.testing.assert_allclose(sa.benscoter_stiffness[:6, :6], sa.stiffness, rtol=1e-12,
                                atol=1e-12 * np.abs(sa.stiffness).max())
-    # warping inertia of the isotropic I-beam: rho t int omega^2 ds = rho * Gamma_primary
+    # warping inertia of the isotropic I-beam: rho (t int omega^2 ds + t^3/12 int r_n^2 ds), the primary
+    # warping and the walls' through-thickness warping (counted by the section model from its 0.24.0)
     b, h, tf, rho = 0.2, 0.3, 2e-3, 2700.0
-    assert i_beam(b, h, tf, rho=rho).warping_inertia == pytest.approx(rho * tf * b**3 * h**2 / 24, rel=1e-10)
+    assert i_beam(b, h, tf, rho=rho).warping_inertia == pytest.approx(
+        rho * (tf * b**3 * h**2 / 24 + tf**3 / 12 * (2 * b**3 + h**3) / 12), rel=1e-10)
 
 
 # --------------------------------------------------------------------------- #

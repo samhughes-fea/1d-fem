@@ -255,9 +255,7 @@ def test_restrained_torsion_matches_benscoter():
     for shear in (0, 4):
         U_b = solve_cantilever(BS, sa, 3.0, 16, 0, {3: 50.0})
         U_g = solve_cantilever(GBT, sa, 3.0, 16, 0, {3: 50.0}, shear=shear)
-        # Temporary limit (#302; was 1e-8): ASM's thin-walled Benscoter K[7,7] omits the secondary warping D∫r_n²ds, 4.4e-5 of the primary here; GBT has it since 0.23.0.
-        # The GBT twist is 4.18e-5 below Benscoter's.
-        assert U_g[-1, 3] == pytest.approx(U_b[-1, 3], rel=1e-4)
+        assert U_g[-1, 3] == pytest.approx(U_b[-1, 3], rel=1e-8)
 
 
 def test_distortion_modes_soften_torsion_of_an_open_section():
