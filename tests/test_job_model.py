@@ -8,7 +8,9 @@ import numpy as np
 import pytest
 
 import onedfem
-from onedfem import JobBuildError, LinearStaticSimulationRunner, load_job
+
+JobBuildError, LinearStaticSimulationRunner, load_job = (onedfem.JobBuildError, onedfem.LinearStaticSimulationRunner,
+                                                         onedfem.load_job)
 
 L, N_EL = 2.0, 4
 E, I_Z = 2.1e11, 2.08769e-06

@@ -31,12 +31,7 @@ from onedfem.paths import project_root
 # jobs/ and results/ live under the project root (the repository in a source checkout)
 fem_model_root = str(project_root())
 
-from onedfem.workflow_orchestrator.job_model import (  # noqa: F401  (the two checks: tests import them here)
-    FOLLOWER_LOAD_FILE,
-    _check_thermal_job,
-    _needs_geometric_stiffness,
-    load_job,
-)
+from onedfem.workflow_orchestrator.job_model import FOLLOWER_LOAD_FILE, load_job
 
 #from onedfem.pre_processing.element_library.element_factory import ElementFactory # lazy import in process job
 
