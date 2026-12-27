@@ -56,3 +56,13 @@ tests compare against it in `tests/test_benscoter_beam_element.py`.
   is a later step).
 - One warping amplitude per section (torsional warping). Distortion and other
   cross-section modes come with the generalised beam theory step.
+- The warping stiffness of a thin-walled section from anisotropic-section-model leaves out
+  the secondary (through-thickness) warping `D ∫ r_n² ds` of the walls, which its GBT
+  stiffness carries from 0.23.0. On thin walls this is small (4.4 × 10⁻⁵ of the primary
+  warping stiffness on the I-beam of `tests/test_gbt_cross_section_modes.py`, 3.2 × 10⁻⁴ on
+  example 07's), so a Benscoter beam twists slightly more than a GBT beam without
+  distortion; the two checks that compare them hold temporary limits until the section
+  model has the term (#302). On thick-walled sections with restrained warping it is not
+  small: for a box with 70 mm caps whose lines are on their outer faces the thin-walled
+  Benscoter warping stiffness is 0.60 of the 2D solid section's, and with 20 mm caps 0.88,
+  so a Benscoter beam on such a section is too soft where warping is restrained.

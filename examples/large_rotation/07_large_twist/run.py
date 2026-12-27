@@ -155,7 +155,11 @@ def main(n_el: int = N_EL, plot: bool = True, work_dir: str = HERE, torques=TORQ
 
 
 def checks(summary: dict) -> list:
-    """The example's checks against its references (V19)."""
+    """The example's checks against its references (V19).
+
+    The GBT-against-Benscoter limit is 0.05 % for now (was 1e-6, #302): ASM's thin-walled
+    Benscoter K[7,7] omits the secondary warping D ∫ r_n² ds (3.2e-4 of the primary on this
+    I-beam); GBT has it since 0.23.0. On this I-beam GBT twists up to 0.025 % less."""
     last = summary["rows"][-1]
     vl = "nonlinear Vlasov equation, solved by collocation"
     return [Check(f"Tip twist at {last['torque'] / 1e3:g} kN·m, corotational Benscoter", last["corotational"],
@@ -163,8 +167,8 @@ def checks(summary: dict) -> list:
             Check(f"Tip twist at {last['torque'] / 1e3:g} kN·m, corotational GBT without distortional modes",
                   last["gbt_warping_only"], last["vlasov_nonlinear"], 5e-3, vl, "rad"),
             Check("Corotational GBT without distortion against corotational Benscoter, all torques, largest "
-                  "relative difference", summary["gbt_against_benscoter"], None, 1e-6,
-                  "the same kinematics: warping alone", "%", 100, 2)]
+                  "relative difference", summary["gbt_against_benscoter"], None, 5e-4,  # temporary (#302), see the docstring
+                  "the same kinematics: warping alone (limit for now, #302; R3, Limits)", "%", 100, 2)]
 
 
 def _plots(rows, torques, out_dir):

@@ -145,7 +145,7 @@ def carbon_matched_2d(index: int, ratio: float):
     c = S.ply_materials()["CarbonUD"].elastic
     cs = card_from_constants(E1=ratio * c.E1, E2=ratio * c.E2, G12=ratio * c.G12, nu12=c.v12, G13=ratio * c.G13,
                              G23=ratio * c.G23, rho=S.ply_materials()["CarbonUD"].density)
-    lams = dict(S.laminates(index))
+    lams = S.laminates(index)                    # a fresh RegionLaminates, still bound by kind
     lams["cap"] = WallLaminate([Ply(cs, t, 0.0) for _, t in m.laminae["cap"]])
     return SolidSectionAnalysis(section_mesh(S.geometry(index).section_at(0.5), lams, section_solid_mesh))
 
