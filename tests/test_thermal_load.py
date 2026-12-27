@@ -300,7 +300,7 @@ def test_parser(tmp_path):
 
 def test_job_types():
     from onedfem.pre_processing.thermal_loads import THERMAL_KEY
-    from onedfem.workflow_orchestrator.run_job import _check_thermal_job
+    from onedfem.workflow_orchestrator.job_model import _check_thermal_job
 
     linear = {"types": [job.TIM, "CorotationalTimoshenkoBeamElement3D"], THERMAL_KEY: (object(), None)}
     turning = {**linear, THERMAL_KEY: (None, object())}
