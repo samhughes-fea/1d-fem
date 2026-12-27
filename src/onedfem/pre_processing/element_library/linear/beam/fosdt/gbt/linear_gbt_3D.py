@@ -49,6 +49,8 @@ from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.linear_
 )
 
 _N_STD = 12
+#: stiffness that holds a padded warping field's amplitude at a node, over the element's largest
+NULL_WARPING_STIFFNESS = 1.0e6
 
 
 class LinearGBTBeamElement3D(LinearTimoshenkoBeamElement3D):
@@ -195,6 +197,7 @@ class LinearGBTBeamElement3D(LinearTimoshenkoBeamElement3D):
                 jacobian=float(detJ), shape_functions=N.copy(), shape_derivatives=dN.copy(),
             ))
         Ke = 0.5 * (Ke + Ke.T)
+        Ke += NULL_WARPING_STIFFNESS * float(np.abs(np.diag(Ke)).max()) * self._null_warping_projector()
         if self.logger_operator:
             self.logger_operator.log_text("stiffness", f"\n=== Element {self.element_id} {self.element_type_name} K_e {Ke.shape} ===")
             self.logger_operator.log_matrix("stiffness", Ke, {"name": "Element Stiffness Matrix"})
@@ -206,6 +209,26 @@ class LinearGBTBeamElement3D(LinearTimoshenkoBeamElement3D):
             gauss_data=gauss_cache,
             integration_scheme="Gauss-Legendre (assumed shear strain)",
         )
+
+    def _null_warping_projector(self) -> np.ndarray:
+        """``sum v v^T`` at both nodes over the warping amplitudes the element holds at zero.
+
+        A section padded with a Saint-Venant field it does not have (a circular tube beside
+        another section, ``section_job.pad_gbt_warping``) has no stiffness or mass in that
+        field's amplitude, and the neighbour's field at the shared node must not move. The
+        amplitude is held at the nodes, not through the section's stiffness: the amplitudes
+        ``b`` enter the strains through the assumed (element-mean) projection, which a value
+        alternating from node to node escapes.
+        """
+        P = np.zeros((self._n_dof, self._n_dof))
+        V = self._gbt_null_vectors
+        if V is None:
+            return P
+        VV = V @ V.T
+        for node in (0, 1):
+            cols = _N_STD + node * self._n_extra + np.arange(self.n_warping)
+            P[np.ix_(cols, cols)] = VV
+        return P
 
     def _precurvature_equivalent_load(self) -> np.ndarray:
         if not np.any(self._E_0_voigt):
@@ -327,4 +350,6 @@ class LinearGBTBeamElement3D(LinearTimoshenkoBeamElement3D):
         for xi_g, w_g in zip(*np.polynomial.legendre.leggauss(4)):
             Nq = self._field_interpolation(xi_g)
             M_e += Nq.T @ self._M_gbt @ Nq * w_g * self.jacobian_determinant
+        # a held amplitude has no mass of its own: give it one, so the mass stays definite
+        M_e += float(np.abs(np.diag(M_e)).max()) * self._null_warping_projector()
         return MassObject(element_id=self.element_id, element_type=self.element_type_name, M_e=0.5 * (M_e + M_e.T))

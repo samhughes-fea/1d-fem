@@ -56,6 +56,11 @@ They use the warping mesh of the `ThinWalledSectionAnalysis` (`n_sub` cubic elem
   less its rigid part (\(1, y, z\)). They are always carried. For a rectangular box
   \(n_{sv} = 3\) (shear warping for \(F_y\), \(F_z\), and torsional warping); for a square
   box the torsional warping vanishes and \(n_{sv} = 2\).
+  A circular tube also has \(n_{sv} = 2\). Where sections with different \(n_{sv}\) meet
+  along a beam (a blade root), every section of the job is given the largest \(n_{sv}\): the
+  missing fields are zero fields, placed after the section's own, and the element holds
+  their amplitudes at zero at its nodes, so the neighbour's field does not move at the
+  shared node (`section_job.pad_gbt_sections`, D10 EL-002).
 - Further shear-lag modes come from \(E\,x = \mu\,A\,x\) in the complement, with \(A\) the
   axial warping stiffness and \(E\) the membrane shear stiffness. `[shear_modes]` adds the
   first few.
