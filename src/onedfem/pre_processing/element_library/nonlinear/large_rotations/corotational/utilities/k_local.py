@@ -4,21 +4,13 @@ from __future__ import annotations
 
 import numpy as np
 
-from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.B_matrix import (
-    StrainDisplacementOperator as TimoshenkoStrain,
-)
-from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.D_matrix import (
-    MaterialStiffnessOperator as TimoshenkoMaterial,
-)
-from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.utilities.k0_timoshenko import (
+from onedfem.pre_processing.element_library.linear import (
+    TimoshenkoStrainDisplacementOperator as TimoshenkoStrain,
+    TimoshenkoMaterialStiffnessOperator as TimoshenkoMaterial,
     assemble_timoshenko_K0,
     timoshenko_quadrature_orders_from_element_array,
-)
-from onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.B_matrix import (
-    StrainDisplacementOperator as EulerBernoulliStrain,
-)
-from onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.utilities.D_matrix import (
-    MaterialStiffnessOperator as EulerBernoulliMaterial,
+    EulerBernoulliStrainDisplacementOperator as EulerBernoulliStrain,
+    EulerBernoulliMaterialStiffnessOperator as EulerBernoulliMaterial,
 )
 from onedfem.pre_processing.element_library.shape_function_registry import get_shape_function_operator
 

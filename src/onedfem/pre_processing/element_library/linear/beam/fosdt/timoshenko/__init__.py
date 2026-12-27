@@ -9,8 +9,18 @@ from .utilities import (
 )
 from .linear_timoshenko_3D import LinearTimoshenkoBeamElement3D, reduced_rows_projection
 
+from .utilities import timoshenko_quadrature_orders_from_element_array
+
+from .utilities import ShapeFunctionOperator
+
 # Inner names, for this repository's other directories (docs/d/D4_testing.md, section 12).
 __all__ = [
-    "LinearTimoshenkoBeamElement3D", "LoadInterpolationOperator", "MaterialStiffnessOperator",
-    "StrainDisplacementOperator", "assemble_timoshenko_K0", "reduced_rows_projection",
+    "assemble_timoshenko_K0",
+    "LinearTimoshenkoBeamElement3D",
+    "LoadInterpolationOperator",
+    "MaterialStiffnessOperator",
+    "reduced_rows_projection",
+    "ShapeFunctionOperator",
+    "StrainDisplacementOperator",
+    "timoshenko_quadrature_orders_from_element_array",
 ]

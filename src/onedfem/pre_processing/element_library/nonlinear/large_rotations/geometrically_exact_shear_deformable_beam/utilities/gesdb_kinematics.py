@@ -11,7 +11,7 @@ from typing import Any, Tuple
 
 import numpy as np
 
-from onedfem.pre_processing.element_library.nonlinear.timoshenko.total_lagrangian.utilities.tl_green_lagrange_voigt import (
+from onedfem.pre_processing.element_library.nonlinear.timoshenko import (
     chord_frame_green_lagrange_voigt_timoshenko_12,
 )
 
@@ -30,7 +30,7 @@ def gesdb_director_voigt_strain_timoshenko_12(
     Parameters
     ----------
     elem, U_e, xi_g
-        Same contract as :func:`~onedfem.pre_processing.element_library.nonlinear.timoshenko.total_lagrangian.utilities.tl_green_lagrange_voigt.chord_frame_green_lagrange_voigt_timoshenko_12`.
+        Same contract as ``chord_frame_green_lagrange_voigt_timoshenko_12`` (nonlinear Timoshenko, total Lagrangian).
 
     Returns
     -------

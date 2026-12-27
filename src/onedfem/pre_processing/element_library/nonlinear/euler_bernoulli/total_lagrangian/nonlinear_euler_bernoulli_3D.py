@@ -13,9 +13,7 @@ from typing import List
 
 import numpy as np
 
-from onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.linear_euler_bernoulli_3D import (
-    LinearEulerBernoulliBeamElement3D,
-)
+from onedfem.pre_processing.element_library.linear import LinearEulerBernoulliBeamElement3D
 from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.total_lagrangian.utilities import (
     GeometricStiffnessOperator,
     GreenLagrangeStrainOperator,

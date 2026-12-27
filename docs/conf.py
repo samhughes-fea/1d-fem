@@ -19,6 +19,7 @@ in ``scripts/build_api_reference.py``.
 from __future__ import annotations
 
 import importlib
+import inspect
 import os
 import posixpath
 import re
@@ -194,6 +195,11 @@ def _write_api_pages() -> None:
             names = [n for n in api._public_names(mod)
                      if getattr(getattr(mod, n), "__module__", mod_name) == mod_name
                      or getattr(getattr(mod, n), "__module__", None) not in documented]
+            # a name a door gives another module's object under its own name (to tell apart
+            # operators several theories share) is plumbing: the object is documented, if at
+            # all, under its own name
+            names = [n for n in names if getattr(getattr(mod, n), "__name__", n) == n
+                     or not (inspect.isclass(getattr(mod, n)) or inspect.isfunction(getattr(mod, n)))]
             names = [n for n in names if id(getattr(mod, n)) not in emitted_objects]
             emitted_objects.update(id(getattr(mod, n)) for n in names)
             lines += ["```{eval-rst}", f".. automodule:: {mod_name}"]
