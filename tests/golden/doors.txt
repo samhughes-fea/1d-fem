@@ -1,5 +1,4 @@
 # Door problems still to fix (the development standard, api-stability). This list only shrinks.
-long-file simulation_runner/static/nonlinear_static_simulation.py
 no-door interfaces
 no-door post_processing/graphical_visualisers/primary_visualisers/deformation
 no-door post_processing/graphical_visualisers/primary_visualisers/load
