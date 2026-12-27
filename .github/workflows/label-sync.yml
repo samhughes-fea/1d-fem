@@ -19,9 +19,9 @@ permissions:
 
 jobs:
   sync:
-    uses: samhughes-fea/repository-guidelines/.github/workflows/reusable-label-sync.yml@795bd94387a9a73124373c38e35a1d20a91aee47 # pinned by the sync
+    uses: samhughes-fea/repository-guidelines/.github/workflows/reusable-label-sync.yml@b823667b778d742f70b7d4df4bf680e1006a6ffb # pinned by the sync
     with:
-      guidelines-ref: "795bd94387a9a73124373c38e35a1d20a91aee47"
+      guidelines-ref: "b823667b778d742f70b7d4df4bf680e1006a6ffb"
       areas: |
         {
           "interfaces": "Public interfaces and protocols (interfaces/)",

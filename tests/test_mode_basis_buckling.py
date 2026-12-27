@@ -205,7 +205,7 @@ def test_a_buckling_job_builds_the_tensor_and_matches_the_timoshenko_job(tmp_pat
 
     from anisotropic_section_model.solid.mesh import SectionMesh
     from onedfem.pre_processing.section_job import attach_section_analyses
-    from onedfem.workflow_orchestrator.run_job import _needs_geometric_stiffness
+    from onedfem.workflow_orchestrator.job_model import _needs_geometric_stiffness
 
     tw = job.common.build_analysis(job._box_section())
     mesh = SectionMesh.from_thin_walled(tw.section, tw.laminates, elements_along=6)
