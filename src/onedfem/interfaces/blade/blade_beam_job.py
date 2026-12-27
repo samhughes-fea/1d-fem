@@ -552,6 +552,7 @@ def blade_beam_job(
     walls_around: Optional[int] = None,
     junctions: str = "points",
     section_mesher: Optional[Callable[..., object]] = None,
+    gbt_cell_modes: bool = False,
 ) -> BladeBeamJob:
     """Write a cantilever beam job for ``geometry`` into ``job_dir`` (replaced).
 
@@ -659,6 +660,10 @@ def blade_beam_job(
         section provider's own mesher, which is deprecated and goes once the kernel's
         meshes every blade section, not before 0.10.0. Until then it is the way round a
         section that the kernel's mesher refuses.
+    gbt_cell_modes : bool
+        Put the cell shear-flow modes of each section first among its ``gbt_modes`` (the
+        ``[cell_modes]`` column of ``element_section.txt``, section contract 3.24): one fewer
+        than the section has cells, in which the cells rack against each other.
 
     Returns
     -------
@@ -691,6 +696,8 @@ def blade_beam_job(
     n_extra = int(ElementFactory.capability(element_type, "extra_dofs", 0) or 0)
     if benscoter and kind != "thin_walled":
         raise ValueError(f"{element_type} (restrained warping) needs thin-walled sections")
+    if gbt_cell_modes and not (gbt and gbt_modes and kind == "thin_walled"):
+        raise ValueError("gbt_cell_modes needs GBT elements with gbt_modes on thin-walled sections")
     if gbt_modes and not gbt:
         raise ValueError(f"gbt_modes needs an element type with cross-section modes, got {element_type!r}")
     shape = taper == "shape"
@@ -833,6 +840,8 @@ def blade_beam_job(
     write("section.txt", "[Section]\n[element_id] [A] [I_x] [I_y] [I_z] [J_t] [kappa] [alpha]\n"
           + "".join(f"{e} 1e-3 0.0 1e-8 1e-8 1e-9 0.8333 0.0\n" for e in range(n)))
     modes_col, modes = (" [modes]", f" {int(gbt_modes)}") if gbt else ("", "")
+    if gbt_cell_modes:
+        modes_col, modes = modes_col + " [shear_modes] [cell_modes]", modes + " 0 1"
     write("element_section.txt", f"[Element_Section]\n[element_id] [section_id]{modes_col}\n"
           + "".join(f"{e} {e + 1}{modes}\n" for e in range(n)))
     dofs = list(STANDARD_DOFS) + (["Q1"] if benscoter else ["Q*"] if gbt or n_extra else [])

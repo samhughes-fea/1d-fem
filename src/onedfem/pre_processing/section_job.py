@@ -143,14 +143,26 @@ def _gbt_taper_rows(taper_path: str) -> dict:
     return parse_section_taper_gbt(taper_path)
 
 
-def gbt_taper_sections(rows, assignment, modes_of, shear_of, analyses) -> Dict[int, "SectionAnalysis"]:
+def _cell_modes_kw(cells: bool) -> dict:
+    """The provider's keyword for cell shear-flow modes (contract 3.24), only where they are asked for,
+    so that an older provider still builds every other section."""
+    if not cells:
+        return {}
+    if tuple(section_module("section_analysis").SECTION_API_VERSION) < (3, 24):
+        raise ValueError("[cell_modes] in element_section.txt needs a section provider with contract 3.24 "
+                         "(cell shear-flow modes)")
+    return {"gbt_cell_modes": True}
+
+
+def gbt_taper_sections(rows, assignment, modes_of, shear_of, analyses, cells_of=None) -> Dict[int, "SectionAnalysis"]:
     """``{element_id: SectionAnalysis}`` of the ``[Section_Taper_GBT]`` rows of ``section_taper.txt``.
 
     ``rows`` is ``{element_id: ((m2, m1, p1, p2), step)}`` (``parse_section_taper_gbt``),
     ``modes_of`` and ``shear_of`` the modes each section is built with and ``analyses`` the job's
     thin-walled sections. Each is the provider's ``SectionAnalysis.from_thin_walled`` with the
     four neighbours (contract 3.21), made once per section and row value. The neighbours are
-    analysed as the GBT sections are (``hoop="restrained"``).
+    analysed as the GBT sections are (``hoop="restrained"``). ``cells_of`` names the sections
+    that carry cell shear-flow modes (``{section_id: bool}``, contract 3.24).
     """
     named = {s for near, _ in rows.values() for s in near}
     unknown = sorted(named - set(analyses))
@@ -168,7 +180,8 @@ def gbt_taper_sections(rows, assignment, modes_of, shear_of, analyses) -> Dict[i
             try:
                 made[key] = SectionAnalysis.from_thin_walled(
                     at[sid], sid, gbt_modes=modes_of[sid], gbt_shear_modes=shear_of[sid], gbt=True,
-                    gbt_neighbours=[at[s] for s in near], gbt_step=step)
+                    gbt_neighbours=[at[s] for s in near], gbt_step=step,
+                    **_cell_modes_kw(bool(cells_of and cells_of.get(sid))))
             except ValueError as exc:
                 raise ValueError(f"[Section_Taper_GBT] element {e}: sections {near[0]}, {near[1]}, {sid}, {near[2]} "
                                  f"and {near[3]}: {exc}") from exc
@@ -448,6 +461,7 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
 
     from onedfem.pre_processing.parsing.element_section_parser import (
         parse_element_section_bases,
+        parse_element_section_cell_modes,
         parse_element_section_modes,
     )
     from onedfem.pre_processing.parsing.section_matrix_parser import SECTION_MATRIX_FILE, section_matrix_analyses
@@ -511,6 +525,7 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
     modes_of = {e: v[1] for e, v in assignment_modes.items()}
     shear_of = {e: v[2] for e, v in assignment_modes.items()}
     basis_of = parse_element_section_bases(paths[2])
+    cells_of_element = parse_element_section_cell_modes(paths[2])
     ids = [int(i) for i in np.asarray(element_dictionary["ids"]).ravel()]
     unknown_el = sorted(set(assignment) - set(ids))
     if unknown_el:
@@ -551,6 +566,16 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
         )
     for sid in {assignment[e] for e in gbt_rows} - set(solid):
         analyses[sid] = _restrained(analyses[sid])
+    cells = {sid: False for sid in (*analyses, *solid)}
+    for e in gbt_rows:
+        cells[assignment[e]] = cells[assignment[e]] or cells_of_element[e]
+    mixed = sorted(e for e in gbt_rows if cells[assignment[e]] != cells_of_element[e])
+    if mixed:
+        raise ValueError(f"elements {mixed} share a section with elements that ask for [cell_modes] but do not "
+                         "ask for them: a section is built with them or without")
+    cells_solid = sorted(e for e in gbt_rows if assignment[e] in solid and cells_of_element[e])
+    if cells_solid:
+        raise ValueError(f"[cell_modes] needs thin-walled sections; elements {cells_solid} have 2D sections")
     max_modes = {sid: 0 for sid in (*analyses, *solid)}
     max_shear = {sid: 0 for sid in (*analyses, *solid)}
     # an element that changes shape builds its own GBT matrices ([Section_Taper_GBT]): not twice
@@ -563,7 +588,8 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
         max_shear[sid] = max(max_shear[sid], shear_of[e])
     per_section = {
         sid: SectionAnalysis.from_thin_walled(
-            a, sid, **({"gbt": True, "gbt_modes": max_modes[sid], "gbt_shear_modes": max_shear[sid]}
+            a, sid, **({"gbt": True, "gbt_modes": max_modes[sid], "gbt_shear_modes": max_shear[sid],
+                        **_cell_modes_kw(cells[sid])}
                        if sid in gbt_sections else {})
         )
         for sid, a in analyses.items()
@@ -605,7 +631,8 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
             raise ValueError(f"section_taper.txt names elements with table sections (section_matrix.txt), whose "
                              f"tables already hold their stiffness: {tabled}")
         tapers.update(solid_tapers(rows_2d, tapers, solid))
-        gbt_sections_at = gbt_taper_sections(gbt_tapers, assignment, max_modes, max_shear, analyses) if gbt_tapers else {}
+        gbt_sections_at = (gbt_taper_sections(gbt_tapers, assignment, max_modes, max_shear, analyses, cells)
+                           if gbt_tapers else {})
         per_element = tuple(sa.with_taper(tapers[e]) if e in tapers else gbt_sections_at.get(e, sa)
                             for e, sa in zip(ids, per_element))
     align = {}
@@ -673,7 +700,7 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
             sid = assignment[e]
             if e in gbt_rows:
                 if sid not in modes_cache:
-                    modes_cache[sid] = CrossSectionModes(analyses[sid])
+                    modes_cache[sid] = CrossSectionModes(analyses[sid], **({"cell_modes": True} if cells[sid] else {}))
                 f = modes_cache[sid].wall_load(loads[e], max_modes[sid], max_shear[sid])
                 k = ids.index(e)
                 if k in align:                       # the element's bases were turned (gbt_alignment)

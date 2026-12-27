@@ -41,5 +41,6 @@ the pull request where the changelog records one.
 | FD-032 | Section stresses and ply failure of mode-basis beams, from the amplitudes of every field of the basis (`element_recovery_state`) | [R23](../r/R23_generalised_mode_beam.md), [R18](../r/R18_solid_sections.md) | `tests/test_mode_basis_stresses.py` | #287 | Unreleased |
 | FD-033 | Thermal and moisture loads on beams with 2D sections (`thermal_load.txt`), residual stresses in the ply stresses and ply failure | [R24](../r/R24_thermal_moisture_loads.md) | `tests/test_thermal_load.py` | #291 | Unreleased |
 | FD-034 | Loads on the section's mesh of mode-basis beams (`section_load.txt`): force on part of the section, pressure, self-weight, end loads as Saint-Venant tractions | [R25](../r/R25_section_loads.md) | `tests/test_section_load.py` | #294 | Unreleased |
+| FD-035 | Cell shear-flow modes of GBT beams on thin-walled sections with more than one cell: `[cell_modes]` in `element_section.txt`, `blade_beam_job(gbt_cell_modes=True)`; the provider's modes (contract 3.24) | [U6](../u/U6_thin_walled_section_input.md) | `tests/test_gbt_cell_modes.py` | #315 | Unreleased |
 
 Earlier features, in 0.1.0 and 0.2.0, are in the [changelog](../../CHANGELOG.md).

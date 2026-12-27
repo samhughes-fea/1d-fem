@@ -483,6 +483,9 @@ def _gbt_derivative(modes_cache, tw, d, sa) -> dict:
     CrossSectionModes = section_import("thin_walled.cross_section_modes", "CrossSectionModes")
     gbt_section_derivative = section_import("thin_walled.layup_sensitivity", "gbt_section_derivative")
 
+    if getattr(sa, "gbt_cell_modes", 0):
+        raise NotImplementedError("layup sensitivities of a GBT section with cell shear-flow modes ([cell_modes]) "
+                                  "are not derived")
     if id(tw) not in modes_cache:
         modes_cache[id(tw)] = CrossSectionModes(tw)
     dK, dM, dG = gbt_section_derivative(modes_cache[id(tw)], d, sa.gbt_modes, sa.gbt_shear_modes)
