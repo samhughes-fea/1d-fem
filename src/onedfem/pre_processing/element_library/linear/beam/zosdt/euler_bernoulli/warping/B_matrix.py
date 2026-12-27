@@ -1,4 +1,4 @@
-# pre_processing/element_library/linear/beam/zosdt/euler_bernoulli_with_warp/utilities/B_matrix.py
+# pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/warping/B_matrix.py
 """Strain–displacement B (7, 14) per Gauss point for 2-node 3-D Euler–Bernoulli beam with Vlasov warping.
 
 At each Gauss point, ``ε = B U_e`` with ``ε ∈ ℝ^7`` and ``U_e ∈ ℝ^{14}``; rows 0–5 match
@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ...euler_bernoulli.utilities.B_matrix import StrainDisplacementOperator
+from ..utilities import StrainDisplacementOperator
 
 from .constants import N_DOF, N_STRAIN
 
@@ -60,7 +60,7 @@ class WarpingStrainDisplacementOperator:
     **Constitutive hook**
 
     ``S = D ε`` with ``S ∈ ℝ^7`` and ``D ∈ ℝ^{7×7}`` from
-    ``euler_bernoulli_with_warp/utilities/D_matrix.py``. Rows 0–5 pair with the usual section
+    ``euler_bernoulli/warping/D_matrix.py``. Rows 0–5 pair with the usual section
     resultants; row 6 pairs with the warping resultant ``S_w`` (notation as in that module).
 
     Parameters
@@ -138,7 +138,7 @@ class WarpingStrainDisplacementOperator:
     StrainDisplacementOperator
         Linear EB ``B`` (6, 12) in ``euler_bernoulli/utilities/B_matrix.py``.
     WarpingMaterialStiffnessOperator
-        ``D`` (7, 7) in ``euler_bernoulli_with_warp/utilities/D_matrix.py``.
+        ``D`` (7, 7) in ``euler_bernoulli/warping/D_matrix.py``.
     linear_euler_bernoulli_3D.LinearEulerBernoulliBeamElement3D
         Unified linear EB; use with `[warping]` for operators extended to 14 DOFs.
     docs/d/D3_formulation_docstrings.md

@@ -1,4 +1,4 @@
-# pre_processing/element_library/linear/beam/zosdt/euler_bernoulli_with_warp/utilities/__init__.py
+# pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/warping/__init__.py
 # Public: WarpingStrainDisplacementOperator, WarpingMaterialStiffnessOperator, extend_natural_shape_to_warping, sizes.
 
 from .B_matrix import WarpingStrainDisplacementOperator
