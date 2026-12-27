@@ -9,6 +9,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | ID | Area | Summary | Status | Issue |
 |---|---|---|---|---|
 | [EL-001](#el-001) | elements | The Euler-Bernoulli element's mass on isotropic sections was not the consistent beam mass | Fixed | [#183](https://github.com/samhughes-fea/1d-fem/issues/183) |
+| [EL-002](#el-002) | elements | GBT elements joined the wrong unknowns where a section with two Saint-Venant warping fields (a circle) met one with three | Fixed | [#309](https://github.com/samhughes-fea/1d-fem/issues/309) |
 | [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Fixed | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
@@ -60,6 +61,42 @@ points. The warping variant takes the same 12 x 12 beam block and keeps its warp
 the textbook consistent and rotary-inertia matrices. The smoke eigen job's pinned bending
 frequencies move to the consistent-mass values (11.368, 28.860 and 71.260 Hz; continuum
 11.369, 28.886 and 71.248 Hz).
+### EL-002
+
+**Status:** Fixed, found 2026-12-27.
+
+**Symptom.** A GBT blade beam did not converge with its number of elements where the root
+circle becomes an aerofoil. A circle-to-aerofoil tube (isotropic, 40 walls, 8 modes) did not
+run: the result writers stopped on arrays of different lengths. Its assembled system, solved
+on its own, gave an edgewise tip deflection of 0.366, 0.287, 0.300 and 0.304 m with 18, 36,
+72 and 144 elements.
+The IEA 15 MW blade with 80 elements stopped in the eigen solve ("Factor is exactly
+singular"); with 40 it ran, through a script that does not use the writers.
+
+**Evidence.** A circular tube has no torsional warping, so its section has two Saint-Venant
+warping fields (`gbt_sv_modes == 2`) where other closed sections have three. A node's extra
+unknowns are `[b_1..b_p, a_1, a_1', ...]` and an element takes the first of them, so with
+`p = 2` beside `p = 3` one element's third warping amplitude was the other's first mode
+amplitude, and each mode amplitude after it met a slope. `align_gbt_sections` skipped such a
+pair without a message, since the blocks differed, so the modes were not turned to each
+other either. Between two elements of the smaller count the last unknown of the node had no
+stiffness. Issue [#309](https://github.com/samhughes-fea/1d-fem/issues/309).
+
+**Fix.** `section_job.pad_gbt_sections` gives every GBT section of a job the largest number
+of Saint-Venant fields any of them has: a section with fewer gets fields that displace
+nothing (zero rows in the stiffness, mass, second-order and Brazier terms and the moments),
+so every element has the same unknowns in the same places and every pair is aligned. The
+element holds the padded field's amplitude at its two nodes (`_null_warping_projector`), in
+the turned fields when the section was turned. Holding it through the section's stiffness
+does not work: the amplitudes enter the strains through the element's mean, which a value
+alternating from node to node escapes (3.4 % more work on the test tube). With the fix the
+circle-to-aerofoil tube runs and gives 0.218, 0.233 and 0.251 m with 18, 36 and 72 elements,
+rising steadily, and a tube round for part of
+its length takes up the round tube's work within 2.5 % with anisotropic-section-model
+0.23.0 (within 0.3 % once the provider matches neighbouring fields in their own metric, its
+issue on `gbt_alignment`). `tests/test_gbt_unequal_warping.py`. Wall recovery leaves the
+padded field out; layup sensitivities refuse a padded element.
+
 ## Solvers (SV)
 
 ### SV-001

@@ -236,6 +236,11 @@ class Element1DBase(ABC):
         # a GBT section that changes shape along the element ([Section_Taper_GBT])
         gbt_tapers = element_dictionary.get("gbt_taper_per_element")
         self._gbt_taper = gbt_tapers is not None and bool(gbt_tapers[idx])
+        # warping amplitudes held at zero: the Saint-Venant fields its GBT section was padded with
+        # (section_job.pad_gbt_warping), one column each over the element's warping fields
+        null_warping = element_dictionary.get("gbt_null_warping_per_element")
+        self._gbt_null_vectors = None if null_warping is None else null_warping[idx]
+        self._gbt_null_warping = 0 if self._gbt_null_vectors is None else int(self._gbt_null_vectors.shape[1])
 
         # Thin-walled anisotropic section assigned through element_section.txt (None if absent).
         per_element = element_dictionary.get("section_analysis_per_element")

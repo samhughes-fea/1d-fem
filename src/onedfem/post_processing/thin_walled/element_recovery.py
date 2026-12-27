@@ -154,9 +154,14 @@ def element_wall_field(element, U_e: npt.ArrayLike, xi: float, analysis, wall_id
     n = 6 + 2 * element.n_warping + 3 * m
     S = _sign(n)
 
+    # strains of warping fields the section was padded with: not the provider's
+    null = getattr(element, "_gbt_null_warping", 0)
+    own = element.n_warping - element.n_shear - null
+    keep = np.delete(np.arange(n), [k + own + j for k in (6, 6 + element.n_warping) for j in range(null)])
+
     def eps(x):
         B, _, _ = element._B_at(x)
-        return S * (B @ U)
+        return (S * (B @ U))[keep]
 
     e = eps(xi)
     ex = (eps(xi + h) - eps(xi - h)) / (2 * h) * (2.0 / element.L)

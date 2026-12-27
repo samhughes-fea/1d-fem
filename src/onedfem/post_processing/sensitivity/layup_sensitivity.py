@@ -118,6 +118,10 @@ def _check_element(el, taper=None) -> None:
         if getattr(el, "_gbt_taper", False):
             raise NotImplementedError(f"element {el.element_id}: layup sensitivities of a GBT section that changes "
                                       "shape along the element ([Section_Taper_GBT]) are not available")
+        if getattr(el, "_gbt_null_warping", 0):
+            raise NotImplementedError(f"element {el.element_id}: layup sensitivities of a GBT section with fewer "
+                                      "Saint-Venant warping fields than its neighbours (a circular section "
+                                      "beside another) are not available")
         if sa is not None and getattr(sa, "source", "") == "solid":
             raise NotImplementedError(f"element {el.element_id}: layup sensitivities of GBT elements need "
                                       "thin-walled sections")
