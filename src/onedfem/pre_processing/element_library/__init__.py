@@ -25,6 +25,12 @@ from .added_mass import added_mass_per_element, AddedMass, AddedMassObject, elem
 from .gauss_point_data import ElementObject, ForceObject
 from .hydrostatic import element_hydrostatic, Hydrostatic, hydrostatic_per_element, HydrostaticObject
 from .rotating_frame import element_rotating_frame, RotatingFrameObject, Rotation, rotation_from_settings
+from .parallel_compute import (
+    compute_element_force_parallel,
+    compute_element_mass_parallel,
+    compute_element_mass_sequential,
+    compute_element_stiffness_parallel,
+)
 
 __all__ = [
     "added_mass_per_element",
@@ -32,6 +38,10 @@ __all__ = [
     "AddedMassObject",
     "beam_field_interpolation",
     "chain",
+    "compute_element_force_parallel",
+    "compute_element_mass_parallel",
+    "compute_element_mass_sequential",
+    "compute_element_stiffness_parallel",
     "Element1DBase",
     "element_added_mass",
     "element_hydrostatic",

@@ -397,6 +397,18 @@
   "onedfem.interfaces.blade.job_to_blade": {
    "same as": "onedfem.job_to_blade"
   },
+  "onedfem.post_processing.BladeVibrationModes": {
+   "same as": "onedfem.BladeVibrationModes"
+  },
+  "onedfem.post_processing.BucklingResult": {
+   "same as": "onedfem.BucklingResult"
+  },
+  "onedfem.post_processing.DeflectionProfile": {
+   "same as": "onedfem.DeflectionProfile"
+  },
+  "onedfem.post_processing.ExtremeFibreProfile": {
+   "same as": "onedfem.ExtremeFibreProfile"
+  },
   "onedfem.post_processing.axis_point": {
    "kind": "function",
    "signature": "(element, xi: 'float') -> 'np.ndarray'"
@@ -422,16 +434,13 @@
    "signature": "(job_dir: 'str', element_ids: 'Sequence[int]', thin_walled: 'Optional[Sequence]', solid: 'Optional[Sequence]', strengths: 'Mapping[int, object]', points_per_wall: 'Optional[int]' = None) -> 'Dict[int, tuple]'"
   },
   "onedfem.post_processing.failure.write_ply_failure": {
-   "kind": "function",
-   "signature": "(job_dir: 'str', job_results_dir: 'str', elements: 'Sequence', element_objects: 'Sequence', U_global, thin_walled: 'Optional[Sequence]' = None, solid: 'Optional[Sequence]' = None, strengths: 'Optional[Mapping[int, Any]]' = None, points_per_wall: 'Optional[int]' = None) -> 'Optional[str]'"
+   "same as": "onedfem.post_processing.write_ply_failure"
   },
   "onedfem.post_processing.failure.write_section_force_checks": {
-   "kind": "function",
-   "signature": "(job_dir: 'str', job_results_dir: 'str', elements: 'Sequence', thin_walled: 'Optional[Sequence]', solid: 'Optional[Sequence]', strengths: 'Optional[Mapping[int, object]]' = None, points_per_wall: 'Optional[int]' = None) -> 'Optional[str]'"
+   "same as": "onedfem.post_processing.write_section_force_checks"
   },
   "onedfem.post_processing.failure.write_section_force_sensitivity": {
-   "kind": "function",
-   "signature": "(job_dir: 'str', job_results_dir: 'str', elements: 'Sequence', thin_walled: 'Optional[Sequence]', solid: 'Optional[Sequence]', strengths: 'Optional[Mapping[int, object]]' = None, points_per_wall: 'Optional[int]' = None) -> 'Optional[str]'"
+   "same as": "onedfem.post_processing.write_section_force_sensitivity"
   },
   "onedfem.post_processing.graphical_visualisers.beam_curve": {
    "kind": "function",
@@ -474,8 +483,7 @@
    "signature": "(el, d_section, mass: 'bool' = False, taper=None) -> 'Tuple[np.ndarray, Optional[np.ndarray]]'"
   },
   "onedfem.post_processing.sensitivity.write_layup_sensitivity": {
-   "kind": "function",
-   "signature": "(job_dir: 'str', job_results_dir: 'str', element_dictionary, elements, runner, solver_type: 'str', element_objects=None) -> 'Optional[str]'"
+   "same as": "onedfem.post_processing.write_layup_sensitivity"
   },
   "onedfem.post_processing.solid.GAUSS_1D": {
    "kind": "constant",
@@ -506,8 +514,7 @@
    "signature": "(element, U_e: 'npt.ArrayLike', xi: 'float', analysis) -> 'List'"
   },
   "onedfem.post_processing.solid.write_section_stresses": {
-   "kind": "function",
-   "signature": "(job_results_dir: 'str', elements: 'Sequence', analyses: 'Sequence', U_global, stations: 'Optional[Sequence]' = None, modes: 'Optional[np.ndarray]' = None) -> 'str'"
+   "same as": "onedfem.post_processing.write_section_stresses"
   },
   "onedfem.post_processing.thin_walled.MANY_WALLS": {
    "kind": "constant",
@@ -534,6 +541,29 @@
    "signature": "(element, U_e: 'npt.ArrayLike', xi: 'float', analysis, wall_id: 'int', s: 'float', points_per_ply: 'int' = 3) -> 'WallPointStress'"
   },
   "onedfem.post_processing.thin_walled.write_wall_stresses": {
+   "same as": "onedfem.post_processing.write_wall_stresses"
+  },
+  "onedfem.post_processing.write_layup_sensitivity": {
+   "kind": "function",
+   "signature": "(job_dir: 'str', job_results_dir: 'str', element_dictionary, elements, runner, solver_type: 'str', element_objects=None) -> 'Optional[str]'"
+  },
+  "onedfem.post_processing.write_ply_failure": {
+   "kind": "function",
+   "signature": "(job_dir: 'str', job_results_dir: 'str', elements: 'Sequence', element_objects: 'Sequence', U_global, thin_walled: 'Optional[Sequence]' = None, solid: 'Optional[Sequence]' = None, strengths: 'Optional[Mapping[int, Any]]' = None, points_per_wall: 'Optional[int]' = None) -> 'Optional[str]'"
+  },
+  "onedfem.post_processing.write_section_force_checks": {
+   "kind": "function",
+   "signature": "(job_dir: 'str', job_results_dir: 'str', elements: 'Sequence', thin_walled: 'Optional[Sequence]', solid: 'Optional[Sequence]', strengths: 'Optional[Mapping[int, object]]' = None, points_per_wall: 'Optional[int]' = None) -> 'Optional[str]'"
+  },
+  "onedfem.post_processing.write_section_force_sensitivity": {
+   "kind": "function",
+   "signature": "(job_dir: 'str', job_results_dir: 'str', elements: 'Sequence', thin_walled: 'Optional[Sequence]', solid: 'Optional[Sequence]', strengths: 'Optional[Mapping[int, object]]' = None, points_per_wall: 'Optional[int]' = None) -> 'Optional[str]'"
+  },
+  "onedfem.post_processing.write_section_stresses": {
+   "kind": "function",
+   "signature": "(job_results_dir: 'str', elements: 'Sequence', analyses: 'Sequence', U_global, stations: 'Optional[Sequence]' = None, modes: 'Optional[np.ndarray]' = None) -> 'str'"
+  },
+  "onedfem.post_processing.write_wall_stresses": {
    "kind": "function",
    "signature": "(job_results_dir: 'str', elements: 'Sequence', analyses: 'Sequence', U_global: 'np.ndarray', points_per_wall: 'Optional[int]' = None, stations: 'Optional[Sequence]' = None, modes: 'Optional[np.ndarray]' = None, wall_points: 'Optional[Sequence]' = None) -> 'str'"
   },
@@ -634,6 +664,10 @@
     "output_filename"
    ]
   },
+  "onedfem.pre_processing.HOLDS_KEY": {
+   "kind": "constant",
+   "value": "'mode_basis_support_holds'"
+  },
   "onedfem.pre_processing.Hydrostatic": {
    "kind": "class",
    "signature": "(gravity: 'Tuple[float, float, float]', weight: 'bool' = True, rho_fluid: 'float' = 0.0, area: 'float' = 0.0, centre: 'Tuple[float, float]' = (0.0, 0.0), buoyancy_per_length: 'Optional[float]' = None) -> None",
@@ -667,6 +701,19 @@
   "onedfem.pre_processing.LAYUP_SENSITIVITY_FILE": {
    "kind": "constant",
    "value": "'layup_sensitivity.txt'"
+  },
+  "onedfem.pre_processing.MaterialParser": {
+   "kind": "class",
+   "signature": "(filepath: str, job_results_dir: str) -> None",
+   "members": {
+    "parse": "(self) -> Dict[str, Dict[str, NDArray]]"
+   },
+   "attributes": [
+    "expected_subheader",
+    "filepath",
+    "job_results_dir",
+    "output_filename"
+   ]
   },
   "onedfem.pre_processing.NONLINEAR_SETTINGS": {
    "kind": "constant",
@@ -721,9 +768,33 @@
    "kind": "constant",
    "value": "'section_forces.txt'"
   },
+  "onedfem.pre_processing.SectionParser": {
+   "kind": "class",
+   "signature": "(filepath: str, job_results_dir: str) -> None",
+   "members": {
+    "parse": "(self) -> Dict[str, Dict[str, NDArray]]"
+   },
+   "attributes": [
+    "expected_subheader_10",
+    "expected_subheader_11",
+    "expected_subheader_6",
+    "expected_subheader_8",
+    "filepath",
+    "job_results_dir",
+    "output_filename"
+   ]
+  },
+  "onedfem.pre_processing.THERMAL_KEY": {
+   "kind": "constant",
+   "value": "'thermal_load_per_element'"
+  },
   "onedfem.pre_processing.added_mass_per_element": {
    "kind": "function",
    "signature": "(simulation_settings: 'Dict[str, Any]', n_elements: 'int') -> 'Optional[List[AddedMass]]'"
+  },
+  "onedfem.pre_processing.attach_section_analyses": {
+   "kind": "function",
+   "signature": "(job_dir: 'str', element_dictionary: 'dict', hoop: 'str' = 'deformable', geometric_stiffness: 'bool' = False) -> 'dict'"
   },
   "onedfem.pre_processing.beam_field_interpolation": {
    "kind": "function",
@@ -732,6 +803,22 @@
   "onedfem.pre_processing.chain": {
    "kind": "function",
    "signature": "(element) -> '_Chain'"
+  },
+  "onedfem.pre_processing.compute_element_force_parallel": {
+   "kind": "function",
+   "signature": "(elements: List[Any], num_processes: Optional[int] = None, threshold: int = 50) -> numpy.ndarray"
+  },
+  "onedfem.pre_processing.compute_element_mass_parallel": {
+   "kind": "function",
+   "signature": "(elements: List[Any], num_processes: Optional[int] = None, threshold: int = 50) -> numpy.ndarray"
+  },
+  "onedfem.pre_processing.compute_element_mass_sequential": {
+   "kind": "function",
+   "signature": "(elements: List[Any]) -> numpy.ndarray"
+  },
+  "onedfem.pre_processing.compute_element_stiffness_parallel": {
+   "kind": "function",
+   "signature": "(elements: List[Any], num_processes: Optional[int] = None, threshold: int = 50) -> numpy.ndarray"
   },
   "onedfem.pre_processing.dof_names": {
    "kind": "function",
@@ -1231,6 +1318,18 @@
   },
   "onedfem.pre_processing.element_library.chain": {
    "same as": "onedfem.pre_processing.chain"
+  },
+  "onedfem.pre_processing.element_library.compute_element_force_parallel": {
+   "same as": "onedfem.pre_processing.compute_element_force_parallel"
+  },
+  "onedfem.pre_processing.element_library.compute_element_mass_parallel": {
+   "same as": "onedfem.pre_processing.compute_element_mass_parallel"
+  },
+  "onedfem.pre_processing.element_library.compute_element_mass_sequential": {
+   "same as": "onedfem.pre_processing.compute_element_mass_sequential"
+  },
+  "onedfem.pre_processing.element_library.compute_element_stiffness_parallel": {
+   "same as": "onedfem.pre_processing.compute_element_stiffness_parallel"
   },
   "onedfem.pre_processing.element_library.element_added_mass": {
    "same as": "onedfem.pre_processing.element_added_mass"
@@ -4476,6 +4575,10 @@
    "kind": "function",
    "signature": "(N_coeffs: numpy.ndarray, dN_dxi_coeffs: numpy.ndarray, d2N_dxi2_coeffs: numpy.ndarray, xi: numpy.ndarray) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]"
   },
+  "onedfem.pre_processing.finalize_simulation_settings": {
+   "kind": "function",
+   "signature": "(settings: 'Dict[str, Any]', *, type_line_explicit: 'bool') -> 'None'"
+  },
   "onedfem.pre_processing.format_laminate_file": {
    "kind": "function",
    "signature": "(laminates: 'Dict[int, WallLaminate]') -> 'str'"
@@ -4499,6 +4602,10 @@
   "onedfem.pre_processing.material_key": {
    "kind": "function",
    "signature": "(material)"
+  },
+  "onedfem.pre_processing.merge_holds": {
+   "kind": "function",
+   "signature": "(prescribed: 'Optional[dict]', holds: 'Dict[int, List[int]]', dof_per_node: 'int') -> 'Optional[dict]'"
   },
   "onedfem.pre_processing.mesh_dof_per_node": {
    "kind": "function",
@@ -4611,6 +4718,10 @@
    "kind": "function",
    "signature": "(base_dir: 'str | Path', spec: 'JobSpec') -> 'Path'"
   },
+  "onedfem.pre_processing.mesh_warnings": {
+   "kind": "function",
+   "signature": "(element_dictionary: 'dict', grid_dictionary: 'dict', nodes_of_interest) -> 'List[str]'"
+  },
   "onedfem.pre_processing.parse_distributed_load": {
    "kind": "function",
    "signature": "(file_path)"
@@ -4635,9 +4746,21 @@
    "kind": "function",
    "signature": "(file_path)"
   },
+  "onedfem.pre_processing.parse_precurvature": {
+   "kind": "function",
+   "signature": "(file_path: 'Optional[str]', element_ids: 'npt.NDArray[np.int64]', with_winkler: 'bool' = False)"
+  },
+  "onedfem.pre_processing.parse_prescribed_displacement": {
+   "kind": "function",
+   "signature": "(file_path, dof_per_node: int = 6)"
+  },
   "onedfem.pre_processing.parse_section_forces_file": {
    "kind": "function",
    "signature": "(filepath: 'str') -> 'List[SectionForceRow]'"
+  },
+  "onedfem.pre_processing.parse_simulation_settings": {
+   "kind": "function",
+   "signature": "(file_path)"
   },
   "onedfem.pre_processing.parsing.ElementParser": {
    "same as": "onedfem.pre_processing.ElementParser"
@@ -4654,17 +4777,7 @@
    "value": "'layup_sensitivity.txt'"
   },
   "onedfem.pre_processing.parsing.MaterialParser": {
-   "kind": "class",
-   "signature": "(filepath: str, job_results_dir: str) -> None",
-   "members": {
-    "parse": "(self) -> Dict[str, Dict[str, NDArray]]"
-   },
-   "attributes": [
-    "expected_subheader",
-    "filepath",
-    "job_results_dir",
-    "output_filename"
-   ]
+   "same as": "onedfem.pre_processing.MaterialParser"
   },
   "onedfem.pre_processing.parsing.PLY_STRENGTH_FILE": {
    "kind": "constant",
@@ -4694,20 +4807,7 @@
    "value": "('UX', 'UY', 'UZ', 'RX', 'RY', 'RZ')"
   },
   "onedfem.pre_processing.parsing.SectionParser": {
-   "kind": "class",
-   "signature": "(filepath: str, job_results_dir: str) -> None",
-   "members": {
-    "parse": "(self) -> Dict[str, Dict[str, NDArray]]"
-   },
-   "attributes": [
-    "expected_subheader_10",
-    "expected_subheader_11",
-    "expected_subheader_6",
-    "expected_subheader_8",
-    "filepath",
-    "job_results_dir",
-    "output_filename"
-   ]
+   "same as": "onedfem.pre_processing.SectionParser"
   },
   "onedfem.pre_processing.parsing.THERMAL_LOAD_FILE": {
    "kind": "constant",
@@ -4738,8 +4838,7 @@
    "signature": "(element_dictionary: 'Dict[str, Any]', element_id: 'int') -> 'npt.NDArray[np.float64]'"
   },
   "onedfem.pre_processing.parsing.finalize_simulation_settings": {
-   "kind": "function",
-   "signature": "(settings: 'Dict[str, Any]', *, type_line_explicit: 'bool') -> 'None'"
+   "same as": "onedfem.pre_processing.finalize_simulation_settings"
   },
   "onedfem.pre_processing.parsing.format_laminate_file": {
    "same as": "onedfem.pre_processing.format_laminate_file"
@@ -4808,12 +4907,10 @@
    "same as": "onedfem.pre_processing.parse_point_load"
   },
   "onedfem.pre_processing.parsing.parse_precurvature": {
-   "kind": "function",
-   "signature": "(file_path: 'Optional[str]', element_ids: 'npt.NDArray[np.int64]', with_winkler: 'bool' = False)"
+   "same as": "onedfem.pre_processing.parse_precurvature"
   },
   "onedfem.pre_processing.parsing.parse_prescribed_displacement": {
-   "kind": "function",
-   "signature": "(file_path, dof_per_node: int = 6)"
+   "same as": "onedfem.pre_processing.parse_prescribed_displacement"
   },
   "onedfem.pre_processing.parsing.parse_region_laminate_file": {
    "kind": "function",
@@ -4859,8 +4956,7 @@
    "signature": "(filepath: 'str') -> 'Dict[int, GBTTaperRow]'"
   },
   "onedfem.pre_processing.parsing.parse_simulation_settings": {
-   "kind": "function",
-   "signature": "(file_path)"
+   "same as": "onedfem.pre_processing.parse_simulation_settings"
   },
   "onedfem.pre_processing.parsing.parse_thermal_load_file": {
    "kind": "function",
@@ -5130,6 +5226,10 @@
     "U_e",
     "total_strain_energy"
    ]
+  },
+  "onedfem.processing.FOLLOWER_LOAD_FILE": {
+   "kind": "constant",
+   "value": "'follower_load.txt'"
   },
   "onedfem.processing.FollowerLoads": {
    "kind": "class",
@@ -5927,6 +6027,10 @@
    "kind": "function",
    "signature": "(norm_r_cond: 'float', atol: 'float', rtol: 'float | None', ref_scale: 'float') -> 'bool'"
   },
+  "onedfem.processing.parse_follower_load": {
+   "kind": "function",
+   "signature": "(path: 'str') -> 'npt.NDArray[np.float64]'"
+  },
   "onedfem.processing.resolve_penalty_fixed_dofs": {
    "kind": "function",
    "signature": "(*, total_dof: 'int', dof_per_node: 'int', prescribed_displacement_dict: 'Optional[Mapping[str, Any]]', section_settings: 'Optional[Mapping[str, Any]]', grid_node_ids: 'Optional[Sequence[Any]]' = None) -> 'Optional[np.ndarray]'"
@@ -6020,6 +6124,10 @@
   },
   "onedfem.processing.static.ElementalResults": {
    "same as": "onedfem.processing.ElementalResults"
+  },
+  "onedfem.processing.static.FOLLOWER_LOAD_FILE": {
+   "kind": "constant",
+   "value": "'follower_load.txt'"
   },
   "onedfem.processing.static.FollowerLoads": {
    "same as": "onedfem.processing.FollowerLoads"
@@ -6116,6 +6224,9 @@
   },
   "onedfem.processing.static.operations.SolveCondensedSystem": {
    "same as": "onedfem.processing.SolveCondensedSystem"
+  },
+  "onedfem.processing.static.parse_follower_load": {
+   "same as": "onedfem.processing.parse_follower_load"
   },
   "onedfem.processing.static.results.ElementFormulationProcessor": {
    "same as": "onedfem.processing.ElementFormulationProcessor"
@@ -6470,29 +6581,10 @@
    "kind": "function",
    "signature": "(*, primary_results_dir: 'str', job_name: 'str', t_grid: 'np.ndarray', U: 'np.ndarray', V: 'np.ndarray', A: 'np.ndarray', damping_source: 'str', n_bc_dofs: 'int') -> 'str'"
   },
-  "onedfem.simulation_runner.buckling.LinearBucklingSimulationRunner": {
-   "same as": "onedfem.LinearBucklingSimulationRunner"
-  },
-  "onedfem.simulation_runner.buckling.NonlinearBucklingSimulationRunner": {
-   "kind": "class",
-   "signature": "(settings: 'dict', job_name: 'str')",
-   "members": {
-    "run": "(self) -> 'None'"
-   },
-   "attributes": [
-    "diagnostics_dir",
-    "job_name",
-    "job_results_dir",
-    "nlb_results_dir",
-    "primary_results_dir",
-    "settings",
-    "simulation_settings"
-   ]
-  },
-  "onedfem.simulation_runner.eigen.EigenSimulationRunner": {
+  "onedfem.simulation_runner.EigenSimulationRunner": {
    "same as": "onedfem.EigenSimulationRunner"
   },
-  "onedfem.simulation_runner.harmonic.HarmonicSimulationRunner": {
+  "onedfem.simulation_runner.HarmonicSimulationRunner": {
    "kind": "class",
    "signature": "(settings: 'dict', job_name: 'str')",
    "members": {
@@ -6542,67 +6634,29 @@
     "tertiary_results_dir"
    ]
   },
-  "onedfem.simulation_runner.spectral.VibrationBucklingBackend": {
-   "kind": "class",
-   "signature": "(settings, job_name)",
-   "members": {
-    "assemble_spectral_global_system": "(self, job_results_dir: 'str', ke_list, me_list)",
-    "finalize_buckling_optional_post": "(self, mode_shapes: 'np.ndarray') -> 'None'",
-    "finalize_vibration_secondary_or_post": "(self, frequencies, mode_shapes, M_mod) -> 'None'",
-    "modify_spectral_global_system": "(self, K_global, M_global, job_results_dir: 'str')",
-    "prepare_spectral_local_matrices": "(self, job_results_dir: 'str')",
-    "save_buckling_primary_results": "(self, load_factors: 'np.ndarray', mode_shapes: 'np.ndarray') -> 'None'",
-    "save_vibration_primary_results": "(self, frequencies, mode_shapes) -> 'None'",
-    "setup_simulation": "(self)",
-    "solve_buckling_linearized_problem": "(self, K_global, job_results_dir: 'str', num_modes: 'int', buck_cfg: 'dict', monitor: 'RuntimeMonitorTelemetry | None' = None) -> 'tuple[np.ndarray, np.ndarray]'",
-    "solve_modal_vibration": "(self, K_mod, M_mod, num_modes, job_results_dir, *, dense_threshold=512)",
-    "solve_vibration_eigenpairs": "(self, K_mod, M_mod, num_modes: 'int', job_results_dir: 'str', *, dense_threshold: 'int' = 512)"
-   },
-   "attributes": [
-    "K_global",
-    "K_mod",
-    "M_global",
-    "M_mod",
-    "added_mass_objects",
-    "buckling_constrained_dofs",
-    "buckling_load_factors",
-    "buckling_mode_shapes",
-    "buckling_prestress_u",
-    "buckling_stiffness",
-    "diagnostics_dir",
-    "element_mass_matrices",
-    "element_stiffness_matrices",
-    "elements",
-    "hydrostatic_state",
-    "job_name",
-    "logs_dir",
-    "mesh_dictionary",
-    "modal_element_strain_energy",
-    "primary_results",
-    "primary_results_dir",
-    "results_root",
-    "rotating_frame_result",
-    "secondary_results",
-    "secondary_results_dir",
-    "settings",
-    "simulation_settings",
-    "solver_name",
-    "start_time",
-    "tertiary_results_dir",
-    "vibration_frequencies_hz",
-    "vibration_mode_shapes"
-   ]
+  "onedfem.simulation_runner.LinearBucklingSimulationRunner": {
+   "same as": "onedfem.LinearBucklingSimulationRunner"
   },
-  "onedfem.simulation_runner.spectral.log_spectral_constrained_dofs": {
-   "same as": "onedfem.processing.log_spectral_constrained_dofs"
-  },
-  "onedfem.simulation_runner.spectral.log_spectral_diagnostics": {
-   "same as": "onedfem.processing.log_spectral_diagnostics"
-  },
-  "onedfem.simulation_runner.static.LinearStaticSimulationRunner": {
+  "onedfem.simulation_runner.LinearStaticSimulationRunner": {
    "same as": "onedfem.LinearStaticSimulationRunner"
   },
-  "onedfem.simulation_runner.static.NonlinearStaticSimulationRunner": {
+  "onedfem.simulation_runner.NonlinearBucklingSimulationRunner": {
+   "kind": "class",
+   "signature": "(settings: 'dict', job_name: 'str')",
+   "members": {
+    "run": "(self) -> 'None'"
+   },
+   "attributes": [
+    "diagnostics_dir",
+    "job_name",
+    "job_results_dir",
+    "nlb_results_dir",
+    "primary_results_dir",
+    "settings",
+    "simulation_settings"
+   ]
+  },
+  "onedfem.simulation_runner.NonlinearStaticSimulationRunner": {
    "kind": "class",
    "signature": "(elements, grid_dictionary, element_dictionary, material_dictionary, section_dictionary, point_load_array, distributed_load_array, element_objects, force_objects, job_name, job_results_dir, simulation_settings=None)",
    "members": {
@@ -6690,7 +6744,7 @@
     "total_dof"
    ]
   },
-  "onedfem.simulation_runner.transient.TransientSimulationRunner": {
+  "onedfem.simulation_runner.TransientSimulationRunner": {
    "kind": "class",
    "signature": "(settings: 'dict', job_name: 'str')",
    "members": {
@@ -6745,6 +6799,84 @@
     "t_grid",
     "tertiary_results_dir"
    ]
+  },
+  "onedfem.simulation_runner.buckling.LinearBucklingSimulationRunner": {
+   "same as": "onedfem.LinearBucklingSimulationRunner"
+  },
+  "onedfem.simulation_runner.buckling.NonlinearBucklingSimulationRunner": {
+   "same as": "onedfem.simulation_runner.NonlinearBucklingSimulationRunner"
+  },
+  "onedfem.simulation_runner.eigen.EigenSimulationRunner": {
+   "same as": "onedfem.EigenSimulationRunner"
+  },
+  "onedfem.simulation_runner.harmonic.HarmonicSimulationRunner": {
+   "same as": "onedfem.simulation_runner.HarmonicSimulationRunner"
+  },
+  "onedfem.simulation_runner.spectral.VibrationBucklingBackend": {
+   "kind": "class",
+   "signature": "(settings, job_name)",
+   "members": {
+    "assemble_spectral_global_system": "(self, job_results_dir: 'str', ke_list, me_list)",
+    "finalize_buckling_optional_post": "(self, mode_shapes: 'np.ndarray') -> 'None'",
+    "finalize_vibration_secondary_or_post": "(self, frequencies, mode_shapes, M_mod) -> 'None'",
+    "modify_spectral_global_system": "(self, K_global, M_global, job_results_dir: 'str')",
+    "prepare_spectral_local_matrices": "(self, job_results_dir: 'str')",
+    "save_buckling_primary_results": "(self, load_factors: 'np.ndarray', mode_shapes: 'np.ndarray') -> 'None'",
+    "save_vibration_primary_results": "(self, frequencies, mode_shapes) -> 'None'",
+    "setup_simulation": "(self)",
+    "solve_buckling_linearized_problem": "(self, K_global, job_results_dir: 'str', num_modes: 'int', buck_cfg: 'dict', monitor: 'RuntimeMonitorTelemetry | None' = None) -> 'tuple[np.ndarray, np.ndarray]'",
+    "solve_modal_vibration": "(self, K_mod, M_mod, num_modes, job_results_dir, *, dense_threshold=512)",
+    "solve_vibration_eigenpairs": "(self, K_mod, M_mod, num_modes: 'int', job_results_dir: 'str', *, dense_threshold: 'int' = 512)"
+   },
+   "attributes": [
+    "K_global",
+    "K_mod",
+    "M_global",
+    "M_mod",
+    "added_mass_objects",
+    "buckling_constrained_dofs",
+    "buckling_load_factors",
+    "buckling_mode_shapes",
+    "buckling_prestress_u",
+    "buckling_stiffness",
+    "diagnostics_dir",
+    "element_mass_matrices",
+    "element_stiffness_matrices",
+    "elements",
+    "hydrostatic_state",
+    "job_name",
+    "logs_dir",
+    "mesh_dictionary",
+    "modal_element_strain_energy",
+    "primary_results",
+    "primary_results_dir",
+    "results_root",
+    "rotating_frame_result",
+    "secondary_results",
+    "secondary_results_dir",
+    "settings",
+    "simulation_settings",
+    "solver_name",
+    "start_time",
+    "tertiary_results_dir",
+    "vibration_frequencies_hz",
+    "vibration_mode_shapes"
+   ]
+  },
+  "onedfem.simulation_runner.spectral.log_spectral_constrained_dofs": {
+   "same as": "onedfem.processing.log_spectral_constrained_dofs"
+  },
+  "onedfem.simulation_runner.spectral.log_spectral_diagnostics": {
+   "same as": "onedfem.processing.log_spectral_diagnostics"
+  },
+  "onedfem.simulation_runner.static.LinearStaticSimulationRunner": {
+   "same as": "onedfem.LinearStaticSimulationRunner"
+  },
+  "onedfem.simulation_runner.static.NonlinearStaticSimulationRunner": {
+   "same as": "onedfem.simulation_runner.NonlinearStaticSimulationRunner"
+  },
+  "onedfem.simulation_runner.transient.TransientSimulationRunner": {
+   "same as": "onedfem.simulation_runner.TransientSimulationRunner"
   },
   "onedfem.workflow_orchestrator.BuiltJob": {
    "same as": "onedfem.BuiltJob"

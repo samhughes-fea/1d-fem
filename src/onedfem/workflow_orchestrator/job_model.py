@@ -35,16 +35,16 @@ from typing import Any, Dict, Optional
 import numpy as np
 import numpy.typing as npt
 
-from onedfem.pre_processing.element_library import ElementFactory
-from onedfem.pre_processing.element_library.dof_layout import mesh_dof_per_node
-from onedfem.pre_processing.element_library.parallel_compute import (
+from onedfem.pre_processing import (
+    ElementFactory,
+    mesh_dof_per_node,
     compute_element_force_parallel,
     compute_element_mass_parallel,
     compute_element_mass_sequential,
     compute_element_stiffness_parallel,
-)
-from onedfem.pre_processing.mode_basis_supports import HOLDS_KEY, merge_holds, mesh_warnings
-from onedfem.pre_processing.parsing import (
+    HOLDS_KEY,
+    merge_holds,
+    mesh_warnings,
     ElementParser,
     GridParser,
     MaterialParser,
@@ -56,10 +56,10 @@ from onedfem.pre_processing.parsing import (
     parse_precurvature,
     parse_prescribed_displacement,
     parse_simulation_settings,
+    attach_section_analyses,
+    THERMAL_KEY,
 )
-from onedfem.pre_processing.section_job import attach_section_analyses
-from onedfem.pre_processing.thermal_loads import THERMAL_KEY
-from onedfem.processing.static.follower_loads import FOLLOWER_LOAD_FILE, parse_follower_load
+from onedfem.processing import FOLLOWER_LOAD_FILE, parse_follower_load
 
 __all__ = ["BuiltJob", "JobBuildError", "JobModel", "load_job"]
 

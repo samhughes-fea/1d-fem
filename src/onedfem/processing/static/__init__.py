@@ -37,7 +37,7 @@ from .results import (
     validate_shape_functions_populated,
     write_nonlinear_static_tip_history_summary,
 )
-from .follower_loads import FollowerLoads
+from .follower_loads import FOLLOWER_LOAD_FILE, FollowerLoads, parse_follower_load
 
 __all__ = [
     "AssembleGlobalSystem",
@@ -49,6 +49,7 @@ __all__ = [
     "DisassembleGlobalSystem",
     "ElementalResults",
     "ElementFormulationProcessor",
+    "FOLLOWER_LOAD_FILE",
     "FollowerLoads",
     "FormulationResultSet",
     "GaussianResults",
@@ -57,6 +58,7 @@ __all__ = [
     "ModelTotals",
     "ModifyGlobalSystem",
     "NodalResults",
+    "parse_follower_load",
     "PrepareLocalSystem",
     "PrimaryResultSet",
     "PrimaryResultsOrchestrator",
