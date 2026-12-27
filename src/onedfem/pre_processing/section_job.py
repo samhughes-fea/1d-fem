@@ -702,8 +702,8 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
         per_element = tuple(sa.with_taper(tapers[e]) if e in tapers else gbt_sections_at.get(e, sa)
                             for e, sa in zip(ids, per_element))
     null_warping = None
+    unpadded = per_element
     if gbt_rows:
-        unpadded = per_element
         per_element, null_warping = pad_gbt_sections(per_element, [e in gbt_rows for e in ids])
     align = {}
     if gbt_rows and "connectivity" in element_dictionary and len(
