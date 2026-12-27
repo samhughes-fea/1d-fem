@@ -100,7 +100,7 @@ def rotating_frame_vibration(elements: Sequence, coordinates, connectivity, K: s
 
     ``static_load`` is an optional ``(f_s, K_load)`` dead load added to the centrifugal state.
     """
-    from onedfem.processing.buckling.linear_buckling import assemble_global_geometric_stiffness
+    from onedfem.processing.common import assemble_global_geometric_stiffness
 
     n = K.shape[0]
     K = sp.csr_matrix(K)

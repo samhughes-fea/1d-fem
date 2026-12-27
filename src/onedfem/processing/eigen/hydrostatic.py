@@ -84,7 +84,7 @@ def _free(total_dof: int, bc_dofs) -> np.ndarray:
 def hydrostatic_prestress(elements: Sequence, coordinates, connectivity, K: sp.spmatrix, bc_dofs,
                           simulation_settings: Dict[str, Any]) -> Optional[HydrostaticState]:
     """The weight-and-buoyancy state of a still structure, or None when the model is off."""
-    from onedfem.processing.buckling.linear_buckling import assemble_global_geometric_stiffness
+    from onedfem.processing.common import assemble_global_geometric_stiffness
 
     elements = list(elements)
     models = hydrostatic_per_element(simulation_settings, len(elements))

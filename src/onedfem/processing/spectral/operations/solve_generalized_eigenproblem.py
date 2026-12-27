@@ -10,9 +10,9 @@ from typing import Optional, Tuple, Union
 import numpy as np
 from scipy.sparse import csr_matrix
 
-from onedfem.processing.eigen.smallest_generalized_eigenpairs import smallest_generalized_eigenpairs
+from onedfem.processing.eigen import smallest_generalized_eigenpairs
 
-from onedfem.processing.common.stage_logging import init_stage_logger, timed_operation
+from onedfem.processing.common import init_stage_logger, timed_operation
 
 logger = logging.getLogger(__name__)
 

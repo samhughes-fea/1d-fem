@@ -2,7 +2,7 @@
 
 import numpy as np
 from typing import List, Union, Optional
-from onedfem.processing.static.results.containers.map_results import MapEntry
+from onedfem.processing.static.results.containers import MapEntry
 
 
 class MapReader:

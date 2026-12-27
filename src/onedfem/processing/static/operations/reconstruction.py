@@ -5,7 +5,7 @@ import numpy as np
 from pathlib import Path
 from typing import Optional, Sequence
 import time
-from onedfem.processing.static.results.containers.map_results import MapEntry
+from onedfem.processing.static.results import MapEntry
 
 class ReconstructGlobalSystem:
     """High-performance displacement reconstruction system with validation and diagnostics."""

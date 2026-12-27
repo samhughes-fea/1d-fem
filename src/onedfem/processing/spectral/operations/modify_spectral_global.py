@@ -9,13 +9,13 @@ from typing import Optional, Sequence, Tuple, Union
 import numpy as np
 from scipy.sparse import csr_matrix
 
-from onedfem.processing.eigen.boundary_conditions import apply_boundary_conditions
+from onedfem.processing.eigen import apply_boundary_conditions
 from onedfem.processing.spectral.spectral_diagnostics import (
     log_spectral_constrained_dofs,
     log_spectral_diagnostics,
 )
 
-from onedfem.processing.common.stage_logging import init_stage_logger, timed_operation
+from onedfem.processing.common import init_stage_logger, timed_operation
 
 
 class ModifySpectralGlobalSystem:

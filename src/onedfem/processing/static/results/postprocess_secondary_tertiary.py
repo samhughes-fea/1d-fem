@@ -13,12 +13,8 @@ import logging
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, List, Tuple
 
-from onedfem.processing.static.results.compute_secondary.secondary_results_orchestrator import (
-    SecondaryResultsOrchestrator,
-)
-from onedfem.processing.static.results.compute_tertiary.tertiary_results_orchestrator import (
-    TertiaryResultsOrchestrator,
-)
+from onedfem.processing.static.results.compute_secondary import SecondaryResultsOrchestrator
+from onedfem.processing.static.results.compute_tertiary import TertiaryResultsOrchestrator
 from onedfem.processing.static.results.save_secondary_container import (
     SaveSecondaryResults,
     SaveSecondaryResultsSummary,
@@ -30,11 +26,11 @@ from onedfem.processing.static.results.save_tertiary_container import (
 
 if TYPE_CHECKING:
     import numpy as np
-    from onedfem.processing.static.results.containers.formulation_results import (
+    from onedfem.processing.static.results.containers import (
         FormulationResultSet,
+        SecondaryResultSet,
+        TertiaryResults,
     )
-    from onedfem.processing.static.results.containers.container_hopper import SecondaryResultSet
-    from onedfem.processing.static.results.containers.tertiary_results import TertiaryResults
 
 logger = logging.getLogger(__name__)
 

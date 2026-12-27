@@ -8,10 +8,10 @@ from typing import List, Optional, Union
 
 import numpy as np
 
-from onedfem.processing.static.operations.assembly import AssembleGlobalSystem
+from onedfem.processing.static import AssembleGlobalSystem
 
 from onedfem.processing.harmonic.operations._logging import init_stage_logger
-from onedfem.processing.common.stage_logging import timed_operation
+from onedfem.processing.common import timed_operation
 
 
 class AssembleHarmonicLoadVector:

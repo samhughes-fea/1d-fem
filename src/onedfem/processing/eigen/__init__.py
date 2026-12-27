@@ -16,10 +16,13 @@ from onedfem.processing.eigen.assembly import (
 )
 from onedfem.processing.eigen.boundary_conditions import PENALTY, apply_boundary_conditions
 
+from .smallest_generalized_eigenpairs import smallest_generalized_eigenpairs
+
 __all__ = [
-    "PENALTY",
     "_compute_local_global_dof_map",
     "_scatter_element_matrix",
-    "assemble_global_matrices",
     "apply_boundary_conditions",
+    "assemble_global_matrices",
+    "PENALTY",
+    "smallest_generalized_eigenpairs",
 ]
