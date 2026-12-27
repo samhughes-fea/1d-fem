@@ -125,7 +125,7 @@ from typing import Callable, Dict, Mapping, Optional, Sequence, Union
 
 import numpy as np
 from onedfem.interfaces.blade.solid_sections import section_mesh
-from onedfem.pre_processing import region_laminates, JUNCTIONS, straight_frame
+from onedfem.pre_processing import JUNCTIONS, NONLINEAR_SETTINGS, region_laminates, straight_frame
 from onedfem.sections import section_import
 
 __all__ = ["BladeBeamJob", "blade_beam_job", "b_to_job", "job_to_b", "blade_to_job", "job_to_blade",
@@ -142,11 +142,6 @@ def framed_types():
 
 
 _SETTINGS = "[Simulation]\n[Type]\nstatic\n\n[Solver]\ntype = direct\ntolerance = 1e-12\nmax_iterations = 500\n"
-#: default settings of a corotational blade: nonlinear static, the load in ten increments
-NONLINEAR_SETTINGS = ("[Simulation]\n[Type]\nstatic_nonlinear\n\n[Newton]\ntolerance = 1e-6\n"
-                      "relative_tolerance = 1e-8\nrelative_reference = first_residual\nmax_iterations = 40\n"
-                      "tolerance_delta_u = 1e-12\n\n[Solver]\ntype = direct\ntolerance = 1e-12\n\n"
-                      "[Nonlinear]\nnum_increments = 10\nline_search = false\n")
 
 
 def b_to_job(v: Sequence[float]) -> np.ndarray:

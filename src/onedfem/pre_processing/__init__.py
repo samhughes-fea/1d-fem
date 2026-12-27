@@ -24,6 +24,7 @@ from .element_library import (
     rotation_from_settings,
     straight_frame,
 )
+from .mesh_library import NONLINEAR_SETTINGS
 from .parsing import (
     dof_names,
     effective_buckling_config,
@@ -53,6 +54,7 @@ from .parsing import (
 
 # Inner names, for this repository's other directories (docs/d/D4_testing.md, section 12).
 __all__ = [
+    "NONLINEAR_SETTINGS",
     "added_mass_per_element",
     "AddedMass",
     "AddedMassObject",

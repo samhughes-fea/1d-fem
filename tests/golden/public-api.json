@@ -668,6 +668,10 @@
    "kind": "constant",
    "value": "'layup_sensitivity.txt'"
   },
+  "onedfem.pre_processing.NONLINEAR_SETTINGS": {
+   "kind": "constant",
+   "value": "'[Simulation]\\n[Type]\\nstatic_nonlinear\\n\\n[Newton]\\ntolerance = 1e-6\\nrelative_tolerance = 1e-8\\nrelative_reference = first_residual\\nmax_iterations = 40\\ntolerance_delta_u = 1e-12\\n\\n[Solver]\\ntype = direct\\ntolerance = 1e-12\\n\\n[Nonlinear]\\nnum_increments = 10\\nline_search = false\\n'"
+  },
   "onedfem.pre_processing.PLY_STRENGTH_FILE": {
    "kind": "constant",
    "value": "'ply_strength.txt'"
@@ -4540,6 +4544,10 @@
     "length",
     "num_elements"
    ]
+  },
+  "onedfem.pre_processing.mesh_library.NONLINEAR_SETTINGS": {
+   "kind": "constant",
+   "value": "'[Simulation]\\n[Type]\\nstatic_nonlinear\\n\\n[Newton]\\ntolerance = 1e-6\\nrelative_tolerance = 1e-8\\nrelative_reference = first_residual\\nmax_iterations = 40\\ntolerance_delta_u = 1e-12\\n\\n[Solver]\\ntype = direct\\ntolerance = 1e-12\\n\\n[Nonlinear]\\nnum_increments = 10\\nline_search = false\\n'"
   },
   "onedfem.pre_processing.mesh_library.PointLoadSpec": {
    "kind": "class",

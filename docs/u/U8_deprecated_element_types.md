@@ -20,12 +20,14 @@ changelog.
 
 A row stays until the release in "Removed in" removes the name.
 
-## Moved, still importable
+## Removed module paths
 
-These module paths moved to `onedfem.interfaces.blade`. The old paths hand back the
-new modules and do not warn; import from the new paths.
+These module paths moved to `onedfem.interfaces.blade`, and the old paths, which handed
+back the new modules, are gone in 0.8.0 (#326). Import from the new paths; the front
+door, `onedfem`, also offers `blade_beam_job`, `blade_to_job`, `job_to_blade`, `b_to_job`,
+`thin_walled_from_cut` and `write_section_mesh_2d`.
 
-| Old path | New path |
+| Removed path | New path |
 |---|---|
 | `onedfem.pre_processing.mesh_library.blade_beam_job` | `onedfem.interfaces.blade.blade_beam_job` |
 | `onedfem.pre_processing.section_integration.thin_walled.from_geometry` | `onedfem.interfaces.blade.thin_walled_sections` |

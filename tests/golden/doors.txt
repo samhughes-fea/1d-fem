@@ -16,9 +16,6 @@ no-door pre_processing/containers
 no-door pre_processing/element_library/utilities/shape_function_library
 no-door pre_processing/load_library
 no-door pre_processing/load_library/schemes
-no-door pre_processing/section_integration
-no-door pre_processing/section_integration/solid
-no-door pre_processing/section_integration/thin_walled
 no-door processing
 no-door processing/boundary_supports
 no-door processing/modal
@@ -30,9 +27,6 @@ past-door __init__.py -> simulation_runner.buckling
 past-door __init__.py -> simulation_runner.eigen
 past-door __init__.py -> simulation_runner.static
 past-door __init__.py -> workflow_orchestrator.run_job
-past-door pre_processing/mesh_library/blade_beam_job.py -> interfaces.blade.blade_beam_job
-past-door pre_processing/section_integration/solid/from_geometry.py -> interfaces.blade.solid_sections
-past-door pre_processing/section_integration/thin_walled/from_geometry.py -> interfaces.blade.thin_walled_sections
 past-door processing/static/results/compute_secondary/secondary_results_orchestrator.py -> post_processing.stations
 past-door simulation_runner/buckling/buckling_simulation.py -> post_processing.limit_states
 past-door simulation_runner/buckling/nonlinear_buckling_simulation.py -> processing.common.nonlinear_buckling_continuation
@@ -151,4 +145,3 @@ past-door workflow_orchestrator/run_job.py -> simulation_runner.static.linear_st
 past-door workflow_orchestrator/run_job.py -> simulation_runner.static.nonlinear_static_simulation
 past-door workflow_orchestrator/run_job.py -> simulation_runner.transient.dynamic_simulation
 past-door workflow_orchestrator/run_manifest.py -> pre_processing.parsing.simulation_settings_resolution
-two-way .: interfaces <-> pre_processing
