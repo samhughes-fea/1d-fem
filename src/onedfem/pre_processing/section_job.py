@@ -40,7 +40,7 @@ def _restrained(analysis):
     """``analysis`` with ``hoop="restrained"``, as GBT rows need it, its other options kept."""
     if analysis.hoop == "restrained":
         return analysis
-    ThinWalledSectionAnalysis = section_import("thin_walled.section_analysis", "ThinWalledSectionAnalysis")
+    ThinWalledSectionAnalysis = section_import("thin_walled", "ThinWalledSectionAnalysis")
     return ThinWalledSectionAnalysis(analysis.section, analysis.laminates, hoop="restrained", n_sub=analysis.n_sub,
                                      **_junction_option(getattr(analysis, "junctions", "points")))
 
@@ -59,7 +59,7 @@ def section_analyses_from_files(
 
     Sections listed in a ``[Section_Mesh_2D]`` block are left out (``solid_analyses_from_geometry``).
     """
-    ThinWalledSectionAnalysis = section_import("thin_walled.section_analysis", "ThinWalledSectionAnalysis")
+    ThinWalledSectionAnalysis = section_import("thin_walled", "ThinWalledSectionAnalysis")
     laminates = parse_laminate_file(laminate_path)
     sections = parse_section_geometry_file(geometry_path, laminates.keys())
     mesh = parse_section_mesh(geometry_path)
@@ -89,8 +89,8 @@ def solid_analyses_from_geometry(laminate_path: str, geometry_path: str, expansi
     two_d = parse_section_mesh_2d_block(geometry_path)
     if not two_d:
         return {}
-    SectionMesh = section_import("solid.mesh", "SectionMesh")
-    SolidSectionAnalysis = section_import("solid.section_analysis", "SolidSectionAnalysis")
+    SectionMesh = section_import("solid", "SectionMesh")
+    SolidSectionAnalysis = section_import("solid", "SolidSectionAnalysis")
     laminates = parse_laminate_file(laminate_path)
     sections = parse_section_geometry_file(geometry_path, laminates.keys())
     unknown = sorted(set(two_d) - set(sections))
@@ -124,7 +124,7 @@ def solid_tapers(rows_2d, tapers, solid) -> Dict[int, "SectionTaper"]:
     if not_2d:
         raise ValueError(f"[Section_Taper_2D] names sections {not_2d} that are not meshed in 2D ([Section_Mesh_2D] "
                          "in section_geometry.txt or section_mesh_2d.txt)")
-    solid_section_taper = section_import("solid.taper", "solid_section_taper")
+    solid_section_taper = section_import("solid", "solid_section_taper")
     made = {}
     out = {}
     for e, (a, b, d) in rows_2d.items():
@@ -181,7 +181,7 @@ def _expanding_ply_materials(laminate_path: str, expansions) -> dict:
     know their plies by material, not by id, so equal materials need equal coefficients."""
     from onedfem.pre_processing.parsing.laminate_parser import material_key, parse_ply_material_file
 
-    SolidMaterial = section_import("solid.material", "SolidMaterial")
+    SolidMaterial = section_import("solid", "SolidMaterial")
     seen: dict = {}
     out = {}
     for mid, m in parse_ply_material_file(laminate_path).items():
@@ -203,9 +203,9 @@ def solid_analyses_from_files(mesh_path: str, laminate_path=None, expansions=Non
     HygrothermalProperties}``, ``thermal_load.txt``) gives materials their expansion coefficients.
     """
     from onedfem.pre_processing.parsing.laminate_parser import parse_ply_material_file
-    SolidMaterial = section_import("solid.material", "SolidMaterial")
-    parse_section_mesh_2d = section_import("solid.mesh", "parse_section_mesh_2d")
-    SolidSectionAnalysis = section_import("solid.section_analysis", "SolidSectionAnalysis")
+    SolidMaterial = section_import("solid", "SolidMaterial")
+    parse_section_mesh_2d = section_import("solid", "parse_section_mesh_2d")
+    SolidSectionAnalysis = section_import("solid", "SolidSectionAnalysis")
 
     mats = {}
     if laminate_path is not None:

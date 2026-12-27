@@ -193,7 +193,7 @@ def section_rows(layered, pub: dict, length: float) -> List[dict]:
     from onedfem.pre_processing.parsing.section_geometry_parser import parse_section_geometry_file
     from onedfem.sections import section_import
 
-    ThinWalledSectionAnalysis = section_import("thin_walled.section_analysis", "ThinWalledSectionAnalysis")
+    ThinWalledSectionAnalysis = section_import("thin_walled", "ThinWalledSectionAnalysis")
     lams = parse_laminate_file(os.path.join(layered.job_dir, "laminate.txt"))
     secs = parse_section_geometry_file(os.path.join(layered.job_dir, "section_geometry.txt"), lams.keys())
     rows = []

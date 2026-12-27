@@ -1,10 +1,13 @@
 """1d-fem's import boundaries, across the suite and inside the package.
 
-Across the suite: library code imports no other tool. implicit-geometry-kernel,
-laminate-constitutive-model, plybook, shell-fem and anisotropic-section-model may
-appear in examples, validation and tests (as optional references), never in
-``src/onedfem``; blade geometry is accepted duck typed and sections come from the
-section provider at run time (``onedfem.sections``). bem and rotor-dynamics are not
+Across the suite: library code imports no other tool, with one exception below.
+implicit-geometry-kernel, laminate-constitutive-model, plybook, shell-fem and
+anisotropic-section-model may appear in examples, validation and tests (as optional
+references), never in ``src/onedfem``; blade geometry is accepted duck typed and sections
+come from the section provider at run time (``onedfem.sections``). The exception is
+``ALLOWED_SIBLING_NAMES``: names library code takes from a sibling's public door
+(``from laminate_constitutive_model import HygrothermalProperties``), where the provider
+keeps the name internal and AGENTS.md rule 17 lets 1d-fem import the laminate model. bem and rotor-dynamics are not
 imported either: rotor-dynamics is in a higher layer of the suite (``layer`` in the
 guidelines' repos.yml) and takes 1d-fem's modes as arrays.
 
@@ -36,6 +39,10 @@ PACKAGE = "onedfem"
 SRC = Path(__file__).resolve().parents[1] / "src" / PACKAGE
 SIBLINGS = ("implicit_geometry_kernel", "laminate_constitutive_model", "plybook", "shell_fem", "anisotropic_section_model",
             "bem", "rotor_dynamics", "composite_laminate_model", "laminate_fem", "laminate_modelling_package")
+# (sibling door, name): the only sibling imports library code may make, each from the door itself
+ALLOWED_SIBLING_NAMES = {
+    ("laminate_constitutive_model", "HygrothermalProperties"),   # thermal_load.txt expansion coefficients
+}
 LAYERS = {
     "paths": 0, "sections": 0, "stage_log": 0, "_extras": 0,
     "pre_processing": 1,
@@ -92,11 +99,35 @@ def _library_files():
     return sorted(SRC.rglob("*.py"))
 
 
+def _sibling_imports(path: Path):
+    """(module, names, line) of every import of a sibling repository in ``path``."""
+    for node in ast.walk(_parse(path)):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name.split(".")[0] in SIBLINGS:
+                    yield alias.name, (), node.lineno
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module \
+                and node.module.split(".")[0] in SIBLINGS:
+            yield node.module, tuple(a.name for a in node.names), node.lineno
+
+
 def test_library_imports_no_sibling_repository():
-    offending = [f"{path.relative_to(SRC)}:{line} {name}"
-                 for path in _library_files() for name, line in _imports(path)
-                 if name.split(".")[0] in SIBLINGS]
+    offending = [f"{path.relative_to(SRC)}:{line} {module} {', '.join(names)}".rstrip()
+                 for path in _library_files() for module, names, line in _sibling_imports(path)
+                 if not names or any((module, n) not in ALLOWED_SIBLING_NAMES for n in names)]
     assert not offending, "library code imports a sibling repository:\n" + "\n".join(offending)
+
+
+def test_allowed_sibling_names_are_used_and_public():
+    """Each allowed name is imported somewhere, and its door lists it."""
+    used = {(module, n) for path in _library_files() for module, names, _ in _sibling_imports(path) for n in names}
+    assert used == ALLOWED_SIBLING_NAMES
+    for module, name in ALLOWED_SIBLING_NAMES:
+        try:
+            door = importlib.import_module(module)
+        except ImportError:
+            continue  # the sibling is not installed (the lint job); the import is lazy in library code
+        assert name in getattr(door, "__all__", ()), f"{module} does not list {name} in __all__"
 
 
 def test_every_top_level_module_has_a_layer():

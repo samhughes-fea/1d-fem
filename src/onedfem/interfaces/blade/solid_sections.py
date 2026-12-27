@@ -67,7 +67,7 @@ def section_mesh(
         The section provider's mesh, measured from the cut's pitch-axis point.
     """
     kernel_layer_split = section_import("solid.from_kernel", "kernel_layer_split")
-    SectionMesh = section_import("solid.mesh", "SectionMesh")
+    SectionMesh = section_import("solid", "SectionMesh")
     split = kernel_layer_split(cut, laminates, library, thickness_tol=thickness_tol)
     mesh = mesher(cut, element_size=element_size, rows_per_layer=rows_per_ply, order=2, regions="walls", split=split)
     return SectionMesh.from_kernel(mesh, laminates, section_id=section_id, library=library, materials=materials,

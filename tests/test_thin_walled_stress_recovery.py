@@ -326,3 +326,11 @@ def test_thin_walled_examples_run(example, tmp_path):
     # the CSV uses the beam solution's section forces, the direct value the exact ones; on the
     # 40-wall airfoil section they differ by round-off of the beam solve (a few 1e-9)
     assert a == pytest.approx(b, rel=1e-7)
+
+
+def test_own_force_rate_map_matches_the_provider():
+    """1d-fem writes F' = T F itself (M_y' = V_z, M_z' = -V_y); the provider keeps its copy internal."""
+    from onedfem.post_processing.thin_walled import element_recovery
+
+    provider = importlib.import_module("anisotropic_section_model.thin_walled.section_analysis").T_RATE
+    np.testing.assert_array_equal(element_recovery._T_RATE, provider)
