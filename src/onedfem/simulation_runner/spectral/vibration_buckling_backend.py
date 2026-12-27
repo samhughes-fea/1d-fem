@@ -6,8 +6,7 @@ import logging
 import numpy as np
 import os
 import datetime
-from scipy.sparse import coo_matrix, csr_matrix
-from scipy.sparse import spmatrix
+from scipy.sparse import coo_matrix, csr_matrix, spmatrix
 
 from onedfem.processing.static.diagnostics.runtime_monitor_telemetry import RuntimeMonitorTelemetry
 from onedfem.stage_log import stage
@@ -467,7 +466,7 @@ class VibrationBucklingBackend:
         load_scale = float(buck_cfg.get("buckling_load_factor", 1.0))
 
         if prestress == "linear_static":
-            from onedfem.simulation_runner.static.linear_static_simulation import LinearStaticSimulationRunner
+            from onedfem.simulation_runner.static import LinearStaticSimulationRunner
 
             static_runner = LinearStaticSimulationRunner(
                 elements=list(self.elements),
@@ -513,7 +512,7 @@ class VibrationBucklingBackend:
                             f"Element {i} ({type(elem).__name__}) is not supported."
                         )
 
-            from onedfem.simulation_runner.static.nonlinear_static_simulation import NonlinearStaticSimulationRunner
+            from onedfem.simulation_runner.static import NonlinearStaticSimulationRunner
 
             nl_settings = copy.deepcopy(self.simulation_settings)
             nl_cfg = nl_settings.setdefault("nonlinear", {})

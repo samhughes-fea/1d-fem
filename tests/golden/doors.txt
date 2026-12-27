@@ -38,12 +38,8 @@ past-door interfaces/blade/blade_beam_job.py -> pre_processing.parsing.laminate_
 past-door interfaces/blade/blade_beam_job.py -> pre_processing.parsing.region_laminate_parser
 past-door interfaces/blade/blade_beam_job.py -> pre_processing.parsing.section_geometry_parser
 past-door interfaces/blade/blade_beam_job.py -> pre_processing.parsing.section_taper_parser
-past-door post_processing/failure/ply_failure.py -> post_processing.solid.element_recovery
-past-door post_processing/failure/ply_failure.py -> post_processing.thin_walled.element_recovery
-past-door post_processing/failure/ply_failure.py -> post_processing.thin_walled.wall_stresses
 past-door post_processing/failure/ply_failure.py -> pre_processing.parsing.laminate_parser
 past-door post_processing/failure/ply_failure.py -> pre_processing.parsing.ply_strength_parser
-past-door post_processing/failure/section_force_checks.py -> post_processing.thin_walled.wall_stresses
 past-door post_processing/failure/section_force_checks.py -> pre_processing.parsing.laminate_parser
 past-door post_processing/failure/section_force_checks.py -> pre_processing.parsing.layup_sensitivity_parser
 past-door post_processing/failure/section_force_checks.py -> pre_processing.parsing.ply_strength_parser
@@ -70,11 +66,8 @@ past-door post_processing/graphical_visualisers/tertiary_visualisers/section_for
 past-door post_processing/graphical_visualisers/tertiary_visualisers/section_forces/section_forces_visualisation.py -> pre_processing.parsing.grid_parser
 past-door post_processing/graphical_visualisers/tertiary_visualisers/total_strain_energy/total_strain_energy_visualisation.py -> pre_processing.parsing.element_parser
 past-door post_processing/graphical_visualisers/tertiary_visualisers/total_strain_energy/total_strain_energy_visualisation.py -> pre_processing.parsing.grid_parser
-past-door post_processing/limit_states.py -> post_processing.graphical_visualisers.beam_field_sampling
 past-door post_processing/limit_states.py -> pre_processing.element_library.beam_load_interpolation
 past-door post_processing/limit_states.py -> pre_processing.element_library.framed_element
-past-door post_processing/sensitivity/layup_sensitivity.py -> post_processing.failure.ply_failure
-past-door post_processing/sensitivity/layup_sensitivity.py -> post_processing.failure.section_force_checks
 past-door post_processing/sensitivity/layup_sensitivity.py -> pre_processing.element_library.dof_layout
 past-door post_processing/sensitivity/layup_sensitivity.py -> pre_processing.element_library.element_factory
 past-door post_processing/sensitivity/layup_sensitivity.py -> pre_processing.element_library.framed_element
@@ -82,8 +75,6 @@ past-door post_processing/sensitivity/layup_sensitivity.py -> pre_processing.par
 past-door post_processing/sensitivity/layup_sensitivity.py -> pre_processing.parsing.laminate_parser
 past-door post_processing/sensitivity/layup_sensitivity.py -> pre_processing.parsing.layup_sensitivity_parser
 past-door post_processing/sensitivity/layup_sensitivity.py -> pre_processing.parsing.ply_strength_parser
-past-door post_processing/sensitivity/strength_sensitivity.py -> post_processing.solid.element_recovery
-past-door post_processing/solid/element_recovery.py -> post_processing.thin_walled.element_recovery
 past-door post_processing/solid/element_recovery.py -> pre_processing.element_library.framed_element
 past-door post_processing/thin_walled/element_recovery.py -> pre_processing.element_library.framed_element
 past-door pre_processing/mesh_library/blade_beam_job.py -> interfaces.blade.blade_beam_job
@@ -95,12 +86,9 @@ past-door processing/eigen/rotating_frame.py -> pre_processing.element_library.r
 past-door processing/static/results/compute_secondary/secondary_results_orchestrator.py -> post_processing.stations
 past-door processing/static/results/containers/formulation_results.py -> pre_processing.element_library.gauss_point_data
 past-door simulation_runner/buckling/buckling_simulation.py -> post_processing.limit_states
-past-door simulation_runner/buckling/buckling_simulation.py -> simulation_runner.spectral.vibration_buckling_backend
 past-door simulation_runner/buckling/nonlinear_buckling_simulation.py -> processing.common.nonlinear_buckling_continuation
 past-door simulation_runner/buckling/nonlinear_buckling_simulation.py -> processing.common.nonlinear_equilibrium
-past-door simulation_runner/buckling/nonlinear_buckling_simulation.py -> simulation_runner.static.nonlinear_static_simulation
 past-door simulation_runner/eigen/eigen_simulation.py -> post_processing.limit_states
-past-door simulation_runner/eigen/eigen_simulation.py -> simulation_runner.spectral.vibration_buckling_backend
 past-door simulation_runner/harmonic/harmonic_simulation.py -> pre_processing.element_library.dof_layout
 past-door simulation_runner/harmonic/harmonic_simulation.py -> processing.boundary_supports
 past-door simulation_runner/harmonic/harmonic_simulation.py -> processing.common.harmonic_complex_post
@@ -130,8 +118,6 @@ past-door simulation_runner/spectral/vibration_buckling_backend.py -> processing
 past-door simulation_runner/spectral/vibration_buckling_backend.py -> processing.static.results.containers.formulation_results
 past-door simulation_runner/spectral/vibration_buckling_backend.py -> processing.static.results.postprocess_secondary_tertiary
 past-door simulation_runner/spectral/vibration_buckling_backend.py -> processing.transient.assembly
-past-door simulation_runner/spectral/vibration_buckling_backend.py -> simulation_runner.static.linear_static_simulation
-past-door simulation_runner/spectral/vibration_buckling_backend.py -> simulation_runner.static.nonlinear_static_simulation
 past-door simulation_runner/static/linear_static_simulation.py -> pre_processing.element_library.dof_layout
 past-door simulation_runner/static/linear_static_simulation.py -> pre_processing.element_library.rotating_frame
 past-door simulation_runner/static/linear_static_simulation.py -> processing.buckling
@@ -227,9 +213,4 @@ past-door workflow_orchestrator/run_job.py -> simulation_runner.static.linear_st
 past-door workflow_orchestrator/run_job.py -> simulation_runner.static.nonlinear_static_simulation
 past-door workflow_orchestrator/run_job.py -> simulation_runner.transient.dynamic_simulation
 past-door workflow_orchestrator/run_manifest.py -> pre_processing.parsing.simulation_settings_resolution
-private post_processing/sensitivity/layup_sensitivity.py -> post_processing.failure.ply_failure:_gauss_xi
-private post_processing/solid/element_recovery.py -> post_processing.thin_walled.element_recovery:_FD
-private post_processing/solid/element_recovery.py -> post_processing.thin_walled.element_recovery:_beam_strains
-private post_processing/solid/element_recovery.py -> post_processing.thin_walled.element_recovery:_kind
-private post_processing/solid/element_recovery.py -> post_processing.thin_walled.element_recovery:_sign
 two-way .: interfaces <-> pre_processing

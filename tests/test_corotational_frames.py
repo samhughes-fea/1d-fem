@@ -232,7 +232,7 @@ def test_45_degree_bend_follows_the_reference_path(monkeypatch):
 def test_stresses_of_a_precurved_element_come_from_its_arc():
     """At small load the section state at any xi is the linear curved element's: the
     local deformation is laid on the arc's sub-element there."""
-    from onedfem.post_processing.thin_walled.element_recovery import _beam_strains
+    from onedfem.post_processing.thin_walled.element_recovery import beam_strains
     from onedfem.pre_processing.element_library.framed_element import local_state
 
     pts = _line([0, 0, 0], [1, 0, 0], 1.0, 1)
@@ -246,5 +246,5 @@ def test_stresses_of_a_precurved_element_come_from_its_arc():
         sub_l, u_l, x_l = local_state(lin.elements[0], U, xi)
         assert x_c == pytest.approx(x_l)
         # the sub-element's displacements differ by a rigid motion; its strains do not
-        e_c, e_l = _beam_strains(sub_c, u_c, x_c), _beam_strains(sub_l, u_l, x_l)
+        e_c, e_l = beam_strains(sub_c, u_c, x_c), beam_strains(sub_l, u_l, x_l)
         np.testing.assert_allclose(e_c, e_l, atol=1e-3 * np.abs(e_l).max())

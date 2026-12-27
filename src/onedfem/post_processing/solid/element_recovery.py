@@ -36,7 +36,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 import numpy.typing as npt
 
-from onedfem.post_processing.thin_walled.element_recovery import _FD, _beam_strains, _kind, _sign
+from onedfem.post_processing.thin_walled import XI_RATE_STEP, beam_strains, element_kind, element_sign
 
 
 def element_section_state(element, U_e: npt.ArrayLike, xi: float, analysis
@@ -47,23 +47,23 @@ def element_section_state(element, U_e: npt.ArrayLike, xi: float, analysis
     from onedfem.pre_processing.element_library.framed_element import local_state
 
     element, U, xi = local_state(element, np.asarray(U_e, dtype=np.float64), xi)
-    kind = _kind(element)
+    kind = element_kind(element)
     if kind == "Timoshenko":
-        return analysis.stiffness @ (_sign(6) * _beam_strains(element, U, xi)), None
+        return analysis.stiffness @ (element_sign(6) * beam_strains(element, U, xi)), None
     if kind == "EulerBernoulli":
-        S = _sign(6)
+        S = element_sign(6)
 
         def classical(x):
-            return analysis.classical_stiffness @ (S * _beam_strains(element, U, x))[[0, 1, 2, 5]]
+            return analysis.classical_stiffness @ (S * beam_strains(element, U, x))[[0, 1, 2, 5]]
 
-        h = _FD
+        h = XI_RATE_STEP
         c = classical(xi)
         dc = (classical(xi + h) - classical(xi - h)) / (2 * h) * (2.0 / element.L)
         return np.array([c[0], c[1], c[2], -dc[2], dc[1], c[3]]), None
     if kind == "Benscoter":
         e = element.recovery_B(xi) @ U
         e[:6] -= element._E_0_voigt
-        return None, _sign(8) * e
+        return None, element_sign(8) * e
     raise NotImplementedError(f"section stress recovery on 2D sections does not support {type(element).__name__}")
 
 

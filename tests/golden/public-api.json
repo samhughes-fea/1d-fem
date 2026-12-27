@@ -413,6 +413,10 @@
   "onedfem.post_processing.extreme_fibre_profile": {
    "same as": "onedfem.extreme_fibre_profile"
   },
+  "onedfem.post_processing.failure.gauss_xi": {
+   "kind": "function",
+   "signature": "(element_object) -> 'List[float]'"
+  },
   "onedfem.post_processing.failure.section_strength_checks": {
    "kind": "function",
    "signature": "(job_dir: 'str', element_ids: 'Sequence[int]', thin_walled: 'Optional[Sequence]', solid: 'Optional[Sequence]', strengths: 'Mapping[int, object]', points_per_wall: 'Optional[int]' = None) -> 'Dict[int, tuple]'"
@@ -508,6 +512,22 @@
   "onedfem.post_processing.thin_walled.MANY_WALLS": {
    "kind": "constant",
    "value": "64"
+  },
+  "onedfem.post_processing.thin_walled.XI_RATE_STEP": {
+   "kind": "constant",
+   "value": "0.0001"
+  },
+  "onedfem.post_processing.thin_walled.beam_strains": {
+   "kind": "function",
+   "signature": "(element, U: 'np.ndarray', xi: 'float') -> 'np.ndarray'"
+  },
+  "onedfem.post_processing.thin_walled.element_kind": {
+   "kind": "function",
+   "signature": "(element) -> 'str'"
+  },
+  "onedfem.post_processing.thin_walled.element_sign": {
+   "kind": "function",
+   "signature": "(n: 'int') -> 'np.ndarray'"
   },
   "onedfem.post_processing.thin_walled.element_wall_stress": {
    "kind": "function",

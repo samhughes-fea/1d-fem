@@ -6,7 +6,7 @@ from __future__ import annotations
 import logging
 import warnings
 
-from onedfem.simulation_runner.spectral.vibration_buckling_backend import VibrationBucklingBackend
+from onedfem.simulation_runner.spectral import VibrationBucklingBackend
 from onedfem.stage_log import stage
 
 logger = logging.getLogger(__name__)
