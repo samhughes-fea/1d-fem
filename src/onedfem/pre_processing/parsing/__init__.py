@@ -59,6 +59,7 @@ from .section_geometry_parser import (
     parse_section_mesh,
     parse_section_mesh_2d_block,
 )
+from .section_load_parser import SECTION_LOAD_FILE, parse_section_load_file
 from .section_matrix_parser import (
     SECTION_MATRIX_FILE,
     format_section_matrix_file,
@@ -86,8 +87,8 @@ from .wall_load_parser import parse_wall_load_file
 # Inner names, for this repository's other directories (docs/d/D4_testing.md, section 12).
 __all__ = [
     "ElementParser", "GridParser", "JUNCTIONS", "LAYUP_SENSITIVITY_FILE", "MaterialParser",
-    "PLY_STRENGTH_FILE", "Response", "SECTION_FORCES_FILE", "SECTION_MATRIX_FILE", "SectionParser",
-    "THERMAL_LOAD_FILE", "effective_buckling_config", "effective_eigen_config",
+    "PLY_STRENGTH_FILE", "Response", "SECTION_FORCES_FILE", "SECTION_LOAD_FILE", "SECTION_MATRIX_FILE",
+    "SectionParser", "THERMAL_LOAD_FILE", "effective_buckling_config", "effective_eigen_config",
     "effective_transient_config", "element_reference_strain_voigt", "finalize_simulation_settings",
     "format_laminate_file", "format_layup_sensitivity_file", "format_ply_strength_file",
     "format_region_laminate", "format_section_forces_file", "format_section_geometry",
@@ -96,7 +97,8 @@ __all__ = [
     "parse_element_section_modes", "parse_laminate_file", "parse_layup_sensitivity_file",
     "parse_ply_material_file", "parse_ply_strength_file", "parse_point_load", "parse_precurvature",
     "parse_prescribed_displacement", "parse_region_laminate_file", "parse_section_forces_file",
-    "parse_section_geometry_file", "parse_section_junctions", "parse_section_matrix_file",
+    "parse_section_geometry_file", "parse_section_junctions", "parse_section_load_file",
+    "parse_section_matrix_file",
     "parse_section_mesh", "parse_section_mesh_2d_block", "parse_section_taper_2d",
     "parse_section_taper_file", "parse_section_taper_gbt", "parse_simulation_settings",
     "parse_thermal_load_file", "parse_wall_load_file", "preprocess_lines", "reference_strain_voigt",

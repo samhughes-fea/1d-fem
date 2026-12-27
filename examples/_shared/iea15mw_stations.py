@@ -122,10 +122,17 @@ def ply_materials():
 
 
 def laminates(index: int) -> Dict[str, object]:
-    """1d-fem ``WallLaminate`` per wall kind."""
+    """``WallLaminate`` per wall kind (``skin``, ``cap``, ``web``), as a laminates callable.
+
+    The section model binds a cut's walls by full label or through a callable
+    ``laminates(wall)`` (anisotropic-section-model 0.22.0 dropped its fallback to a wall's
+    kind), so the map is a ``RegionLaminates``: still the dict by kind, and called with a
+    wall it gives the laminate of the wall's label, region or kind."""
     from laminate_constitutive_model import Ply
 
     from anisotropic_section_model.thin_walled import WallLaminate
+    from onedfem.pre_processing.parsing.region_laminate_parser import region_laminates
 
     mats = ply_materials()
-    return {k: WallLaminate([Ply(mats[m], t, 0.0) for m, t in v]) for k, v in station_model(index).laminae.items()}
+    return region_laminates({k: WallLaminate([Ply(mats[m], t, 0.0) for m, t in v])
+                             for k, v in station_model(index).laminae.items()})

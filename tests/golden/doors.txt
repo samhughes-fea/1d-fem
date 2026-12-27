@@ -237,10 +237,13 @@ past-door pre_processing/section_job.py -> pre_processing.element_library.elemen
 past-door pre_processing/section_job.py -> pre_processing.parsing.element_section_parser
 past-door pre_processing/section_job.py -> pre_processing.parsing.laminate_parser
 past-door pre_processing/section_job.py -> pre_processing.parsing.section_geometry_parser
+past-door pre_processing/section_job.py -> pre_processing.parsing.section_load_parser
 past-door pre_processing/section_job.py -> pre_processing.parsing.section_matrix_parser
 past-door pre_processing/section_job.py -> pre_processing.parsing.section_taper_parser
 past-door pre_processing/section_job.py -> pre_processing.parsing.thermal_load_parser
 past-door pre_processing/section_job.py -> pre_processing.parsing.wall_load_parser
+past-door pre_processing/section_loads.py -> pre_processing.element_library.element_factory
+past-door pre_processing/section_loads.py -> pre_processing.parsing.section_load_parser
 past-door pre_processing/thermal_loads.py -> pre_processing.element_library.element_factory
 past-door pre_processing/thermal_loads.py -> pre_processing.parsing.thermal_load_parser
 past-door processing/buckling/linear_buckling.py -> processing.eigen.assembly

@@ -90,8 +90,7 @@ shorter than those outside. A fibre at `(y, z)` has length `g = 1 − z k_y − 
 of the axis and strain `a·e / g`, with `a = (1, −z, −y)` the fibre strain operator of
 `(ε, κ_y, κ_z)`. Its energy per length of the axis is `½ ∫ E (a·e)² / g dA`, so the
 sub-elements' sections take (`sections.element_curvature`, which calls the section provider's
-`SectionAnalysis.with_curvature` from contract 3.7, with `(k_X, k_Y) = (−k_z, k_y)` in B; with an
-older provider 1d-fem does the same integral itself, to the same numbers):
+`SectionAnalysis.with_curvature` from contract 3.7, with `(k_X, k_Y) = (−k_z, k_y)` in B):
 
     D[i, j] += ∫ E a_i a_j (1/g − 1) dA,    i, j ∈ (ε, κ_y, κ_z)
 

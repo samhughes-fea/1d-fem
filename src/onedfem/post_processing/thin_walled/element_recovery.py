@@ -32,7 +32,7 @@ element_wall_field, element_wall_stress.
 
 from __future__ import annotations
 
-from typing import Tuple
+from typing import Callable, Tuple
 
 import numpy as np
 import numpy.typing as npt
@@ -40,6 +40,12 @@ import numpy.typing as npt
 from onedfem.sections import section_import
 
 _FD = 1e-4  # relative step in xi for rates along the element
+
+# Section-force rate with no distributed load, F' = _T_RATE @ F on F = [N, M_y, M_z, V_y, V_z, T]
+# (engine frame): M_y' = V_z and M_z' = -V_y. The section provider has the same map, internal to it.
+_T_RATE = np.zeros((6, 6))
+_T_RATE[1, 4] = 1.0
+_T_RATE[2, 3] = -1.0
 
 
 def _sign(n: int) -> np.ndarray:
@@ -67,14 +73,14 @@ def _beam_strains(element, U: np.ndarray, xi: float) -> np.ndarray:
     return B[0] @ U[:12] - e0
 
 
-def element_wall_field(element, U_e: npt.ArrayLike, xi: float, analysis, wall_id: int) -> Tuple[KeptField, str]:
+def element_wall_field(element, U_e: npt.ArrayLike, xi: float, analysis, wall_id: int
+                       ) -> Tuple[Callable[[float], Tuple[np.ndarray, np.ndarray]], str]:
     """Kept-strain field ``s -> (strains, x rate)`` along wall ``wall_id`` at ``xi``.
 
     Returns the field and the hoop condition to complete it with.
     """
     SaintVenantRecovery = section_import("thin_walled.stress_recovery", "SaintVenantRecovery")
     from onedfem.pre_processing.element_library.framed_element import local_state
-    T_RATE = section_import("thin_walled.section_analysis", "T_RATE")
 
     # a rotated element's displacements in its own axes; a curved one's sub-element at xi
     element, U, xi = local_state(element, U_e, xi)
@@ -125,7 +131,7 @@ def element_wall_field(element, U_e: npt.ArrayLike, xi: float, analysis, wall_id
         e8x = (eps8(xi + h) - eps8(xi - h)) / (2 * h) * (2.0 / element.L)
         # Saint-Venant part: rate from beam equilibrium
         F = analysis.stiffness @ e8[:6]
-        e8x[:6] = analysis.flexibility @ (T_RATE @ F)
+        e8x[:6] = analysis.flexibility @ (_T_RATE @ F)
 
         def field(s):
             G = analysis._benscoter_wall_strains(analysis.point_at(wall_id, s))

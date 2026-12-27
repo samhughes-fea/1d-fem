@@ -5,8 +5,8 @@
 | Repository | Role | Version | What the example takes from it |
 |---|---|---|---|
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | static jobs with thin-walled sections per element, `section_taper.txt` (with `[Section_Taper_Laminate]`) and `layup_sensitivity.txt` |
-| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | 40cc01a | `ThinWalledSectionAnalysis` of each box section; `thin_walled.taper.section_taper` for each element's taper coupling; `LayupParameter` |
-| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.13.0 | ply cards (`Ply`) |
+| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.23.0 | `ThinWalledSectionAnalysis` of each box section; `thin_walled.taper.section_taper` for each element's taper coupling; `LayupParameter` |
+| [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.14.0 | ply cards (`Ply`) |
 
 ## The example
 

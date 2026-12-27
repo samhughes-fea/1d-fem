@@ -77,7 +77,10 @@ ELEMENT_SIGN = np.diag([1.0, -1.0, 1.0, 1.0, 1.0, 1.0])
 #: ``SectionAnalysis.frame`` of a provider's section, and of 1d-fem's re-signed copy
 ENGINE_FRAME, ELEMENT_FRAME = "engine", "element"
 
-#: module (relative to the provider) -> names 1d-fem uses from it
+#: module (relative to the provider) -> names 1d-fem uses from it. A name the provider's
+#: ``thin_walled`` or ``solid`` package lists in its ``__all__`` is taken from the package;
+#: ``tests/test_section_import_strings.py`` checks this table against every
+#: ``section_import`` / ``section_module`` call.
 PROVIDER_MODULES: Dict[str, Tuple[str, ...]] = {
     "section_analysis": ("SectionAnalysis",),
     "axes": ("from_swapped",),
@@ -85,24 +88,22 @@ PROVIDER_MODULES: Dict[str, Tuple[str, ...]] = {
                     "ply_stress_from_wall"),
     "section_strength": ("SectionStrength",),
     "gbt_alignment": ("align_gbt_pair", "gbt_signature", "mass_transform"),
-    "thin_walled.laminate": ("DEFAULT_SHEAR_CORRECTION", "WallLaminate", "card_from_constants", "make_ply"),
-    "thin_walled.thin_walled_geometry": ("MidlineGeometry", "MidlineWall"),
-    "thin_walled.section_analysis": ("ThinWalledSectionAnalysis", "T_RATE"),
+    "mode_basis_alignment": ("align_mode_basis",),
+    "thin_walled": ("DEFAULT_SHEAR_CORRECTION", "MidlineGeometry", "MidlineWall", "ThinWalledSectionAnalysis",
+                    "WallLaminate"),
+    "thin_walled.laminate": ("card_from_constants", "make_ply"),
     "thin_walled.cross_section_modes": ("CrossSectionModes",),
-    "thin_walled.stress_recovery": ("KeptField", "SaintVenantRecovery", "WallPointStress", "wall_point_stress"),
+    "thin_walled.stress_recovery": ("SaintVenantRecovery", "wall_point_stress"),
     "thin_walled.taper": ("SectionTaper", "section_taper_from_geometry"),
     "thin_walled.hygrothermal": ("LinearSectionField",),
-    "thin_walled.from_geometry": ("thin_walled_from_cut",),
+    "thin_walled.from_geometry": ("GeometrySection", "laminate_lookup", "segment_laminates", "thin_walled_from_cut"),
     "thin_walled.matched_walls": ("matched_sections",),
     "thin_walled.layup_sensitivity": ("LayupParameter", "gbt_section_derivative", "section_analysis_derivative",
                                     "section_derivative"),
-    "solid.material": ("SolidMaterial", "HygrothermalProperties"),
-    "solid.mesh": ("parse_section_mesh_2d",),
-    "solid.elements": ("quadrature", "shape"),
-    "solid.section_analysis": ("SolidSectionAnalysis",),
+    "solid": ("SectionLoad", "SectionMesh", "SolidMaterial", "SolidSectionAnalysis", "parse_section_mesh_2d",
+              "solid_section_derivative", "solid_section_taper"),
+    "solid.from_kernel": ("kernel_layer_split",),
     "solid.from_geometry": ("section_mesh_from_cut", "write_section_mesh_2d"),
-    "solid.layup_sensitivity": ("solid_section_derivative",),
-    "solid.taper": ("solid_section_taper",),
 }
 
 _provider: Optional[Union[str, ModuleType]] = None
@@ -445,109 +446,15 @@ def element_curvature(sa, k_y: float, k_z: float):
     element axes), in the section's own frame.
 
     The provider's ``SectionAnalysis.with_curvature`` (contract 3.7) does the section integral
-    in B, with ``(k_X, k_Y) = (-k_z, k_y)``; the round trip through B is exact. A provider
-    older than 3.7 has no such method, and the correction is then done here, on the same
-    points and with the same numbers (``section_curvature``); that path goes when the pins
-    reach contract 3.7.
+    in B, with ``(k_X, k_Y) = (-k_z, k_y)``; the round trip through B is exact.
     """
     if not k_y and not k_z:
         return sa
     frame = getattr(sa, "frame", B_FRAME)
-    provider = to_provider(sa)
-    if not hasattr(provider, "with_curvature"):
-        el = sa if frame == ELEMENT_FRAME else _resign(from_provider(sa), ELEMENT_FRAME)
-        out_el = _winkler(el, k_y, k_z)
-        if frame == ELEMENT_FRAME:
-            return out_el
-        return to_provider(out_el) if frame == B_FRAME else _resign(out_el, ENGINE_FRAME)
-    out = provider.with_curvature(-float(k_z), float(k_y))
+    out = to_provider(sa).with_curvature(-float(k_z), float(k_y))
     if frame == ELEMENT_FRAME:
         return _resign(from_provider(out), ELEMENT_FRAME)
     return out if frame == B_FRAME else from_provider(out)
-
-
-# --- the Winkler integral for a provider older than contract 3.7 (goes with the pin bump) ---
-
-def _winkler(section, k_y: float, k_z: float):
-    """``section`` (element frame) on a beam curved at ``(k_y, k_z)`` (1/m, element axes).
-
-    The axial and bending block of every stiffness (the 6 × 6, classical, Benscoter,
-    third-order and GBT ones) gains::
-
-        D[i, j] += ∫ E a_i a_j (1/g - 1) dA,    a = (1, -z, -y),
-        g = 1 - z k_y - y k_z,    i, j in (eps_x, kappa_y, kappa_z)
-
-    This is the Winkler-Bach curved beam. To first order it couples extension and
-    bending by ``-k EI`` and is otherwise a ``(k h)²`` change. The integrals use the
-    section's ``axial_points``. An isotropic ``section.txt`` rectangle is stored on
-    3 × 3 points (exact for the pretwist polynomials); those are rebuilt here on
-    5 × 5 points, which is what ``1/g`` needs. Shear, torsion, warping and mass are
-    not corrected. A curvature that puts the centre of curvature inside the section
-    is refused. Zero curvature returns ``section`` itself.
-    """
-    if not k_y and not k_z:
-        return section
-    points = _winkler_points(section)
-    y, z, wE = np.asarray(points, dtype=np.float64).T
-    g = 1.0 - z * float(k_y) - y * float(k_z)
-    if np.any(g <= 0.0):
-        raise ValueError(
-            f"curvature ({k_y:g}, {k_z:g}) 1/m puts the centre of curvature inside "
-            "the section (1 - z k_y - y k_z <= 0 at a section point)"
-        )
-    a = np.stack([np.ones_like(y), -z, -y])
-    dD = (a * (wE * (1.0 / g - 1.0))) @ a.T
-    dD = 0.5 * (dD + dD.T)
-
-    def add(K):
-        if K is None:
-            return None
-        K = np.array(K, dtype=np.float64, copy=True)
-        K[:3, :3] += dD
-        return K
-
-    return dataclasses.replace(
-        section,
-        stiffness=add(section.stiffness),
-        classical_stiffness=add(section.classical_stiffness),
-        benscoter_stiffness=add(section.benscoter_stiffness),
-        third_order_stiffness=add(section.third_order_stiffness),
-        gbt_stiffness=add(section.gbt_stiffness),
-    )
-
-
-def _winkler_points(section) -> np.ndarray:
-    pts = section.axial_points
-    if pts is None:
-        raise ValueError(
-            "the curvature correction needs the section's axial_points "
-            "(a section with area and inertias)"
-        )
-    pts = np.asarray(pts, dtype=np.float64)
-    if getattr(section, "source", None) == "isotropic" and pts.shape == (9, 3):
-        return _winkler_rectangle_5x5(pts)
-    return pts
-
-
-def _winkler_rectangle_5x5(points: np.ndarray) -> np.ndarray:
-    """5 × 5 Gauss points of the uniform rectangle implied by a 3 × 3 set.
-
-    The weights are ``E dA``. The 3 × 3 rule is exact for ``∫ y²``, ``∫ z²`` and
-    ``∫ 1``, so the extents and ``EA`` recovered here are the rectangle's own.
-    """
-    y, z, w = points.T
-    wsum = float(w.sum())
-    if wsum == 0.0:
-        return points
-    b = float(np.sqrt(max(12.0 * float(w @ (y * y)) / wsum, 0.0)))
-    h = float(np.sqrt(max(12.0 * float(w @ (z * z)) / wsum, 0.0)))
-    if b == 0.0 or h == 0.0:
-        return points
-    xi, gw = np.polynomial.legendre.leggauss(5)
-    return np.array(
-        [[0.5 * b * yi, 0.5 * h * zi, wsum * 0.25 * wy * wz]
-         for yi, wy in zip(xi, gw) for zi, wz in zip(xi, gw)]
-    )
 
 
 #: sections solved on a curved, twisted beam, by (mesh, rates in B, taper, section id)
@@ -572,7 +479,7 @@ def element_solved_section(solid, rate: float, k_y: float, k_z: float, taper=Non
     hit = _solved.get(key)
     if hit is not None and hit[0] is solid.mesh:
         return hit[1]
-    SolidSectionAnalysis = section_import("solid.section_analysis", "SolidSectionAnalysis")
+    SolidSectionAnalysis = section_import("solid", "SolidSectionAnalysis")
     SectionAnalysis = section_import("section_analysis", "SectionAnalysis")
     sa = SectionAnalysis.from_solid(SolidSectionAnalysis(solid.mesh, initial_curvature=rates), section_id)
     if taper is not None:

@@ -249,7 +249,7 @@
   },
   "onedfem.blade_beam_job": {
    "kind": "function",
-   "signature": "(job_dir: 'str', geometry, laminates: 'Mapping[str, object]', n_elements: 'Optional[int]' = None, kind: 'str' = 'thin_walled', *, z_nodes: 'Optional[Sequence[float]]' = None, library: 'Optional[Mapping[int, object]]' = None, element_type: 'str' = 'LinearTimoshenkoBeamElement3D', pretwist: 'bool' = True, taper: 'Union[bool, str]' = True, n_sub: 'int' = 1, mesh_options: 'Optional[Mapping[str, object]]' = None, loads: 'Optional[Mapping[float, Sequence[float]]]' = None, line_loads: 'Optional[Mapping[float, Sequence[float]]]' = None, thickness_tol: 'float' = 0.01, settings: 'Optional[str]' = None, gbt_modes: 'int' = 0, breaks: 'Sequence[float]' = (), laminate_for: 'Optional[Callable[..., object]]' = None, layers_for: 'Optional[Callable[[object], object]]' = None, probe: 'Optional[Callable[[float, str], object]]' = None, axis: 'Optional[object]' = None, plane: 'str' = 'z', initial_curvature: 'bool' = True, walls_around: 'Optional[int]' = None, junctions: 'str' = 'points') -> 'BladeBeamJob'"
+   "signature": "(job_dir: 'str', geometry, laminates: 'Mapping[str, object]', n_elements: 'Optional[int]' = None, kind: 'str' = 'thin_walled', *, z_nodes: 'Optional[Sequence[float]]' = None, library: 'Optional[Mapping[int, object]]' = None, element_type: 'str' = 'LinearTimoshenkoBeamElement3D', pretwist: 'bool' = True, taper: 'Union[bool, str]' = True, n_sub: 'int' = 1, mesh_options: 'Optional[Mapping[str, object]]' = None, loads: 'Optional[Mapping[float, Sequence[float]]]' = None, line_loads: 'Optional[Mapping[float, Sequence[float]]]' = None, thickness_tol: 'float' = 0.01, settings: 'Optional[str]' = None, gbt_modes: 'int' = 0, breaks: 'Sequence[float]' = (), laminate_for: 'Optional[Callable[..., object]]' = None, layers_for: 'Optional[Callable[[object], object]]' = None, probe: 'Optional[Callable[[float, str], object]]' = None, axis: 'Optional[object]' = None, plane: 'str' = 'z', initial_curvature: 'bool' = True, walls_around: 'Optional[int]' = None, junctions: 'str' = 'points', section_mesher: 'Optional[Callable[..., object]]' = None) -> 'BladeBeamJob'"
   },
   "onedfem.blade_to_job": {
    "kind": "function",
@@ -324,7 +324,8 @@
    "kind": "from anisotropic_section_model"
   },
   "onedfem.write_section_mesh_2d": {
-   "kind": "from anisotropic_section_model"
+   "kind": "function",
+   "signature": "(*args: 'Any', **kwargs: 'Any') -> 'Any'"
   }
  },
  "inner": {
@@ -507,6 +508,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load"
    ]
@@ -574,6 +576,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "x_end",
@@ -647,6 +650,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "warping_material_stiffness_operator",
@@ -730,6 +734,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "third_order_material_stiffness_operator",
@@ -813,6 +818,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "x_end",
@@ -883,6 +889,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "x_end",
@@ -965,6 +972,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "x_end",
@@ -1052,6 +1060,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "x_end",
@@ -1136,6 +1145,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "third_order_material_stiffness_operator",
@@ -1377,6 +1387,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "x_end",
@@ -1560,6 +1571,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "third_order_material_stiffness_operator",
@@ -1856,6 +1868,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "tangent_stiffness_mode",
     "thermal_load",
@@ -1942,6 +1955,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "third_order_material_stiffness_operator",
@@ -2023,6 +2037,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "third_order_material_stiffness_operator",
@@ -2114,6 +2129,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "third_order_material_stiffness_operator",
@@ -2206,6 +2222,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "third_order_material_stiffness_operator",
@@ -2293,6 +2310,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "third_order_material_stiffness_operator",
@@ -2383,6 +2401,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "third_order_material_stiffness_operator",
@@ -2471,6 +2490,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "third_order_material_stiffness_operator",
@@ -2549,6 +2569,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "warping_material_stiffness_operator",
@@ -2637,6 +2658,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "x_end",
@@ -2718,6 +2740,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "warping_material_stiffness_operator",
@@ -2806,6 +2829,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "third_order_material_stiffness_operator",
@@ -2896,6 +2920,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "third_order_material_stiffness_operator",
@@ -2986,6 +3011,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "x_end",
@@ -3067,6 +3093,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "ul_geometric_stiffness_operator",
@@ -3158,6 +3185,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "third_order_material_stiffness_operator",
@@ -3251,6 +3279,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "third_order_material_stiffness_operator",
@@ -3342,6 +3371,7 @@
     "supports_element_frame",
     "supports_rotated_frame",
     "supports_section_analysis",
+    "supports_section_load",
     "supports_thermal_load",
     "thermal_load",
     "ul_geometric_stiffness_operator",
@@ -3878,6 +3908,10 @@
    "kind": "constant",
    "value": "'section_forces.txt'"
   },
+  "onedfem.pre_processing.parsing.SECTION_LOAD_FILE": {
+   "kind": "constant",
+   "value": "'section_load.txt'"
+  },
   "onedfem.pre_processing.parsing.SECTION_MATRIX_FILE": {
    "kind": "constant",
    "value": "'section_matrix.txt'"
@@ -4021,6 +4055,10 @@
   "onedfem.pre_processing.parsing.parse_section_junctions": {
    "kind": "function",
    "signature": "(filepath: 'str') -> 'Dict[int, str]'"
+  },
+  "onedfem.pre_processing.parsing.parse_section_load_file": {
+   "kind": "function",
+   "signature": "(filepath: 'str') -> 'Dict[str, List[Tuple[int, np.ndarray]]]'"
   },
   "onedfem.pre_processing.parsing.parse_section_matrix_file": {
    "kind": "function",
