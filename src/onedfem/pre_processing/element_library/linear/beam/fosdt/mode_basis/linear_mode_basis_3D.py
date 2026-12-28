@@ -14,6 +14,9 @@ the 12 standard DOFs (node 1, node 2), then the extra DOFs of node 1, then those
 **Strains:** ``[q', q]`` (``2n``); ``D`` is ``SectionAnalysis.mode_basis.stiffness``
 ``[[A, B], [B^T, C]]`` in the element frame. Only first derivatives appear, so the
 amplitudes are linear Lagrange (C0): no Hermite interpolation and no slaving.
+On a straight section the rows and columns of the translation amplitudes
+are set to zero (``translation_free_stiffness``): a translation strains nothing there, and
+the provider's round-off would act as an elastic foundation.
 
 **Quadrature:** one point at the centre for the whole energy. ``q'`` is constant on the
 element, so the ``q'q'`` block is exact; the terms with ``q`` are reduced, as the shear of
@@ -53,6 +56,38 @@ from ..timoshenko import (
 )
 
 _N_STD = 12
+TRANSLATION_ROUND_OFF = 1e-10     # largest translation entry of D allowed, relative to D's largest
+
+
+def translation_free_stiffness(stiffness, n: int, element_id: int = -1, rates=(0.0, 0.0, 0.0)) -> np.ndarray:
+    """The mode-basis stiffness ``D`` (2n, 2n) with the rows and columns of the translation
+    amplitudes ``q`` of ``u, v, w`` (strains ``n``, ``n + 1``, ``n + 2``) set to zero.
+
+    A translation strains nothing, so those entries are zero by construction; a provider's
+    ``D`` carries round-off there (about 1e-14 of its largest entry, depending on the BLAS
+    that summed it). In a beam that round-off is an elastic foundation on the translations, and
+    over a long beam with large displacements its lever ``k L^4 / EI`` turns it into errors of
+    1e-5 (a free 8 m box under a thermal load). The derivatives ``q'`` of the translations
+    are kept. An entry larger than ``TRANSLATION_ROUND_OFF`` times ``D``'s largest is not
+    round-off, and the matrix is refused.
+
+    ``rates`` are the basis' ``rates`` (``ModeBasis.rates``): a section solved on a curved or
+    twisted beam strains under a translation (``gamma = u' + k x u``), so its translation
+    entries are true terms, and its ``D`` is returned unchanged.
+    """
+    D = np.array(stiffness, dtype=np.float64)
+    if np.any(np.asarray(rates, dtype=np.float64) != 0.0):
+        return D
+    rows = np.arange(n, n + 3)
+    scale = float(np.abs(D).max()) if D.size else 0.0
+    worst = max(float(np.abs(D[rows]).max()), float(np.abs(D[:, rows]).max())) if D.size else 0.0
+    if worst > TRANSLATION_ROUND_OFF * scale:
+        raise ValueError(f"Element {element_id}: the mode-basis stiffness gives the translations u, v, w a "
+                         f"stiffness of {worst:.3e}, {worst / scale:.1e} of its largest entry; a translation "
+                         "strains nothing, so the section provider's stiffness is wrong")
+    D[rows, :] = 0.0
+    D[:, rows] = 0.0
+    return D
 
 
 class LinearGeneralisedModeBeamElement3D(LinearTimoshenkoBeamElement3D):
@@ -92,7 +127,8 @@ class LinearGeneralisedModeBeamElement3D(LinearTimoshenkoBeamElement3D):
         if self._wall_load_q is not None:
             raise NotImplementedError(f"Element {eid}: wall loads are not available for "
                                       "LinearGeneralisedModeBeamElement3D yet")
-        self._D_q = np.asarray(mb.stiffness, dtype=np.float64)
+        self._D_q = translation_free_stiffness(mb.stiffness, self.n_fields, eid,
+                                               rates=getattr(mb, "rates", (0.0, 0.0, 0.0)))
         self._M_q = np.asarray(mb.mass, dtype=np.float64)
         self._E_0_voigt = self._free_amplitudes()        # (2n,), zero without a thermal load
         self._T = self._support_frames(kwargs["element_dictionary"])

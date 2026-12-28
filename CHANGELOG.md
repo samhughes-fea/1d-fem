@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Fixed
+
+- **Mode-basis beams no longer take round-off as a foundation (EL-003).** On a straight section the mode-basis element sets the rows and columns of the translation amplitudes in `mode_basis.stiffness` to zero, where the section model leaves round-off (about 5e-14 of the largest entry) that acted as an elastic foundation with the lever `k L^4 / EI`: the free heated 8 m box of the thermal-load tests bent by 5.65e-6 to 1.3e-5 relative, depending on the BLAS, and long beams by more. A `D` whose translation entries are above 1e-10 of its largest is refused; on a curved or twisted section they are true terms and are kept. The stored mode-basis results of `validation/short_cantilever_modes` move by 3e-8 at most (#342) (#PR).
+
 ## [0.8.0] - 2026-12-28
 
 ### Added
