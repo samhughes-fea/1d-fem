@@ -94,8 +94,10 @@ objects cached at the formulation step (`gauss_data`).
 
 See [examples/thin_walled/03_ply_failure](../../examples/thin_walled/03_ply_failure/README.md).
 On a composite box spar, the thin-walled and 2D sections give the same first-ply failure
-within 2 % for maximum stress, Hashin and Puck. Tsai-Wu differs by 10 %, because its worst
-point is the cap–web corner.
+within 3 % for Tsai-Wu, Hashin and Puck, and within 7 % for maximum stress, when the 2D
+section is read 10 mm or more from the web feet. At a web foot the 2D mesh has a re-entrant
+corner whose stresses are singular: its exposure grows as the mesh is refined, so it is not
+a strength result, and the example reports it separately.
 
 ## Under section forces from elsewhere, with an envelope
 

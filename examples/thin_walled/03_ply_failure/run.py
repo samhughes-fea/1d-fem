@@ -12,6 +12,14 @@ Hashin, Puck) and writes ``ply_failure.csv``. The run is linear, so the smallest
 factor ``1 / exposure`` is the first-ply-failure load factor. The same spar is solved with
 thin-walled sections and with the section meshed in 2D.
 
+On the 2D section each web stands on the face of the cap it meets, so the mesh has a
+re-entrant corner at every web foot. The stresses there are singular: the largest exposure
+in that corner grows as the mesh is refined (Tsai-Wu 0.42, 0.58 and 0.77 with 1, 2 and 4
+element rows per ply), so it is not a strength result. The 2D first-ply failure is taken
+outside a zone of ``CORNER_ZONE`` (10 mm) round each web foot, where every mesh and the
+tied joint give the same exposures; the corner's own peak is kept in ``summary.json`` as
+``2d_corner`` and marked on the figures, not hidden.
+
 Writes ``jobs/`` and ``results/`` (not tracked), and the figures and ``summary.json`` next
 to this file.
 """
@@ -48,6 +56,9 @@ LOAD = [0.0, 0.0, 20e3, 5e3, 0.0, 0.0]      # flapwise tip force (z) and torque,
 NAMES = {"max_stress": "maximum stress", "tsai_wu": "Tsai-Wu", "hashin": "Hashin", "puck": "Puck"}
 COLOURS = {"max_stress": "#8b8a83", "tsai_wu": "#2a78d6", "hashin": "#eb6834", "puck": "#1baf7a"}
 WALLS = {"1": "bottom cap", "2": "rear web", "3": "top cap", "4": "front web"}
+CORNER_ZONE = 0.010     # m: the 2D first-ply failure is taken this far or more from every web foot
+CORNER_NOTE = ("singular re-entrant corner at the web foot: grows with mesh refinement, not a strength result; "
+               "the 2D first-ply failure is taken outside it")
 
 
 def section() -> SectionSpec:
@@ -96,6 +107,17 @@ def first_ply_failure(rows: List[dict]) -> Dict[str, dict]:
         out[c] = {"exposure": f, "load_factor": 1.0 / f, "mode": mode, "x": float(r["x"]), "place": place,
                   "ply": r["ply"], "y": float(r["y"]), "z": float(r["z"])}
     return out
+
+
+def corner_distance(r: dict) -> float:
+    """Distance of a row's ``(y, z)`` from the nearest web foot (the wall mid-lines' corners)."""
+    return float(np.hypot(abs(float(r["y"])) - B / 2, abs(float(r["z"])) - H / 2))
+
+
+def split_corners(rows: List[dict]) -> tuple:
+    """2D rows ``(outside, inside)`` the ``CORNER_ZONE`` round the web feet."""
+    inside = [r for r in rows if corner_distance(r) < CORNER_ZONE]
+    return [r for r in rows if corner_distance(r) >= CORNER_ZONE], inside
 
 
 def hand_check(x: float) -> Dict[str, float]:
@@ -193,15 +215,26 @@ def figures(tw: List[dict], so: List[dict], out_dir: str) -> None:
     import matplotlib.pyplot as plt
 
     fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8), sharey=True)
-    for ax, rows, title in ((axes[0], tw, "Thin-walled sections"), (axes[1], so, "2D sections")):
+    so_out, so_in = split_corners(so)
+    zone = f"{CORNER_ZONE * 1e3:.0f} mm"
+    for ax, rows, title, note in ((axes[0], tw, "Thin-walled sections",
+                                   "largest exposure over the section at each Gauss point"),
+                                  (axes[1], so_out, "2D sections",
+                                   f"largest exposure outside {zone} of the web feet (filled) and inside (hollow)")):
         a = along_span(rows)
         for c in CRITERIA:
             fs.gauss(ax, a["x"], a[c], color=COLOURS[c], label=NAMES[c], ms=3.4)
         ax.set(xlabel="span x at the beam Gauss points (m)")
-        fs.panel_title(ax, title, "largest exposure over the section at each Gauss point")
+        fs.panel_title(ax, title, note)
+    corner = along_span(so_in)
+    for c in CRITERIA:
+        fs.projected(axes[1], corner["x"], corner[c], color=COLOURS[c], ms=3.4)
     axes[0].set_ylabel("exposure (1 / first-ply-failure load factor)")
     axes[0].legend(loc="upper right")
-    fs.marks_legend(axes[1], ("gauss",), loc="upper right", labels={"gauss": "beam Gauss point (2 per element)"})
+    fs.marks_legend(axes[1], ("gauss", "projected"), loc="upper right",
+                    labels={"gauss": f"beam Gauss point, outside {zone} of the web feet",
+                            "projected": "beam Gauss point, inside: a singular corner,\n"
+                                         "grows with mesh refinement"})
     fig.tight_layout()
     os.makedirs(os.path.join(out_dir, "figures"), exist_ok=True)
     fs.save(fig, os.path.join(out_dir, "figures", "exposure_along_span.png"))
@@ -219,7 +252,16 @@ def figures(tw: List[dict], so: List[dict], out_dir: str) -> None:
             order = np.argsort(e)
             sc = ax.scatter(cn[order, 0], cn[order, 1] * 1e3, c=e[order], s=6 if i == 0 else 3, cmap="viridis",
                             vmin=0, vmax=max(e.max(), 1e-12), marker="s", lw=0)
-            k = int(np.argmax(e))
+            outside = np.ones(len(root), bool)
+            if i == 1:
+                outside = np.array([corner_distance(r) >= CORNER_ZONE for r in root])
+                for o in list(_OFFSETS.values()) + [2 * (B + H)]:
+                    ax.axvspan(o - CORNER_ZONE, o + CORNER_ZONE, color="#d4570b", alpha=0.12, lw=0)
+                kc = int(np.argmax(np.where(outside, -np.inf, e)))
+                ax.plot(cn[kc, 0], cn[kc, 1] * 1e3, "x", color="#d4570b", ms=7, mew=1.2)
+                ax.annotate(f"corner {e[kc]:.3f}", (cn[kc, 0], cn[kc, 1] * 1e3), xytext=(8, -12),
+                            textcoords="offset points", fontsize=7, color="#d4570b")
+            k = int(np.argmax(np.where(outside, e, -np.inf)))
             ax.plot(cn[k, 0], cn[k, 1] * 1e3, "o", mfc="none", mec="#d4570b", ms=9, mew=1.4)
             ax.annotate(f"{e[k]:.3f}", (cn[k, 0], cn[k, 1] * 1e3), xytext=(8, 6), textcoords="offset points",
                         fontsize=7, color="#d4570b")
@@ -236,7 +278,8 @@ def figures(tw: List[dict], so: List[dict], out_dir: str) -> None:
                 ax.set_ylabel("n through the wall (mm)")
             ax.set_title(f"{NAMES[c]}, {label}", fontsize=8, pad=14 if i == 0 else 6)
     fig.suptitle(f"Root Gauss point (x = {min(float(r['x']) for r in tw):.3f} m): exposure over the unrolled "
-                 "section; circle = worst point", x=0.01, ha="left")
+                 f"section; circle = worst point; shaded: {CORNER_ZONE * 1e3:.0f} mm round each web foot, "
+                 "a singular corner (cross: its peak, not a strength result)", x=0.01, ha="left")
     fig.tight_layout()
     fs.save(fig, os.path.join(out_dir, "figures", "root_contour.png"))
 
@@ -249,7 +292,11 @@ def main(plot: bool = True, work_dir: str = HERE, out_dir: str = HERE) -> dict:
     finally:
         logging.disable(logging.NOTSET)
     result = {"load": LOAD, "strength": strength_columns(STRENGTH),
-              "thin_walled": first_ply_failure(tw), "2d": first_ply_failure(so)}
+              "thin_walled": first_ply_failure(tw)}
+    so_out, so_in = split_corners(so)
+    result["2d"] = first_ply_failure(so_out)
+    result["2d_corner_zone"] = CORNER_ZONE
+    result["2d_corner"] = {"note": CORNER_NOTE, **first_ply_failure(so_in)}
     x_root = min(float(r["x"]) for r in tw)
     hand = hand_check(x_root)
     result["hand_check"] = {c: {"by_hand": hand[c], "thin_walled": result["thin_walled"][c]["exposure"],

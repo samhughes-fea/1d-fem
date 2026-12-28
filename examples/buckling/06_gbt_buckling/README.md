@@ -42,7 +42,7 @@ mode's in-plane displacement that is local, distortional or global.
 | 0.40 m | 110.8 MPa | 110.5 MPa | 1.003 | distortional |
 | 0.90 m | 112.7 MPa | 111.9 MPa | 1.007 | distortional, 3 half-waves |
 | 1.40 m | 77.6 MPa | 77.7 MPa | 1.000 | flexural-torsional |
-| 3.00 m | 22.3 MPa | 22.4 MPa | 0.999 | flexural-torsional |
+| 3.00 m | 22.4 MPa | 22.4 MPa | 1.000 | flexural-torsional |
 
 All twelve lengths are in `summary.json`.
 

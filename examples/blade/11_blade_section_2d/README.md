@@ -60,9 +60,11 @@ caps, which run between the web mid-lines along the skin's.
 `SolidSectionAnalysis.interface_stresses` recovers σnn, τsn and τxn on all ply interfaces
 from the two element rows of each ply next to the interface. The largest interlaminar shear is
 at the foot of the rear web, where the web, the skin and the end of the suction-side cap
-meet. It is a corner between three materials, so its peak depends on the element size; the
-comparison with the solid below is on the same mesh. A thin-walled section cannot resolve
-it: its walls meet at a point on their mid-lines.
+meet. It is a corner between three materials, so its peak depends on the element size:
+σnn and τsn there do not converge as the mesh is refined, and τxn rises again with more
+rows per ply. The peak is therefore not a strength result. It checks the stress recovery
+against the solid below on the same mesh, and that is all it is used for. A thin-walled
+section cannot resolve it: its walls meet at a point on their mid-lines.
 
 ### Against a 3D solid
 
