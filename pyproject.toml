@@ -23,7 +23,7 @@ dependencies = [
     # requirements/sections.txt, and an orchestrator pins its own. Neither is on PyPI yet,
     # so install requirements/sections.txt first (README, Install).
     "laminate-constitutive-model>=0.14.0,<0.15",
-    "anisotropic-section-model>=0.23.0,<0.24",
+    "anisotropic-section-model>=0.24.0,<0.25",
 ]
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -202,6 +202,7 @@ module = [
     "onedfem.simulation_runner.harmonic.harmonic_simulation",
     "onedfem.simulation_runner.spectral.vibration_buckling_backend",
     "onedfem.simulation_runner.static.linear_static_simulation",
+    "onedfem.simulation_runner.static.nonlinear_static_newton",
     "onedfem.simulation_runner.static.nonlinear_static_simulation",
     "onedfem.simulation_runner.transient.dynamic_simulation",
 ]

@@ -14,39 +14,40 @@ from pathlib import Path
 import datetime
 
 # Diagnostics 
-from onedfem.processing.static.diagnostics.linear_static_diagnostic import DiagnoseLinearStaticSystem
-from onedfem.processing.static.diagnostics.runtime_monitor_telemetry import RuntimeMonitorTelemetry
+from onedfem.processing import DiagnoseLinearStaticSystem, RuntimeMonitorTelemetry
 from onedfem.stage_log import stage
 
 # Operations
-from onedfem.processing.static.operations.preparation import PrepareLocalSystem
-from onedfem.processing.static.operations.assembly import AssembleGlobalSystem
-from onedfem.processing.static.operations.modification import ModifyGlobalSystem
-from onedfem.processing.static.operations.condensation import CondenseModifiedSystem
-from onedfem.processing.static.operations.solver import SolveCondensedSystem
-from onedfem.processing.static.operations.reconstruction import ReconstructGlobalSystem
-from onedfem.processing.static.operations.disassembly import DisassembleGlobalSystem
+from onedfem.processing import (
+    PrepareLocalSystem,
+    AssembleGlobalSystem,
+    ModifyGlobalSystem,
+    CondenseModifiedSystem,
+    SolveCondensedSystem,
+    ReconstructGlobalSystem,
+    DisassembleGlobalSystem,
+)
 
 # Results: containers (data structures)
-from onedfem.processing.static.results.containers.global_results import GlobalResults
-from onedfem.processing.static.results.containers.elemental_results import ElementalResults
-from onedfem.processing.static.results.containers.nodal_results import NodalResults
-from onedfem.processing.static.results.containers.gaussian_results import GaussianResults
-from onedfem.processing.static.results.containers.container_hopper import (
+from onedfem.processing import (
+    GlobalResults,
+    ElementalResults,
+    NodalResults,
+    GaussianResults,
     PrimaryResultSet,
     SecondaryResultSet,
     IndexMapSet,
     StaticResult,
+    ModelTotals,
 )
-from onedfem.processing.static.results.containers.global_results import ModelTotals
 
 # Results: compute (orchestrators + formulation)
-from onedfem.processing.static.results.compute_primary.element_formulation_processor import ElementFormulationProcessor
-from onedfem.processing.static.results.compute_primary.primary_results_orchestrator import PrimaryResultsOrchestrator
+from onedfem.processing import ElementFormulationProcessor, PrimaryResultsOrchestrator
 # Results: save (persist to disk)
-from onedfem.processing.static.results.save_primary_container import SavePrimaryResults, SavePrimaryResultsSummary
-from onedfem.processing.static.results.save_index_map_container import SaveIndexMaps
-from onedfem.processing.static.results.postprocess_secondary_tertiary import (
+from onedfem.processing import (
+    SavePrimaryResults,
+    SavePrimaryResultsSummary,
+    SaveIndexMaps,
     compute_secondary_result_set,
     compute_tertiary_result_set,
     save_secondary_outputs,
@@ -88,7 +89,7 @@ class LinearStaticSimulationRunner:
         job_results_dir,
         simulation_settings=None   # NEW: Optional simulation settings dict
     ):
-        from onedfem.processing.static.results.containers import (
+        from onedfem.processing import (
             FormulationResultSet,
             strict_shape_functions_validation_from_env,
             validate_shape_functions_populated,
@@ -806,7 +807,7 @@ class LinearStaticSimulationRunner:
         rotation = rotation_from_settings({"rotation": self.rotation_config})
         if rotation is None:
             return
-        from onedfem.processing.eigen.rotating_frame import assemble_rotating_frame
+        from onedfem.processing import assemble_rotating_frame
 
         f_c, K_soft, K_rot, _, objs = assemble_rotating_frame(
             list(self.elements), self.grid_dictionary["coordinates"], self.element_dictionary["connectivity"],
@@ -936,7 +937,7 @@ class LinearStaticSimulationRunner:
         (``linear_geometric_stiffness_matrix`` of every element) and re-solves with the same
         boundary conditions. Writes ``p_delta_iterations.csv`` to the primary results.
         """
-        from onedfem.processing.buckling import assemble_global_geometric_stiffness
+        from onedfem.processing import assemble_global_geometric_stiffness
 
         tol = float(self.static_config.get("p_delta_tolerance", 1e-8))
         max_it = int(self.static_config.get("p_delta_max_iterations", 50))
@@ -1012,7 +1013,7 @@ class LinearStaticSimulationRunner:
                 self.compute_primary_results()
 
             with self.monitor.stage("SaveFormulationCache"):
-                from onedfem.processing.static.results.save_formulation_container import SaveFormulationData
+                from onedfem.processing import SaveFormulationData
 
                 saver = SaveFormulationData(
                     formulation_cache=self.formulation_cache,
