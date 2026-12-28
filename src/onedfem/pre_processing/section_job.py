@@ -144,12 +144,12 @@ def _gbt_taper_rows(taper_path: str) -> dict:
 
 
 def _cell_modes_kw(cells: bool) -> dict:
-    """The provider's keyword for cell shear-flow modes (contract 3.24), only where they are asked for,
+    """The provider's keyword for cell shear-flow modes (contract 3.25), only where they are asked for,
     so that an older provider still builds every other section."""
     if not cells:
         return {}
-    if tuple(section_module("section_analysis").SECTION_API_VERSION) < (3, 24):
-        raise ValueError("[cell_modes] in element_section.txt needs a section provider with contract 3.24 "
+    if tuple(section_module("section_analysis").SECTION_API_VERSION) < (3, 25):
+        raise ValueError("[cell_modes] in element_section.txt needs a section provider with contract 3.25 "
                          "(cell shear-flow modes)")
     return {"gbt_cell_modes": True}
 
@@ -162,7 +162,7 @@ def gbt_taper_sections(rows, assignment, modes_of, shear_of, analyses, cells_of=
     thin-walled sections. Each is the provider's ``SectionAnalysis.from_thin_walled`` with the
     four neighbours (contract 3.21), made once per section and row value. The neighbours are
     analysed as the GBT sections are (``hoop="restrained"``). ``cells_of`` names the sections
-    that carry cell shear-flow modes (``{section_id: bool}``, contract 3.24).
+    that carry cell shear-flow modes (``{section_id: bool}``, contract 3.25).
     """
     named = {s for near, _ in rows.values() for s in near}
     unknown = sorted(named - set(analyses))

@@ -662,7 +662,7 @@ def blade_beam_job(
         section that the kernel's mesher refuses.
     gbt_cell_modes : bool
         Put the cell shear-flow modes of each section first among its ``gbt_modes`` (the
-        ``[cell_modes]`` column of ``element_section.txt``, section contract 3.24): one fewer
+        ``[cell_modes]`` column of ``element_section.txt``, section contract 3.25): one fewer
         than the section has cells, in which the cells rack against each other.
 
     Returns

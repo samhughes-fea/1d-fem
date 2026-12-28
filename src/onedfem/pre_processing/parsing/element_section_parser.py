@@ -17,7 +17,7 @@ optional fourth ``[shear_modes]`` the number of shear-lag warping modes::
 
 An optional fifth column ``[cell_modes]`` (0 or 1) puts the cell shear-flow modes of a section
 with more than one cell first among the element's ``[modes]``: one fewer than the section has
-cells, in which the cells rack against each other and the walls shear (section contract 3.24).
+cells, in which the cells rack against each other and the walls shear (section contract 3.25).
 A section with one cell or none has no such mode::
 
     [element_id] [section_id] [modes] [shear_modes] [cell_modes]
