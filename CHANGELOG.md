@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+- **anisotropic-section-model 0.25.0.** `requirements/sections.txt` pins `v0.25.0` (dd1c518, contract 3.25; 1d-fem still needs 3.21), the range is `>=0.25.0,<0.26`, and the examples' tables name it. Nothing 1d-fem uses is removed or renamed, and `section_mesh_from_cut` stays until the section model's 0.26.0 at the earliest. Every example was run again and no stored result moves beyond round-off (example 06's mode shares by 1e-12); the exact joins of tapered GBT modes (its #490) touch no example stored here. The guard of #343 stays, since the section model's own fix is not in 0.25.0. `fixed_surface` of ply-thickness derivatives is #295 (#345) (#346).
+
 ### Added
 
 - **Beam element with its own section fields at each node, the element core.** `LinearSectionFieldBeamElement3D` interpolates the section's displacement `U_i = Phi_i c_i` between its two nodes, so the fields may differ between nodes in sign, order and number and no bases are aligned, and it reads the tapered station's operators at its middle, so a member may change its section along the span. Stiffness, mass and loads on the section's mesh; a station that a rigid motion would strain is refused. With every section unknown kept it is the unreduced beam to 1e-8. `transfer_fields` finds each node's fields from a loaded piece of the member around it, with its taper, and adds a field for each load on a wall or a free end; 12 a node miss under 1e-3 of the energy on a tapered, coupled member. The operators are given in the element dictionary; job files and the section provider's public operators follow. R26, `tests/test_section_field_element.py`, `tests/test_transfer_fields.py` (#344) (#347).
