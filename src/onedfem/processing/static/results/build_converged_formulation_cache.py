@@ -7,7 +7,7 @@ from typing import Any, List
 
 import numpy as np
 
-from onedfem.processing.static.results.containers.formulation_results import FormulationResultSet
+from onedfem.processing.static.results.containers import FormulationResultSet
 
 
 def build_converged_formulation_cache(

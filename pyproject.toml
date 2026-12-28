@@ -202,6 +202,7 @@ module = [
     "onedfem.simulation_runner.harmonic.harmonic_simulation",
     "onedfem.simulation_runner.spectral.vibration_buckling_backend",
     "onedfem.simulation_runner.static.linear_static_simulation",
+    "onedfem.simulation_runner.static.nonlinear_static_newton",
     "onedfem.simulation_runner.static.nonlinear_static_simulation",
     "onedfem.simulation_runner.transient.dynamic_simulation",
 ]

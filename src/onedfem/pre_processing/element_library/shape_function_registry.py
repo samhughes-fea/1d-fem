@@ -7,38 +7,38 @@ each element type uses. Elements obtain their operator via get_shape_function_op
 instead of hardcoding imports. See docs/r/shape_function_conventions.md.
 """
 
-from typing import Any, Callable
+from typing import Any, Callable, Dict
 
 # Type: factory that takes element_length and returns a ShapeFunctionOperator-like instance
 ShapeFunctionOperatorFactory = Callable[[float], Any]
 
 
-def _eb_operator(L: float) -> Any:
-    from onedfem.pre_processing.element_library.linear import (
-        EulerBernoulliShapeFunctionOperator as ShapeFunctionOperator,
-    )
-    return ShapeFunctionOperator(element_length=L)
+#: shape-function family -> its ShapeFunctionOperator class, which the ``linear`` package registers
+#: when it is imported (``register_shape_function_operator``), so this module imports no element code
+_OPERATORS: Dict[str, Any] = {}
 
 
-def _timoshenko_operator(L: float) -> Any:
-    from onedfem.pre_processing.element_library.linear import (
-        TimoshenkoShapeFunctionOperator as ShapeFunctionOperator,
-    )
-    return ShapeFunctionOperator(element_length=L)
+def register_shape_function_operator(family: str, operator_class: Any) -> None:
+    """Name ``operator_class`` (built as ``operator_class(element_length=L)``) the operator of ``family``."""
+    _OPERATORS[family] = operator_class
 
 
-def _bar_operator(L: float) -> Any:
-    from onedfem.pre_processing.element_library.linear import (
-        BarShapeFunctionOperator as ShapeFunctionOperator,
-    )
-    return ShapeFunctionOperator(element_length=L)
+def _family_operator(family: str) -> ShapeFunctionOperatorFactory:
+    def factory(L: float) -> Any:
+        try:
+            operator_class = _OPERATORS[family]
+        except KeyError:
+            raise KeyError(f"No shape functions registered for the {family!r} family; "
+                           "import onedfem.pre_processing.element_library first") from None
+        return operator_class(element_length=L)
+
+    return factory
 
 
-def _truss_operator(L: float) -> Any:
-    from onedfem.pre_processing.element_library.linear import (
-        TrussShapeFunctionOperator as ShapeFunctionOperator,
-    )
-    return ShapeFunctionOperator(element_length=L)
+_eb_operator = _family_operator("euler_bernoulli")
+_timoshenko_operator = _family_operator("timoshenko")
+_bar_operator = _family_operator("bar")
+_truss_operator = _family_operator("truss")
 
 
 # Keys must match class names in element_factory.ELEMENT_CLASS_MAP (plus nonlinear aliases below).

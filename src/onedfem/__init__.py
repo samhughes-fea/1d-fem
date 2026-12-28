@@ -24,7 +24,7 @@ if _TYPE_CHECKING:
     from .interfaces.blade.blade_beam_job import b_to_job, blade_beam_job, blade_to_job, job_to_blade
     from .interfaces.blade.solid_sections import write_section_mesh_2d
     from .interfaces.blade.thin_walled_sections import thin_walled_from_cut
-    from .post_processing.limit_states import (
+    from .post_processing import (
         BladeVibrationModes,
         BucklingResult,
         DeflectionProfile,
@@ -34,12 +34,16 @@ if _TYPE_CHECKING:
         deflection_profile,
         extreme_fibre_profile,
     )
-    from .pre_processing.element_library import ElementFactory
-    from .simulation_runner.buckling import LinearBucklingSimulationRunner
-    from .simulation_runner.eigen import EigenSimulationRunner
-    from .simulation_runner.static import LinearStaticSimulationRunner
-    from .workflow_orchestrator import BuiltJob, JobBuildError, JobModel, load_job
-    from .workflow_orchestrator.run_job import process_job, setup_job_results_directory
+    from .pre_processing import ElementFactory
+    from .simulation_runner import EigenSimulationRunner, LinearBucklingSimulationRunner, LinearStaticSimulationRunner
+    from .workflow_orchestrator import (
+        BuiltJob,
+        JobBuildError,
+        JobModel,
+        load_job,
+        process_job,
+        setup_job_results_directory,
+    )
 
 __version__ = "0.7.0"
 
@@ -61,7 +65,7 @@ _HOMES = {
                      "extreme_fibre_profile"), "onedfem.post_processing.limit_states"),
     "thin_walled_from_cut": "onedfem.interfaces.blade.thin_walled_sections",
     "write_section_mesh_2d": "onedfem.interfaces.blade.solid_sections",
-    "ElementFactory": "onedfem.pre_processing.element_library",
+    "ElementFactory": "onedfem.pre_processing",
     "LinearBucklingSimulationRunner": "onedfem.simulation_runner.buckling",
     "EigenSimulationRunner": "onedfem.simulation_runner.eigen",
     "LinearStaticSimulationRunner": "onedfem.simulation_runner.static",

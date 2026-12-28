@@ -1,67 +1,22 @@
 # processing/buckling/linear_buckling.py
 """Linear buckling: global geometric stiffness from prestress and eigenpairs for K_L + λ K_σ.
 
-§5 assembly reuses §2 global scatter and BC helpers from ``onedfem.processing.eigen``.
+§5 assembly is ``onedfem.processing.common``'s (``assemble_global_geometric_stiffness``, which the
+``buckling`` door offers) and the constraints are §2's (``onedfem.processing.eigen``).
 """
 
 from __future__ import annotations
 
 import logging
-from typing import Any, List, Optional, Sequence, Tuple
+from typing import Optional, Sequence, Tuple
 
 import numpy as np
 from scipy import linalg
-from scipy.sparse import coo_matrix, csr_matrix
+from scipy.sparse import csr_matrix
 
-from onedfem.processing.eigen.boundary_conditions import apply_boundary_conditions
-from onedfem.processing.eigen.assembly import _compute_local_global_dof_map, _scatter_element_matrix
+from onedfem.processing.eigen import apply_boundary_conditions
 
 logger = logging.getLogger(__name__)
-
-
-def assemble_global_geometric_stiffness(
-    elements: List[Any],
-    U_global: np.ndarray,
-    total_dof: int,
-) -> csr_matrix:
-    """
-    Assemble :math:`\\mathbf{K}_g` (global geometric / stress stiffness) from element
-    :meth:`linear_geometric_stiffness_matrix` and a reference displacement field.
-    """
-    if not elements:
-        raise ValueError("No elements for geometric stiffness assembly")
-    U = np.asarray(U_global, dtype=np.float64).ravel()
-    if U.size != total_dof:
-        raise ValueError(f"U_global size {U.size} != total_dof {total_dof}")
-
-    local_global_dof_map = _compute_local_global_dof_map(elements, total_dof)
-    rows_all: List[np.ndarray] = []
-    cols_all: List[np.ndarray] = []
-    data_all: List[np.ndarray] = []
-
-    for elem, dof_map in zip(elements, local_global_dof_map):
-        U_e = U[dof_map]
-        if not hasattr(elem, "linear_geometric_stiffness_matrix"):
-            raise TypeError(
-                f"Element {elem.element_id} ({type(elem).__name__}) has no linear_geometric_stiffness_matrix — "
-                "use linear Euler–Bernoulli or Timoshenko beams for buckling."
-            )
-        Kg = elem.linear_geometric_stiffness_matrix(U_e)
-        r, c, d = _scatter_element_matrix(Kg, dof_map)
-        rows_all.append(r)
-        cols_all.append(c)
-        data_all.append(d)
-
-    Kg_global = coo_matrix(
-        (
-            np.concatenate(data_all),
-            (np.concatenate(rows_all), np.concatenate(cols_all)),
-        ),
-        shape=(total_dof, total_dof),
-        dtype=np.float64,
-    ).tocsr()
-    logger.info("Geometric stiffness assembled: nnz=%s", Kg_global.nnz)
-    return Kg_global
 
 
 def apply_buckling_boundary_conditions(

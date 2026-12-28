@@ -18,7 +18,7 @@ import logging
 import os
 from dataclasses import dataclass, field
 from typing import List
-from onedfem.pre_processing.element_library.gauss_point_data import ElementObject, ForceObject
+from onedfem.pre_processing import ElementObject, ForceObject
 
 logger = logging.getLogger(__name__)
 

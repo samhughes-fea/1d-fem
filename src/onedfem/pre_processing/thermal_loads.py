@@ -21,7 +21,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 import numpy as np
 import numpy.typing as npt
 
-from onedfem.pre_processing.parsing.thermal_load_parser import THERMAL_LOAD_FILE
+from onedfem.pre_processing.parsing import THERMAL_LOAD_FILE
 from onedfem.sections import section_import
 
 THERMAL_KEY = "thermal_load_per_element"
@@ -79,7 +79,7 @@ def thermal_loads_per_element(ids: Sequence[int], loads: Mapping[int, np.ndarray
                               ) -> Tuple[Optional[ThermalLoad], ...]:
     """The ``ThermalLoad`` of every element in ``ids`` (``None`` without one). Each section is
     solved once per distinct load. Raises where the load cannot be applied."""
-    from onedfem.pre_processing.element_library.element_factory import ElementFactory
+    from onedfem.pre_processing.element_library import ElementFactory
 
     def refuse(elements: List[int], why: str) -> None:
         if elements:

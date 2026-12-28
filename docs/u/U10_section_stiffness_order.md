@@ -43,8 +43,8 @@ Two other frames appear where 1d-fem meets other tools. anisotropic-section-mode
 module holds every conversion; the summary:
 
 **The swapped order** (anisotropic-section-model's public frame before 0.11, and the
-`swapped` frame of `section_matrix.txt` and `section_forces.txt`, formerly `public`, which is
-deprecated): beam axis **z**, section axes **(x, y)** with x to the
+`swapped` frame of `section_matrix.txt` and `section_forces.txt`, formerly `public`, which
+0.8.0 refuses): beam axis **z**, section axes **(x, y)** with x to the
 trailing edge and y to the suction side, and BeamDyn's order `[Fx, Fy, N, Mx, My, Mz]`
 against `[gamma_x, gamma_y, eps, kappa_x, kappa_y, kappa_z]`. It is a cyclic relabelling,
 1d-fem (x, y, z) = swapped (z, x, y): both are right-handed, no signs change, and a 6 x 6

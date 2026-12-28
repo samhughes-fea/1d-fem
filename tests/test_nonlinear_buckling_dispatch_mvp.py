@@ -46,12 +46,3 @@ def test_process_job_nonlinear_buckling_flag_dispatches_continuation(tmp_path: P
     summary = Path(res_dir) / "diagnostics" / "nonlinear_buckling_summary.json"
     assert history.is_file(), "nonlinear buckling continuation should write history CSV"
     assert summary.is_file(), "nonlinear buckling continuation should write summary JSON"
-
-
-def test_deprecated_buckling_runner_alias_is_a_subclass() -> None:
-    from onedfem.simulation_runner.buckling.buckling_simulation import (
-        BucklingSimulationRunner,
-        LinearBucklingSimulationRunner,
-    )
-
-    assert issubclass(BucklingSimulationRunner, LinearBucklingSimulationRunner)

@@ -7,7 +7,7 @@ import logging
 from .section_force import ComputeSectionForce
 from .principal_stress import ComputePrincipalStress
 from .integrated_elemental_results import ComputeIntegratedElementalResults
-from ..containers.tertiary_results import TertiaryResults
+from onedfem.processing.static.results.containers import TertiaryResults
 
 logger = logging.getLogger(__name__)
 

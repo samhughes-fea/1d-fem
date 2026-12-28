@@ -60,9 +60,7 @@ flowchart LR
   `paths`, `sections`, `stage_log` (0) < `pre_processing` (1) < `post_processing` (2) <
   `processing` (3) < `simulation_runner` (4) < `workflow_orchestrator`, `interfaces` (5),
   and `tests/test_import_boundary.py` checks them, including imports inside functions.
-- `interfaces` sits at the edge: core packages never import it. Three old module paths
-  in `pre_processing` (`mesh_library.blade_beam_job` and the two
-  `section_integration.*.from_geometry`) are aliases that hand back the moved `interfaces.blade` modules.
+- `interfaces` sits at the edge: core packages never import it.
 - `src/onedfem` imports no other repository of the suite. Sections come through the
   provider seam in `onedfem.sections`, which anisotropic-section-model fills by
   default and another package with the same modules can replace; blade geometry is

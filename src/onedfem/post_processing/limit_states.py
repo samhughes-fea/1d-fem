@@ -21,10 +21,9 @@ from typing import Sequence, Union
 
 import numpy as np
 
-from onedfem.post_processing.graphical_visualisers.beam_field_sampling import interpolation_kind
+from onedfem.post_processing.graphical_visualisers import interpolation_kind
 from onedfem.post_processing.stations import axis_point
-from onedfem.pre_processing.element_library.beam_load_interpolation import beam_field_interpolation
-from onedfem.pre_processing.element_library.framed_element import local_state
+from onedfem.pre_processing import beam_field_interpolation, local_state
 from onedfem.stage_log import stage
 
 __all__ = [

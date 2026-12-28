@@ -22,10 +22,8 @@ from typing import Optional, Union
 
 import numpy as np
 
-from onedfem.pre_processing.mesh_library.blade_beam_job import (
-    NONLINEAR_SETTINGS,
-    STANDARD_DOFS,
-)
+from ..parsing import STANDARD_DOF_NAMES as STANDARD_DOFS
+from .job_settings import NONLINEAR_SETTINGS
 
 _SETTINGS = "[Simulation]\n[Type]\nstatic\n\n[Solver]\ntype = direct\ntolerance = 1e-12\nmax_iterations = 500\n"
 _KAPPA = 5.0 / 6.0
@@ -39,7 +37,7 @@ def _reduced_section_types() -> list[str]:
     (GEBT, Benscoter, GBT, the third-order beams) stays out: this writer emits six
     DOFs and an isotropic ``section.txt``, and linear or corotational settings.
     """
-    from onedfem.pre_processing.element_library.element_factory import ElementFactory
+    from onedfem.pre_processing.element_library import ElementFactory
 
     return ElementFactory.types_with("reduced_isotropic_section", own=True)
 

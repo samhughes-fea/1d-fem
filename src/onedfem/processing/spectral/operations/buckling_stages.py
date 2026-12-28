@@ -19,7 +19,7 @@ from onedfem.processing.spectral.spectral_diagnostics import (
     log_spectral_diagnostics,
 )
 
-from onedfem.processing.common.stage_logging import init_stage_logger, timed_operation
+from onedfem.processing.common import init_stage_logger, timed_operation
 
 
 class AssembleBucklingGeometricStiffness:

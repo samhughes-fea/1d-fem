@@ -6,12 +6,11 @@ import logging
 import numpy as np
 import os
 import datetime
-from scipy.sparse import coo_matrix, csr_matrix
-from scipy.sparse import spmatrix
+from scipy.sparse import coo_matrix, csr_matrix, spmatrix
 
-from onedfem.processing.static.diagnostics.runtime_monitor_telemetry import RuntimeMonitorTelemetry
+from onedfem.processing import RuntimeMonitorTelemetry
 from onedfem.stage_log import stage
-from onedfem.processing.spectral.operations import (
+from onedfem.processing import (
     AssembleBucklingGeometricStiffness,
     AssembleSpectralGlobalSystem,
     ModifyBucklingGlobalMatrices,
@@ -20,29 +19,29 @@ from onedfem.processing.spectral.operations import (
     SolveGeneralizedEigenproblem,
     SolveLinearBucklingEigenpairs,
 )
-from onedfem.pre_processing.parsing.simulation_settings_resolution import (
-    effective_buckling_config,
-    effective_eigen_config,
-)
-from onedfem.processing.boundary_supports import resolve_penalty_fixed_dofs
-from onedfem.pre_processing.element_library.rotating_frame import rotation_from_settings
-from onedfem.processing.eigen.added_mass import add_labelled_added_mass, mesh_arrays
-from onedfem.processing.eigen.hydrostatic import (
+from onedfem.pre_processing import effective_buckling_config, effective_eigen_config
+from onedfem.processing import resolve_penalty_fixed_dofs
+from onedfem.pre_processing import rotation_from_settings
+from onedfem.processing import (
+    add_labelled_added_mass,
+    mesh_arrays,
     assemble_hydrostatic,
     hydrostatic_prestress,
     write_hydrostatic,
 )
-from onedfem.pre_processing.element_library.hydrostatic import hydrostatic_per_element
-from onedfem.processing.common.primary_artifact_manifest import write_primary_artifact_manifest
-from onedfem.processing.transient.assembly import assemble_global_force_vector
-from onedfem.processing.eigen.metrics.directional_effective_mass import modal_effective_mass_fraction_z
-from onedfem.pre_processing.element_library.dof_layout import mesh_dof_per_node
+from onedfem.pre_processing import hydrostatic_per_element
+from onedfem.processing import (
+    write_primary_artifact_manifest,
+    assemble_global_force_vector,
+    modal_effective_mass_fraction_z,
+)
+from onedfem.pre_processing import mesh_dof_per_node
 
 logger = logging.getLogger(__name__)
 
 def _nonlinear_twin(type_name: str):
     """The type's ``nonlinear_counterpart`` (declared on its own class), or ``None``."""
-    from onedfem.pre_processing.element_library.element_factory import ElementFactory
+    from onedfem.pre_processing import ElementFactory
 
     return ElementFactory.capability(type_name, "nonlinear_counterpart", None, own=True)
 
@@ -56,7 +55,7 @@ def _nonlinear_twin_element_dictionary(element_dictionary: dict) -> dict:
         ts = str(t)
         twin = _nonlinear_twin(ts)
         if twin is None:
-            from onedfem.pre_processing.element_library.element_factory import ElementFactory
+            from onedfem.pre_processing import ElementFactory
 
             raise ValueError(
                 "modal.buckling_nonlinear_prestress_twins: unsupported element type "
@@ -409,7 +408,7 @@ class VibrationBucklingBackend:
         Used when ``modal.buckling_nonlinear_prestress_twins`` is true so ``element.txt`` may list
         linear types while the nonlinear static prestress run uses registered nonlinear twins.
         """
-        from onedfem.pre_processing.element_library.element_factory import ElementFactory
+        from onedfem.pre_processing import ElementFactory
 
         ed = self.settings["element_dictionary"]
         nl_ed = _nonlinear_twin_element_dictionary(ed)
@@ -467,7 +466,7 @@ class VibrationBucklingBackend:
         load_scale = float(buck_cfg.get("buckling_load_factor", 1.0))
 
         if prestress == "linear_static":
-            from onedfem.simulation_runner.static.linear_static_simulation import LinearStaticSimulationRunner
+            from onedfem.simulation_runner.static import LinearStaticSimulationRunner
 
             static_runner = LinearStaticSimulationRunner(
                 elements=list(self.elements),
@@ -513,7 +512,7 @@ class VibrationBucklingBackend:
                             f"Element {i} ({type(elem).__name__}) is not supported."
                         )
 
-            from onedfem.simulation_runner.static.nonlinear_static_simulation import NonlinearStaticSimulationRunner
+            from onedfem.simulation_runner.static import NonlinearStaticSimulationRunner
 
             nl_settings = copy.deepcopy(self.simulation_settings)
             nl_cfg = nl_settings.setdefault("nonlinear", {})
@@ -621,12 +620,10 @@ class VibrationBucklingBackend:
         return bm[:, k] * amp
 
     def _run_secondary_tertiary_from_formulation_cache(self, U_global: np.ndarray) -> None:
-        from onedfem.processing.static.results.containers.formulation_results import (
+        from onedfem.processing import (
             FormulationResultSet,
             strict_shape_functions_validation_from_env,
             validate_shape_functions_populated,
-        )
-        from onedfem.processing.static.results.postprocess_secondary_tertiary import (
             run_secondary_tertiary_from_formulation_cache,
         )
 
@@ -863,8 +860,8 @@ class VibrationBucklingBackend:
         Returns the frequencies (Hz) and the real part of the modes, each scaled so its largest
         component is 1; the complex modes of a gyroscopic run are written in full as well.
         """
-        from onedfem.processing.eigen.rotating_frame import campbell, rotating_frame_vibration
-        from onedfem.pre_processing.element_library.rotating_frame import Rotation
+        from onedfem.processing import campbell, rotating_frame_vibration
+        from onedfem.pre_processing import Rotation
 
         rotation = rotation_from_settings(self.simulation_settings)
         base = rotation or Rotation(1.0, tuple(rot_cfg.get("axis", (0.0, 0.0, 1.0))),

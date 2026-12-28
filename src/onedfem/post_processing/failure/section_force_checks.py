@@ -70,7 +70,7 @@ def _material_lookup(job_dir: str, strengths):
     """``material -> strength`` and ``material key -> material id`` for thin-walled plies
     (materials are laminate-constitutive-model cards, matched by ``material_key``)."""
     from onedfem.post_processing.failure.ply_failure import _ply_material_keys
-    from onedfem.pre_processing.parsing.laminate_parser import material_key
+    from onedfem.pre_processing import material_key
 
     keys = _ply_material_keys(job_dir, strengths)
 
@@ -87,9 +87,9 @@ def section_strength_checks(job_dir: str, element_ids: Sequence[int], thin_walle
     """``{element_id: (SectionStrength, material id per sampling point)}`` for every element with a
     thin-walled or 2D section; elements sharing a section share its check."""
     SectionStrength = section_import("section_strength", "SectionStrength")
-    from onedfem.post_processing.thin_walled.wall_stresses import MANY_WALLS
+    from onedfem.post_processing.thin_walled import MANY_WALLS
 
-    from onedfem.pre_processing.parsing.laminate_parser import material_key
+    from onedfem.pre_processing import material_key
 
     lookup, mid_of = _material_lookup(job_dir, strengths)
     cache: Dict[int, tuple] = {}
@@ -128,8 +128,9 @@ def write_section_force_checks(job_dir: str, job_results_dir: str, elements: Seq
                                points_per_wall: Optional[int] = None) -> Optional[str]:
     """Write ``section_force_checks.csv`` and ``section_force_envelope.csv``; return the first path,
     or ``None`` when the job has no ``section_forces.txt``."""
-    from onedfem.pre_processing.parsing.ply_strength_parser import PLY_STRENGTH_FILE, parse_ply_strength_file
-    from onedfem.pre_processing.parsing.section_forces_parser import (
+    from onedfem.pre_processing import (
+        PLY_STRENGTH_FILE,
+        parse_ply_strength_file,
         SECTION_FORCES_FILE,
         parse_section_forces_file,
         to_b_forces,
@@ -195,12 +196,11 @@ def write_section_force_sensitivity(job_dir: str, job_results_dir: str, elements
     """Write ``section_force_sensitivity.csv`` and ``section_force_envelope_sensitivity.csv`` for the
     ``[Layup_Parameter]`` rows of ``layup_sensitivity.txt``; the first path, or ``None`` when the job
     has no ``section_forces.txt`` or no parameter."""
-    from onedfem.pre_processing.parsing.layup_sensitivity_parser import (
+    from onedfem.pre_processing import (
         LAYUP_SENSITIVITY_FILE,
         parse_layup_sensitivity_file,
-    )
-    from onedfem.pre_processing.parsing.ply_strength_parser import PLY_STRENGTH_FILE, parse_ply_strength_file
-    from onedfem.pre_processing.parsing.section_forces_parser import (
+        PLY_STRENGTH_FILE,
+        parse_ply_strength_file,
         SECTION_FORCES_FILE,
         parse_section_forces_file,
         to_b_forces,

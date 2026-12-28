@@ -7,7 +7,7 @@ import time
 from functools import partial
 from pathlib import Path
 
-from onedfem.processing.static.results.containers.map_results import MapEntry
+from onedfem.processing.static.results import MapEntry
 
 FLOAT_FORMAT = "%.17e"
 

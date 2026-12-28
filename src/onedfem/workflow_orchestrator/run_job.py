@@ -222,34 +222,31 @@ def _write_stress_files(job_dir, job_results_dir, element_dictionary, elements, 
         U = np.zeros(np.asarray(modes).shape[0])
     else:
         return
-    from onedfem.post_processing.stations import read_stress_stations, read_wall_points
+    from onedfem.post_processing import read_stress_stations, read_wall_points
 
     stations = read_stress_stations(job_dir)
     if tw is not None:
-        from onedfem.post_processing.thin_walled.wall_stresses import write_wall_stresses
+        from onedfem.post_processing import write_wall_stresses
 
         write_wall_stresses(job_results_dir, elements, tw, U, stations=stations, modes=modes,
                             wall_points=read_wall_points(job_dir))
     if solid is not None:
-        from onedfem.post_processing.solid.section_stresses import write_section_stresses
+        from onedfem.post_processing import write_section_stresses
 
         write_section_stresses(job_results_dir, elements, solid, U, stations=stations, modes=modes)
     if modes is None and element_objects is not None:
-        from onedfem.post_processing.failure.ply_failure import write_ply_failure
+        from onedfem.post_processing import write_ply_failure
 
         write_ply_failure(job_dir, job_results_dir, elements, element_objects, U, thin_walled=tw, solid=solid)
 
 def _write_section_force_checks(job_dir, job_results_dir, element_dictionary, elements) -> None:
     """Ply checks and their envelope under the section forces of ``section_forces.txt``, whatever the
     analysis type (``post_processing/failure/section_force_checks.py``)."""
-    from onedfem.pre_processing.parsing.section_forces_parser import SECTION_FORCES_FILE
+    from onedfem.pre_processing import SECTION_FORCES_FILE
 
     if not os.path.exists(os.path.join(job_dir, SECTION_FORCES_FILE)):
         return
-    from onedfem.post_processing.failure.section_force_checks import (
-        write_section_force_checks,
-        write_section_force_sensitivity,
-    )
+    from onedfem.post_processing import write_section_force_checks, write_section_force_sensitivity
 
     tw = element_dictionary.get("thin_walled_analysis_per_element")
     solid = element_dictionary.get("solid_analysis_per_element")
@@ -261,14 +258,13 @@ def _write_layup_sensitivity(job_dir, job_results_dir, element_dictionary, eleme
                              simulation_settings, element_objects=None) -> None:
     """``layup_sensitivity.csv`` of a linear static, eigen or linear buckling job with ``layup_sensitivity.txt``
     (``post_processing/sensitivity/layup_sensitivity.py``)."""
-    from onedfem.pre_processing.element_library.rotating_frame import rotation_from_settings
-    from onedfem.pre_processing.parsing.layup_sensitivity_parser import LAYUP_SENSITIVITY_FILE
+    from onedfem.pre_processing import rotation_from_settings, LAYUP_SENSITIVITY_FILE
 
     if not os.path.exists(os.path.join(job_dir, LAYUP_SENSITIVITY_FILE)):
         return
     static_kind = simulation_settings.get("_resolved_static_kind", "linear")
     second_order = str((simulation_settings.get("static") or {}).get("second_order", "none")).lower()
-    from onedfem.pre_processing.parsing.simulation_settings_resolution import effective_buckling_config
+    from onedfem.pre_processing import effective_buckling_config
 
     bk = effective_buckling_config(simulation_settings)
     nonlinear_buckling = bk["nonlinear_buckling"] or bk["buckling_prestress"] != "linear_static"
@@ -277,7 +273,7 @@ def _write_layup_sensitivity(job_dir, job_results_dir, element_dictionary, eleme
             or second_order != "none" or rotation_from_settings(simulation_settings) is not None):
         raise ValueError(f"{LAYUP_SENSITIVITY_FILE} needs a linear static, eigen or linear buckling job without "
                          "second-order or rotation terms")
-    from onedfem.post_processing.sensitivity.layup_sensitivity import write_layup_sensitivity
+    from onedfem.post_processing import write_layup_sensitivity
 
     write_layup_sensitivity(job_dir, job_results_dir, element_dictionary, elements, runner, solver_type,
                             element_objects=element_objects)
@@ -329,7 +325,7 @@ def process_job(job_dir, job_results_dir, job_times, job_start_end_times, force_
 
         element_ids = element_dictionary["ids"]          # (Ne,) NumPy array
 
-        from onedfem.pre_processing.element_library.element_factory import ElementFactory
+        from onedfem.pre_processing import ElementFactory
         factory = ElementFactory(job_results_dir=job_results_dir)
 
         # Get parallel configuration for element instantiation
@@ -404,7 +400,7 @@ def process_job(job_dir, job_results_dir, job_times, job_start_end_times, force_
         step_start = time.time()
         if enable_parallel_computation:
             try:
-                from onedfem.pre_processing.element_library.parallel_compute import compute_element_stiffness_parallel
+                from onedfem.pre_processing import compute_element_stiffness_parallel
                 element_objects = compute_element_stiffness_parallel(
                     all_elements,
                     num_processes=num_processes
@@ -423,7 +419,7 @@ def process_job(job_dir, job_results_dir, job_times, job_start_end_times, force_
         step_start = time.time()
         if enable_parallel_computation:
             try:
-                from onedfem.pre_processing.element_library.parallel_compute import compute_element_force_parallel
+                from onedfem.pre_processing import compute_element_force_parallel
                 force_objects = compute_element_force_parallel(
                     all_elements,
                     num_processes=num_processes
@@ -459,10 +455,7 @@ def process_job(job_dir, job_results_dir, job_times, job_start_end_times, force_
             "transient",
         ):
             step_start = time.time()
-            from onedfem.pre_processing.element_library.parallel_compute import (
-                compute_element_mass_parallel,
-                compute_element_mass_sequential,
-            )
+            from onedfem.pre_processing import compute_element_mass_parallel, compute_element_mass_sequential
             if enable_parallel_computation:
                 try:
                     mass_objects = compute_element_mass_parallel(
@@ -498,7 +491,7 @@ def process_job(job_dir, job_results_dir, job_times, job_start_end_times, force_
         if solver_type == "static":
             resolved = simulation_settings.get("_resolved_static_kind", "linear")
             if resolved == "nonlinear":
-                from onedfem.simulation_runner.static.nonlinear_static_simulation import NonlinearStaticSimulationRunner
+                from onedfem.simulation_runner import NonlinearStaticSimulationRunner
 
                 runner = NonlinearStaticSimulationRunner(
                     elements=all_elements,
@@ -515,7 +508,7 @@ def process_job(job_dir, job_results_dir, job_times, job_start_end_times, force_
                     simulation_settings=simulation_settings,
                 )
             else:
-                from onedfem.simulation_runner.static.linear_static_simulation import LinearStaticSimulationRunner
+                from onedfem.simulation_runner import LinearStaticSimulationRunner
 
                 runner = LinearStaticSimulationRunner(
                     elements=all_elements,
@@ -540,7 +533,7 @@ def process_job(job_dir, job_results_dir, job_times, job_start_end_times, force_
                 runner.follower_load_rows = model.follower_load_rows
 
         elif solver_type == "eigen":
-            from onedfem.simulation_runner.eigen.eigen_simulation import EigenSimulationRunner
+            from onedfem.simulation_runner import EigenSimulationRunner
 
             element_stiffness_matrices = np.array([obj.K_e for obj in element_objects], dtype=object)
             eigen_settings = {
@@ -589,18 +582,16 @@ def process_job(job_dir, job_results_dir, job_times, job_start_end_times, force_
             }
             bk_cfg = simulation_settings.get("buckling") or {}
             if bool(bk_cfg.get("nonlinear_buckling", False)):
-                from onedfem.simulation_runner.buckling.nonlinear_buckling_simulation import (
-                    NonlinearBucklingSimulationRunner,
-                )
+                from onedfem.simulation_runner import NonlinearBucklingSimulationRunner
 
                 runner = NonlinearBucklingSimulationRunner(buckling_settings, case_name)
             else:
-                from onedfem.simulation_runner.buckling.buckling_simulation import LinearBucklingSimulationRunner
+                from onedfem.simulation_runner import LinearBucklingSimulationRunner
 
                 runner = LinearBucklingSimulationRunner(buckling_settings, case_name)
 
         elif solver_type == "harmonic":
-            from onedfem.simulation_runner.harmonic.harmonic_simulation import HarmonicSimulationRunner
+            from onedfem.simulation_runner import HarmonicSimulationRunner
 
             element_stiffness_matrices = np.array([obj.K_e for obj in element_objects], dtype=object)
             harmonic_settings = {
@@ -627,7 +618,7 @@ def process_job(job_dir, job_results_dir, job_times, job_start_end_times, force_
             runner = HarmonicSimulationRunner(harmonic_settings, case_name)
 
         elif solver_type in ("transient", "dynamic"):
-            from onedfem.simulation_runner.transient.dynamic_simulation import TransientSimulationRunner
+            from onedfem.simulation_runner import TransientSimulationRunner
             # a list, not np.array(..., dtype=object): equal-shaped matrices would stack into one 3D array
             element_stiffness_matrices_dyn = [obj.K_e for obj in element_objects]
             dynamic_settings = {

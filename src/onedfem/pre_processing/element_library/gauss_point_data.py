@@ -24,6 +24,8 @@ from dataclasses import dataclass, field
 from typing import Callable, List, Optional, Tuple
 import numpy as np
 
+__all__ = ["ElementObject", "ForceGaussPointData", "ForceObject", "MassObject", "StiffnessGaussPointData"]
+
 
 @dataclass
 class StiffnessGaussPointData:
@@ -48,13 +50,13 @@ class StiffnessGaussPointData:
         Constitutive (material stiffness) matrix (n_strain x n_strain)
     jacobian : float
         Jacobian determinant for coordinate transformation
-    shape_functions : Optional[np.ndarray]
+    shape_functions : ndarray, optional
         Shape function values N(xi) at this point. Required when used in
         the results formulation cache.
-    shape_derivatives : Optional[np.ndarray]
+    shape_derivatives : ndarray, optional
         Shape function derivatives dN/dxi at this point. Required when
         used in the results formulation cache.
-    strain_at_convergence : Optional[np.ndarray]
+    strain_at_convergence : ndarray, optional
         When set (e.g. after nonlinear solve), strain E_lin + E_nl at this
         Gauss point. Secondary results use this instead of B_matrix @ U_e
         when present. Default None.
@@ -89,22 +91,22 @@ class ElementObject:
         Beam formulation type (e.g., "Euler-Bernoulli-3D", "Timoshenko-3D", "Levinson-3D")
     K_e : np.ndarray
         Assembled element stiffness matrix (n_dof x n_dof)
-    gauss_data : List[StiffnessGaussPointData]
+    gauss_data : list of StiffnessGaussPointData
         Formulation data at each Gauss integration point
     integration_scheme : str
         Description of integration scheme used (e.g., "Gauss-Legendre")
-    evaluate_shape_functions : Optional[Callable]
+    evaluate_shape_functions : callable, optional
         Optional callable for evaluating N(ξ) at arbitrary ξ. When set, signature is
         (xi: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray] returning
         (N, dN_dξ, d2N_dξ2) in natural coordinates. Used for post-processing between
         Gauss points. Not serialized; in-memory only.
-    shape_function_N_coefficients : Optional[np.ndarray]
+    shape_function_N_coefficients : ndarray, optional
         (B2) Polynomial coefficients for N(ξ) in monomial basis. Shape (12, 6, 4):
         N_coefficients[dof, comp, k] = coefficient of ξ^k. Enables evaluation after
         save/load without the element class. Serializable.
-    shape_function_dN_dxi_coefficients : Optional[np.ndarray]
+    shape_function_dN_dxi_coefficients : ndarray, optional
         (B2) Coefficients for dN/dξ, shape (12, 6, 4). Same convention.
-    shape_function_d2N_dxi2_coefficients : Optional[np.ndarray]
+    shape_function_d2N_dxi2_coefficients : ndarray, optional
         (B2) Coefficients for d²N/dξ², shape (12, 6, 4). Same convention.
     """
     element_id: int
@@ -152,7 +154,7 @@ class ForceGaussPointData:
         Shape function values N(xi). Required for the results pipeline.
     jacobian : float
         Jacobian determinant
-    distributed_load : Optional[np.ndarray]
+    distributed_load : ndarray, optional
         Distributed load vector at this point
     """
     xi: float
@@ -180,9 +182,9 @@ class ForceObject:
         Beam formulation type (e.g., "Euler-Bernoulli-3D", "Timoshenko-3D", "Levinson-3D")
     F_e : np.ndarray
         Assembled element force vector (n_dof,)
-    gauss_data : List[ForceGaussPointData]
+    gauss_data : list of ForceGaussPointData
         Force formulation data at each Gauss point
-    point_loads : Optional[np.ndarray]
+    point_loads : ndarray, optional
         Concentrated loads applied to element nodes
     """
     element_id: int

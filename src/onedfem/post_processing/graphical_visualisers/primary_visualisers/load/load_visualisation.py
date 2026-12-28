@@ -26,11 +26,7 @@ import numpy as np
 from onedfem.paths import jobs_root, results_root
 
 # --- External parsers ------------------------------------------------------#
-from onedfem.pre_processing.parsing.grid_parser import GridParser  # type: ignore
-from onedfem.pre_processing.parsing.distributed_load_parser import (  # type: ignore
-    parse_distributed_load,
-)
-from onedfem.pre_processing.parsing.point_load_parser import parse_point_load  # type: ignore
+from onedfem.pre_processing import GridParser, parse_distributed_load, parse_point_load
 
 
 class VisualiseLoad:

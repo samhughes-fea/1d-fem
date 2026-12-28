@@ -129,8 +129,8 @@ from the thin-walled and 2D ones). A job of table sections alone needs neither
   beam axis z, x to the trailing edge, y to the suction side: anisotropic-section-model's public
   frame before 0.11) or `beamdyn` (BeamDyn's blade frame, as a BeamDyn blade file has it, which
   is anisotropic-section-model's frame B from 0.11); see [SECTION_STIFFNESS_ORDER.md](U10_section_stiffness_order.md).
-  One frame per section. `public`, the old name of `swapped`, is deprecated: it is still read
-  as `swapped` with a `DeprecationWarning`, and will be refused from 1d-fem 0.8.0, because
+  One frame per section. `public`, the old name of `swapped`, is refused from 1d-fem 0.8.0
+  (it warned in 0.7.0), with an error that names `swapped`, because
   anisotropic-section-model's public frame is B from 0.11. The same holds in `section_forces.txt`.
 - Both matrices are about the beam axis through the element nodes. The mass must be a
   rigid-section mass (mass, its centre, the second moments); its rows may be left out for

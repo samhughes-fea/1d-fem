@@ -39,7 +39,7 @@ import numpy.typing as npt
 
 from onedfem.sections import section_import
 
-_FD = 1e-4  # relative step in xi for rates along the element
+XI_RATE_STEP = 1e-4  # relative step in xi for rates along the element
 
 # Section-force rate with no distributed load, F' = _T_RATE @ F on F = [N, M_y, M_z, V_y, V_z, T]
 # (engine frame): M_y' = V_z and M_z' = -V_y. The section provider has the same map, internal to it.
@@ -48,13 +48,13 @@ _T_RATE[1, 4] = 1.0
 _T_RATE[2, 3] = -1.0
 
 
-def _sign(n: int) -> np.ndarray:
+def element_sign(n: int) -> np.ndarray:
     S = np.ones(n)
     S[1] = -1.0
     return S
 
 
-def _kind(element) -> str:
+def element_kind(element) -> str:
     name = type(element).__name__
     for key in ("GBT", "Benscoter", "Reddy", "Levinson", "Timoshenko", "EulerBernoulli"):
         if key in name:
@@ -62,11 +62,11 @@ def _kind(element) -> str:
     raise NotImplementedError(f"wall stress recovery does not support {name}")
 
 
-def _beam_strains(element, U: np.ndarray, xi: float) -> np.ndarray:
+def beam_strains(element, U: np.ndarray, xi: float) -> np.ndarray:
     """Element-signed 6 elastic beam strains at ``xi`` (Euler-Bernoulli or Timoshenko operator):
     those of the displacements less the element's initial strain (``thermal_load.txt``)."""
     e0 = np.asarray(getattr(element, "_E_0_voigt", 0.0), dtype=np.float64)
-    if _kind(element) == "Timoshenko":   # shear as the reduced rule sees it, as the stiffness does
+    if element_kind(element) == "Timoshenko":   # shear as the reduced rule sees it, as the stiffness does
         return element.recovery_B(xi)[:6, :12] @ U[:12] - e0
     N, dN, d2N = element.shape_function_operator.natural_coordinate_form(np.array([xi]))
     B = element.strain_displacement_operator.physical_coordinate_form(dN, d2N)
@@ -80,23 +80,23 @@ def element_wall_field(element, U_e: npt.ArrayLike, xi: float, analysis, wall_id
     Returns the field and the hoop condition to complete it with.
     """
     SaintVenantRecovery = section_import("thin_walled.stress_recovery", "SaintVenantRecovery")
-    from onedfem.pre_processing.element_library.framed_element import local_state
+    from onedfem.pre_processing import local_state
 
     # a rotated element's displacements in its own axes; a curved one's sub-element at xi
     element, U, xi = local_state(element, U_e, xi)
-    kind = _kind(element)
+    kind = element_kind(element)
     if not getattr(element, "has_thin_walled_section", False):
         raise ValueError(f"Element {element.element_id} has no thin-walled section")
-    h = _FD
+    h = XI_RATE_STEP
 
     if kind in ("Timoshenko", "EulerBernoulli"):
-        S = _sign(6)
+        S = element_sign(6)
         if kind == "Timoshenko":
-            psi = S * _beam_strains(element, U, xi)
+            psi = S * beam_strains(element, U, xi)
             F = analysis.stiffness @ psi
         else:
             def classical(x):
-                p = S * _beam_strains(element, U, x)
+                p = S * beam_strains(element, U, x)
                 return analysis.classical_stiffness @ p[[0, 1, 2, 5]]
 
             c = classical(xi)
@@ -107,7 +107,7 @@ def element_wall_field(element, U_e: npt.ArrayLike, xi: float, analysis, wall_id
         return rec.kept_field(wall_id, F), analysis.hoop
 
     if kind in ("Reddy", "Levinson"):
-        S = _sign(8)
+        S = element_sign(8)
 
         def e8(x):
             return S * (element._B_at(x) @ U)
@@ -122,7 +122,7 @@ def element_wall_field(element, U_e: npt.ArrayLike, xi: float, analysis, wall_id
         return field, analysis.hoop
 
     if kind == "Benscoter":
-        S = _sign(8)
+        S = element_sign(8)
 
         def eps8(x):
             return S * (element.recovery_B(x) @ U)
@@ -153,11 +153,16 @@ def element_wall_field(element, U_e: npt.ArrayLike, xi: float, analysis, wall_id
         analysis._cross_section_modes = cm
     m, p = element.n_modes, element.n_shear
     n = 6 + 2 * element.n_warping + 3 * m
-    S = _sign(n)
+    S = element_sign(n)
+
+    # strains of warping fields the section was padded with: not the provider's
+    null = getattr(element, "_gbt_null_warping", 0)
+    own = element.n_warping - element.n_shear - null
+    keep = np.delete(np.arange(n), [k + own + j for k in (6, 6 + element.n_warping) for j in range(null)])
 
     def eps(x):
         B, _, _ = element._B_at(x)
-        return S * (B @ U)
+        return (S * (B @ U))[keep]
 
     e = eps(xi)
     ex = (eps(xi + h) - eps(xi - h)) / (2 * h) * (2.0 / element.L)
