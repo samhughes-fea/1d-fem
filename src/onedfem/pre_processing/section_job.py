@@ -100,11 +100,13 @@ def solid_analyses_from_geometry(laminate_path: str, geometry_path: str, expansi
     if unknown:
         raise ValueError(f"[Section_Mesh_2D] names sections {unknown} that section_geometry.txt does not define")
     kw = {"materials": _expanding_ply_materials(laminate_path, expansions)} if expansions else {}
-    held = parse_laminate_fixed_surfaces(laminate_path)      # what the node velocities keep in place
+    held = parse_laminate_fixed_surfaces(laminate_path)
+    if held:                                                 # what the node velocities keep in place (contract 3.24)
+        kw["fixed_surfaces"] = held
     out = {}
     for sid, (along, rows_per_ply) in two_d.items():
         mesh = SectionMesh.from_thin_walled(sections[sid], laminates, elements_along=along,
-                                            rows_per_ply=rows_per_ply, fixed_surfaces=held, **kw)
+                                            rows_per_ply=rows_per_ply, **kw)
         mesh.section_id = sid
         out[sid] = SolidSectionAnalysis(mesh)
     return out
