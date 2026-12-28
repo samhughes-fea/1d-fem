@@ -2,10 +2,10 @@
 # anisotropic-section-model and the laminate-constitutive-model it builds on, at the exact
 # tags CI and a development install use. pyproject.toml declares the ranges this 1d-fem
 # works with; neither package is on PyPI yet, so install this file before onedfem.
-# The section model is pinned at its v0.23.0 release (contract 3.23), which has the
-# deformable thin-walled section as the default, align_mode_basis, GBT sections that change
-# shape along the beam on matched walls, the stresses of a mode-basis state,
-# SectionAnalysis.with_curvature and the false-twist fix of tapered free strains. Its own
-# section mesher (section_mesh_from_cut) stays until 0.24.0 at the earliest.
+# The section model is pinned at its v0.24.0 release (contract 3.23): it adds the walls'
+# through-thickness warping to the thin-walled Benscoter warping stiffness (#467),
+# benscoter_wall_strains_at, the thin_walled and solid package doors and the short-wall
+# fixes (#499, #500), and needs laminate-constitutive-model 0.14.0 or later. Its own
+# section mesher (section_mesh_from_cut) stays in 0.24.0.
 laminate-constitutive-model @ git+https://github.com/samhughes-fea/laminate-constitutive-model@v0.14.0
-anisotropic-section-model @ git+https://github.com/samhughes-fea/anisotropic-section-model@v0.23.0
+anisotropic-section-model @ git+https://github.com/samhughes-fea/anisotropic-section-model@v0.24.0

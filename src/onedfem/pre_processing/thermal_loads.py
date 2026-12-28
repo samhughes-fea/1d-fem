@@ -69,7 +69,7 @@ class ThermalLoad:
 
 
 def _field(v: npt.ArrayLike):
-    LinearSectionField = section_import("thin_walled.hygrothermal", "LinearSectionField")
+    LinearSectionField = section_import("thin_walled", "LinearSectionField")
     T, Ty, Tz, C, Cy, Cz = (float(x) for x in np.asarray(v))
     return LinearSectionField(T, (Ty, Tz), C, (Cy, Cz))
 
