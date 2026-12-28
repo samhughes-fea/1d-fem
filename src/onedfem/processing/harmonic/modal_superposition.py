@@ -8,7 +8,7 @@ from typing import Optional
 import numpy as np
 from scipy.sparse import csr_matrix
 
-from onedfem.processing.eigen.smallest_generalized_eigenpairs import smallest_generalized_eigenpairs
+from onedfem.processing.eigen import smallest_generalized_eigenpairs
 
 
 def undamped_natural_modes(

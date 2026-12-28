@@ -134,7 +134,7 @@ def compute_element_stiffness_parallel(
 
     Parameters
     ----------
-    elements : List[Any]
+    elements : list
         List of element objects with element_stiffness_matrix() method.
     num_processes : int, optional
         Number of processes to use. If None or "auto", uses os.cpu_count().
@@ -197,7 +197,7 @@ def compute_element_force_parallel(
 
     Parameters
     ----------
-    elements : List[Any]
+    elements : list
         List of element objects with element_force_vector() method.
     num_processes : int, optional
         Number of processes to use. If None or "auto", uses os.cpu_count().
@@ -260,7 +260,7 @@ def compute_element_mass_parallel(
 
     Parameters
     ----------
-    elements : List[Any]
+    elements : list
         List of element objects with element_mass_matrix() method.
     num_processes : int, optional
         Number of processes to use. If None or "auto", uses os.cpu_count().

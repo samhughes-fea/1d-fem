@@ -15,7 +15,7 @@ import logging
 # -----------------------------------------
 # ✅ Import custom parser
 # -----------------------------------------
-from onedfem.pre_processing.parsing.distributed_load_parser import parse_distributed_load
+from onedfem.pre_processing.parsing import parse_distributed_load
 
 # -----------------------------------------
 # ✅ Logging Setup

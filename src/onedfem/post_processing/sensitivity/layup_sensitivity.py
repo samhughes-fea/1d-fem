@@ -52,11 +52,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from onedfem.pre_processing.parsing.layup_sensitivity_parser import (
-    LAYUP_SENSITIVITY_FILE,
-    Response,
-    parse_layup_sensitivity_file,
-)
+from onedfem.pre_processing import LAYUP_SENSITIVITY_FILE, Response, parse_layup_sensitivity_file
 from onedfem.sections import ELEMENT_SIGN, from_provider, section_import, to_provider
 
 __all__ = ["LAYUP_SENSITIVITY_COLUMNS", "element_derivatives", "layup_sensitivities", "write_layup_sensitivity"]
@@ -81,7 +77,7 @@ def _buckling_ok(el) -> bool:
 
 def _supported(capability: str = "layup_sensitivity") -> List[str]:
     """Registered type names that declare ``capability`` on their own class."""
-    from onedfem.pre_processing.element_library.element_factory import ElementFactory
+    from onedfem.pre_processing import ElementFactory
 
     return [t for t in sorted(ElementFactory.ELEMENT_CLASS_MAP) if ElementFactory.capability(t, capability, None, own=True)]
 
@@ -118,6 +114,10 @@ def _check_element(el, taper=None) -> None:
         if getattr(el, "_gbt_taper", False):
             raise NotImplementedError(f"element {el.element_id}: layup sensitivities of a GBT section that changes "
                                       "shape along the element ([Section_Taper_GBT]) are not available")
+        if getattr(el, "_gbt_null_warping", 0):
+            raise NotImplementedError(f"element {el.element_id}: layup sensitivities of a GBT section with fewer "
+                                      "Saint-Venant warping fields than its neighbours (a circular section "
+                                      "beside another) are not available")
         if sa is not None and getattr(sa, "source", "") == "solid":
             raise NotImplementedError(f"element {el.element_id}: layup sensitivities of GBT elements need "
                                       "thin-walled sections")
@@ -217,7 +217,7 @@ def element_derivatives(el, d_section, mass: bool = False, taper=None) -> Tuple[
 
 
 def _curved_derivatives(el, d_section, mass: bool):
-    from onedfem.pre_processing.element_library.framed_element import chain
+    from onedfem.pre_processing import chain
 
     c = chain(el)
     with _Swapped(c.sub, d_section) as sub:
@@ -280,7 +280,7 @@ def layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter],
     ``{element_id: SectionStrength}`` and the Gauss points of each element
     (``strength_sensitivity``).
     """
-    section_analysis_derivative = section_import("thin_walled.layup_sensitivity", "section_analysis_derivative")
+    section_analysis_derivative = section_import("thin_walled", "section_analysis_derivative")
     import scipy.sparse as sp
     import scipy.sparse.linalg as spla
 
@@ -480,8 +480,8 @@ def element_section_derivative(sa, dd):
 
 def _gbt_derivative(modes_cache, tw, d, sa) -> dict:
     """The ``SectionDerivative`` GBT fields for section ``tw`` in the layout of ``sa``."""
-    CrossSectionModes = section_import("thin_walled.cross_section_modes", "CrossSectionModes")
-    gbt_section_derivative = section_import("thin_walled.layup_sensitivity", "gbt_section_derivative")
+    CrossSectionModes = section_import("thin_walled", "CrossSectionModes")
+    gbt_section_derivative = section_import("thin_walled", "gbt_section_derivative")
 
     if id(tw) not in modes_cache:
         modes_cache[id(tw)] = CrossSectionModes(tw)
@@ -497,7 +497,7 @@ def _section_derivative(an, p: LayupParameter, benscoter: bool, geometric: bool,
     """``section_derivative`` of a thin-walled section, ``solid_section_derivative`` of a 2D one,
     with the derivative of ``taper`` (a ``SectionTaper``) when given. ``laminates`` gives a 2D
     section the laminates of its ply tags, for a taper split by laminate (contract 3.1)."""
-    section_derivative = section_import("thin_walled.layup_sensitivity", "section_derivative")
+    section_derivative = section_import("thin_walled", "section_derivative")
     if _is_solid(an):
         solid_section_derivative = section_import("solid", "solid_section_derivative")
 
@@ -569,9 +569,8 @@ def _row(p: LayupParameter, value: float, r: Response, J: float, dJ: float) -> d
 
 def _strength_inputs(job_dir, elements, thin_walled, solid, element_objects, solver_type):
     """``(checks, gauss_xi)`` for ``strength`` responses (``layup_sensitivities(strength=)``)."""
-    from onedfem.post_processing.failure.ply_failure import _gauss_xi
-    from onedfem.post_processing.failure.section_force_checks import section_strength_checks
-    from onedfem.pre_processing.parsing.ply_strength_parser import PLY_STRENGTH_FILE, parse_ply_strength_file
+    from onedfem.post_processing.failure import gauss_xi, section_strength_checks
+    from onedfem.pre_processing import PLY_STRENGTH_FILE, parse_ply_strength_file
 
     if solver_type != "static":
         raise ValueError("strength responses need a linear static job")
@@ -582,7 +581,7 @@ def _strength_inputs(job_dir, elements, thin_walled, solid, element_objects, sol
         raise ValueError("strength responses need the solved elements' Gauss points")
     ids = [int(el.element_id) for el in elements]
     checks = {eid: c for eid, (c, _) in section_strength_checks(job_dir, ids, thin_walled, solid, strengths).items()}
-    return checks, [_gauss_xi(obj) for obj in element_objects]
+    return checks, [gauss_xi(obj) for obj in element_objects]
 
 
 def write_layup_sensitivity(job_dir: str, job_results_dir: str, element_dictionary, elements, runner,
@@ -593,7 +592,7 @@ def write_layup_sensitivity(job_dir: str, job_results_dir: str, element_dictiona
     params, responses = parse_layup_sensitivity_file(os.path.join(job_dir, LAYUP_SENSITIVITY_FILE))
     if not params:
         return None
-    from onedfem.pre_processing.element_library.dof_layout import dof_names, mesh_dof_per_node
+    from onedfem.pre_processing import mesh_dof_per_node, dof_names
 
     tw = element_dictionary.get("thin_walled_analysis_per_element")
     if tw is None:
@@ -620,7 +619,7 @@ def write_layup_sensitivity(job_dir: str, job_results_dir: str, element_dictiona
     laminates = None
     lam_path = os.path.join(job_dir, "laminate.txt")
     if solid is not None and os.path.exists(lam_path):   # thickness values; tapers split by laminate
-        from onedfem.pre_processing.parsing.laminate_parser import parse_laminate_file
+        from onedfem.pre_processing import parse_laminate_file
 
         laminates = parse_laminate_file(lam_path)
 

@@ -35,6 +35,8 @@ import importlib
 import warnings
 from pathlib import Path
 
+import pytest
+
 PACKAGE = "onedfem"
 SRC = Path(__file__).resolve().parents[1] / "src" / PACKAGE
 SIBLINGS = ("implicit_geometry_kernel", "laminate_constitutive_model", "plybook", "shell_fem", "anisotropic_section_model",
@@ -52,13 +54,7 @@ LAYERS = {
     "workflow_orchestrator": 5, "interfaces": 5,
 }
 # (importing module, subpackage it reaches up to): upward imports that exist today. The list only shrinks.
-KNOWN_UPWARD = {
-    # The old module paths of the blade adapters, kept as aliases of onedfem.interfaces.blade
-    # until they are removed after their deprecation release.
-    ("pre_processing.mesh_library.blade_beam_job", "interfaces"),
-    ("pre_processing.section_integration.solid.from_geometry", "interfaces"),
-    ("pre_processing.section_integration.thin_walled.from_geometry", "interfaces"),
-}
+KNOWN_UPWARD: set = set()
 
 
 def _module_name(path: Path) -> str:
@@ -163,16 +159,13 @@ def test_known_upward_imports_still_exist():
 
 
 def test_blade_adapters_live_in_interfaces():
-    """Blade adapters sit in ``onedfem.interfaces.blade``; the old module names still import them."""
-    moved = {"onedfem.pre_processing.mesh_library.blade_beam_job": "onedfem.interfaces.blade.blade_beam_job",
-             "onedfem.pre_processing.section_integration.thin_walled.from_geometry":
-                 "onedfem.interfaces.blade.thin_walled_sections",
-             "onedfem.pre_processing.section_integration.solid.from_geometry":
-                 "onedfem.interfaces.blade.solid_sections"}
-    for old, new in moved.items():
-        assert importlib.import_module(old) is importlib.import_module(new)
+    """Blade adapters sit in ``onedfem.interfaces.blade``; their old module paths are gone (0.8.0)."""
+    for old in ("onedfem.pre_processing.mesh_library.blade_beam_job",
+                "onedfem.pre_processing.section_integration.thin_walled.from_geometry",
+                "onedfem.pre_processing.section_integration.solid.from_geometry"):
+        with pytest.raises(ModuleNotFoundError):
+            importlib.import_module(old)
     # the front door offers them; the rest of the core does not use them
     core = [p for p in SRC.rglob("*.py") if "interfaces" not in p.relative_to(SRC).parts and p != SRC / "__init__.py"]
-    users = [str(p.relative_to(SRC)) for p in core if "onedfem.interfaces" in p.read_text(encoding="utf-8-sig")
-             and p.stem not in ("blade_beam_job", "from_geometry")]
+    users = [str(p.relative_to(SRC)) for p in core if "onedfem.interfaces" in p.read_text(encoding="utf-8-sig")]
     assert not users, f"core modules import the interfaces: {users}"

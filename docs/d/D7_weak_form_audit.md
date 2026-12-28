@@ -22,4 +22,4 @@ Reference: [FORMULATION_DOCSTRING_STANDARDS.md](D3_formulation_docstrings.md) §
 
 **Utilities:** `B_matrix` / `D_matrix` / `shape_functions` / `interpolate_loads` should state which integral they support (`ε = B U_e`, `S = D ε`, `N` for loads).
 
-**Modal linear buckling (global assembly):** Not an element Gauss row — [`assemble_global_geometric_stiffness`](../../src/onedfem/processing/buckling/linear_buckling.py) builds global **K_σ** from each beam element’s `linear_geometric_stiffness_matrix(U_e)` after a linear static prestress solve. EB/Timoshenko smoke: [`tests/test_modal_buckling_euler_column.py`](../../tests/test_modal_buckling_euler_column.py).
+**Modal linear buckling (global assembly):** Not an element Gauss row — [`assemble_global_geometric_stiffness`](../../src/onedfem/processing/common/global_assembly.py) builds global **K_σ** from each beam element’s `linear_geometric_stiffness_matrix(U_e)` after a linear static prestress solve. EB/Timoshenko smoke: [`tests/test_modal_buckling_euler_column.py`](../../tests/test_modal_buckling_euler_column.py).

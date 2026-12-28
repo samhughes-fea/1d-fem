@@ -20,20 +20,19 @@ then the element's extra DOFs of node 1, then those of node 2 (see
 mesh uses the first ones of each node; the rest are not touched by it.
 
 DOF names in ``prescribed_displacement.txt``: the six standard names, ``Q1 … Qn`` for the
-extra DOFs, ``W`` / ``CHI`` as aliases of ``Q1``, and ``Q*`` for all the extra DOFs of a node.
+extra DOFs, ``W`` / ``CHI`` as aliases of ``Q1``, and ``Q*`` for all the extra DOFs of a node
+(``parsing.dof_names``).
 """
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 import numpy as np
 
 from onedfem.pre_processing.element_library.beam_warping import element_warping_stiffness_on, mesh_uses_warping_dof
+from onedfem.pre_processing.parsing import STANDARD_DOFS_PER_NODE
 
-STANDARD_DOFS_PER_NODE = 6
-STANDARD_DOF_NAMES = ("UX", "UY", "UZ", "RX", "RY", "RZ")
-WARPING_ALIASES = ("W", "CHI")
 
 
 def type_extra_dofs(type_name: str) -> int:
@@ -76,30 +75,3 @@ def mesh_dof_per_node(element_dictionary: Dict[str, Any] | None) -> int:
     if element_dictionary is None:
         return STANDARD_DOFS_PER_NODE
     return STANDARD_DOFS_PER_NODE + mesh_extra_dofs(element_dictionary)
-
-
-def dof_names(dof_per_node: int) -> List[str]:
-    """Canonical nodal DOF names for a mesh stride (``W`` for a single extra DOF)."""
-    _check(dof_per_node)
-    n_extra = dof_per_node - STANDARD_DOFS_PER_NODE
-    if n_extra == 1:
-        return list(STANDARD_DOF_NAMES) + ["W"]
-    return list(STANDARD_DOF_NAMES) + [f"Q{k}" for k in range(1, n_extra + 1)]
-
-
-def dof_name_map(dof_per_node: int) -> Dict[str, int]:
-    """Every accepted DOF name (upper case) to its local index for a mesh stride."""
-    _check(dof_per_node)
-    names = {n: i for i, n in enumerate(STANDARD_DOF_NAMES)}
-    n_extra = dof_per_node - STANDARD_DOFS_PER_NODE
-    for k in range(1, n_extra + 1):
-        names[f"Q{k}"] = STANDARD_DOFS_PER_NODE + k - 1
-    if n_extra >= 1:
-        for alias in WARPING_ALIASES:
-            names[alias] = STANDARD_DOFS_PER_NODE
-    return names
-
-
-def _check(dof_per_node: int) -> None:
-    if int(dof_per_node) != dof_per_node or dof_per_node < STANDARD_DOFS_PER_NODE:
-        raise ValueError(f"dof_per_node must be an integer >= {STANDARD_DOFS_PER_NODE}, got {dof_per_node}")

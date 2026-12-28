@@ -16,21 +16,20 @@ from typing import Any, Callable
 import numpy as np
 from scipy.sparse import coo_matrix, csr_matrix
 
-from onedfem.processing.boundary_supports import resolve_penalty_fixed_dofs
-from onedfem.processing.common.primary_artifact_manifest import write_primary_artifact_manifest
-from onedfem.processing.transient.primary_summary import write_transient_primary_summary
-from onedfem.processing.transient.diagnostics.transient_run_diagnostic import log_transient_modified_system
-from onedfem.processing.transient.operations import (
+from onedfem.processing import (
+    resolve_penalty_fixed_dofs,
+    write_primary_artifact_manifest,
+    write_transient_primary_summary,
+    log_transient_modified_system,
     AssembleTransientGlobalSystem,
     IntegrateTransientSystem,
     ModifyTransientGlobalSystem,
+    build_transient_force_func,
+    assemble_global_force_vector,
+    RuntimeMonitorTelemetry,
 )
-from onedfem.processing.transient.transient_forcing import build_transient_force_func
-from onedfem.processing.transient.assembly import assemble_global_force_vector
-from onedfem.processing.static.diagnostics.runtime_monitor_telemetry import RuntimeMonitorTelemetry
-from onedfem.pre_processing.element_library.dof_layout import mesh_dof_per_node
-from onedfem.pre_processing.parsing.simulation_settings_resolution import effective_transient_config
-from onedfem.processing.eigen.added_mass import add_labelled_added_mass, mesh_arrays
+from onedfem.pre_processing import mesh_dof_per_node, effective_transient_config
+from onedfem.processing import add_labelled_added_mass, mesh_arrays
 
 logger = logging.getLogger(__name__)
 
@@ -162,12 +161,10 @@ class TransientSimulationRunner:
     def _run_secondary_tertiary_from_cache(
         self, U_global: np.ndarray, results_subdir: str | None = None
     ) -> None:
-        from onedfem.processing.static.results.containers.formulation_results import (
+        from onedfem.processing import (
             FormulationResultSet,
             strict_shape_functions_validation_from_env,
             validate_shape_functions_populated,
-        )
-        from onedfem.processing.static.results.postprocess_secondary_tertiary import (
             run_secondary_tertiary_from_formulation_cache,
         )
 
@@ -199,9 +196,7 @@ class TransientSimulationRunner:
         )
         U = np.asarray(U_global, dtype=np.float64).ravel()
         if self.nonlinear_result is not None:
-            from onedfem.processing.static.results.build_converged_formulation_cache import (
-                build_converged_formulation_cache,
-            )
+            from onedfem.processing import build_converged_formulation_cache
 
             # nonlinear elements post-process from their tangent at this state, as in nonlinear static
             cache = build_converged_formulation_cache(elements=list(self.elements), reference_cache=cache, U_global=U)
@@ -417,7 +412,7 @@ class TransientSimulationRunner:
         rows = self.follower_load_rows
         if rows is None or not np.size(rows):
             return None
-        from onedfem.processing.static.follower_loads import FollowerLoads
+        from onedfem.processing import FollowerLoads
 
         # the follower loads take the same time scale s(t) as the dead loads
         try:
@@ -450,8 +445,7 @@ class TransientSimulationRunner:
         end_time: float,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """HHT-alpha with Newton per step on the element internal forces; caches the histories."""
-        from onedfem.processing.transient.nonlinear_assembly import InternalStateAssembler
-        from onedfem.processing.transient.nonlinear_time_integration import integrate_nonlinear_transient
+        from onedfem.processing import InternalStateAssembler, integrate_nonlinear_transient
 
         total_dof = int(K_global.shape[0])
         state = InternalStateAssembler(list(self.elements), list(self.element_stiffness_matrices), total_dof)
@@ -587,7 +581,7 @@ class TransientSimulationRunner:
                 if self.follower_load_rows is not None and np.size(self.follower_load_rows):
                     raise ValueError("follower_load.txt needs [Transient] nonlinear = true "
                                      "(a follower load turns with the structure)")
-                from onedfem.processing.transient.nonlinear_assembly import is_geometrically_nonlinear
+                from onedfem.processing import is_geometrically_nonlinear
 
                 if any(is_geometrically_nonlinear(e) for e in self.elements):
                     logger.warning("Transient job with nonlinear elements runs linear about the reference "

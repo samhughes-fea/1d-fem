@@ -125,9 +125,7 @@ from typing import Callable, Dict, Mapping, Optional, Sequence, Union
 
 import numpy as np
 from onedfem.interfaces.blade.solid_sections import section_mesh
-from onedfem.pre_processing.parsing.region_laminate_parser import region_laminates
-from onedfem.pre_processing.parsing.section_geometry_parser import JUNCTIONS
-from onedfem.pre_processing.element_library.element_frame import straight_frame
+from onedfem.pre_processing import JUNCTIONS, NONLINEAR_SETTINGS, region_laminates, straight_frame
 from onedfem.sections import section_import
 
 __all__ = ["BladeBeamJob", "blade_beam_job", "b_to_job", "job_to_b", "blade_to_job", "job_to_blade",
@@ -138,17 +136,12 @@ STANDARD_DOFS = ("UX", "UY", "UZ", "RX", "RY", "RZ")
 
 def framed_types():
     """Element types that take a blade's rotated and pretwisted elements (``supports_element_frame``)."""
-    from onedfem.pre_processing.element_library.element_factory import ElementFactory
+    from onedfem.pre_processing import ElementFactory
 
     return ElementFactory.types_with("supports_element_frame")
 
 
 _SETTINGS = "[Simulation]\n[Type]\nstatic\n\n[Solver]\ntype = direct\ntolerance = 1e-12\nmax_iterations = 500\n"
-#: default settings of a corotational blade: nonlinear static, the load in ten increments
-NONLINEAR_SETTINGS = ("[Simulation]\n[Type]\nstatic_nonlinear\n\n[Newton]\ntolerance = 1e-6\n"
-                      "relative_tolerance = 1e-8\nrelative_reference = first_residual\nmax_iterations = 40\n"
-                      "tolerance_delta_u = 1e-12\n\n[Solver]\ntype = direct\ntolerance = 1e-12\n\n"
-                      "[Nonlinear]\nnum_increments = 10\nline_search = false\n")
 
 
 def b_to_job(v: Sequence[float]) -> np.ndarray:
@@ -494,7 +487,7 @@ def _shape_sections(geometry, z, z_cut, L, cuts, section_of, walls_around):
     element length either side (kept on the blade), are numbered from ``n + 1`` on, four per
     element and on that element's walls.
     """
-    matched_sections = section_import("thin_walled.matched_walls", "matched_sections")
+    matched_sections = section_import("thin_walled", "matched_sections")
     n = len(cuts)
     at = {float(zc): section_of(cut, e + 1) for e, (zc, cut) in enumerate(zip(z_cut, cuts))}
     built, rows = {}, {}
@@ -680,7 +673,7 @@ def blade_beam_job(
             raise ValueError("laminate_for (one laminate per wall segment) needs kind='thin_walled'")
         if taper and taper != "shape":
             raise ValueError("taper reads one laminate per wall label; pass taper=False or 'shape' with laminate_for")
-    from onedfem.pre_processing.element_library.element_factory import ElementFactory
+    from onedfem.pre_processing import ElementFactory
 
     types = framed_types()
     if element_type not in types:
@@ -750,9 +743,8 @@ def blade_beam_job(
 
     sections: Dict[int, object] = {}
     if kind == "thin_walled":
-        from onedfem.pre_processing.parsing.laminate_parser import format_laminate_file
-        from onedfem.pre_processing.parsing.section_geometry_parser import format_section_geometry
-        thin_walled_from_cut = section_import("thin_walled.from_geometry", "thin_walled_from_cut")
+        from onedfem.pre_processing import format_laminate_file, format_section_geometry
+        thin_walled_from_cut = section_import("thin_walled", "thin_walled_from_cut")
         MidlineGeometry, MidlineWall = section_import("thin_walled", "MidlineGeometry", "MidlineWall")
 
         lam_ids: Dict[object, int] = {}
@@ -786,7 +778,7 @@ def blade_beam_job(
             renumbered, {sid: n_sub for sid in renumbered},
             junctions=None if junctions == "points" else {sid: junctions for sid in renumbered}))
     else:
-        write_section_mesh_2d = section_import("solid.from_geometry", "write_section_mesh_2d")
+        write_section_mesh_2d = section_import("solid", "write_section_mesh_2d")
         if section_mesher is None:
             warnings.warn("blade_beam_job(kind='2d') without section_mesher uses the section provider's own mesher, which "
                           "is deprecated and goes once the kernel's takes every blade section, not before 0.10.0: pass "
@@ -811,7 +803,7 @@ def blade_beam_job(
         by_id: Dict[int, object] = {}
         if all(by_id.setdefault(int(lid), lam) is lam
                for m in sections.values() for lid, lam in (getattr(m, "laminates", None) or {}).items()) and by_id:
-            from onedfem.pre_processing.parsing.laminate_parser import format_laminate_file
+            from onedfem.pre_processing import format_laminate_file
 
             write("laminate.txt", format_laminate_file(by_id))
 
@@ -840,12 +832,12 @@ def blade_beam_job(
           + "".join(f"{i} 0 {d} 0.0 displacement\n" for i, d in enumerate(dofs)))
     tapers: Dict[int, object] = {}
     if shape:
-        from onedfem.pre_processing.parsing.section_taper_parser import format_section_taper_file
+        from onedfem.pre_processing import format_section_taper_file
 
         write("section_taper.txt", format_section_taper_file({}, tapers_gbt=shapes))
     elif taper:
-        from onedfem.pre_processing.parsing.section_taper_parser import format_section_taper_file
-        section_taper_from_geometry = section_import("thin_walled.taper", "section_taper_from_geometry")
+        from onedfem.pre_processing import format_section_taper_file
+        section_taper_from_geometry = section_import("thin_walled", "section_taper_from_geometry")
 
         for e, zc in enumerate(z_cut):
             # a 2D section's taper also carries its rates in the mesh's ply numbering (contract 3.2)

@@ -8,7 +8,7 @@ import os
 # Set up detailed logging
 logger = logging.getLogger(__name__)
 
-from onedfem.pre_processing.element_library.dof_layout import dof_name_map
+from .dof_names import dof_name_map
 
 # Standard beam DOFs per node (translations + rotations)
 DOF_MAP_6 = dof_name_map(6)

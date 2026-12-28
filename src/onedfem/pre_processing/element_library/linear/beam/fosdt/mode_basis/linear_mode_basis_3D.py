@@ -101,7 +101,7 @@ class LinearGeneralisedModeBeamElement3D(LinearTimoshenkoBeamElement3D):
     def _section_loads(self, element_dictionary: dict):
         """``Phi^T f`` of the loads on the section's nodes (``section_load.txt``, R25): per unit
         length (n,) or ``None``, and ``{end: (n,)}`` at the element's nodes."""
-        from onedfem.pre_processing.section_loads import SECTION_LOAD_KEY
+        from onedfem.pre_processing.element_library.element_dictionary_keys import SECTION_LOAD_KEY
 
         per_element = element_dictionary.get(SECTION_LOAD_KEY)
         load = None if per_element is None else per_element[self._element_index(element_dictionary)]
@@ -154,7 +154,7 @@ class LinearGeneralisedModeBeamElement3D(LinearTimoshenkoBeamElement3D):
         At a node with a support frame ``Q`` (``mode_basis_supports``) the extra DOFs are ``z``
         and the amplitudes ``q_extra = Q z``.
         """
-        from onedfem.pre_processing.mode_basis_supports import NODE_FRAMES_KEY
+        from onedfem.pre_processing.element_library.element_dictionary_keys import NODE_FRAMES_KEY
 
         T = np.eye(self._n_dof)
         frames = element_dictionary.get(NODE_FRAMES_KEY) or {}

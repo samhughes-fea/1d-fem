@@ -22,7 +22,7 @@ from onedfem.processing.harmonic.modal_superposition import (
 )
 
 from onedfem.processing.harmonic.operations._logging import init_stage_logger
-from onedfem.processing.common.stage_logging import timed_operation
+from onedfem.processing.common import timed_operation
 
 
 @dataclass

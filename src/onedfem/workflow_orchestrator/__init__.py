@@ -5,8 +5,7 @@ The modules load on first use, because ``run_job`` is itself run as
 """
 
 from importlib import import_module as _import_module
-from typing import TYPE_CHECKING as _TYPE_CHECKING
-from typing import Any as _Any
+from typing import TYPE_CHECKING as _TYPE_CHECKING, Any as _Any
 
 if _TYPE_CHECKING:
     from .job_model import BuiltJob, JobBuildError, JobModel, load_job

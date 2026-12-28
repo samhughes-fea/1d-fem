@@ -27,12 +27,12 @@ from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
-from onedfem.pre_processing.parsing.laminate_parser import preprocess_lines, split_blocks, to_int, tokens_match
+from onedfem.pre_processing.element_library import NODE_FRAMES_KEY
+from onedfem.pre_processing.parsing import preprocess_lines, split_blocks, to_int, tokens_match
 
 log = logging.getLogger(__name__)
 
 MODE_BASIS_SUPPORT_FILE = "mode_basis_support.txt"
-NODE_FRAMES_KEY = "mode_basis_node_frames"
 HOLDS_KEY = "mode_basis_support_holds"
 SUPPORT_KINDS = ("clamp", "warping_free", "diaphragm", "fork")
 _HEADER = "[mode_basis_support]"

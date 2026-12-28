@@ -10,15 +10,17 @@ from typing import Dict
 
 import numpy as np
 
-from onedfem.pre_processing.parsing.laminate_parser import parse_laminate_file
-from onedfem.pre_processing.parsing.section_geometry_parser import (
+from onedfem.pre_processing.parsing import (
+    parse_laminate_file,
     parse_section_geometry_file,
     parse_section_junctions,
     parse_section_mesh,
     parse_section_mesh_2d_block,
+    SECTION_LOAD_FILE,
+    parse_section_load_file,
+    THERMAL_LOAD_FILE,
+    parse_thermal_load_file,
 )
-from onedfem.pre_processing.parsing.section_load_parser import SECTION_LOAD_FILE, parse_section_load_file
-from onedfem.pre_processing.parsing.thermal_load_parser import THERMAL_LOAD_FILE, parse_thermal_load_file
 from onedfem.pre_processing.section_loads import SECTION_LOAD_KEY, section_loads_per_element
 from onedfem.pre_processing.thermal_loads import (
     THERMAL_KEY,
@@ -138,7 +140,7 @@ def solid_tapers(rows_2d, tapers, solid) -> Dict[int, "SectionTaper"]:
 
 
 def _gbt_taper_rows(taper_path: str) -> dict:
-    from onedfem.pre_processing.parsing.section_taper_parser import parse_section_taper_gbt
+    from onedfem.pre_processing.parsing import parse_section_taper_gbt
 
     return parse_section_taper_gbt(taper_path)
 
@@ -179,7 +181,7 @@ def gbt_taper_sections(rows, assignment, modes_of, shear_of, analyses) -> Dict[i
 def _expanding_ply_materials(laminate_path: str, expansions) -> dict:
     """``{ply material: SolidMaterial}`` with the expansion coefficients of ``expansions``. Laminates
     know their plies by material, not by id, so equal materials need equal coefficients."""
-    from onedfem.pre_processing.parsing.laminate_parser import material_key, parse_ply_material_file
+    from onedfem.pre_processing.parsing import material_key, parse_ply_material_file
 
     SolidMaterial = section_import("solid", "SolidMaterial")
     seen: dict = {}
@@ -202,7 +204,7 @@ def solid_analyses_from_files(mesh_path: str, laminate_path=None, expansions=Non
     ``laminate.txt`` (``SolidMaterial.from_ply``). ``expansions`` (``{material_id:
     HygrothermalProperties}``, ``thermal_load.txt``) gives materials their expansion coefficients.
     """
-    from onedfem.pre_processing.parsing.laminate_parser import parse_ply_material_file
+    from onedfem.pre_processing.parsing import parse_ply_material_file
     SolidMaterial = section_import("solid", "SolidMaterial")
     parse_section_mesh_2d = section_import("solid", "parse_section_mesh_2d")
     SolidSectionAnalysis = section_import("solid", "SolidSectionAnalysis")
@@ -236,6 +238,99 @@ MODE_BASIS_ALIGNMENT_KEY = "mode_basis_alignment"
 SECTION_ANALYSIS_KEY = "section_analysis_per_element"
 THIN_WALLED_KEY = "thin_walled_analysis_per_element"
 
+
+
+#: per element, the warping amplitudes its GBT element holds at zero: one column per Saint-Venant
+#: field its section was padded with (``pad_gbt_warping``), over the element's warping fields,
+#: or ``None``; absent when no section was padded
+GBT_NULL_WARPING_KEY = "gbt_null_warping_per_element"
+
+
+def pad_gbt_warping(sa, n_sv: int):
+    """``sa`` with ``n_sv`` Saint-Venant warping fields: those it has, then fields that are zero.
+
+    A section whose torsional warping vanishes (a circular tube) carries one Saint-Venant field
+    fewer than a section next to it along the beam (``gbt_sv_modes`` 2 against 3). The GBT
+    elements of a node share its warping and mode amplitudes slot by slot, so both sections
+    need the same fields in the same places. A padded field displaces nothing: its rows of the
+    stiffness, the mass, the second-order and Brazier terms and the moments are zero. Its
+    amplitude multiplies the neighbour's field at the shared node, and the warping there is
+    continuous only if it is zero: the element holds it at its nodes (``null_warping_vectors``).
+    The padded fields come after the section's own Saint-Venant fields and before its
+    shear-lag modes.
+    """
+    import dataclasses
+
+    own = int(sa.gbt_sv_modes)
+    k = int(n_sv) - own
+    if k < 0:
+        raise ValueError(f"the section has {own} Saint-Venant warping fields, more than the {n_sv} asked for")
+    if k == 0:
+        return sa
+    Pt = own + int(sa.gbt_shear_modes)
+    strain_at, field_at = [6 + own] * k + [6 + Pt + own] * k, [6 + own] * k
+
+    def pad(A, places, axes):
+        for axis in axes:
+            A = np.insert(A, places, 0.0, axis=axis)
+        return A
+
+    K = pad(np.asarray(sa.gbt_stiffness, dtype=float), strain_at, (0, 1))
+    kw = {"gbt_stiffness": K, "gbt_mass": pad(np.asarray(sa.gbt_mass, dtype=float), field_at, (0, 1)),
+          "gbt_sv_modes": own + k}
+    if sa.gbt_moments is not None:
+        kw["gbt_moments"] = pad(np.asarray(sa.gbt_moments, dtype=float), field_at, (0,))
+    if sa.gbt_geometric is not None:
+        kw["gbt_geometric"] = tuple(pad(np.asarray(T, dtype=float), strain_at, (2,)) for T in sa.gbt_geometric)
+    if getattr(sa, "gbt_brazier", None) is not None:
+        Tb, Qb = sa.gbt_brazier
+        kw["gbt_brazier"] = (pad(np.asarray(Tb, dtype=float), strain_at, (2,)), Qb)
+    for name, places, axes in (("gbt_stiffness_rate", strain_at, (0, 1)), ("gbt_mass_rate", field_at, (0, 1))):
+        if getattr(sa, name, None) is not None:
+            kw[name] = pad(np.asarray(getattr(sa, name), dtype=float), places, axes)
+    return dataclasses.replace(sa, **kw)
+
+
+def pad_gbt_sections(per_element, gbt_elements):
+    """Give every GBT section of a job the same number of Saint-Venant warping fields, the
+    largest any of them has (``pad_gbt_warping``). Returns the sections and, per element, the
+    number of fields added (``None`` when no section needed any)."""
+    use = [bool(g) and sa is not None and getattr(sa, "gbt_stiffness", None) is not None
+           for sa, g in zip(per_element, gbt_elements)]
+    counts = {int(sa.gbt_sv_modes) for sa, u in zip(per_element, use) if u}
+    if len(counts) < 2:
+        return tuple(per_element), None
+    most, padded = max(counts), {}
+    out, added = [], []
+    for sa, u in zip(per_element, use):
+        k = most - int(sa.gbt_sv_modes) if u else 0
+        if k and id(sa) not in padded:
+            padded[id(sa)] = pad_gbt_warping(sa, most)
+        out.append(padded[id(sa)] if k else sa)
+        added.append(k)
+    log.info("GBT sections of %d elements have fewer Saint-Venant warping fields than their neighbours "
+             "(a circular section has no torsional warping); padded to %d", sum(1 for k in added if k), most)
+    return tuple(out), tuple(added)
+
+
+def null_warping_vectors(unpadded, added, align):
+    """Per element, the combinations of its warping amplitudes that are the amplitudes of its
+    padded fields (one column each), or ``None``. ``unpadded`` are the sections before
+    ``pad_gbt_sections``, ``added`` the numbers of fields it added and ``align`` the turns of
+    ``align_gbt_sections``: a turn ``Rw`` makes the old amplitudes ``Rw^T`` times the new, so a
+    padded field's amplitude is the column of ``Rw`` at its place times the new amplitudes."""
+    out = []
+    for k, (sa, n) in enumerate(zip(unpadded, added)):
+        if not n:
+            out.append(None)
+            continue
+        own, shear = int(sa.gbt_sv_modes), int(sa.gbt_shear_modes)
+        V = np.zeros((own + n + shear, n))
+        V[own + np.arange(n), np.arange(n)] = 1.0
+        if k in align:
+            V = np.asarray(align[k]["Rw"], dtype=float) @ V
+        out.append(V / np.linalg.norm(V, axis=0))
+    return tuple(out)
 
 
 def align_gbt_sections(per_element, connectivity, gbt_elements=None):
@@ -446,11 +541,12 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
 
     import numpy as np
 
-    from onedfem.pre_processing.parsing.element_section_parser import (
+    from onedfem.pre_processing.parsing import (
         parse_element_section_bases,
         parse_element_section_modes,
+        SECTION_MATRIX_FILE,
+        section_matrix_analyses,
     )
-    from onedfem.pre_processing.parsing.section_matrix_parser import SECTION_MATRIX_FILE, section_matrix_analyses
 
     paths = [os.path.join(job_dir, f) for f in (LAMINATE_FILE, SECTION_GEOMETRY_FILE, ELEMENT_SECTION_FILE)]
     present = [os.path.exists(p) for p in paths]
@@ -489,7 +585,7 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
     solid = solid_analyses_from_files(mesh_path, paths[0] if present[0] else None, expansions) if has_mesh else {}
     meshed = solid_analyses_from_geometry(paths[0], paths[1], expansions) if present[1] else {}
     if has_thermal:
-        from onedfem.pre_processing.parsing.laminate_parser import parse_ply_material_file
+        from onedfem.pre_processing.parsing import parse_ply_material_file
 
         plies = set(parse_ply_material_file(paths[0])) if present[0] else set()
         check_material_ids(expansions, plies.union(*(a.mesh.materials for a in solid.values())))
@@ -520,7 +616,7 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
         raise ValueError(f"element_section.txt names unknown sections {unknown_sec}")
     types = element_dictionary.get("types")
     type_of = {} if types is None else {e: str(t) for e, t in zip(ids, np.asarray(types).ravel())}
-    from onedfem.pre_processing.element_library.element_factory import ElementFactory
+    from onedfem.pre_processing.element_library import ElementFactory
 
     def has_modes(e):
         t = type_of.get(e, "")
@@ -582,10 +678,7 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
     per_element = tuple(per_section[assignment[e]] if e in assignment else None for e in ids)
     tapers = {}
     if os.path.exists(taper_path):
-        from onedfem.pre_processing.parsing.section_taper_parser import (
-            parse_section_taper_2d,
-            parse_section_taper_file,
-        )
+        from onedfem.pre_processing.parsing import parse_section_taper_2d, parse_section_taper_file
 
         tapers = parse_section_taper_file(taper_path)
         rows_2d = parse_section_taper_2d(taper_path)
@@ -608,6 +701,10 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
         gbt_sections_at = gbt_taper_sections(gbt_tapers, assignment, max_modes, max_shear, analyses) if gbt_tapers else {}
         per_element = tuple(sa.with_taper(tapers[e]) if e in tapers else gbt_sections_at.get(e, sa)
                             for e, sa in zip(ids, per_element))
+    null_warping = None
+    unpadded = per_element
+    if gbt_rows:
+        per_element, null_warping = pad_gbt_sections(per_element, [e in gbt_rows for e in ids])
     align = {}
     if gbt_rows and "connectivity" in element_dictionary and len(
             {id(sa) for e, sa in zip(ids, per_element) if e in gbt_rows}) > 1:
@@ -630,6 +727,8 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
         out[TAPER_KEY] = tuple(tapers.get(e) for e in ids)
     if gbt_tapers:
         out[GBT_TAPER_KEY] = tuple(e in gbt_tapers for e in ids)
+    if null_warping is not None:
+        out[GBT_NULL_WARPING_KEY] = null_warping_vectors(unpadded, null_warping, align)
     if gbt_rows:
         out["gbt_modes"] = np.array([modes_of.get(e, 0) if e in gbt_rows else 0 for e in ids], dtype=int)
         out["gbt_shear_modes"] = np.array([shear_of.get(e, 0) if e in gbt_rows else 0 for e in ids], dtype=int)
@@ -657,8 +756,8 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
 
     wl_path = os.path.join(job_dir, WALL_LOAD_FILE)
     if os.path.exists(wl_path):
-        from onedfem.pre_processing.parsing.wall_load_parser import parse_wall_load_file
-        CrossSectionModes = section_import("thin_walled.cross_section_modes", "CrossSectionModes")
+        from onedfem.pre_processing.parsing import parse_wall_load_file
+        CrossSectionModes = section_import("thin_walled", "CrossSectionModes")
 
         loads = parse_wall_load_file(wl_path)
         not_thin = sorted(e for e in loads if e not in assignment or assignment[e] not in analyses)
@@ -676,6 +775,9 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
                     modes_cache[sid] = CrossSectionModes(analyses[sid])
                 f = modes_cache[sid].wall_load(loads[e], max_modes[sid], max_shear[sid])
                 k = ids.index(e)
+                if null_warping is not None and null_warping[k]:   # no load on a padded warping field
+                    own = unpadded[k].gbt_sv_modes
+                    f = np.insert(f, [6 + own] * null_warping[k], 0.0)
                 if k in align:                       # the element's bases were turned (gbt_alignment)
                     mass_transform = section_import("gbt_alignment", "mass_transform")
 

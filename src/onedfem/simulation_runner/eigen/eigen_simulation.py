@@ -3,7 +3,7 @@
 
 import logging
 
-from onedfem.simulation_runner.spectral.vibration_buckling_backend import VibrationBucklingBackend
+from onedfem.simulation_runner.spectral import VibrationBucklingBackend
 from onedfem.stage_log import stage
 
 logger = logging.getLogger(__name__)
@@ -25,6 +25,6 @@ class EigenSimulationRunner(VibrationBucklingBackend):
         except Exception as exc:
             logger.exception("Eigen simulation failed")
             raise RuntimeError("Eigen simulation aborted") from exc
-        from onedfem.post_processing.limit_states import blade_vibration_modes
+        from onedfem.post_processing import blade_vibration_modes
 
         return blade_vibration_modes(self)

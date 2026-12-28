@@ -9,7 +9,7 @@ from typing import List, Optional, Sequence, Union
 import numpy as np
 from scipy.sparse import coo_matrix, issparse
 
-from onedfem.processing.common.stage_logging import init_stage_logger, timed_operation
+from onedfem.processing.common import init_stage_logger, timed_operation
 
 
 class PrepareSpectralLocalMatrices:

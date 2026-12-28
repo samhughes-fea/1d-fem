@@ -3,9 +3,9 @@
 
 from onedfem.processing.buckling.linear_buckling import (
     apply_buckling_boundary_conditions,
-    assemble_global_geometric_stiffness,
     solve_linear_buckling_eigenpairs,
 )
+from onedfem.processing.common import assemble_global_geometric_stiffness
 
 __all__ = [
     "assemble_global_geometric_stiffness",

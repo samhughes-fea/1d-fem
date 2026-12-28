@@ -12,7 +12,7 @@ from scipy.sparse import csr_matrix
 from onedfem.processing.transient.time_integration import newmark_integrate
 
 from onedfem.processing.transient.operations._logging import init_stage_logger
-from onedfem.processing.common.stage_logging import timed_operation
+from onedfem.processing.common import timed_operation
 
 
 class IntegrateTransientSystem:

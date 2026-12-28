@@ -44,22 +44,22 @@ class ShapeFunctionOperator:
     -----
     **Sparsity structure of N_g (single Gauss point slice, shape (12, 6))**
 
-    ```text
-    cols = [u_x, u_y, u_z, θ_x, θ_y, θ_z]
-    N_g =
-    [ n1,1   0      0      0      0       0   ]   row 0:  u_x DOF, node 1
-    [ 0     n2,2    0      0      0       0   ]   row 1:  u_y DOF, node 1
-    [ 0      0     n3,3    0      0       0   ]   row 2:  u_z DOF, node 1
-    [ 0      0      0     n4,4    0       0   ]   row 3:  θ_x DOF, node 1
-    [ 0      0      0      0     n5,5     0   ]   row 4:  θ_y DOF, node 1
-    [ 0      0      0      0      0      n6,6 ]   row 5:  θ_z DOF, node 1
-    [ n7,1   0      0      0      0       0   ]   row 6:  u_x DOF, node 2
-    [ 0     n8,2    0      0      0       0   ]   row 7:  u_y DOF, node 2
-    [ 0      0     n9,3    0      0       0   ]   row 8:  u_z DOF, node 2
-    [ 0      0      0    n10,4    0       0   ]   row 9:  θ_x DOF, node 2
-    [ 0      0      0      0    n11,5     0   ]   row 10: θ_y DOF, node 2
-    [ 0      0      0      0      0     n12,6 ]   row 11: θ_z DOF, node 2
-    ```
+    .. code-block:: text
+
+        cols = [u_x, u_y, u_z, θ_x, θ_y, θ_z]
+        N_g =
+        [ n1,1   0      0      0      0       0   ]   row 0:  u_x DOF, node 1
+        [ 0     n2,2    0      0      0       0   ]   row 1:  u_y DOF, node 1
+        [ 0      0     n3,3    0      0       0   ]   row 2:  u_z DOF, node 1
+        [ 0      0      0     n4,4    0       0   ]   row 3:  θ_x DOF, node 1
+        [ 0      0      0      0     n5,5     0   ]   row 4:  θ_y DOF, node 1
+        [ 0      0      0      0      0      n6,6 ]   row 5:  θ_z DOF, node 1
+        [ n7,1   0      0      0      0       0   ]   row 6:  u_x DOF, node 2
+        [ 0     n8,2    0      0      0       0   ]   row 7:  u_y DOF, node 2
+        [ 0      0     n9,3    0      0       0   ]   row 8:  u_z DOF, node 2
+        [ 0      0      0    n10,4    0       0   ]   row 9:  θ_x DOF, node 2
+        [ 0      0      0      0    n11,5     0   ]   row 10: θ_y DOF, node 2
+        [ 0      0      0      0      0     n12,6 ]   row 11: θ_z DOF, node 2
 
     N is sparse-by-structure: each DOF row activates exactly one displacement component
     column. All other entries are zero.
@@ -79,17 +79,17 @@ class ShapeFunctionOperator:
         H₃(ξ) = ¼(1 + ξ)²(2 − ξ)         (displacement, node 2; H₃(1)=1, H₃(−1)=0)
         H₄(ξ) = −(L/8)(1 + ξ)²(1 − ξ)    (rotation, node 2;    dH₄/dξ|_{ξ=1}=−L/2)
 
-    ```text
-    Active entries of N_g (rows = DOF index a, columns = displacement component c):
+    .. code-block:: text
 
-      N_g[0,0]  = L₁(ξ_g)     N_g[6,0]  = L₂(ξ_g)     [u_x channel]
-      N_g[1,1]  = H₁(ξ_g)     N_g[7,1]  = H₃(ξ_g)     [u_y channel]
-      N_g[2,2]  = H₁(ξ_g)     N_g[8,2]  = H₃(ξ_g)     [u_z channel]
-      N_g[3,3]  = L₁(ξ_g)     N_g[9,3]  = L₂(ξ_g)     [θ_x channel]
-      N_g[4,4]  = −H₂(ξ_g)    N_g[10,4] = −H₄(ξ_g)    [θ_y channel; sign from EB θ_y = −∂u_z/∂x]
-      N_g[5,5]  = H₂(ξ_g)     N_g[11,5] = H₄(ξ_g)     [θ_z channel]
-      N_g[a,c]  = 0  for all other (a,c) pairs          (sparse by structure)
-    ```
+        Active entries of N_g (rows = DOF index a, columns = displacement component c):
+
+          N_g[0,0]  = L₁(ξ_g)     N_g[6,0]  = L₂(ξ_g)     [u_x channel]
+          N_g[1,1]  = H₁(ξ_g)     N_g[7,1]  = H₃(ξ_g)     [u_y channel]
+          N_g[2,2]  = H₁(ξ_g)     N_g[8,2]  = H₃(ξ_g)     [u_z channel]
+          N_g[3,3]  = L₁(ξ_g)     N_g[9,3]  = L₂(ξ_g)     [θ_x channel]
+          N_g[4,4]  = −H₂(ξ_g)    N_g[10,4] = −H₄(ξ_g)    [θ_y channel; sign from EB θ_y = −∂u_z/∂x]
+          N_g[5,5]  = H₂(ξ_g)     N_g[11,5] = H₄(ξ_g)     [θ_z channel]
+          N_g[a,c]  = 0  for all other (a,c) pairs          (sparse by structure)
 
     The same sparsity pattern holds for dN/dξ and d²N/dξ² (derivatives of the
     polynomials above, entering via the chain rule into B).

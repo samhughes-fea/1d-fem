@@ -15,7 +15,6 @@ These modules exist but are **not** called by any orchestrator. The design is ex
 
 | Module | Location | Status | Notes |
 |--------|----------|--------|--------|
-| **ComputeTotalStrainEnergyPerElement** | `compute_secondary/total_strain_energy.py` | **Deprecated** | Total strain energy per element is computed in the **tertiary** pipeline by `ComputeIntegratedElementalResults` (same formula, current API). This module expected a legacy `element_dictionary` and dict-like Gaussian results; do not use. |
 | **ComputeNodalForce** (and **ComputeGlobalNodalForce**, **ComputeNodalReactionBalance**) | `compute_secondary/nodal_force.py` | **Optional / unwired** | Computes F_int = K_e @ U_e (nodal internal forces). Uses only primary data (K_e, U_e). If needed for equilibrium checks or reporting, wire into the **primary** pipeline (e.g. after disassembly) or a dedicated step; not part of secondary. |
 
 ## Summary savers

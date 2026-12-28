@@ -22,7 +22,7 @@ import numpy as np
 from scipy import sparse
 from scipy.sparse import linalg as spla
 
-from onedfem.processing.buckling.linear_buckling import assemble_global_geometric_stiffness
+from onedfem.processing.common import assemble_global_geometric_stiffness
 
 
 @dataclass

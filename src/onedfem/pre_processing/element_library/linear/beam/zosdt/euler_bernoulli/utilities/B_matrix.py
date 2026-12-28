@@ -87,44 +87,44 @@ class StrainDisplacementOperator:
 
     **Sparsity structure of B (single Gauss point)**
 
-    ```text
-    ε = B U_e,   ε ∈ ℝ^6,   U_e ∈ ℝ^{12}
-    DOF cols: [u_x¹, u_y¹, u_z¹, θ_x¹, θ_y¹, θ_z¹, u_x², u_y², u_z², θ_x², θ_y², θ_z²]
-    B =
-    [ b1,1  0     0     0     0     0    b1,7  0     0     0      0      0   ]  # ε_x
-    [ 0     0    b2,3   0    b2,5   0     0    0    b2,9   0    b2,11    0   ]  # κ_y
-    [ 0    b3,2   0     0     0    b3,6   0   b3,8   0     0      0    b3,12 ]  # κ_z
-    [ 0     0     0     0     0     0     0    0     0     0      0      0   ]  # γ_xy = 0
-    [ 0     0     0     0     0     0     0    0     0     0      0      0   ]  # γ_xz = 0
-    [ 0     0     0    b6,4   0     0     0    0     0    b6,10   0      0   ]  # φ_x
-    ```
+    .. code-block:: text
+
+        ε = B U_e,   ε ∈ ℝ^6,   U_e ∈ ℝ^{12}
+        DOF cols: [u_x¹, u_y¹, u_z¹, θ_x¹, θ_y¹, θ_z¹, u_x², u_y², u_z², θ_x², θ_y², θ_z²]
+        B =
+        [ b1,1  0     0     0     0     0    b1,7  0     0     0      0      0   ]  # ε_x
+        [ 0     0    b2,3   0    b2,5   0     0    0    b2,9   0    b2,11    0   ]  # κ_y
+        [ 0    b3,2   0     0     0    b3,6   0   b3,8   0     0      0    b3,12 ]  # κ_z
+        [ 0     0     0     0     0     0     0    0     0     0      0      0   ]  # γ_xy = 0
+        [ 0     0     0     0     0     0     0    0     0     0      0      0   ]  # γ_xz = 0
+        [ 0     0     0    b6,4   0     0     0    0     0    b6,10   0      0   ]  # φ_x
 
     **Non-zero entries of B in physical coordinates**
 
-    ```text
-    ε_x row (row 0) — axial:
-      B[0,0]  = (dL₁/dξ)(2/L) = −1/L          (u_x, node 1)
-      B[0,6]  = (dL₂/dξ)(2/L) = +1/L          (u_x, node 2)
+    .. code-block:: text
 
-    κ_y row (row 1) — bending about y, Hermite second derivatives of XZ-plane functions:
-      B[1,2]  = (d²H₁/dξ²)(4/L²) =  6ξ/L²          (u_z, node 1)
-      B[1,4]  = (d²(−H₂)/dξ²)(4/L²) = (1 − 3ξ)/L   (θ_y, node 1; sign from EB rotation convention)
-      B[1,8]  = (d²H₃/dξ²)(4/L²) = −6ξ/L²          (u_z, node 2)
-      B[1,10] = (d²(−H₄)/dξ²)(4/L²) = −(1 + 3ξ)/L  (θ_y, node 2)
+        ε_x row (row 0) — axial:
+          B[0,0]  = (dL₁/dξ)(2/L) = −1/L          (u_x, node 1)
+          B[0,6]  = (dL₂/dξ)(2/L) = +1/L          (u_x, node 2)
 
-    κ_z row (row 2) — bending about z, Hermite second derivatives of XY-plane functions:
-      B[2,1]  = (d²H₁/dξ²)(4/L²) =  6ξ/L²          (u_y, node 1)
-      B[2,5]  = (d²H₂/dξ²)(4/L²)  = (3ξ − 1)/L     (θ_z, node 1)
-      B[2,7]  = (d²H₃/dξ²)(4/L²) = −6ξ/L²          (u_y, node 2)
-      B[2,11] = (d²H₄/dξ²)(4/L²)  = (1 + 3ξ)/L     (θ_z, node 2)
+        κ_y row (row 1) — bending about y, Hermite second derivatives of XZ-plane functions:
+          B[1,2]  = (d²H₁/dξ²)(4/L²) =  6ξ/L²          (u_z, node 1)
+          B[1,4]  = (d²(−H₂)/dξ²)(4/L²) = (1 − 3ξ)/L   (θ_y, node 1; sign from EB rotation convention)
+          B[1,8]  = (d²H₃/dξ²)(4/L²) = −6ξ/L²          (u_z, node 2)
+          B[1,10] = (d²(−H₄)/dξ²)(4/L²) = −(1 + 3ξ)/L  (θ_y, node 2)
 
-    γ_xy row (row 3): B[3,j] = 0 for all j   (EB shear-inextensibility)
-    γ_xz row (row 4): B[4,j] = 0 for all j   (EB shear-inextensibility)
+        κ_z row (row 2) — bending about z, Hermite second derivatives of XY-plane functions:
+          B[2,1]  = (d²H₁/dξ²)(4/L²) =  6ξ/L²          (u_y, node 1)
+          B[2,5]  = (d²H₂/dξ²)(4/L²)  = (3ξ − 1)/L     (θ_z, node 1)
+          B[2,7]  = (d²H₃/dξ²)(4/L²) = −6ξ/L²          (u_y, node 2)
+          B[2,11] = (d²H₄/dξ²)(4/L²)  = (1 + 3ξ)/L     (θ_z, node 2)
 
-    φ_x row (row 5) — torsion:
-      B[5,3]  = (dL₁/dξ)(2/L) = −1/L          (θ_x, node 1)
-      B[5,9]  = (dL₂/dξ)(2/L) = +1/L          (θ_x, node 2)
-    ```
+        γ_xy row (row 3): B[3,j] = 0 for all j   (EB shear-inextensibility)
+        γ_xz row (row 4): B[4,j] = 0 for all j   (EB shear-inextensibility)
+
+        φ_x row (row 5) — torsion:
+          B[5,3]  = (dL₁/dξ)(2/L) = −1/L          (θ_x, node 1)
+          B[5,9]  = (dL₂/dξ)(2/L) = +1/L          (θ_x, node 2)
 
     The natural-coordinate form B̃ omits the (2/L) and (4/L²) factors;
     `physical_coordinate_form` applies them. Shear rows remain zero in both forms.
@@ -250,7 +250,7 @@ class StrainDisplacementOperator:
 
         Returns
         -------
-        Tuple[bool, str]
+        tuple of (bool, str)
             Validation status and message
         """
         checks = [

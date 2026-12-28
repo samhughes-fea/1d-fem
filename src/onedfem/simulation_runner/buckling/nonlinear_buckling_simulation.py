@@ -5,7 +5,7 @@ import os
 
 import numpy as np
 
-from onedfem.processing.common.nonlinear_buckling_continuation import (
+from onedfem.processing import (
     ImperfectionConfig,
     append_continuation_displacements_row,
     append_continuation_history_row,
@@ -13,9 +13,10 @@ from onedfem.processing.common.nonlinear_buckling_continuation import (
     write_continuation_displacements_header,
     write_continuation_history_header,
     write_continuation_summary,
+    ArcLengthSystem,
+    arc_length_step,
 )
-from onedfem.processing.common.nonlinear_equilibrium import ArcLengthSystem, arc_length_step
-from onedfem.simulation_runner.static.nonlinear_static_simulation import NonlinearStaticSimulationRunner
+from onedfem.simulation_runner.static import NonlinearStaticSimulationRunner
 
 logger = logging.getLogger(__name__)
 

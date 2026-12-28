@@ -8,11 +8,11 @@ from typing import List, Optional, Union
 
 from scipy.sparse import csr_matrix
 
-from onedfem.processing.eigen.assembly import assemble_global_matrices
-from onedfem.processing.spectral.spectral_diagnostics import log_spectral_diagnostics
+from onedfem.processing.eigen import assemble_global_matrices
+from onedfem.processing.spectral import log_spectral_diagnostics
 
 from onedfem.processing.harmonic.operations._logging import init_stage_logger
-from onedfem.processing.common.stage_logging import timed_operation
+from onedfem.processing.common import timed_operation
 
 
 class AssembleHarmonicStructuralMatrices:
