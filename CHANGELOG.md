@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- **Beam element with its own section fields at each node, the element core.** `LinearSectionFieldBeamElement3D` interpolates the section's displacement `U_i = Phi_i c_i` between its two nodes, so the fields may differ between nodes in sign, order and number and no bases are aligned, and it reads the tapered station's operators at its middle, so a member may change its section along the span. Stiffness, mass and loads on the section's mesh; a station that a rigid motion would strain is refused. With every section unknown kept it is the unreduced beam to 1e-8. The fields and operators are given in the element dictionary; job files and the section provider's public operators follow. R26, `tests/test_section_field_element.py` (#344) (#345).
+
 ### Fixed
 
 - **Mode-basis beams no longer take round-off as a foundation (EL-003).** On a straight section the mode-basis element sets the rows and columns of the translation amplitudes in `mode_basis.stiffness` to zero, where the section model leaves round-off (about 5e-14 of the largest entry) that acted as an elastic foundation with the lever `k L^4 / EI`: the free heated 8 m box of the thermal-load tests bent by 5.65e-6 to 1.3e-5 relative, depending on the BLAS, and long beams by more. A `D` whose translation entries are above 1e-10 of its largest is refused; on a curved or twisted section they are true terms and are kept. The stored mode-basis results of `validation/short_cantilever_modes` move by 3e-8 at most (#342) (#343).

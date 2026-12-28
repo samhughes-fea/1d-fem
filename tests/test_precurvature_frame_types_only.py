@@ -10,8 +10,10 @@ import pytest
 from onedfem.pre_processing.element_library.element_factory import ElementFactory
 
 NON_FRAME = sorted(set(ElementFactory.ELEMENT_CLASS_MAP) - set(ElementFactory.types_with("supports_element_frame")))
-# Types built from the plain A/I section used here (a mode-basis beam needs a provider section).
-NON_FRAME_PLAIN = [t for t in NON_FRAME if not ElementFactory.capability(t, "needs_mode_basis", False)]
+# Types built from the plain A/I section used here (a mode-basis beam needs a provider section, a
+# section-field beam a section span).
+NON_FRAME_PLAIN = [t for t in NON_FRAME if not any(ElementFactory.capability(t, c, False)
+                                                   for c in ("needs_mode_basis", "needs_section_span"))]
 
 
 def _dicts(type_name, k):

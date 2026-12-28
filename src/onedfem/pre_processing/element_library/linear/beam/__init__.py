@@ -8,6 +8,7 @@ from .fosdt import (
     LinearBenscoterBeamElement3D,
     LinearGBTBeamElement3D,
     LinearGeneralisedModeBeamElement3D,
+    LinearSectionFieldBeamElement3D,
     LinearTimoshenkoBeamElement3D,
 )
 from .tosdt import LinearLevinsonBeamElement3D, LinearReddyBeamElement3D
@@ -52,6 +53,7 @@ __all__ = [
     "LinearGeneralisedModeBeamElement3D",
     "LinearLevinsonBeamElement3D",
     "LinearReddyBeamElement3D",
+    "LinearSectionFieldBeamElement3D",
     "LinearTimoshenkoBeamElement3D",
     "THIRD_ORDER_N_DOF",
     "THIRD_ORDER_N_GAUSS",

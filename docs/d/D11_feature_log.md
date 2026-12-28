@@ -41,5 +41,6 @@ the pull request where the changelog records one.
 | FD-032 | Section stresses and ply failure of mode-basis beams, from the amplitudes of every field of the basis (`element_recovery_state`) | [R23](../r/R23_generalised_mode_beam.md), [R18](../r/R18_solid_sections.md) | `tests/test_mode_basis_stresses.py` | #287 | Unreleased |
 | FD-033 | Thermal and moisture loads on beams with 2D sections (`thermal_load.txt`), residual stresses in the ply stresses and ply failure | [R24](../r/R24_thermal_moisture_loads.md) | `tests/test_thermal_load.py` | #291 | Unreleased |
 | FD-034 | Loads on the section's mesh of mode-basis beams (`section_load.txt`): force on part of the section, pressure, self-weight, end loads as Saint-Venant tractions | [R25](../r/R25_section_loads.md) | `tests/test_section_load.py` | #294 | Unreleased |
+| FD-035 | Beam element with its own section fields at each node, core: stiffness, mass and section-mesh loads on tapered members (`LinearSectionFieldBeamElement3D`) | [R26](../r/R26_section_field_beam.md) | `tests/test_section_field_element.py` | #345 | Unreleased |
 
 Earlier features, in 0.1.0 and 0.2.0, are in the [changelog](../../CHANGELOG.md).

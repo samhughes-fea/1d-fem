@@ -1786,6 +1786,95 @@
     "x_start"
    ]
   },
+  "onedfem.pre_processing.element_library.linear.LinearSectionFieldBeamElement3D": {
+   "kind": "class",
+   "bases": [
+    "abc.ABC"
+   ],
+   "signature": "(**kwargs)",
+   "members": {
+    "A": "property -> float",
+    "B_matrix": "(self, dN_dξ: numpy.ndarray, d2N_dξ2: numpy.ndarray, N: Optional[numpy.ndarray] = None) -> numpy.ndarray",
+    "D_matrix": "(self) -> 'np.ndarray'",
+    "E": "property -> float",
+    "G": "property -> float",
+    "Gamma": "property -> float",
+    "I_p": "property -> float",
+    "I_y": "property -> float",
+    "I_z": "property -> float",
+    "J_t": "property -> float",
+    "assemble_global_dof_indices": "(self) -> numpy.ndarray",
+    "element_force_vector": "(self)",
+    "element_mass_matrix": "(self)",
+    "element_stiffness_matrix": "(self)",
+    "field_columns": "(self, k: 'int')",
+    "flush_logs": "(self, category: Optional[str] = None)",
+    "has_thin_walled_section": "property -> bool",
+    "integration_points": "property -> Tuple[numpy.ndarray, numpy.ndarray]",
+    "interpolation": "(self, xi: 'float') -> 'np.ndarray'",
+    "isotropic_section_analysis": "property",
+    "jacobian_determinant": "property -> float",
+    "kappa": "property -> float",
+    "linear_geometric_stiffness_matrix": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
+    "log_matrix": "(self, category: str, matrix: numpy.ndarray, metadata: Optional[Dict] = None)",
+    "log_text": "(self, category: str, message: str)",
+    "recovery_B": "(self, xi: float) -> numpy.ndarray",
+    "section_analysis": "property",
+    "section_geometric_terms": "(self, U_e: 'np.ndarray', xi: 'float' = 0.0) -> 'np.ndarray'",
+    "section_state": "(self, U_e: 'np.ndarray') -> 'Tuple[np.ndarray, np.ndarray]'",
+    "set_logging_directory": "(self, job_results_dir: str) -> None",
+    "shape_functions": "(self, xi: numpy.ndarray) -> Tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]",
+    "strain_operator": "(self, xi: 'float' = 0.0) -> 'np.ndarray'",
+    "thermal_strain": "(self, n: int) -> NDArray[numpy.float64]",
+    "y_sc": "property -> float",
+    "z_sc": "property -> float"
+   },
+   "attributes": [
+    "Fe",
+    "Ke",
+    "L",
+    "bending_interpolation",
+    "cross_section_modes",
+    "distributed_load_array",
+    "dof_per_node",
+    "element_array",
+    "element_id",
+    "element_type_name",
+    "extra_dofs",
+    "grid_array",
+    "job_results_dir",
+    "layup_buckling_sensitivity",
+    "layup_sensitivity",
+    "logger_operator",
+    "material_array",
+    "material_stiffness_operator",
+    "mesh_dof_per_node",
+    "mode_basis",
+    "n_fields",
+    "needs_mode_basis",
+    "needs_section_span",
+    "node_coords",
+    "nonlinear_counterpart",
+    "point_load_array",
+    "quadrature_order",
+    "reduced_isotropic_section",
+    "restrained_warping",
+    "section_array",
+    "shape_function_operator",
+    "span",
+    "strain_displacement_operator",
+    "supports_element_frame",
+    "supports_rotated_frame",
+    "supports_section_analysis",
+    "supports_section_load",
+    "supports_thermal_load",
+    "thermal_load",
+    "x_end",
+    "x_global_end",
+    "x_global_start",
+    "x_start"
+   ]
+  },
   "onedfem.pre_processing.element_library.linear.LinearTimoshenkoBeamElement3D": {
    "same as": "onedfem.pre_processing.element_library.LinearTimoshenkoBeamElement3D"
   },
@@ -2084,6 +2173,9 @@
   "onedfem.pre_processing.element_library.linear.beam.LinearReddyBeamElement3D": {
    "same as": "onedfem.pre_processing.element_library.linear.LinearReddyBeamElement3D"
   },
+  "onedfem.pre_processing.element_library.linear.beam.LinearSectionFieldBeamElement3D": {
+   "same as": "onedfem.pre_processing.element_library.linear.LinearSectionFieldBeamElement3D"
+  },
   "onedfem.pre_processing.element_library.linear.beam.LinearTimoshenkoBeamElement3D": {
    "same as": "onedfem.pre_processing.element_library.LinearTimoshenkoBeamElement3D"
   },
@@ -2133,6 +2225,9 @@
   },
   "onedfem.pre_processing.element_library.linear.beam.fosdt.LinearGeneralisedModeBeamElement3D": {
    "same as": "onedfem.pre_processing.element_library.linear.LinearGeneralisedModeBeamElement3D"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.LinearSectionFieldBeamElement3D": {
+   "same as": "onedfem.pre_processing.element_library.linear.LinearSectionFieldBeamElement3D"
   },
   "onedfem.pre_processing.element_library.linear.beam.fosdt.LinearTimoshenkoBeamElement3D": {
    "same as": "onedfem.pre_processing.element_library.LinearTimoshenkoBeamElement3D"
@@ -2226,6 +2321,41 @@
   },
   "onedfem.pre_processing.element_library.linear.beam.fosdt.mode_basis.LinearGeneralisedModeBeamElement3D": {
    "same as": "onedfem.pre_processing.element_library.linear.LinearGeneralisedModeBeamElement3D"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.section_field.LinearSectionFieldBeamElement3D": {
+   "same as": "onedfem.pre_processing.element_library.linear.LinearSectionFieldBeamElement3D"
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.section_field.SectionOperators": {
+   "kind": "class",
+   "signature": "(xx: 'Any', xs: 'Any', ss: 'Any', mass: 'Optional[Any]' = None) -> None",
+   "members": {
+    "energy": "(self, dU: 'np.ndarray', U: 'np.ndarray') -> 'np.ndarray'",
+    "size": "property -> int"
+   },
+   "attributes": [
+    "mass",
+    "ss",
+    "xs",
+    "xx"
+   ]
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.section_field.SectionSpan": {
+   "kind": "class",
+   "signature": "(station: 'SectionOperators', fields_1: 'np.ndarray', fields_2: 'np.ndarray', label: 'str' = '') -> None",
+   "members": {
+    "n_fields": "property -> Tuple[int, int]",
+    "rigid_energy": "(self, length: 'float') -> 'np.ndarray'"
+   },
+   "attributes": [
+    "fields_1",
+    "fields_2",
+    "label",
+    "station"
+   ]
+  },
+  "onedfem.pre_processing.element_library.linear.beam.fosdt.section_field.unused_amplitudes": {
+   "kind": "function",
+   "signature": "(spans: 'Sequence[SectionSpan]', connectivity: 'np.ndarray') -> 'List[Tuple[int, int]]'"
   },
   "onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko.LinearTimoshenkoBeamElement3D": {
    "same as": "onedfem.pre_processing.element_library.LinearTimoshenkoBeamElement3D"
