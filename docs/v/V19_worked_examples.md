@@ -36,7 +36,7 @@ with `≤` bounds a value that is already an error.
 | | | Whirl of a spinning shaft, largest difference / ω₁ | 0.006 % |  | ≤ 0.05 % | pass | ω₁ ∓ Ω, exact |
 | | | Coupled box, modes 1 to 4, Ω / ω_ref = 0 to 3, largest difference | 0.06 % |  | ≤ 0.1 % | pass | Ritz, Legendre series on six fields, with the section's 6 × 6 stiffness, mass and Wagner term |
 | | | Coupled box, all ten modes (to the first twist mode), largest difference | 0.56 % |  | ≤ 1 % | pass | Ritz, Legendre series on six fields, with the section's 6 × 6 stiffness, mass and Wagner term |
-| | | Ritz reference converged: 20 against 16 terms per field, largest change | 6.7 × 10⁻⁷ % |  | ≤ 0.0001 % | pass | the reference itself |
+| | | Ritz reference converged: 20 against 16 terms per field, largest change | 7.9 × 10⁻⁷ % |  | ≤ 0.0001 % | pass | the reference itself |
 | 10 | [Nonlinear transient dynamics](/examples/dynamics/10_nonlinear_dynamics/README.md) | Swinging beam: largest tip-angle error | 2.2 mrad |  | ≤ 5 mrad | pass | rigid compound pendulum, ODE solution |
 | | | Step load: final tip deflection / L | -0.3014 | -0.3017 | ± 0.3 % | pass | static elastica (Bisshopp and Drucker 1945) |
 | | | Step load: final tip shortening / L | -0.05631 | -0.05643 | ± 0.5 % | pass | static elastica (Bisshopp and Drucker 1945) |
@@ -60,8 +60,8 @@ with `≤` bounds a value that is already an error.
 | | | torque: engine and beamdyn tables against the thin-walled section, max |ΔU| / max |U| | 0 |  | ≤ 1 × 10⁻¹² | pass | the same section |
 | | | Tip flap deflection under the flap force | 142.63 mm | 142.66 mm | ± 0.1 % | pass | unit-load integral of the table's inverse |
 | | | Tip twist under the flap force (bend-twist coupling) | -10.244 mrad | -10.244 mrad | ± 0.0001 % | pass | unit-load integral of the table's inverse |
-| | | Tip twist under the torque | 5.1616 mrad | 5.1616 mrad | ± 0.0001 % | pass | unit-load integral of the table's inverse |
-| | | Reciprocity: twist per flap force against deflection per torque | -1.02442 × 10⁻⁶ rad/N | -1.02442 × 10⁻⁶ rad/N | ± 1e-07 % | pass | Maxwell-Betti |
+| | | Tip twist under the torque | 5.1615 mrad | 5.1615 mrad | ± 0.0001 % | pass | unit-load integral of the table's inverse |
+| | | Reciprocity: twist per flap force against deflection per torque | -1.02441 × 10⁻⁶ rad/N | -1.02441 × 10⁻⁶ rad/N | ± 1e-07 % | pass | Maxwell-Betti |
 | 15 | [A space truss of bars](/examples/beam_theory/15_space_truss/README.md) | Bar forces, largest |difference| / largest |N| | 6.9 × 10⁻¹¹ % |  | ≤ 1 × 10⁻⁷ % | pass | method of joints (statics alone) |
 | | | Joint displacements, largest |difference| / largest |u| | 1.4 × 10⁻⁸ % |  | ≤ 1 × 10⁻⁷ % | pass | compatibility, N L / EA |
 | | | Tip joint deflection along −z | 12.59 mm | 12.59 mm | ± 1e-07 % | pass | virtual work, Σ N n L / EA |
@@ -69,7 +69,7 @@ with `≤` bounds a value that is already an error.
 | | | Tip deflection, 32 tapered elements | 20.321 mm | 20.322 mm | ± 0.01 % | pass | unit-load integral of the tapered beam (this example) |
 | | | Tip deflection, 32 tapered elements, Resal | 20.321 mm | 20.322 mm | ± 0.01 % | pass | Resal: V_z - M_y h'/h in the webs |
 | | | Tip deflection, 32 stepped elements (no taper) | 20.944 mm | 20.945 mm | ± 0.01 % | pass | unit-load integral without the taper coupling |
-| | | Layup sensitivities, worst |relative difference| | 6.1 × 10⁻⁶ % |  | ≤ 0.01 % | pass | central differences of re-solved jobs |
+| | | Layup sensitivities, worst |relative difference| | 3.24 × 10⁻⁶ % |  | ≤ 0.01 % | pass | central differences of re-solved jobs |
 | 17 | [A pretwisted beam](/examples/geometry/17_pretwisted_beam/README.md) | Tip deflection under F_y, Euler-Bernoulli | 0.0017462 in | 0.00174618 in | ± 0.01 % | pass | unit-load integral of the twisted section (this example) |
 | | | Tip deflection under F_y, Timoshenko | 0.00174962 in | 0.00174962 in | ± 0.01 % | pass | unit-load integral of the twisted section (this example), with shear |
 | | | Tip deflection under F_y, Timoshenko, published | 0.00174962 in | 0.001754 in | ± 0.5 % | pass | MacNeal and Harder (1985), twisted beam |
@@ -116,11 +116,11 @@ with `≤` bounds a value that is already an error.
 | | | Twist frequency in water / in air | 0.794968 | 0.794968 | ± 0.001 % | pass | √(I_p / (I_p + Iₐ)), strip theory |
 | | | Standing column, (f₁ / f₁ unloaded)², largest difference (at 97% of Greenhill) | 0.0251 % |  | ≤ 0.05 % | pass | exact column by shooting |
 | | | Greenhill's load used by the reference, q L³ / EI | 7.8373 | 7.8373 | ± 0.01 % | pass | Greenhill (1881), 7.837 |
-| 27 | [Ply checks over load cases, their envelope and its sensitivities](/examples/design/27_load_case_envelopes/README.md) | Each row's exposures against the case job's own ply_failure.csv, worst relative difference | 4.45 × 10⁻¹³ |  | ≤ 1 × 10⁻¹⁰ | pass | the five case jobs |
+| 27 | [Ply checks over load cases, their envelope and its sensitivities](/examples/design/27_load_case_envelopes/README.md) | Each row's exposures against the case job's own ply_failure.csv, worst relative difference | 1.02 × 10⁻¹³ |  | ≤ 1 × 10⁻¹⁰ | pass | the five case jobs |
 | | | Envelope against the largest exposure over the cases by hand, worst |difference| | 0 |  | ≤ 1 × 10⁻¹⁴ | pass | section_force_checks.csv by hand |
-| | | Envelope derivatives where it is smooth (41), worst relative difference | 0.000221 % |  | ≤ 0.01 % | pass | central differences |
+| | | Envelope derivatives where it is smooth (41), worst relative difference | 4.38 × 10⁻⁶ % |  | ≤ 0.01 % | pass | central differences |
 | | | Envelope derivatives at kinks (7), worst against the closer one-sided difference | 0.00689 % |  | ≤ 1 % | pass | one-sided differences |
-| 28 | [Sizing ply thicknesses to a first-ply-failure target](/examples/design/28_strength_driven_layup/README.md) | KS derivatives at the start, 2 x 2, worst difference / largest entry | 3.33 × 10⁻⁸ |  | ≤ 1 × 10⁻⁶ | pass | central differences |
+| 28 | [Sizing ply thicknesses to a first-ply-failure target](/examples/design/28_strength_driven_layup/README.md) | KS derivatives at the start, 2 x 2, worst difference / largest entry | 3.31 × 10⁻⁸ |  | ≤ 1 × 10⁻⁶ | pass | central differences |
 | | | Newton residual at the sized design, max |KS − 0.5| | 5.47 × 10⁻⁹ |  | ≤ 1 × 10⁻⁷ | pass | the target |
 | | | flap: KS − f_max − ln(n) / 2ρ at the sized design, so KS − f_max lies in [0, 0.0185] | -0.003746 |  | ≤ 0.0092 | pass | the KS bound |
 | | | torsion: KS − f_max − ln(n) / 2ρ at the sized design, so KS − f_max lies in [0, 0.0185] | 0.003172 |  | ≤ 0.0092 | pass | the KS bound |
