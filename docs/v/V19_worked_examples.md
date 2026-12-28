@@ -23,12 +23,12 @@ with `≤` bounds a value that is already an error.
 | | | Hashin exposure, rear web at the root, thin-walled | 0.1621 | 0.1638 | ± 2 % | pass | hand calculation: thin-walled shear flows and classical laminate theory |
 | 04 | [Sensitivities of a box spar to its layup](/examples/thin_walled/04_layup_sensitivity/README.md) | Largest relative difference over 63 derivatives | 1.7 × 10⁻⁵ |  | ≤ 0.0001 | pass | central differences of re-solved jobs |
 | | | Twist per flap deflection reached by the design loop | -0.18 | -0.18 | ± 0.01 % | pass | the design target, deg / 100 mm |
-| 05 | [Channel column, flexural-torsional buckling and P-delta](/examples/buckling/05_channel_buckling/README.md) | Flexural-torsional buckling load | 147.6 kN | 147.7 kN | ± 0.2 % | pass | Timoshenko and Gere cubic |
+| 05 | [Channel column, flexural-torsional buckling and P-delta](/examples/buckling/05_channel_buckling/README.md) | Flexural-torsional buckling load | 147.7 kN | 147.7 kN | ± 0.2 % | pass | Timoshenko and Gere cubic |
 | | | Mid-span deflection up to 0.8 P_v, largest difference | 0.415 % |  | ≤ 1 % | pass | secant formula |
-| 06 | [Local, distortional and global buckling of a lipped channel](/examples/buckling/06_gbt_buckling/README.md) | Buckling stress over 12 lengths, 40 mm to 3 m, largest difference | 1.31 % |  | ≤ 2 % | pass | finite strip model in the example (plate theory, no GBT hypotheses) |
-| 07 | [I-beam large twist with restrained warping](/examples/large_rotation/07_large_twist/README.md) | Tip twist at 6 kN·m, corotational Benscoter | 0.6327 rad | 0.6313 rad | ± 0.5 % | pass | nonlinear Vlasov equation, solved by collocation |
+| 06 | [Local, distortional and global buckling of a lipped channel](/examples/buckling/06_gbt_buckling/README.md) | Buckling stress over 12 lengths, 40 mm to 3 m, largest difference | 1.32 % |  | ≤ 2 % | pass | finite strip model in the example (plate theory, no GBT hypotheses) |
+| 07 | [I-beam large twist with restrained warping](/examples/large_rotation/07_large_twist/README.md) | Tip twist at 6 kN·m, corotational Benscoter | 0.6326 rad | 0.6313 rad | ± 0.5 % | pass | nonlinear Vlasov equation, solved by collocation |
 | | | Tip twist at 6 kN·m, corotational GBT without distortional modes | 0.6326 rad | 0.6313 rad | ± 0.5 % | pass | nonlinear Vlasov equation, solved by collocation |
-| | | Corotational GBT without distortion against corotational Benscoter, all torques, largest relative difference | 0.025 % |  | ≤ 0.05 % | pass | the same kinematics: warping alone (limit for now, #302; R3, Limits) |
+| | | Corotational GBT without distortion against corotational Benscoter, all torques, largest relative difference | 0.0022 % |  | ≤ 0.005 % | pass | the same kinematics: warping alone; hoop assumptions differ (docstring) |
 | 08 | [Follower loads](/examples/large_rotation/08_follower_loads/README.md) | Tip position error / L at P L²/EI = 6, follower load | 0.001 |  | ≤ 0.002 | pass | planar elastica, by shooting with continuation in the load |
 | | | Tip position error / L at P L²/EI = 6, dead load | 0.00024 |  | ≤ 0.0005 | pass | planar elastica, by shooting with continuation in the load |
 | 09 | [Rotating beams](/examples/dynamics/09_rotating_beam/README.md) | Flap frequency, Ω̄ = 0 to 12, largest difference | 0.0045 % |  | ≤ 0.02 % | pass | Hodges and Rutkowski (1981) |

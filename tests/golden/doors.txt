@@ -1,5 +1,4 @@
 # Door problems still to fix (the development standard, api-stability). This list only shrinks.
-long-file simulation_runner/static/nonlinear_static_simulation.py
 no-door interfaces
 no-door post_processing/graphical_visualisers/primary_visualisers/deformation
 no-door post_processing/graphical_visualisers/primary_visualisers/load
@@ -21,37 +20,3 @@ no-door processing/modal
 past-door __init__.py -> interfaces.blade.blade_beam_job
 past-door __init__.py -> interfaces.blade.solid_sections
 past-door __init__.py -> interfaces.blade.thin_walled_sections
-past-door __init__.py -> post_processing.limit_states
-past-door __init__.py -> simulation_runner.buckling
-past-door __init__.py -> simulation_runner.eigen
-past-door __init__.py -> simulation_runner.static
-past-door __init__.py -> workflow_orchestrator.run_job
-past-door processing/static/results/compute_secondary/secondary_results_orchestrator.py -> post_processing.stations
-past-door workflow_orchestrator/job_model.py -> pre_processing.element_library
-past-door workflow_orchestrator/job_model.py -> pre_processing.element_library.dof_layout
-past-door workflow_orchestrator/job_model.py -> pre_processing.element_library.parallel_compute
-past-door workflow_orchestrator/job_model.py -> pre_processing.mode_basis_supports
-past-door workflow_orchestrator/job_model.py -> pre_processing.parsing
-past-door workflow_orchestrator/job_model.py -> pre_processing.section_job
-past-door workflow_orchestrator/job_model.py -> pre_processing.thermal_loads
-past-door workflow_orchestrator/job_model.py -> processing.static.follower_loads
-past-door workflow_orchestrator/run_job.py -> post_processing.failure.ply_failure
-past-door workflow_orchestrator/run_job.py -> post_processing.failure.section_force_checks
-past-door workflow_orchestrator/run_job.py -> post_processing.sensitivity.layup_sensitivity
-past-door workflow_orchestrator/run_job.py -> post_processing.solid.section_stresses
-past-door workflow_orchestrator/run_job.py -> post_processing.stations
-past-door workflow_orchestrator/run_job.py -> post_processing.thin_walled.wall_stresses
-past-door workflow_orchestrator/run_job.py -> pre_processing.element_library.element_factory
-past-door workflow_orchestrator/run_job.py -> pre_processing.element_library.parallel_compute
-past-door workflow_orchestrator/run_job.py -> pre_processing.element_library.rotating_frame
-past-door workflow_orchestrator/run_job.py -> pre_processing.parsing.layup_sensitivity_parser
-past-door workflow_orchestrator/run_job.py -> pre_processing.parsing.section_forces_parser
-past-door workflow_orchestrator/run_job.py -> pre_processing.parsing.simulation_settings_resolution
-past-door workflow_orchestrator/run_job.py -> simulation_runner.buckling.buckling_simulation
-past-door workflow_orchestrator/run_job.py -> simulation_runner.buckling.nonlinear_buckling_simulation
-past-door workflow_orchestrator/run_job.py -> simulation_runner.eigen.eigen_simulation
-past-door workflow_orchestrator/run_job.py -> simulation_runner.harmonic.harmonic_simulation
-past-door workflow_orchestrator/run_job.py -> simulation_runner.static.linear_static_simulation
-past-door workflow_orchestrator/run_job.py -> simulation_runner.static.nonlinear_static_simulation
-past-door workflow_orchestrator/run_job.py -> simulation_runner.transient.dynamic_simulation
-past-door workflow_orchestrator/run_manifest.py -> pre_processing.parsing.simulation_settings_resolution

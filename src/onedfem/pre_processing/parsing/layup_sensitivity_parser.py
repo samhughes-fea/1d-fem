@@ -96,7 +96,7 @@ def _opt(v: str, cast):
 
 def parse_layup_sensitivity_file(path: str) -> Tuple[List[LayupParameter], List[Response]]:
     """Parameters and responses from ``path``; two empty lists when the file is absent."""
-    LayupParameter = section_import("thin_walled.layup_sensitivity", "LayupParameter")
+    LayupParameter = section_import("thin_walled", "LayupParameter")
     if not os.path.exists(path):
         return [], []
     with open(path, encoding="utf-8") as f:

@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
 
-from onedfem.pre_processing.parsing.simulation_settings_resolution import finalize_simulation_settings
+from onedfem.pre_processing import finalize_simulation_settings
 
 try:
     import numpy as np

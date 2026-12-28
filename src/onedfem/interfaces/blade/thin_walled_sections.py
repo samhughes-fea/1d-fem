@@ -23,12 +23,11 @@ def _load() -> None:
         return
     from onedfem.sections import section_import
 
-    geometry = section_import(
-        "thin_walled.from_geometry", "GeometrySection", "thin_walled_from_cut", "laminate_lookup")
-    taper = section_import("thin_walled.taper", "section_taper_from_geometry")
+    geometry = section_import("thin_walled.from_geometry", "GeometrySection", "laminate_lookup")
+    door = section_import("thin_walled", "thin_walled_from_cut", "section_taper_from_geometry")
     names = globals()
-    names["GeometrySection"], names["thin_walled_from_cut"], names["laminate_lookup"] = geometry
-    names["section_taper_from_geometry"] = taper
+    names["GeometrySection"], names["laminate_lookup"] = geometry
+    names["thin_walled_from_cut"], names["section_taper_from_geometry"] = door
     _LOADED = True
 
 

@@ -5,7 +5,7 @@
 | Repository | Role | Version | What the example takes from it |
 |---|---|---|---|
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | nonlinear static jobs with corotational Benscoter and GBT elements; linear Benscoter and GBT jobs |
-| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.23.0 | the open I-section with its warping constant and, for GBT, its cross-section modes |
+| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.24.0 | the open I-section with its warping constant and, for GBT, its cross-section modes |
 | [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.14.0 | the steel walls as isotropic ply cards (`Ply`) |
 
 ## The example
@@ -21,9 +21,9 @@ python examples/large_rotation/07_large_twist/run.py
 | torque (kN m) | corotational | nonlinear Vlasov | linear Benscoter |
 |---|---|---|---|
 | 1 | 0.1409 rad | 0.1405 rad | 0.1435 rad |
-| 2 | 0.2688 | 0.2682 | 0.2871 |
-| 4 | 0.4752 | 0.4742 | 0.5742 |
-| 6 | 0.6327 | 0.6313 | 0.8612 |
+| 2 | 0.2688 | 0.2682 | 0.2870 |
+| 4 | 0.4752 | 0.4742 | 0.5740 |
+| 6 | 0.6326 | 0.6313 | 0.8610 |
 
 Twisting stretches the outer fibres by `r²φ'²/2`. The axial stress of that stretch stiffens
 the beam (the Wagner effect), so at 6 kN m the twist is 27 % below the linear value. The
@@ -44,16 +44,15 @@ then with distortion:
 | 6 | 0.6326 | 0.6397 | 0.8839 |
 
 With no distortional modes the GBT element carries the section's warping alone. It then
-gives the corotational Benscoter twist to 0.025 % at every torque, and 0.22 % from the
+gives the corotational Benscoter twist to within 0.0022 % at every torque, and 0.22 % from the
 nonlinear Vlasov solution at 6 kN m: the nonlinear Vlasov equation is the limit of the
-corotational GBT beam with distortion switched off. The 0.025 % is the walls' secondary
-(through-thickness) warping, which the section model's GBT stiffness has from 0.23.0 and
-its thin-walled Benscoter stiffness leaves out (R3, Limits); added to the Benscoter warping
-stiffness by hand, it makes the two agree exactly. The check's limit is 0.05 % until the
-section model has the term (#302).
+corotational GBT beam with distortion switched off. Both sections count the walls'
+through-thickness warping; the 0.0022 % is its Poisson factor, since the GBT section keeps
+the walls from bending across their width (plate stiffness) and the Benscoter section, which
+deforms in its plane, does not.
 
 The section's two distortional modes let the flanges bend in their own plane against the
-web. Linearly they add 2.6 % to the twist at every torque. In the corotational jobs they
+web. Linearly they add 2.7 % to the twist at every torque. In the corotational jobs they
 add 2.5 % at 1 kN m and 1.1 % at 6 kN m: the Wagner stress stiffens the twist, so the
 same distortion is a smaller share of it. There is no closed form for this case; the
 check is the limit above.
