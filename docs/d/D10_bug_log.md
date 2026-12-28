@@ -349,6 +349,12 @@ laminate's mid-plane inward by half the change. The derivative held the mid-plan
 face moved out instead. It was exact for the job as written, so the checks against re-solved
 jobs with the same offset passed. #296 documented it as a limit in R21.
 
+**Reproduce.** Write a thin-walled job with `blade_beam_job`, delete its
+`[Laminate_Fixed_Surface]` block and ask for a skin or cap ply's `thickness` in
+`layup_sensitivity.txt`: that is the old derivative. Compare it with the central difference of
+two jobs whose layer extents are \(\pm h\) thicker, as
+`test_blade_thickness_sensitivities_match_re_built_blades` does.
+
 **Fix.** `laminate.txt` names the surface a laminate keeps (`[Laminate_Fixed_Surface]`),
 `blade_beam_job` writes `top` for skins and caps, and both kinds of derivative follow it (the
 section model's `LayupParameter.fixed_surface`, anisotropic-section-model 0.25).
