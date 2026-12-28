@@ -43,6 +43,7 @@ import os
 from dataclasses import dataclass
 from typing import List, Optional, Sequence, Tuple
 
+from onedfem.pre_processing.parsing.laminate_parser import parse_laminate_fixed_surfaces
 from onedfem.sections import section_import
 
 LAYUP_SENSITIVITY_FILE = "layup_sensitivity.txt"
@@ -95,14 +96,20 @@ def _opt(v: str, cast):
     return None if v == "-" else cast(v)
 
 
-def parse_layup_sensitivity_file(path: str) -> Tuple[List[LayupParameter], List[Response]]:
-    """Parameters and responses from ``path``; two empty lists when the file is absent."""
+def parse_layup_sensitivity_file(path: str, laminate_path: Optional[str] = None
+                                 ) -> Tuple[List[LayupParameter], List[Response]]:
+    """Parameters and responses from ``path``; two empty lists when the file is absent.
+
+    With ``laminate_path`` (the job's ``laminate.txt``, read when it exists) each thickness holds
+    the surface that file names for its laminate (``[Laminate_Fixed_Surface]``), else its mid-plane."""
     LayupParameter = section_import("thin_walled", "LayupParameter")
     if not os.path.exists(path):
         return [], []
     with open(path, encoding="utf-8") as f:
         lines = [ln.split("#")[0].strip() for ln in f]
     lines = [ln for ln in lines if ln]
+    held = (parse_laminate_fixed_surfaces(laminate_path)
+            if laminate_path is not None and os.path.exists(laminate_path) else {})
     params: List[LayupParameter] = []
     responses: List[Response] = []
     block = None
@@ -123,7 +130,9 @@ def parse_layup_sensitivity_file(path: str) -> Tuple[List[LayupParameter], List[
             ply = int(tok[1])
             if ply < 1:
                 raise ValueError(f"{path}: plies count from 1, got {ply}")
-            params.append(LayupParameter(int(tok[0]), ply - 1, tok[2].lower()))
+            lid, kind = int(tok[0]), tok[2].lower()
+            surface = {"fixed_surface": held[lid]} if kind == "thickness" and lid in held else {}
+            params.append(LayupParameter(lid, ply - 1, kind, **surface))
         elif block == "r":
             if len(tok) != 4:
                 raise ValueError(f"{path}: a response row is [type] [node_id] [dof] [mode], got {ln!r}")

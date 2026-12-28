@@ -207,7 +207,8 @@ def write_section_force_sensitivity(job_dir: str, job_results_dir: str, elements
     )
 
     forces_path = os.path.join(job_dir, SECTION_FORCES_FILE)
-    params, _ = parse_layup_sensitivity_file(os.path.join(job_dir, LAYUP_SENSITIVITY_FILE))
+    params, _ = parse_layup_sensitivity_file(os.path.join(job_dir, LAYUP_SENSITIVITY_FILE),
+                                             os.path.join(job_dir, "laminate.txt"))
     if not params or not os.path.exists(forces_path):
         return None
     rows = parse_section_forces_file(forces_path)

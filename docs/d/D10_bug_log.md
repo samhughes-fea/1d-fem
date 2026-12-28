@@ -25,6 +25,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-005](#ex-005) | examples | `11_blade_section_2d` and two IEA 15 MW validation tests no longer match their committed numbers | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
+| [PP-003](#pp-003) | post-processing | Ply-thickness sensitivities of a blade's skins and caps let the outer mould line move | Fixed | [#295](https://github.com/samhughes-fea/1d-fem/issues/295) |
 
 Areas: `EL` elements, `SC` sections, `SV` solvers, `PP` post-processing, `JI` job
 input, `EX` examples, `PK` packaging and releases.
@@ -329,6 +330,35 @@ made. PP-001's fallback in the ply checks is no longer needed and is removed.
 `test_curved_gauss_point_section_forces_match_a_straight_twin` checks the Gauss-point
 section forces of a gently curved cantilever against a straight twin with one element per
 sub-element.
+
+### PP-003
+
+**Status:** Fixed in [#348](https://github.com/samhughes-fea/1d-fem/pull/348), found
+2026-12-26. Affects 0.1.0 to 0.8.0.
+
+**Symptom.** In thin-walled blade jobs (`blade_beam_job`), the derivatives in
+`layup_sensitivity.csv` with respect to a skin or cap ply's thickness were wrong for the blade
+being designed. On the test wing the compliance and tip-deflection derivatives were 11 to 20 %
+too large. The derivatives of the section-force checks (`section_force_sensitivity.csv`, since
+0.6.0) held the same surface. Ply angles, webs, 2D sections on the geometry kernel's mesh and
+every analysis result were not affected. Issue
+[#295](https://github.com/samhughes-fea/1d-fem/issues/295).
+
+**Evidence.** A blade keeps its outer mould line, so a thicker skin or cap ply moves the
+laminate's mid-plane inward by half the change. The derivative held the mid-plane, so the outer
+face moved out instead. It was exact for the job as written, so the checks against re-solved
+jobs with the same offset passed. #296 documented it as a limit in R21.
+
+**Fix.** `laminate.txt` names the surface a laminate keeps (`[Laminate_Fixed_Surface]`),
+`blade_beam_job` writes `top` for skins and caps, and both kinds of derivative follow it (the
+section model's `LayupParameter.fixed_surface`, anisotropic-section-model 0.25).
+`test_blade_thickness_sensitivities_match_re_built_blades` compares them with jobs built again
+from thicker layers, within 1e-4. A blade job written before the fix has no such block: write
+it again, or add the block by hand.
+
+**What remains.** When the loft itself is built again with a thicker skin, the wall mid-lines
+move and the webs shorten. The derivative does not include that: the skin's derivatives are 2
+to 5 % too small there (R21, "What a thickness holds"). Caps and webs agree.
 
 ## Packaging (PK)
 
