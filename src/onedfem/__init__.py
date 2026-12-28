@@ -45,7 +45,7 @@ if _TYPE_CHECKING:
         setup_job_results_directory,
     )
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 __all__ = [
     "BladeVibrationModes", "BucklingResult", "BuiltJob", "DeflectionProfile", "EigenSimulationRunner",
