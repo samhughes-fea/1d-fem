@@ -8,5 +8,7 @@ from onedfem.pre_processing.element_library.linear.beam.fosdt.section_field.sect
     SectionSpan,
     unused_amplitudes,
 )
+from onedfem.pre_processing.element_library.linear.beam.fosdt.section_field.transfer_fields import transfer_fields
 
-__all__ = ["LinearSectionFieldBeamElement3D", "SectionOperators", "SectionSpan", "unused_amplitudes"]
+__all__ = ["LinearSectionFieldBeamElement3D", "SectionOperators", "SectionSpan", "transfer_fields",
+           "unused_amplitudes"]

@@ -1,6 +1,7 @@
 # R26 · Beam element with its own section fields at each node (element core built)
 
-**Status: element core built** (#344): stiffness, mass and loads on the section's mesh. No job input yet.
+**Status: element core built** (#344): stiffness, mass, loads on the section's mesh, and the fields from the
+member itself. No job input yet.
 
 ## Problem
 
@@ -45,27 +46,48 @@ when the station lies on the straight lines between corresponding nodes: positio
 section changes nonlinearly, which acts as a weak spring. The element measures the energy of the six rigid motions
 and refuses a station above `RIGID_TOLERANCE`.
 
+**Fields from the member itself.** `transfer_fields` cuts out the piece of the member within a reach of node `i`,
+with every nodal unknown and its own taper. Eliminating all but the node and the piece's two end sections leaves
+
+```{math}
+A\,U_i + C\,U_{\text{ends}} = f, \qquad U_i = -A^{-1}C\,U_{\text{ends}} + A^{-1}f .
+```
+
+So whatever the rest of the member does, it reaches the node only through `-A^{-1} C`. Its strongest directions, with
+`U_ends` measured by the energy it stores in the piece and `U_i` by `A`, are the best fields of their number for all
+motions of the ends (Smetana and Patera 2016). They decay with the reach, so few are needed. The fields that rigid
+motions of the end sections give come first: they are the member's own extension, bending, shear and torsion. A load
+inside the piece, or on a free end, is not a motion of the ends: `A^{-1} f` is added for each load that is given.
+
 ## Algorithm
 
 - Stiffness: the one-point rule above. The terms with `U` are reduced, as the Timoshenko element's shear.
 - Mass: `int N^T M N dx` by the two-point rule, `N = [N_1 Phi_1, N_2 Phi_2]`.
 - Loads: the first six amplitudes take point and distributed loads. A line load `f` on the section's nodes gives
   `L m^T f`, an end load `Phi_i^T f`.
+- Fields: dense elimination element by element out from the node. The one-point rule does not see a field that
+  alternates from node to node, so the part it leaves out of the exact integral, `L/12 Pi^T K_ss Pi` with `Pi`
+  removing the rigid motions, is added while finding fields. The element does not have it.
 - Every node of a mesh has the same number of DOFs. `unused_amplitudes` lists the ones to hold where a node has
   fewer fields, and refuses a node whose elements carry different ones.
 
 ## Implementation
 
-`LinearSectionFieldBeamElement3D`, `SectionSpan` (station and two sets of fields) and `SectionOperators` in
+`LinearSectionFieldBeamElement3D`, `SectionSpan` (station and two sets of fields), `SectionOperators` and
+`transfer_fields` (the fields of every node of a member) in
 `pre_processing/element_library/linear/beam/fosdt/section_field/`. The element reads
 `element_dictionary["section_span_per_element"]`. `section_state(U_e)` gives `U'` and `U` at the middle for the
 provider's stresses.
 
 ## Limits
 
-- The fields come from the caller, and the result is as good as they are. A load on part of a wall needs more
-  fields, or fields made for it, than loads on the member's ends.
-- The section provider has no public door to the station operators yet, and job files cannot name this element.
+- The result is as good as the fields. A load on part of a wall or on a free end needs its own field
+  (`line_loads`, `end_loads`); near a concentrated one more fields may still be needed.
+- The reach is a choice, about four section widths for 16 fields; there is no rule for it yet. Finding the fields is
+  dense: about 2.5 min on 4 cores for 1035 unknowns, 20 elements and a reach of 8. That is more than one solution of
+  the unreduced beam, so it pays when the member is solved many times.
+- The section provider's public door to the station operators is not in a release yet, and job files cannot name
+  this element.
 - No geometric stiffness, large rotation, wall loads, thermal loads, precurvature or pretwist.
 - The one-point rule does not see a field that alternates from node to node. Read stresses at an element's middle,
   or at a node from `U` averaged over its neighbours.
@@ -80,3 +102,11 @@ provider's stresses.
 | Every unknown kept, tapered, tip loads and a load on the section's mesh | the unreduced beam, assembled in the test | 1e-8 |
 | Fewer fields, a different number at each node | the work of the loads grows with the fields, below the unreduced beam's | – |
 | Uniform rectangle, tip force and torque | beam theory with Saint-Venant's constant | 0.5 % |
+
+`tests/test_transfer_fields.py`, on a tapered member of an off-axis orthotropic material:
+
+| Case | Reference | Agreement |
+|---|---|---|
+| 12 fields a node, tip forces and moments | the unreduced beam's energy | 1e-3 (rigid motions alone miss 30 %) |
+| A pinching load along part of the member, with its own field | the same fields without it | less than half the energy missed |
+| A pinching load on a free end, with its own field | the unreduced beam's energy | 7 % missed, 35 % without it |
