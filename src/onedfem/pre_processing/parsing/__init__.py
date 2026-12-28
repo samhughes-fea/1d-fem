@@ -5,6 +5,7 @@ from .dof_names import STANDARD_DOF_NAMES, STANDARD_DOFS_PER_NODE, WARPING_ALIAS
 from .element_parser import ElementParser
 from .element_section_parser import (
     parse_element_section_bases,
+    parse_element_section_cell_modes,
     parse_element_section_file,
     parse_element_section_modes,
 )
@@ -95,7 +96,8 @@ __all__ = [
     "format_laminate_file", "format_layup_sensitivity_file", "format_ply_strength_file",
     "format_region_laminate", "format_section_forces_file", "format_section_geometry",
     "format_section_matrix_file", "format_section_taper_file", "frame_name", "material_key",
-    "parse_distributed_load", "parse_element_section_bases", "parse_element_section_file",
+    "parse_distributed_load", "parse_element_section_bases", "parse_element_section_cell_modes",
+    "parse_element_section_file",
     "parse_element_section_modes", "parse_laminate_file", "parse_layup_sensitivity_file",
     "parse_ply_material_file", "parse_ply_strength_file", "parse_point_load", "parse_precurvature",
     "parse_prescribed_displacement", "parse_region_laminate_file", "parse_section_forces_file",

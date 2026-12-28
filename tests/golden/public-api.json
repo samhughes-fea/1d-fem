@@ -4883,6 +4883,10 @@
    "kind": "function",
    "signature": "(filepath: 'str') -> 'Dict[int, Optional[str]]'"
   },
+  "onedfem.pre_processing.parsing.parse_element_section_cell_modes": {
+   "kind": "function",
+   "signature": "(filepath: 'str') -> 'Dict[int, bool]'"
+  },
   "onedfem.pre_processing.parsing.parse_element_section_file": {
    "kind": "function",
    "signature": "(filepath: 'str') -> 'Dict[int, int]'"
