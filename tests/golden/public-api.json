@@ -340,7 +340,7 @@
   },
   "onedfem.sections.SECTION_API": {
    "kind": "constant",
-   "value": "(3, 21)"
+   "value": "(3, 24)"
   },
   "onedfem.sections.SectionProviderError": {
    "kind": "class",
@@ -4581,7 +4581,7 @@
   },
   "onedfem.pre_processing.format_laminate_file": {
    "kind": "function",
-   "signature": "(laminates: 'Dict[int, WallLaminate]') -> 'str'"
+   "signature": "(laminates: 'Dict[int, WallLaminate]', fixed_surfaces: 'Dict[int, str] | None' = None) -> 'str'"
   },
   "onedfem.pre_processing.format_section_geometry": {
    "kind": "function",
@@ -4729,6 +4729,10 @@
   "onedfem.pre_processing.parse_laminate_file": {
    "kind": "function",
    "signature": "(filepath: 'str') -> 'Dict[int, WallLaminate]'"
+  },
+  "onedfem.pre_processing.parse_laminate_fixed_surfaces": {
+   "kind": "function",
+   "signature": "(filepath: 'str') -> 'Dict[int, str]'"
   },
   "onedfem.pre_processing.parse_layup_sensitivity_file": {
    "kind": "function",
@@ -4893,6 +4897,9 @@
   },
   "onedfem.pre_processing.parsing.parse_laminate_file": {
    "same as": "onedfem.pre_processing.parse_laminate_file"
+  },
+  "onedfem.pre_processing.parsing.parse_laminate_fixed_surfaces": {
+   "same as": "onedfem.pre_processing.parse_laminate_fixed_surfaces"
   },
   "onedfem.pre_processing.parsing.parse_layup_sensitivity_file": {
    "same as": "onedfem.pre_processing.parse_layup_sensitivity_file"

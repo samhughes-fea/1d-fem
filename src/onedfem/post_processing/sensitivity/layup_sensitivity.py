@@ -584,6 +584,18 @@ def _strength_inputs(job_dir, elements, thin_walled, solid, element_objects, sol
     return checks, [gauss_xi(obj) for obj in element_objects]
 
 
+def _held_surfaces(params: Sequence[LayupParameter], laminate_path: str) -> List[LayupParameter]:
+    """``params`` with each thickness holding the surface ``laminate.txt`` names for its laminate
+    (``[Laminate_Fixed_Surface]``; the mid-plane where it names none)."""
+    if not os.path.exists(laminate_path):
+        return list(params)
+    from onedfem.pre_processing import parse_laminate_fixed_surfaces
+
+    held = parse_laminate_fixed_surfaces(laminate_path)
+    return [dataclasses.replace(p, fixed_surface=held[p.laminate_id])
+            if p.kind == "thickness" and p.laminate_id in held else p for p in params]
+
+
 def write_layup_sensitivity(job_dir: str, job_results_dir: str, element_dictionary, elements, runner,
                             solver_type: str, element_objects=None) -> Optional[str]:
     """Write ``layup_sensitivity.csv`` for a job with ``layup_sensitivity.txt``; the path, or ``None``.
@@ -594,6 +606,7 @@ def write_layup_sensitivity(job_dir: str, job_results_dir: str, element_dictiona
         return None
     from onedfem.pre_processing import mesh_dof_per_node, dof_names
 
+    params = _held_surfaces(params, os.path.join(job_dir, "laminate.txt"))
     tw = element_dictionary.get("thin_walled_analysis_per_element")
     if tw is None:
         raise ValueError("layup sensitivities need thin-walled or 2D sections (laminate.txt, section_geometry.txt "

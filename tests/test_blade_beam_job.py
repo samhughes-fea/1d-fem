@@ -608,6 +608,82 @@ def test_layered_cuts_take_the_plies_of_each_segment(tmp_path):
                                    atol=1e-9 * np.abs(K).max())
 
 
+def _capped_blade(tmp_path, name, change=None, layered=True):
+    """A one-element blade job of skin, cap and web plies, one of them ``(layer, h)`` thicker:
+    layer extents on one geometry (``layered``), or a loft built again with the wall thicker."""
+    from implicit_geometry_kernel.structure import LayerExtent
+    from laminate_constitutive_model.laminate_mechanics import Laminate
+
+    st = [Station(0.0, 1.0, AF, pitch_axis=0.3), Station(2.0, 1.0, AF, pitch_axis=0.3)]
+    t = {"skin": 0.003, "cap": 0.008, "web": 0.002}
+    if change:
+        t[change[0]] += change[1]
+    book = {"skin": (GLASS, 45.0), "cap": (CARBON, 0.0), "web": (GLASS, -45.0)}
+    kw = {"taper": False, "loads": {2.0: [0.0, 2e3, 5e3, 1e3, 0.0, 0.0]}}
+    d = str(tmp_path / name)
+    if not layered:
+        geo = BladeGeometry(st, "2D-F-LC-0R", t["skin"], t["cap"], t["web"], web_positions=(0.18, 0.48), pitch_axis=0.3,
+                            trailing_edge="pinch")
+        return blade_beam_job(d, geo, region_laminates({k: WallLaminate([ply(*book[k], t[k])]) for k in book}), 1, **kw)
+    geo = geometry(st)
+    graph = geo.section_at(1.0).shell_graph()
+    loop = [r.name for r in graph.loop]
+    ext = [LayerExtent(f"skin@{r}", r, (0.0, 1.0), t["skin"], layer="skin", position=1) for r in loop]
+    ext += [LayerExtent(f"cap@{r}", r, (0.0, 1.0), t["cap"], layer="cap", position=0) for r in loop if "spar_cap" in r]
+    ext += [LayerExtent(f"web@{r.name}", r.name, (0.0, 1.0), t["web"], layer="web") for r in graph.webs]
+    return blade_beam_job(d, geo, {}, 1, layers_for=_jet_layers(geo, ext), **kw, laminate_for=lambda keys, ts, z: Laminate(
+        [ply(*book[_kind(k)], x) for k, x in zip(keys, ts)]))
+
+
+@pytest.mark.parametrize("layered", [True, False], ids=["layers", "labels"])
+def test_blade_jobs_name_the_surface_each_laminate_keeps(layered, tmp_path):
+    """Skins and caps keep the outer mould line (``top``); the web's laminate is not listed."""
+    from onedfem.pre_processing import parse_laminate_fixed_surfaces
+
+    job = _capped_blade(tmp_path, "job", layered=layered)
+    held = parse_laminate_fixed_surfaces(os.path.join(job.job_dir, "laminate.txt"))
+    _, lams = _section_file(job)
+    web = [lid for lid, lam_ in lams.items() if lam_.lcm_plies[0].angle == -45.0]
+    assert len(web) == 1 and held == {lid: "top" for lid in lams if lid not in web}
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("layered", [True, False], ids=["layers", "labels"])
+def test_blade_thickness_sensitivities_match_re_built_blades(layered, tmp_path):
+    """Thickness derivatives of a blade job against jobs of the blade built again with the thicker
+    layer, summed over the laminates that hold it. On layer extents every layer agrees; when the
+    loft itself is built again, so do caps and webs, while a skin also moves the walls' mid-lines
+    (the webs shorten), which the derivative holds."""
+    from onedfem.pre_processing.parsing.layup_sensitivity_parser import Response, format_layup_sensitivity_file
+    from anisotropic_section_model.thin_walled import LayupParameter
+
+    base = _capped_blade(tmp_path, "base", layered=layered)
+    _, lams = _section_file(base)
+    angle = {"skin": 45.0, "cap": 0.0, "web": -45.0}
+    where = {k: [(lid, i) for lid, lam_ in lams.items() for i, p in enumerate(lam_.lcm_plies) if p.angle == a]
+             for k, a in angle.items()}
+    responses = [Response("compliance"), Response("displacement", 1, "UZ"), Response("displacement", 1, "RX")]
+
+    def solve(job, params):
+        with open(os.path.join(job.job_dir, "layup_sensitivity.txt"), "w", encoding="utf-8") as f:
+            f.write(format_layup_sensitivity_file([LayupParameter(*p, "thickness") for p in params], responses))
+        return _sensitivities(job.job_dir, tmp_path, os.path.basename(job.job_dir)).values()
+
+    rows = list(solve(base, [p for ps in where.values() for p in ps]))
+    h = 1e-6
+    for layer, held in where.items():
+        values = [{r["response"]: float(r["response_value"]) for r in solve(
+            _capped_blade(tmp_path, f"{layer}{s}", (layer, s * h), layered), held[:1])} for s in (1, -1)]
+        for r in responses:
+            fd = (values[0][r.label] - values[1][r.label]) / (2 * h)
+            exact = sum(float(q["derivative"]) for q in rows
+                        if q["response"] == r.label and (int(q["laminate_id"]), int(q["ply"]) - 1) in held)
+            if layered or layer != "skin":
+                assert exact == pytest.approx(fd, rel=1e-4), (layer, r.label)
+            elif r.label != "RX@1":
+                assert exact == pytest.approx(fd, rel=0.06), (layer, r.label)
+
+
 def test_layered_cuts_refusals(tmp_path):
     geo = geometry([Station(0.0, 1.0, AF), Station(1.0, 1.0, AF)])
 

@@ -17,9 +17,14 @@ Three optional job files describe anisotropic thin-walled sections from their wa
 [Laminate_Offset]
 [laminate_id] [offset]
 1  -0.004
+
+[Laminate_Fixed_Surface]
+[laminate_id] [fixed_surface]
+1  top
 ```
 
-- `[Laminate_Offset]` is optional. `offset` is the height of the laminate's mid-plane above its wall's reference line, along the wall normal; its stiffness is then taken about that line. `blade_beam_job` writes it for a spar cap stacked on a skin, whose wall stays on the skin mid-surface. Laminates not listed have no offset. A ply-thickness sensitivity holds the offset fixed (R21, "Limits").
+- `[Laminate_Offset]` is optional. `offset` is the height of the laminate's mid-plane above its wall's reference line, along the wall normal; its stiffness is then taken about that line. `blade_beam_job` writes it for a spar cap stacked on a skin, whose wall stays on the skin mid-surface. Laminates not listed have no offset.
+- `[Laminate_Fixed_Surface]` is optional and changes no analysis. It names the surface a laminate keeps in place when a ply thickens, for ply-thickness sensitivities ([R21](../r/R21_layup_sensitivity.md), "What a thickness holds"): `mid-plane` (the default: the offset is held), `top` (the face its last ply ends on) or `bottom`. `blade_beam_job` writes `top` for the skins and caps of thin-walled sections, whose outer face stays on the outer mould line. When you change a ply thickness `t` by hand in such a job, move the laminate's offset by `-dt/2` (`top`) or `+dt/2` (`bottom`).
 - `[rho]` is optional (omit the column on every row, or give it on every row).
 - `E1`, `E2`, `G12`, `G13`, `G23` must be positive and `nu12**2 * E2 / E1 < 1`.
 - Plies are numbered `1..n` within each laminate. Ply 1 is the bottom ply (at \(n=-h/2\)); rows may come in any order.
@@ -295,7 +300,8 @@ provider's `solid_section_taper` of the section midway between them (the same `C
 with the 2D axial modulus `E_x` in place of `A`). It is differentiated through the two
 meshes (`solid_section_derivative(taper=)`), so layup sensitivities of a tapered 2D section
 need this block, and ply thicknesses need meshes with node velocities (which also say
-what a thickness change keeps fixed: the wall mid-lines on these meshes, the outer mould
+what a thickness change keeps fixed: the wall mid-lines, and the
+surface `[Laminate_Fixed_Surface]` names, on these meshes, the outer mould
 line on a section the geometry kernel meshed, [R21](../r/R21_layup_sensitivity.md)). An element takes a
 row in `[Section_Taper]` or `[Section_Taper_2D]`, not both, and the file may hold the 2D
 block alone.
@@ -474,10 +480,9 @@ job = blade_beam_job("jobs/iea15", geometry, {}, n_elements=40, taper=False,
   them (`thin_walled.from_geometry.segment_laminates`): skins and caps keep their outer
   face on the outer mould line, webs stay centred. `laminate_for(keys, thicknesses, z)`
   returns the whole stack, innermost ply first.
-- The job's `laminate.txt` holds those offsets as numbers, so a ply-thickness sensitivity
-  (`layup_sensitivity.txt`) of a skin or cap holds them fixed, while a blade re-built with
-  the thicker ply keeps its outer mould line: on a capped skin the two differ by 7 to 35 %
-  in the tip deflection's derivative. Webs are not affected. See R21, "Limits".
+- The job's `laminate.txt` holds those offsets as numbers, with `top` in
+  `[Laminate_Fixed_Surface]` for skins and caps, so ply-thickness sensitivities
+  (`layup_sensitivity.txt`) keep the outer mould line, as the re-built blade does.
 - A segment no extent reaches keeps its wall labels and thicknesses as keys (a capped
   skin: the cap, then the skin), so `laminate_for` must answer those too, or the extents
   must cover every wall.

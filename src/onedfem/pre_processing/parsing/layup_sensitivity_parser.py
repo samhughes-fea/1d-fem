@@ -18,7 +18,8 @@ Format::
     strength 3 exposure 100
 
 - ``ply`` counts from 1 at the bottom of the laminate (as ``[ply]`` in ``laminate.txt``);
-  ``kind`` is ``angle`` (derivative per degree) or ``thickness`` (per metre).
+  ``kind`` is ``angle`` (derivative per degree) or ``thickness`` (per metre). A thickness
+  holds the surface that ``laminate.txt`` names for its laminate (``[Laminate_Fixed_Surface]``).
 - Responses: ``displacement`` (a nodal DOF ``UX`` ... ``RZ`` or ``Qk``) and ``compliance``
   (``F^T U``) in static jobs; ``frequency`` (mode number from 1, in Hz) in eigen jobs;
   ``buckling`` (the load factor of buckling mode number from 1) in linear buckling jobs.
@@ -136,7 +137,14 @@ def parse_layup_sensitivity_file(path: str) -> Tuple[List[LayupParameter], List[
 
 
 def format_layup_sensitivity_file(params: Sequence[LayupParameter], responses: Sequence[Response]) -> str:
-    """The text of ``layup_sensitivity.txt`` for ``params`` and ``responses``."""
+    """The text of ``layup_sensitivity.txt`` for ``params`` and ``responses``.
+
+    The surface a thickness holds is the laminate's, in ``laminate.txt``
+    (``[Laminate_Fixed_Surface]``), so a parameter that names one is refused here."""
+    named = [p.label for p in params if getattr(p, "fixed_surface", "mid-plane") != "mid-plane"]
+    if named:
+        raise ValueError(f"{', '.join(named)}: layup_sensitivity.txt does not hold a fixed_surface; name it in "
+                         "laminate.txt's [Laminate_Fixed_Surface] block (format_laminate_file(fixed_surfaces=))")
     out = ["[Layup_Parameter]", "[laminate_id] [ply] [kind]"]
     out += [f"{p.laminate_id} {p.ply + 1} {p.kind}" for p in params]
     out += ["[Response]", "[type] [node_id] [dof] [mode]"]

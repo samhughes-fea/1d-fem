@@ -114,10 +114,10 @@ def _capped_box(change=None, keep_mould_line=False):
 @pytest.mark.parametrize("prm", [LayupParameter(1, 0, "thickness"), LayupParameter(1, 9, "thickness"),
                                  LayupParameter(2, 1, "thickness")], ids=lambda p: p.label)
 def test_thickness_derivative_holds_the_laminate_offset(prm):
-    """R21 "Limits": a ply thickness grows the stack about its mid-plane, with the wall line and
-    ``[Laminate_Offset]`` held. On a capped skin the derivative is 6 % (cap ply) to 20 times
-    (a skin ply) off a blade's flapwise EI that keeps its outer mould line; webs agree.
-    If the second assertion fails the section model now moves the offset: update R21 and U6."""
+    """R21 "What a thickness holds": by default a ply thickness grows the stack about its mid-plane,
+    with the wall line and ``[Laminate_Offset]`` held. On a capped skin that is 6 % (cap ply) to
+    20 times (a skin ply) off a blade's flapwise EI that keeps its outer mould line; webs agree.
+    ``fixed_surface="top"`` is the derivative at the outer mould line."""
     h = 1e-7
     d = from_provider(section_derivative(_capped_box(), prm)).stiffness
     held = (_capped_box((prm, h)).stiffness - _capped_box((prm, -h)).stiffness) / (2 * h)
@@ -128,6 +128,82 @@ def test_thickness_derivative_holds_the_laminate_offset(prm):
         assert gap <= 1e-6
     else:
         assert gap >= 0.05
+        top = from_provider(section_derivative(_capped_box(), dataclasses.replace(prm, fixed_surface="top"))).stiffness
+        assert np.abs(top - oml).max() <= 1e-6 * np.abs(oml).max()
+
+
+def _capped_job(name, change=None, two_d=False, element="LinearTimoshenkoBeamElement3D", held=True):
+    """A cantilever job on the capped box, its cap's outer face held by ``laminate.txt``."""
+    from onedfem.pre_processing import format_laminate_file
+
+    an = _capped_box(change, keep_mould_line=True)
+    pts = {k: tuple(p) for k, p in CAPPED_BOX.points.items()}
+    sec = common.SectionSpec(pts, [(w.wall_id, w.start, w.end, w.laminate_id) for w in CAPPED_BOX.walls], {1: CFJ},
+                             {1: [(1, 0.0, 1e-3)], 2: [(1, 0.0, 1e-3)]})
+    spec = common.CantileverSpec(4.0, 2, element, sec, [0.0, 3e3, 20e3, 5e3, 0.0, 0.0])
+    job = os.path.join(_WORK, "jobs", name)
+    common.write_job(job, spec)
+    common.write_supports(job, spec)
+    with open(os.path.join(job, "laminate.txt"), "w", encoding="utf-8") as f:
+        f.write(format_laminate_file(an.laminates, {1: "top", 2: "mid-plane"} if held else None))
+    if two_d:
+        with open(os.path.join(job, "section_geometry.txt"), "a", encoding="utf-8") as f:
+            f.write("\n[Section_Mesh_2D]\n[section_id] [elements_along] [rows_per_ply]\n1 4 1\n")
+    with open(os.path.join(job, "layup_sensitivity.txt"), "w", encoding="utf-8") as f:
+        f.write(format_layup_sensitivity_file(HELD_PARAMS, [Response("displacement", 2, "UZ"), Response("compliance")]))
+    return job
+
+
+HELD_PARAMS = [LayupParameter(1, 0, "thickness"), LayupParameter(1, 9, "thickness"), LayupParameter(2, 1, "thickness")]
+
+
+def _sensitivity_rows(job, name):
+    from onedfem.workflow_orchestrator.run_job import process_job
+
+    res = common.results_dir(os.path.join(_WORK, "results", name))
+    logging.disable(logging.WARNING)
+    try:
+        process_job(job, res, {}, {}, force_serial=True, max_processes_per_job=1)
+    finally:
+        logging.disable(logging.NOTSET)
+    with open(os.path.join(res, "secondary_results", "sensitivity", "layup_sensitivity.csv"), newline="",
+              encoding="utf-8") as f:
+        return {(int(r["laminate_id"]), int(r["ply"]) - 1, r["response"]): r for r in csv.DictReader(f)}
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("two_d", [False, True], ids=["thin-walled", "meshed-from-walls"])
+def test_job_thickness_holds_the_surface_laminate_txt_names(two_d):
+    """``[Laminate_Fixed_Surface]`` top: a job's thickness derivatives are those of jobs written
+    again with the thicker ply and the offset moved by minus half of it."""
+    base = _sensitivity_rows(_capped_job("held", two_d=two_d), "held")
+    assert {r["parameter"] for r in base.values()} == {"L1.p1.thickness@top", "L1.p10.thickness@top", "L2.p2.thickness"}
+    h = 1e-7
+    for prm in HELD_PARAMS:
+        rp, rm = (_sensitivity_rows(_capped_job("held_fd", (prm, s * h), two_d), "held_fd") for s in (1, -1))
+        for (lid, ply_, resp), row in base.items():
+            if (lid, ply_) == (prm.laminate_id, prm.ply):
+                fd = (float(rp[lid, ply_, resp]["response_value"]) - float(rm[lid, ply_, resp]["response_value"])) / (2 * h)
+                assert float(row["derivative"]) == pytest.approx(fd, rel=2e-5), (prm.label, resp)
+
+
+def test_a_mesh_that_does_not_keep_the_named_surface_is_refused():
+    """A ``section_mesh_2d.txt`` mesh does not say what its node velocities hold, so ``top`` is
+    refused on it instead of answered with another derivative."""
+    from anisotropic_section_model.solid import SectionMesh, SolidSectionAnalysis
+    from onedfem.post_processing.sensitivity.layup_sensitivity import _section_derivative
+
+    tw = _capped_box()
+    mesh = SectionMesh.from_thin_walled(tw.section, tw.laminates, elements_along=2)
+    mesh.fixed_surfaces = None
+    prm = LayupParameter(1, 0, "thickness", fixed_surface="top")
+    with pytest.raises(ValueError, match="does not say which surface"):
+        _section_derivative(SolidSectionAnalysis(mesh), prm, benscoter=False, geometric=False)
+
+
+def test_a_parameter_file_refuses_a_fixed_surface():
+    with pytest.raises(ValueError, match="Laminate_Fixed_Surface"):
+        format_layup_sensitivity_file([LayupParameter(1, 0, "thickness", fixed_surface="top")], [Response("compliance")])
 
 
 def test_parser_round_trip(tmp_path):
