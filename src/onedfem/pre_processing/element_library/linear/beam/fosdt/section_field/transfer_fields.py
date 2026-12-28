@@ -93,18 +93,24 @@ def transfer_fields(stations: Sequence[SectionOperators], rigid: Sequence[np.nda
 
     Parameters
     ----------
-    stations : one per element, the station ``SectionSpan`` takes
-    rigid : one more than ``stations``, each node's rigid motions (N, 6) on its own section
-    lengths : the elements' lengths
+    stations : sequence
+        One per element, the station ``SectionSpan`` takes.
+    rigid : sequence
+        One more than ``stations``: each node's rigid motions, (N, 6), on its own section.
+    lengths : sequence
+        The elements' lengths.
     reach : float
         How far the piece extends each side of a node, or to the member's end if that is nearer. About four
         times the section's width has been enough for 16 fields; a shorter piece needs more fields.
     n_fields : int
         Fields kept at a node before those of the loads, at least 6.
-    ends : ``"rigid"`` or ``"free"`` for the first and the last node. A rigid end keeps the rigid motions only.
-    line_loads : per element (N, q), ``q`` loads per unit length on the section's unknowns, constant along it
-    end_loads : (N, q) on the first and last sections, or None; for a free end.
-        A load on a free end or on part of a wall is not among the motions of a piece's ends, so give it here.
+    ends : tuple
+        ``"rigid"`` or ``"free"`` for the first and the last node. A rigid end keeps the rigid motions only.
+    line_loads : sequence, optional
+        Per element, (N, q): ``q`` loads per unit length on the section's unknowns, constant along it.
+    end_loads : tuple, optional
+        (N, q) on the first and on the last section, or None; for a free end. A load on a free end or on part
+        of a wall is not among the motions of a piece's ends, so give it here.
 
     Notes
     -----
