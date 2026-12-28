@@ -82,6 +82,6 @@ def write_section_mesh_2d(*args: Any, **kwargs: Any) -> Any:
 def section_mesh_from_cut(*args: Any, **kwargs: Any) -> Any:
     """The section provider's own mesh of a cut. Deprecated: use :func:`section_mesh`."""
     warnings.warn("onedfem.interfaces.blade.solid_sections.section_mesh_from_cut is deprecated and will be removed "
-                  "once the kernel's mesher takes every blade section, not before 0.10.0: use section_mesh(cut, laminates, implicit_geometry_kernel.mesh.section_solid_mesh)",
+                  "once the kernel's mesher takes every blade section, not before 0.9.0: use section_mesh(cut, laminates, implicit_geometry_kernel.mesh.section_solid_mesh)",
                   DeprecationWarning, stacklevel=2)
     return section_import("solid.from_geometry", "section_mesh_from_cut")(*args, **kwargs)
