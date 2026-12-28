@@ -38,7 +38,6 @@ from onedfem.pre_processing.element_library.linear.beam.fosdt.section_field.sect
     RIGID_TOLERANCE,
     SectionSpan,
 )
-from onedfem.pre_processing.element_library.linear.beam.fosdt.timoshenko import LinearTimoshenkoBeamElement3D
 
 
 class LinearSectionFieldBeamElement3D(LinearGeneralisedModeBeamElement3D):
@@ -53,9 +52,9 @@ class LinearSectionFieldBeamElement3D(LinearGeneralisedModeBeamElement3D):
     supports_section_load = True
     element_type_name = "SectionField-3D"
 
-    def __init__(self, **kwargs):
-        LinearTimoshenkoBeamElement3D.__init__(self, **kwargs)        # not the mode-basis one: there is no basis here
-        eid, ed = self.element_id, kwargs["element_dictionary"]
+    def _read_section(self, element_dictionary: dict) -> None:
+        """The element's ``SectionSpan``, in place of a mode basis."""
+        eid, ed = self.element_id, element_dictionary
         spans = ed.get("section_span_per_element")
         span = None if spans is None else spans[self._element_index(ed)]
         if not isinstance(span, SectionSpan):

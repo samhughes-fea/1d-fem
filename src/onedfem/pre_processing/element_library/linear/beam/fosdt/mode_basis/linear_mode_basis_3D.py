@@ -112,6 +112,10 @@ class LinearGeneralisedModeBeamElement3D(LinearTimoshenkoBeamElement3D):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+        self._read_section(kwargs["element_dictionary"])
+
+    def _read_section(self, element_dictionary: dict) -> None:
+        """What the element takes from its section: here the provider's mode basis."""
         eid = self.element_id
         if not self.has_thin_walled_section:
             raise ValueError(f"Element {eid}: LinearGeneralisedModeBeamElement3D needs a provider section")
@@ -131,8 +135,8 @@ class LinearGeneralisedModeBeamElement3D(LinearTimoshenkoBeamElement3D):
                                                rates=getattr(mb, "rates", (0.0, 0.0, 0.0)))
         self._M_q = np.asarray(mb.mass, dtype=np.float64)
         self._E_0_voigt = self._free_amplitudes()        # (2n,), zero without a thermal load
-        self._T = self._support_frames(kwargs["element_dictionary"])
-        self._section_line, self._section_ends = self._section_loads(kwargs["element_dictionary"])
+        self._T = self._support_frames(element_dictionary)
+        self._section_line, self._section_ends = self._section_loads(element_dictionary)
 
     def _section_loads(self, element_dictionary: dict):
         """``Phi^T f`` of the loads on the section's nodes (``section_load.txt``, R25): per unit
