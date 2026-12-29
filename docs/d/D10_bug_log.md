@@ -23,6 +23,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-013](#el-013) | elements | Section-based corotational beams lock when a slender element bends too much within itself | Open | [#391](https://github.com/samhughes-fea/1d-fem/issues/391) |
 | [SC-001](#sc-001) | sections | GBT local and distortional modes are too stiff where a wall's laminate sits off its reference line | Open | [#385](https://github.com/samhughes-fea/1d-fem/issues/385) |
 | [SC-002](#sc-002) | sections | GBT ply-angle derivatives miss a warping field where the ply's turn breaks a symmetry of the section | Open | [#395](https://github.com/samhughes-fea/1d-fem/issues/395) |
+| [SC-004](#sc-004) | sections | A 2D section meshed from walls can leave a corner almost open where the laminates' offsets differ | Open | [#409](https://github.com/samhughes-fea/1d-fem/issues/409) |
 | [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Fixed | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
@@ -619,6 +620,60 @@ until the mark and the warning are removed and this entry is closed.
 
 **Similar code.** Timoshenko and Benscoter jobs on the cross-ply channel are right to 1e-7. The
 other angle-derivative tests difference over 1e-3 degree on coupled laminates.
+
+**Fix.** None here: it belongs to the section model.
+
+### SC-004
+
+**Status:** Open, a fault of the pinned section model (its D6 SM-048, issue 622 there), found
+2026-12-29. It affects 0.5.0 to 0.8.0 and main: every release with `[Section_Mesh_2D]`. The
+section model has the fault in 0.8.1 to 0.25.0. Only sections meshed in 2D from their walls
+(`[Section_Mesh_2D]`, `SectionMesh.from_thin_walled`), with laminates offset from their lines
+(`[Laminate_Offset]`).
+
+**Symptom.** A corner where exactly two walls meet, one ending and one starting, both with the
+same ply thicknesses and with laminates at different offsets, is meshed with its ply rows
+almost apart. That happens with `junctions="auto"`, the default and the only option 1d-fem
+uses, or `"mitre"`. The section is then too soft in torsion, and 0.8.0 gives no warning. Made-up
+check: a 0.3 x 0.2 m carbon box, every wall [45,-45,-45,45] with 1 mm plies, its two side walls
+offset. 2D GJ over the thin-walled GJ:
+
+| Side-wall offset | 2D / thin-walled GJ |
+|---|---|
+| 0 | 1.003 |
+| 0.3 mm | 0.035 |
+| 0.5, 1, 2 mm | 1.003, 1.001, 0.993 |
+| 3 mm | 0.978 |
+| 4 mm (one wall thickness) | 0.946 |
+| 6 mm | 0.005 |
+
+The section model's example is 31 to 51 % low, and thousands of times low where the rows share
+no node. Offsets that differ by whole plies lose less, so they are harder to notice. `"tie"`
+junctions are not affected, nor are `"butt"` corners that turn by more than 17 degrees. Any
+result of such a section is affected: stiffness, frequencies, buckling loads, stresses and
+sensitivities.
+
+**Reproduce.** A job with the box above: two laminates with the same plies and different
+`[Laminate_Offset]`, and a `[Section_Mesh_2D]` row for the section.
+
+**Not affected.** No example, validation case, stored result, golden value or test has such a
+corner. A probe recorded every mesh built in the 31 test files that mesh walls in 2D (177
+meshes in 71 tests, slow tests included). The examples, validation cases and screen scripts
+pass no offsets. Blade jobs with `kind="2d"` mesh their cuts with the geometry kernel's mesher,
+not this one. Shell meshes of thin walls (`WallMesh`, the thin-walled mode basis) are a
+different mesher.
+
+**Workaround.** Equal offsets on the two walls of a corner, or the thin-walled section without
+`[Section_Mesh_2D]`.
+
+**Why the tests missed it.** The 2D meshes of the tests and examples have no offsets, or one
+offset on every wall.
+
+**What catches it now.** Nothing yet. The section model's next release refuses such a corner
+with an error that names the points (its PR 623). That error stops a job that has one, and no
+job, test or example here.
+
+**Similar code.** Not known yet beyond the section model's own list above.
 
 **Fix.** None here: it belongs to the section model.
 
