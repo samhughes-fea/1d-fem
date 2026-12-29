@@ -179,7 +179,7 @@ def _get_defaults():
             "matrix_source": None,      # the caller's label of where the matrices came from
             "span_m": None,             # Python only: (n,) m, arc length from the first node
             "heave_kg": None,           # Python only: (n, n) kg
-            "pitch_kg_m2": None,        # Python only: (n, n) kg m^2; not recommended yet (bem issue 42)
+            "pitch_kg_m2": None,        # Python only: (n, n) kg m^2; only from bem with thickness_ratio (bem issue 42)
         },
         # Weight and buoyancy as a static prestress for eigen jobs. Off while gravity
         # is unset. See pre_processing/element_library/hydrostatic.py.

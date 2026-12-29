@@ -53,10 +53,12 @@ Not counted twice
 
 Limits
     Edgewise (chordwise) added mass is zero, as in the strip model. Bending is
-    checked on a uniform thin plate (``docs/v/V20_added_mass_matrix.md``). The pitch
-    matrix is accepted, with a warning: the fluid-load tool's pitch added mass
-    treats every section as a flat plate (bem issue 42), so it is not recommended
-    yet. Straight elements only (rotated and twisted allowed); a curved element
+    checked on a uniform thin plate (``docs/v/V20_added_mass_matrix.md``). Give
+    ``pitch_kg_m2`` only from bem 7af7159f (its PR 44) or later with the sections'
+    ``thickness_ratio``: without it bem's pitch inertia is a thin plate's, too heavy
+    for thick sections (bem issue 42). A pitch matrix is used with a warning that
+    says so. Leaving it out makes twist frequencies read high, since no water then
+    resists twist. Straight elements only (rotated and twisted allowed); a curved element
     raises.
 
 Public API
@@ -103,8 +105,9 @@ MATRIX_SOURCE = (
 )
 
 PITCH_MATRIX_WARNING = (
-    "pitch_kg_m2 is used, but it is not recommended yet: the fluid-load tool's pitch added "
-    "mass treats every section as a flat plate (bem issue 42)"
+    "pitch_kg_m2 is used: take it only from bem 7af7159f (its PR 44) or later with the "
+    "sections' thickness_ratio given; without it the pitch inertia is a thin plate's, too "
+    "heavy for thick sections (bem issue 42)"
 )
 
 MATRIX_KEYS = ("span_m", "heave_kg", "pitch_kg_m2", "matrix_file")

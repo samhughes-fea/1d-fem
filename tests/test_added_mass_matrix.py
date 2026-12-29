@@ -95,7 +95,7 @@ def test_equations_a_diagonal_matrix_of_strip_masses_is_the_strip_model(midchord
         span, weight = _gauss_stations(built)
         strip = {"model": "strip_heave", "mass_per_length": m_a, "inertia_per_length": i_a,
                  "midchord": midchord, "chord_direction": chord_direction}
-        with pytest.warns(UserWarning, match="bem issue 42"):
+        with pytest.warns(UserWarning, match="thickness_ratio"):
             matrix = {"model": "matrix", "span_m": span, "heave_kg": np.diag(m_a * weight),
                       "pitch_kg_m2": np.diag(i_a * weight), "midchord": midchord,
                       "chord_direction": chord_direction}
@@ -214,8 +214,10 @@ def test_code_to_code_strip_theory_reads_low_on_the_five_chord_plate():
 
 
 def test_measurement_water_over_air_on_the_five_chord_plate():
-    """Measurement. Water/air frequency ratios of Lindholm et al. (1965), second-hand as quoted
-    in bem V7: 0.464, 0.475, 0.492 in bending modes 1 to 3. Tolerance 3.5 %: potential flow sits
+    """Measurement. Water/air frequency ratios in bending modes 1 to 3, 0.464, 0.475 and 0.492:
+    Lindholm, Kana, Chu and Abramson (1965), Elastic vibration characteristics of cantilever
+    plates in water, J. Ship Research 9, 11-22. Second-hand: not read in the paper, but as bem V7
+    quotes them from later papers. Tolerance 3.5 %: potential flow sits
     1 to 2.3 % above this test (bem V7), and the quoted numbers vary by up to 3 % between papers."""
     plate = _plate()
     built = _steel_plate(40)
@@ -353,7 +355,7 @@ def test_stations_off_the_beam_and_branched_meshes_are_refused():
 
 
 def test_pitch_matrix_warns_that_it_is_not_recommended_yet():
-    with pytest.warns(UserWarning, match="bem issue 42") as record:
+    with pytest.warns(UserWarning, match="thickness_ratio") as record:
         AddedMassMatrix([0.5, 1.5], np.eye(2), pitch_kg_m2=np.eye(2) * 0.1)
     assert str(record[0].message) == PITCH_MATRIX_WARNING
     matrix = AddedMassMatrix([0.5, 1.5], np.eye(2), pitch_kg_m2=np.zeros((2, 2)))

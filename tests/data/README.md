@@ -21,4 +21,10 @@ np.savez_compressed("finite_plate_5_chords.npz", span_m=plate.span_m, heave_kg=p
                     pitch_kg_m2=plate.pitch_kg_m2, strip_heave_kg=plate.strip_heave_kg)
 ```
 
+The plate is thin, so no `thickness_ratio` is given; at bem 7af7159f, without `thickness_ratio`, every
+number is unchanged. The bending checks use `heave_kg` only.
+
+The Lindholm et al. (1965) ratios the measurement check compares with are second-hand, as
+bem V7 quotes them.
+
 1d-fem never imports bem; regenerate this file only on purpose, with the bem commit noted here.
