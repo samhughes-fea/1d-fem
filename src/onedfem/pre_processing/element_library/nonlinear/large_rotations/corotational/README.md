@@ -4,7 +4,7 @@
 with cubic/quartic local energy, wrapping any linear core
 (`CorotationalEulerBernoulliBeamElement3D`, Timoshenko, Benscoter, GBT, Reddy, Levinson).
 
-**Simple 12-DOF path:** `corotational_3D.py` (`CorotationalBeamElement3D`) — `T.T @ K_local(L) @ T`
+**Simple 12-DOF path:** `corotational_3D.py` (`CorotationalBeamElement3D`, deprecated: a rigid rotation stretches it, EL-009) — `T.T @ K_local(L) @ T`
 with optional finite-difference tangent. Diagnostic / kernel switch (`timoshenko` | `euler_bernoulli`);
 not merged with the section family.
 

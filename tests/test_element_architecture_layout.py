@@ -99,7 +99,11 @@ def test_ul_eb_zero_state_matches_linear_and_config_update():
         U[6] = 0.01
         ul.update_reference_configuration(U)
         assert ul.L == pytest.approx(L0 + 0.01, rel=1e-12)
-        np.testing.assert_allclose(ul.internal_force_vector(U), 0.0, atol=1e-8)
+        # the new reference carries the force that stretched it, E A u / L
+        N = float(mat["E"][0]) * float(sec["A"][0]) * 0.01 / L0
+        F = np.zeros(12)
+        F[[0, 6]] = -N, N
+        np.testing.assert_allclose(ul.internal_force_vector(U), F, atol=1e-8 * N)
     finally:
         shutil.rmtree(root, ignore_errors=True)
 
@@ -256,12 +260,8 @@ def _newton_increments(el, F, n_inc=2, n_iter=12, tol=1e-8):
 
 
 def test_ul_multi_increment_vs_tl_and_runner_hook():
-    """Increment 1: UL vs TL rtol 0.15 and UL-EB vs linear rtol 0.02.
-
-    Increment 2 checks that the runner updates the live chord twice. UL remaining
-    load on the current chord is not Green–Lagrange, so tip ``uy`` is not forced
-    to 0.15 of TL after the update.
-    """
+    """One increment: UL vs TL rtol 0.15 and UL-EB vs linear rtol 0.02. Two increments: the live
+    chord is updated twice, and the tip is where one increment put it."""
     from onedfem.simulation_runner.static.nonlinear_static_simulation import (
         NonlinearStaticSimulationRunner,
     )
@@ -339,9 +339,8 @@ def test_ul_multi_increment_vs_tl_and_runner_hook():
             assert n2 == 2
             assert abs(float(ul2.L) - L0) > 0.0
             assert U_ul2[7] * P > 0.0
-            # After the config update, UL is remaining load on the live chord (small strain);
-            # TL is Green–Lagrange on the original chord. They are different models: require
-            # convergence and the same tip sign, not a 0.15 match.
+            # two increments reach the same state as one (EL-008: they gave 1.5 times it)
+            np.testing.assert_allclose(U_ul2[7], U_ul1[7], rtol=0.02)
     finally:
         shutil.rmtree(root, ignore_errors=True)
 

@@ -63,6 +63,7 @@ class UpdatedLagrangianTimoshenkoBeamElement3D(UpdatedLagrangianChordMixin, Line
         self._rebuild_ul_T()
 
     def update_reference_configuration(self, U_e: np.ndarray) -> None:
+        self._carry_state(U_e)
         du = self._increment(U_e)
         self.node_coords = self.configuration_update_operator.apply_translations(self.node_coords, du)
         u = np.asarray(U_e, dtype=np.float64).ravel()

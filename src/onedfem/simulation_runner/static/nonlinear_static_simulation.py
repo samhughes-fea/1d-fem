@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 
 # Diagnostics
-from onedfem.processing import RuntimeMonitorTelemetry
+from onedfem.processing import BendingMeshCheck, RuntimeMonitorTelemetry
 
 # Operations
 from onedfem.processing import (
@@ -787,6 +787,7 @@ class NonlinearStaticSimulationRunner(NonlinearStaticNewtonSteps):
             # last converged state: the start state until an increment converges
             U_converged = U_global.copy()
             delta_U_cond_converged = None
+            mesh_check = BendingMeshCheck(self.elements)
             for inc_i, lam in enumerate(load_factors):
                 self.load_increment_index = inc_i + 1
                 self.last_load_factor = float(lam)
@@ -809,6 +810,7 @@ class NonlinearStaticSimulationRunner(NonlinearStaticNewtonSteps):
                     U_converged = U_global.copy()
                     delta_U_cond_converged = delta_U_cond
                     self._update_ul_reference_configurations(U_global)
+                    mesh_check.update(U_global)
                     tip_dof = max(0, self.total_dof - self.dof_per_node + 1)
                     self._validation_tip_history.append((float(lam), float(U_global[tip_dof]) if U_global.size else 0.0))
                 if not converged:
@@ -819,6 +821,7 @@ class NonlinearStaticSimulationRunner(NonlinearStaticNewtonSteps):
                     )
                     break
 
+            mesh_check.warn()
             if self.newton_converged:
                 self.result_status = "converged"
                 F_result = F_ext_full

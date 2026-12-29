@@ -52,6 +52,18 @@ def _mesh():
     return grid_dictionary, element_dictionary, material_dictionary, section_dictionary
 
 
+def test_a_job_with_the_retired_element_is_told_what_to_use(tmp_path):
+    from onedfem.pre_processing.element_library.element_factory import ElementFactory
+
+    gd, ed, md, sd = _mesh()
+    for sub in ("element_stiffness_matrices", "element_force_vectors", "logs"):
+        (tmp_path / sub).mkdir()
+    with pytest.warns(DeprecationWarning, match="too stiff.*Use CorotationalTimoshenkoBeamElement3D"):
+        ElementFactory(job_results_dir=str(tmp_path)).create_elements_batch(
+            element_ids=np.array([0]), element_dictionary=ed, grid_dictionary=gd, material_dictionary=md,
+            section_dictionary=sd, point_load_array=np.empty((0, 9)), distributed_load_array=np.empty((0, 9)))
+
+
 def test_factory_sets_elastic_material_from_simulation_settings():
     from onedfem.pre_processing.element_library.element_factory import ElementFactory
 

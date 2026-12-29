@@ -16,6 +16,7 @@ changelog.
 | `strip_heave_added_mass_per_length`, `strip_pitch_added_inertia_per_length` (`pre_processing.element_library.added_mass`) | the same formulas, computed by the caller or by [bem](https://github.com/samhughes-fea/bem) | 0.9.0 |
 | `with_curvature` (`pre_processing.element_library.section_curvature`) | `onedfem.sections.element_curvature`, the same arguments and result (the section provider's `SectionAnalysis.with_curvature`) | 0.9.0 |
 | `rho_fluid` and `area` in `[Hydrostatic]`, and as arguments of `Hydrostatic` | `buoyancy_per_length`: `rho_fluid * area * \|g\|` | 0.9.0 |
+| The element type `CorotationalBeamElement3D`, and the setting `corotational_tangent_mode` it reads. It is slightly too stiff under rigid rotation ([EL-009](../d/D10_bug_log.md#el-009)) | `CorotationalTimoshenkoBeamElement3D`, or `CorotationalEulerBernoulliBeamElement3D` without shear, with the same input files | not before 0.10.0 (#384) |
 
 A row stays until the release in "Removed in" removes the name.
 

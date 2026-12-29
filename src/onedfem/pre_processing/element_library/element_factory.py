@@ -5,6 +5,7 @@ import logging
 import multiprocessing
 import pickle
 import os
+import warnings
 from typing import Any, Dict, List, Optional, TYPE_CHECKING
 
 import numpy as np
@@ -97,6 +98,16 @@ def _inject_gesdb_kwargs(
     if etype == "GeometricallyExactShearDeformableBeam3D":
         params["gesdb_tl_fallback"] = bool(gesdb_tl_fallback)
         params["gesdb_kernel"] = gesdb_kernel
+
+
+#: deprecated element types still built, with what a job that uses one is told
+_DEPRECATED_ELEMENT_TYPES = {
+    "CorotationalBeamElement3D":
+        "CorotationalBeamElement3D is deprecated and may be removed from 0.10.0, with its setting "
+        "corotational_tangent_mode: it takes part of a rigid rotation for stretch, so it is slightly too stiff "
+        "(0.35 % at a tip rotation of 0.05 rad) and seldom converges at larger ones (EL-009). Use "
+        "CorotationalTimoshenkoBeamElement3D, or CorotationalEulerBernoulliBeamElement3D without shear",
+}
 
 
 class ElementFactory:
@@ -294,6 +305,10 @@ class ElementFactory:
                 len(element_ids_array), len(element_types_array),
             )
             raise ValueError("Mismatch between element IDs and types.")
+
+        for name in sorted(set(element_types_array.astype(str)) & set(_DEPRECATED_ELEMENT_TYPES)):
+            self.logger.warning(_DEPRECATED_ELEMENT_TYPES[name])
+            warnings.warn(_DEPRECATED_ELEMENT_TYPES[name], DeprecationWarning, stacklevel=2)
 
         element_dictionary_use = self._merge_precurvature_dictionary(
             element_dictionary, precurvature_per_element

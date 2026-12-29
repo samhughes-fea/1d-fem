@@ -59,6 +59,8 @@ class Element1DBase(ABC):
     #: Element types that may be rotated off the global axes but stay straight, such as bars.
     #: Their kernels run in the element's own axes like the framed types; no curvature.
     supports_rotated_frame: bool = False
+    #: some element of the mesh is tilted, twisted or curved, so all work in their own axes (set by ``setup_frame``)
+    _frame_mesh: bool
     #: Extra nodal DOFs the type always carries (``dof_layout``), e.g. the slopes of third-order beams.
     extra_dofs: int = 0
     #: How the type's transverse fields are interpolated: ``"hermite"`` (cubic, slopes from
@@ -211,8 +213,10 @@ class Element1DBase(ABC):
             material_dictionary=material_dictionary, section_dictionary=section_dictionary,
             point_load_array=point_load_array, distributed_load_array=distributed_load_array,
             job_results_dir=job_results_dir))
-        if self._frame_on:
-            # the kernels work in the element's own axes: node 1 at the origin, node 2 on its x axis
+        if self._frame_mesh:
+            # the kernels work in the element's own axes: node 1 at the origin, node 2 on its x axis.
+            # An element along global x too, wherever it starts: the kernels of a framed mesh read
+            # the length from node 2 (bugs EL-010, EL-012, PP-006)
             L_chord = float(np.linalg.norm(self.grid_array[1] - self.grid_array[0]))
             self.grid_array = np.array([[0.0, 0.0, 0.0], [L_chord, 0.0, 0.0]])
         # free strains of a temperature or moisture change (thermal_load.txt), in the element's axes
@@ -241,6 +245,9 @@ class Element1DBase(ABC):
         null_warping = element_dictionary.get("gbt_null_warping_per_element")
         self._gbt_null_vectors = None if null_warping is None else null_warping[idx]
         self._gbt_null_warping = 0 if self._gbt_null_vectors is None else int(self._gbt_null_vectors.shape[1])
+        # turns (Rw, Rm) of its GBT section's fields towards the neighbour's (align_gbt_sections)
+        turns = element_dictionary.get("gbt_turn_per_element")
+        self._gbt_turn = None if turns is None else turns[idx]
 
         # Thin-walled anisotropic section assigned through element_section.txt (None if absent).
         per_element = element_dictionary.get("section_analysis_per_element")

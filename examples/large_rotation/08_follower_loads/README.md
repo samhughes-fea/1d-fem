@@ -53,3 +53,7 @@ job refuses `follower_load.txt`.
 Nodal moments in `point_load.txt` are still added to the rotation-vector DOFs as given,
 without the `J^T` factor, so at large rotations they are not exactly fixed spatial moments.
 This work does not change them.
+
+**The mesh warning is expected.** The job logs that its mesh may be too coarse (EL-013):
+an element's measure reaches 0.7 on the 40 elements, over the 0.5 of [R9](../../../docs/r/R9_large_rotation.md#mesh-for-slender-beams).
+The mesh is still fine enough: the tip is within 0.1 % of `L` of the elastica, solved independently.

@@ -5,7 +5,16 @@ This project keeps **resultant beam strains** in **Voigt form on the line** (see
 ## Total Lagrangian (`NonlinearTimoshenkoBeamElement3D`, `NonlinearEulerBernoulliBeamElement3D`)
 
 - Geometry and strain are referred to the **fixed mesh** (reference chord).
-- Large rotations appear through **Green–Lagrange** strain and stress resultants built from that fixed reference.
+- Rotations appear through **Green–Lagrange** strain and stress resultants built from that fixed reference.
+- The section's rotation is **linear** in the nodal rotations, so these are moderate-rotation elements. Under a tip force, a clamped Timoshenko beam (side/length 0.1) is 0.3 % too stiff at a tip rotation of 0.05 rad, 5 % at 0.25 rad and 12 % at 0.46 rad, whatever the mesh. Use the corotational elements for larger rotations.
+
+## Updated Lagrangian (`UpdatedLagrangianTimoshenkoBeamElement3D` and its Euler–Bernoulli, Reddy and Levinson twins)
+
+- The reference is the chord at the last converged load step. The element keeps the nodal forces that
+  state carries and turns them with the chord; a step adds the linear forces of its own displacements.
+- Rotations are linear within a step, so the error is of the step's rotation squared: a cantilever
+  under a tip force that turns it by 0.46 rad is 10 % off in one step, 2.6 % in 4 and 0.6 % in 16.
+  Give large rotations several load steps, or use the corotational elements.
 
 ## Co-rotational (`CorotationalBeamElement3D`)
 
@@ -16,6 +25,7 @@ This project keeps **resultant beam strains** in **Voigt form on the line** (see
 ## Unshearable GEBT (`GEBTUnshearableBeamElement3D`)
 
 - Kirchhoff (no independent shear): Battini chord map ``p(U)`` with the linear Euler–Bernoulli ``K_e``.
+- Along global +X only: it refuses a tilted beam and names `CorotationalEulerBernoulliBeamElement3D`, which has the same theory.
 - Not a Total Lagrangian Euler–Bernoulli alias; large rotation is carried by the live chord, not Green–Lagrange on the fixed mesh.
 
 ## Geometrically exact shear-deformable registration (`GeometricallyExactShearDeformableBeam3D`)
@@ -25,13 +35,46 @@ This project keeps **resultant beam strains** in **Voigt form on the line** (see
 
 ## Known faults
 
-Open faults of these elements are in the [bug log](../d/D10_bug_log.md): the shear-deformable total
-Lagrangian beams in the x-z plane (EL-006), the updated Lagrangian beams with more than one load step
-(EL-008), `CorotationalBeamElement3D` at more than small rotations (EL-009) and
-`GEBTUnshearableBeamElement3D` on a beam that is not along global X (EL-011). The section-based
-corotational elements, such as `CorotationalTimoshenkoBeamElement3D`, are the ones to use for large
-rotations. They have one fault: on a mesh that mixes untwisted elements along X with tilted, twisted or
-curved ones, the elements along X get the wrong length (EL-010).
+The [bug log](../d/D10_bug_log.md) has one open fault of these elements: `CorotationalBeamElement3D` at
+more than small rotations (EL-009), which is [deprecated](../u/U8_deprecated_element_types.md). The section-based
+corotational elements, such as `CorotationalTimoshenkoBeamElement3D`, do not have it and are the ones
+to use for large rotations. They need enough elements on a slender beam
+([below](#mesh-for-slender-beams), EL-013).
+
+## Mesh for slender beams
+
+The section-based corotational elements lock when a slender element bends too much within itself
+(EL-013). The measure is
+
+$$ q = \frac{\Delta\theta \, h}{r}, \qquad r = \sqrt{EI / EA} $$
+
+with $\Delta\theta$ the change of bending rotation from one end of the element to the other, $h$ its
+length and $r$ the radius of gyration in the plane of bending. **Keep $q$ below 0.5.** It falls with the
+square of the number of elements. Jobs of these elements log a warning after the solve when a converged
+state passes 0.5; no result changes.
+
+The limit comes from a straight cantilever rolled by a tip moment to 1 rad, against the exact circle
+(equations). $L$ is its length. The Euler-Bernoulli and Timoshenko elements agree to the digits shown.
+
+| L / r | Elements | q | Tip rotation / exact |
+|---:|---:|---:|---:|
+| 30 | 16 | 0.12 | 0.9999 |
+| 100 | 16 | 0.39 | 1.0004 |
+| 30 | 8 | 0.47 | 0.9989 |
+| 300 | 16 | 1.2 | 1.005 |
+| 100 | 8 | 1.6 | 1.007 |
+| 30 | 4 | 1.8 | 0.984 |
+| 300 | 8 | 5.2 | 1.10 |
+| 100 | 4 | 7.3 | 1.17 |
+
+Far past the limit $q$ is no guide to the error: with 4 elements at $L / r = 300$ it is 5.2 too, and the
+tip turns 0.27 of the exact rotation. Past the limit, always repeat the job on a finer mesh.
+
+These worked examples pass 0.5 on their main mesh. Each is within its tolerance of an independent
+reference: 08 (0.69, follower load), 10 (1.4, the step-loaded cantilever), 20 (0.69) and 21 (0.85, 16 elements).
+The coarse meshes of the mesh studies in 20, 21 and 22 pass it by much more. The validation cases stay
+below it: 0.13 or less in `validation/abaqus/shell_validation` and about 0.4 in
+`validation/nonlinear_solid_box`.
 
 ## Practical comparison
 
