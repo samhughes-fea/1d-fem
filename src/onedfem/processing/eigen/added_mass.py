@@ -29,6 +29,7 @@ from onedfem.pre_processing import (
     added_mass_matrix_from_settings,
     added_mass_per_element,
     added_mass_stations,
+    edgewise_added_mass,
     element_added_mass,
 )
 
@@ -158,7 +159,7 @@ def assemble_added_mass_matrix(
     matrix: AddedMassMatrix,
     total_dof: int,
 ) -> Tuple[sp.csr_matrix, List[AddedMassStation]]:
-    """Global ``M_a = G_h^T heave_kg G_h + G_p^T pitch_kg_m2 G_p`` (sparse) and the stations.
+    """Global ``M_a = G_h^T heave_kg G_h + G_p^T pitch_kg_m2 G_p`` (+ edgewise, if given; sparse) and the stations.
 
     ``G_h`` and ``G_p`` hold each station's heave and pitch rows
     (``added_mass_stations``). ``M_a`` is dense over the DOFs of the elements that
@@ -179,7 +180,16 @@ def assemble_added_mass_matrix(
         block += G_p.T @ matrix.pitch_kg_m2 @ G_p
     block = 0.5 * (block + block.T)
     r, c = np.meshgrid(dofs, dofs, indexing="ij")
-    M_a = sp.coo_matrix((block.ravel(), (r.ravel(), c.ravel())), shape=(total_dof, total_dof)).tocsr()
+    coo_rows: List[np.ndarray] = [r.ravel()]
+    coo_cols: List[np.ndarray] = [c.ravel()]
+    coo_data: List[np.ndarray] = [block.ravel()]
+    for e_dofs, M_e in edgewise_added_mass(elements, coordinates, connectivity, matrix):
+        r, c = np.meshgrid(e_dofs, e_dofs, indexing="ij")
+        coo_rows.append(r.ravel())
+        coo_cols.append(c.ravel())
+        coo_data.append(M_e.ravel())
+    M_a = sp.coo_matrix((np.concatenate(coo_data), (np.concatenate(coo_rows), np.concatenate(coo_cols))),
+                        shape=(total_dof, total_dof)).tocsr()
     return M_a, stations
 
 
@@ -198,6 +208,12 @@ def write_added_mass_stations(matrix: AddedMassMatrix, stations: Sequence[AddedM
         handle.write(f"pitch = {'given' if matrix.has_pitch else 'none'}\n")
         if matrix.has_pitch:
             handle.write(f"pitch_note = {matrix.pitch_note}\n")
+        if matrix.has_edgewise:
+            m_e = matrix.edgewise_mass_per_length
+            value = f"{float(m_e)!r}" if m_e.ndim == 0 else f"{m_e.size} stations, linear between them"
+            handle.write(f"edgewise_mass_per_length = {value}\n")
+        else:
+            handle.write("edgewise = none\n")
         if matrix.chord_direction is None:
             handle.write(f"heave_local_axis = {matrix.heave_local_axis}\n")
         else:

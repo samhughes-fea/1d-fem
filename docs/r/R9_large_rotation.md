@@ -27,9 +27,11 @@ This project keeps **resultant beam strains** in **Voigt form on the line** (see
 
 Open faults of these elements are in the [bug log](../d/D10_bug_log.md): the shear-deformable total
 Lagrangian beams in the x-z plane (EL-006), the updated Lagrangian beams with more than one load step
-(EL-008) and `CorotationalBeamElement3D` at more than small rotations (EL-009). The section-based
-corotational elements, such as `CorotationalTimoshenkoBeamElement3D`, have none of them and are the
-ones to use for large rotations.
+(EL-008), `CorotationalBeamElement3D` at more than small rotations (EL-009) and
+`GEBTUnshearableBeamElement3D` on a beam that is not along global X (EL-011). The section-based
+corotational elements, such as `CorotationalTimoshenkoBeamElement3D`, are the ones to use for large
+rotations. They have one fault: on a mesh that mixes untwisted elements along X with tilted, twisted or
+curved ones, the elements along X get the wrong length (EL-010).
 
 ## Practical comparison
 

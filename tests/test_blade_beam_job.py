@@ -534,6 +534,59 @@ def test_gbt_blade_job_of_sections_that_change_shape(tmp_path):
     assert twist > 1.01 * run(job, tmp_path)[-1, 3]
 
 
+def _box_analysis(offset, angles=(0, 45, -45, -45, 45, 0)):
+    """A 0.4 x 0.2 m box of 3 mm glass walls, their laminate ``offset`` off the walls' lines."""
+    from anisotropic_section_model.thin_walled import MidlineGeometry, MidlineWall, ThinWalledSectionAnalysis
+
+    corners = {1: (-0.2, -0.1), 2: (0.2, -0.1), 3: (0.2, 0.1), 4: (-0.2, 0.1)}
+    skin = lam(GLASS, list(angles))
+    return ThinWalledSectionAnalysis(MidlineGeometry(corners, [MidlineWall(i, i, i % 4 + 1, 1) for i in corners]),
+                                     {1: WallLaminate(list(skin.plies), offset=offset)})
+
+
+@pytest.mark.skipif(__import__("onedfem.pre_processing.off_line_walls", fromlist=["x"]).section_model_warns(),
+                    reason="SC-001: the section model warns of these walls itself")
+def test_gbt_modes_on_walls_off_their_lines_warn():
+    """SC-001: GBT modes of walls whose laminates sit off their lines warn, by section and wall. A
+    uniform wall warns from a tenth of its thickness off the line (equations: its bending about the
+    line is ``D + A e^2 = 1.12 D`` there); walls on their lines and sections without GBT modes stay
+    quiet."""
+    import warnings
+
+    from onedfem.pre_processing.off_line_walls import warn_off_line_gbt
+
+    with pytest.warns(UserWarning, match=r"^section 7: walls 1, 2, 3, 4 have laminates off .*SC-001"):
+        warn_off_line_gbt(_box_analysis(1.5e-3), 7, 2)
+    with pytest.warns(UserWarning, match="SC-001"):
+        warn_off_line_gbt(_box_analysis(0.11 * 3e-3, [0] * 6), 7, 2)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        warn_off_line_gbt(_box_analysis(0.09 * 3e-3, [0] * 6), 7, 2)
+        warn_off_line_gbt(_box_analysis(0.0), 7, 2)
+        warn_off_line_gbt(_box_analysis(1.5e-3), 7, 0)
+
+
+@pytest.mark.skipif(__import__("onedfem.pre_processing.off_line_walls", fromlist=["x"]).section_model_warns(),
+                    reason="SC-001: the section model warns of these walls itself")
+def test_gbt_blade_job_with_caps_on_the_skin_warns(tmp_path):
+    """SC-001: a blade job by wall labels stacks its caps on the skin, off their lines; with GBT modes
+    the job warns once it builds its sections, without them it does not."""
+    import warnings
+
+    from onedfem.workflow_orchestrator.job_model import load_job
+
+    geo = geometry([Station(0.0, 1.0, AF, pitch_axis=0.3), Station(1.0, 1.0, AF, pitch_axis=0.3)])
+    job = blade_beam_job(str(tmp_path / "g"), geo, LAMS, 1, taper=False, element_type="LinearGBTBeamElement3D",
+                         gbt_modes=2, loads={1.0: [0, 0, 0, 1e3, 0, 0]})
+    with pytest.warns(UserWarning, match="SC-001"):
+        load_job(job.job_dir, str(tmp_path / "w"))
+    job = blade_beam_job(str(tmp_path / "t"), geo, LAMS, 1, taper=False, element_type="LinearTimoshenkoBeamElement3D",
+                         loads={1.0: [0, 0, 0, 1e3, 0, 0]})
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        load_job(job.job_dir, str(tmp_path / "w"))
+
+
 @pytest.mark.parametrize("kw", [{"gbt_modes": 0}, {"kind": "2d"}, {"walls_around": 20, "taper": False}, {"taper": "x"},
                                 {"element_type": "LinearTimoshenkoBeamElement3D", "gbt_modes": 0}])
 def test_shape_taper_refusals(tmp_path, kw):
@@ -910,12 +963,15 @@ def _tapered_layered(tmp_path, name, d_skin=0.0):
 def test_layered_taper_angle_sensitivities_match_re_built_blades(tmp_path):
     """Numerics check. The skin-ply angle derivative of the tip deflections and twist of a tapered
     layered job (the taper's share through ``[Section_Taper_Laminate]``) against central
-    differences of jobs built again with the skin plies turned by -+1e-3 degree. (A cap ply at
+    differences of jobs built again with the skin plies turned by -+1e-2 degree. (A cap ply at
     0 degrees would not do: the walls' axial stiffness is stationary there, so the taper's share
-    of its derivative is zero whichever laminates the split names.) Tolerance 1e-5
-    relative: the difference's truncation error is of order h^2 (about 1e-7 here) and the
-    solves' round-off over 2h about 1e-9; 1e-5 leaves room for both and still catches a taper
-    share that names the wrong laminates, which moved the derivatives by percent."""
+    of its derivative is zero whichever laminates the split names.) Tolerance 1e-5 relative, which
+    still catches a taper share that names the wrong laminates (it moved the derivatives by
+    percent). The step sits between two errors, both measured on this job. Truncation, of order
+    h^2: below 1e-7 at h = 1e-2 (3e-6 to 8e-6 at h = 1e-1). Noise: the section model's shear
+    stiffnesses of these sections carry round-off of up to about 5e-9 of their size, which a
+    difference over 2h magnifies as 1/h: up to 1.1e-5 at h = 1e-3, so that step failed on some
+    machines and passed on others, and about 1e-6 at h = 1e-2."""
     from onedfem.pre_processing.parsing.layup_sensitivity_parser import Response, format_layup_sensitivity_file
     from anisotropic_section_model.thin_walled import LayupParameter
 
@@ -929,7 +985,7 @@ def test_layered_taper_angle_sensitivities_match_re_built_blades(tmp_path):
     with open(os.path.join(base.job_dir, "layup_sensitivity.txt"), "w", encoding="utf-8") as f:
         f.write(format_layup_sensitivity_file([LayupParameter(lid, i, "angle") for lid, i in skin], responses))
     rows = _sensitivities(base.job_dir, tmp_path, "base").values()
-    h = 1e-3
+    h = 1e-2
     U = [run(_tapered_layered(tmp_path, f"skin{s}", s * h), tmp_path)[2] for s in (1, -1)]
     for r, comp in zip(responses, (1, 2, 3)):
         fd = (U[0][comp] - U[1][comp]) / (2 * h)
