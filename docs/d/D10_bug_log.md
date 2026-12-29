@@ -367,8 +367,8 @@ size of the step's rotation squared, so it falls as steps are added.
 **Affected.** `CorotationalEulerBernoulliBeamElement3D`, `...Timoshenko...`, `...Benscoter...`, `...GBT...`,
 `...Reddy...` and `...Levinson...`, in 0.1.0 to 0.8.0, on a mesh where some element is tilted, twisted or
 curved and another is not: it lies along global +X, without twist, and starts away from `x = 0`. A
-straight blade whose twist starts partway along is one, with no prebend or sweep. No example,
-validation case, stored result or committed job has such a mesh.
+straight blade whose twist starts partway along is one, with no prebend or sweep. No
+example, validation case, stored result or committed job uses these elements on such a mesh.
 
 **Symptom.** Far too soft at any load, with no warning. Under a tiny tip load, against the linear element
 on the same mesh of three equal elements, the tip moves
@@ -423,7 +423,7 @@ displacements.
 
 **Affected.** `distributed_load.txt` on every element that takes tilted elements, linear beams and bars
 too, in 0.1.0 to 0.8.0, on the meshes of EL-010. Point loads, wall loads and weight were right. No
-example, validation case, stored result or committed job has such a mesh.
+example, validation case, stored result or committed job has such a load on such a mesh.
 
 **Symptom.** Too much load, with no warning. On the test's mesh, three elements 0.3 long that start at
 `x = 1`, the last one tilted, a uniform load adds up to 3.5 times what it should, and a linear beam's tip
@@ -846,8 +846,9 @@ turned.
 
 **Affected.** Every element that takes tilted elements, linear and nonlinear, in 0.1.0 to 0.8.0, on the
 meshes of EL-010: the positions in `gauss_points.csv`, `wall_stresses.csv` and `ply_failure.csv`, the
-extreme-fibre profile's positions and arc length, and the element a stress station is looked up in. No
-example, validation case, stored result or committed job has such a mesh.
+extreme-fibre profile's positions and arc length, and the element a stress station is looked up in. Example
+15, a space truss, has such a mesh, but reads no positions; no other example, validation case, stored
+result or committed job has one.
 
 **Symptom.** The points of an element along X are spread over the global `x` of its second node: the
 element from 96 to 120 was reported from 96 to 216. A stress asked for at a position (`stress_stations.txt`) can
