@@ -26,12 +26,14 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-004](#ex-004) | examples | The CalculiX prism references ran multithreaded SPOOLES, which is not repeatable | Fixed | [#214](https://github.com/samhughes-fea/1d-fem/issues/214) |
 | [EX-005](#ex-005) | examples | `11_blade_section_2d` and two IEA 15 MW validation tests no longer match their committed numbers | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
 | [EX-006](#ex-006) | examples | The windIO blade binder gave a wall segment no layer reaches one stand-in ply at the kernel's whole wall thickness | Fixed | [#359](https://github.com/samhughes-fea/1d-fem/issues/359) |
+| [EX-007](#ex-007) | examples | The windIO blade examples lofted a medial trailing edge, not the pinched one the changelog says they ask for | Fixed | [#365](https://github.com/samhughes-fea/1d-fem/issues/365) |
 | [JI-001](#ji-001) | job input | Blade jobs drop the section model's touching skins at the trailing edge | Open | [#363](https://github.com/samhughes-fea/1d-fem/issues/363) |
 | [JI-002](#ji-002) | job input | Layered blade jobs leave out the trailing-edge bond and the pressed skins | Open | [#362](https://github.com/samhughes-fea/1d-fem/issues/362) |
 | [JI-003](#ji-003) | job input | Edgewise values in `matrix_file` were ignored, and the settings took one value only | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [JI-004](#ji-004) | job input | Edgewise values per station were taken as values per element when the counts matched | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
+| [PP-003](#pp-003) | post-processing | Ply-thickness sensitivities of a blade's skins and caps let the outer mould line move | Fixed | [#295](https://github.com/samhughes-fea/1d-fem/issues/295) |
 | [PP-004](#pp-004) | post-processing | Skin ply-thickness sensitivities are wrong on kernel-meshed 2D sections where the skins press together at the trailing edge | Open | [#357](https://github.com/samhughes-fea/1d-fem/issues/357) |
 
 Areas: `EL` elements, `SC` sections, `SV` solvers, `PP` post-processing, `JI` job
@@ -406,6 +408,59 @@ made. PP-001's fallback in the ply checks is no longer needed and is removed.
 section forces of a gently curved cantilever against a straight twin with one element per
 sub-element.
 
+### PP-003
+
+**Status:** Fixed in [#348](https://github.com/samhughes-fea/1d-fem/pull/348), found
+2026-12-26. Affects 0.1.0 to 0.8.0.
+
+**Symptom.** In thin-walled blade jobs (`blade_beam_job`), the derivatives in
+`layup_sensitivity.csv` with respect to a skin or cap ply's thickness were wrong for the blade
+being designed. On the test wing the compliance and tip-deflection derivatives were 11 to 20 %
+too large. The derivatives of the section-force checks (`section_force_sensitivity.csv`, since
+0.6.0) held the same surface. Ply angles, webs, 2D sections on the geometry kernel's mesh and
+every analysis result were not affected. Issue
+[#295](https://github.com/samhughes-fea/1d-fem/issues/295).
+
+**Evidence.** A blade keeps its outer mould line, so a thicker skin or cap ply moves the
+laminate's mid-plane inward by half the change. The derivative held the mid-plane, so the outer
+face moved out instead. It was exact for the job as written, so the checks against re-solved
+jobs with the same offset passed. #296 documented it as a limit in R21.
+
+**Reproduce.** Write a thin-walled job with `blade_beam_job`, delete its
+`[Laminate_Fixed_Surface]` block and ask for a skin or cap ply's `thickness` in
+`layup_sensitivity.txt`: that is the old derivative. Compare it with the central difference of
+two jobs whose layer extents are \(\pm h\) thicker, as
+`test_blade_thickness_sensitivities_match_re_built_blades` does. That test needs public data
+only (a NACA 0024 wing from the geometry kernel):
+`python -m pytest tests/test_blade_beam_job.py -k re_built_blades`.
+
+**Why the tests missed it.** The thickness checks re-solved a box whose laminates have no
+offset, or a 2D blade mesh moved by its own node velocities. No test built a thin-walled blade
+again with a thicker ply, so none asked what the blade keeps in place.
+
+**Fix.** `laminate.txt` names the surface a laminate keeps (`[Laminate_Fixed_Surface]`),
+`blade_beam_job` writes `top` for skins and caps, and both kinds of derivative follow it (the
+section model's `LayupParameter.fixed_surface`, anisotropic-section-model 0.25).
+`test_blade_thickness_sensitivities_match_re_built_blades` compares them with jobs built again
+from thicker layers, within 1e-4. A blade job written before the fix has no such block: write
+it again, or add the block by hand.
+
+**What catches it now.** `test_blade_thickness_sensitivities_match_re_built_blades` (slow
+tests: `main`, the nightly run and `full-ci`) for the values,
+`test_blade_jobs_name_the_surface_each_laminate_keeps` (every pull request) for the block, and
+`test_section_force_thickness_holds_the_surface_laminate_txt_names` (slow) for the
+section-force checks.
+
+**Similar code.** The section-force checks had the same fault and are fixed with it. 2D blade
+jobs on the kernel's mesher (`section_mesher=section_solid_mesh`) keep the outer mould line and
+never had it (their own fault at the trailing edge is PP-004). 2D blade jobs on the deprecated `section_mesh_from_cut` still have it for skins,
+whose mid-line stays put in that mesh's node velocities; caps are right there. It is not fixed,
+because that mesher is being removed: use the kernel's. Jobs with sections written by hand
+keep the mid-plane unless `laminate.txt` names a surface, which is the documented default.
+
+**What remains.** When the loft itself is built again with a thicker skin, the wall mid-lines
+move and the webs shorten. The derivative does not include that: the skin's derivatives are 2
+to 5 % too small there (R21, "What a thickness holds"). Caps and webs agree.
 ### PP-004
 
 **Status:** Open, a known limit until a fixed geometry kernel is pinned (planned for 0.9.21);
@@ -654,6 +709,43 @@ strengths, not a thickness, and is listed in its `summary.json`.
 **Check that now catches it.** `tests/test_windio_blade_binder.py` (numerics, a made-up windIO
 blade, runs in CI): a web stacks the file's three layers, and a web, skin or capped skin no
 layer reaches raises. It fails on the old binder.
+
+### EX-007
+
+**Status:** Fixed, found 2026-12-29 in a review of the code.
+
+**Affected.** `examples/_shared/windio_blade.blade`, used by examples 29 and 30, from #259
+(2026-12-18, geometry kernel 0.9.15) to now, so 0.8.0 too. The package code is not affected.
+
+**Symptom.** `blade()` calls `blade_from_windio(doc)` with no trailing edge, so since the
+kernel's 0.9.15 it lofts the default medial edge. The changelog of #259 says the tests and
+examples pass `trailing_edge="pinch"`; #259 named it in `_shared/iea15mw_stations.py` only.
+On a medial edge a layered job (`layers_for`, `laminate_for`) leaves out the trailing-edge
+bond and keeps the pressed skins at full thickness ([JI-002](#ji-002), [#362](https://github.com/samhughes-fea/1d-fem/issues/362)).
+
+**Effect on results.** Examples 29 and 30 rerun with the pinched edge on the current pins:
+the section stiffness and mass move only at the few stations where the edge closes, most near
+the root transition and at the tip, by up to some percent in torsion there; the blade mass and
+frequencies move by less than 0.05 %, and example 30's worst plies and section forces do not
+change. Their results are not stored in this repository (#285).
+
+**Reproduce.** `blade_from_windio(doc).trailing_edge` is `"medial"`
+for any windIO document on kernel 0.9.15 or later.
+`tests/test_windio_blade_edge.py`
+checks what `blade()` asks for.
+
+**Fix.** `blade()` passes `trailing_edge="pinch"`, the edge the examples were written for, on
+which a layered job and a job by wall label give the same section. The examples' READMEs say so.
+
+**Why the tests missed it.** The examples need the private blade database and skip in CI, and
+no test looked at what `blade()` asks the kernel for. #259 searched the tests and the station
+helper for kernel calls, not the windIO helper.
+
+**Similar code.** `_shared/iea15mw_stations.py` names the edge (#259). The package code lofts
+nothing. The validation and the other blade examples build their blades from that helper.
+
+**Check that now catches it.** `tests/test_windio_blade_edge.py` (numerics, runs in CI) records
+the arguments `blade()` gives the kernel and fails unless the edge is `"pinch"`.
 
 ## Job input (JI)
 

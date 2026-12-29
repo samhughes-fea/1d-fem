@@ -55,7 +55,7 @@ one tensile, compressive and shear strength each.
 |---|---|
 | Blade | windIO file of catalogue key `iea15`, 117 m, prebent, twisted |
 | Beam | 20 `LinearTimoshenkoBeamElement3D` on the prebent pitch axis, root clamped; each element's pretwist rate from the twist gradient, so each is a chain of 8 sub-elements; 16 Gauss points per element |
-| Sections | thin-walled, one cut at each element's mid-span, as in example 29 |
+| Sections | thin-walled, one cut at each element's mid-span, pinched trailing edge, as in example 29 |
 | Analysis | linear static; ply checks at every Gauss point; no wall-stress tables (an empty `[Stress_Station]` block) |
 | Plies | the windIO layers the kernel places on each wall segment; a segment no layer reaches is an error, not a stand-in ([EX-006](../../../docs/d/D10_bug_log.md#ex-006)) |
 

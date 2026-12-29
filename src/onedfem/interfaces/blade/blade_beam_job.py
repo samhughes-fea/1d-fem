@@ -66,7 +66,8 @@ Cuts lie in planes of constant ``z``, not normal to a prebent or swept axis; the
 difference is second order in the axis slope.
 
 ``kind="thin_walled"`` writes ``laminate.txt`` and ``section_geometry.txt``
-(``thin_walled_from_cut``); ``kind="2d"`` writes ``section_mesh_2d.txt``
+(``thin_walled_from_cut``), with the surface each skin and cap keeps when a ply thickens
+(``[Laminate_Fixed_Surface]``: its outer face, on the outer mould line); ``kind="2d"`` writes ``section_mesh_2d.txt``
 (the geometry kernel's layered solid mesh of each cut, ``section_mesher``), with ``laminate.txt`` (the laminates
 of its ply tags) where every cut numbers them alike, as a ``library`` makes them. A 2D
 section's taper also carries its rates per ply of the mesh (``[Section_Taper_Ply_Rate]``),
@@ -121,7 +122,7 @@ import os
 import shutil
 import warnings
 from dataclasses import dataclass, field
-from typing import Callable, Dict, Mapping, Optional, Sequence, Union
+from typing import Callable, Dict, Mapping, Optional, Sequence, Tuple, Union
 
 import numpy as np
 from onedfem.interfaces.blade.solid_sections import section_mesh
@@ -461,23 +462,29 @@ def _layered_from_cut(cut, layers_for, laminate_for, thickness_tol, section_id):
     layers = layers_for(cut.jet.cut if isinstance(cut, _JetCut) else cut)
     stacks = segment_laminates(cut, layers, laminate_for, thickness_tol)
     o = np.asarray(cut.offset, float)
-    ids: Dict[int, int] = {}
+    ids: Dict[Tuple[int, str], int] = {}
     lams: Dict[int, object] = {}
     stack_names: Dict[int, str] = {}
+    held: Dict[int, str] = {}
     walls, names, layers, used = [], {}, {}, set()
     for k, (seg, (keys, lam)) in enumerate(zip(mid.segments, stacks), start=1):
-        if id(lam) not in ids:
+        # skins and caps keep their outer face on the outer mould line, webs stay centred
+        surface = "mid-plane" if cut.wall(seg.layers[-1]).kind == "web" else "top"
+        key = (id(lam), surface)
+        if key not in ids:
             lid = len(ids) + 1
-            ids[id(lam)] = lid
+            ids[key] = lid
+            held[lid] = surface
             lams[lid] = WallLaminate(list(lam.plies), offset=float(lam.offset))
             stack_names[lid] = "+".join(keys)
-        walls.append(MidlineWall(k, seg.start + 1, seg.end + 1, ids[id(lam)]))
+        walls.append(MidlineWall(k, seg.start + 1, seg.end + 1, ids[key]))
         names[k] = seg.name
         layers[k] = tuple(keys)
         used.update((seg.start + 1, seg.end + 1))
     points = {k + 1: tuple(p - o) for k, p in enumerate(np.asarray(mid.points, float)) if k + 1 in used}
     section = MidlineGeometry(points, walls, lams.keys(), section_id=section_id)
-    return GeometrySection(section, lams, names, layers, stack_names, (float(o[0]), float(o[1])), float(cut.z))
+    return GeometrySection(section, lams, names, layers, stack_names, (float(o[0]), float(o[1])), float(cut.z),
+                           held)
 
 
 def _shape_sections(geometry, z, z_cut, L, cuts, section_of, walls_around):
@@ -749,6 +756,7 @@ def blade_beam_job(
 
         lam_ids: Dict[object, int] = {}
         lam_by_id: Dict[int, object] = {}
+        held: Dict[int, str] = {}         # the surface each laminate keeps when a ply thickens
         renumbered: Dict[int, MidlineGeometry] = {}
 
         def section_of(cut, sid):
@@ -763,17 +771,19 @@ def blade_beam_job(
         for sid, g in built.items():
             local = {}
             for lid, lam in g.laminates.items():
-                key = _laminate_key(lam)
+                surface = g.fixed_surfaces.get(lid, "mid-plane")
+                key = (_laminate_key(lam), surface)
                 if key not in lam_ids:
                     lam_ids[key] = len(lam_ids) + 1
                     lam_by_id[lam_ids[key]] = lam
+                    held[lam_ids[key]] = surface
                 local[lid] = lam_ids[key]
             sec = g.section
             walls = [MidlineWall(w.wall_id, w.start, w.end, local[w.laminate_id]) for w in sec.walls]
             renumbered[sid] = MidlineGeometry(dict(sec.points), walls, sorted(set(local.values())), section_id=sid)
             if sid <= n:
                 sections[sid] = g
-        write("laminate.txt", format_laminate_file(lam_by_id))
+        write("laminate.txt", format_laminate_file(lam_by_id, held))
         write("section_geometry.txt", format_section_geometry(
             renumbered, {sid: n_sub for sid in renumbered},
             junctions=None if junctions == "points" else {sid: junctions for sid in renumbered}))
