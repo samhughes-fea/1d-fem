@@ -1,6 +1,6 @@
 # pre_processing/element_library/nonlinear/large_rotations/corotational/corotational_3D.py
 """
-Co-rotational 3D beam element (12 DOF).
+Co-rotational 3D beam element (12 DOF). Deprecated (EL-009): use the section-based corotational beams.
 
 Small-strain linear Timoshenko or Euler–Bernoulli material stiffness is formed in a **corotated**
 basis whose first axis follows the **current chord** between deformed nodes; the result is mapped
@@ -46,7 +46,7 @@ logger = logging.getLogger(__name__)
 
 class CorotationalBeamElement3D(Element1DBase):
     """
-    Co-rotational 3D beam (``kernel`` = ``timoshenko`` or ``euler_bernoulli``).
+    Co-rotational 3D beam (``kernel`` = ``timoshenko`` or ``euler_bernoulli``). Deprecated.
 
     Notes
     -----

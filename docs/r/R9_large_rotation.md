@@ -28,7 +28,8 @@ This project keeps **resultant beam strains** in **Voigt form on the line** (see
 
 Open faults of these elements are in the [bug log](../d/D10_bug_log.md): the shear-deformable total
 Lagrangian beams in the x-z plane (EL-006), the updated Lagrangian beams with more than one load step
-(EL-008) and `CorotationalBeamElement3D` at more than small rotations (EL-009). The section-based
+(EL-008) and `CorotationalBeamElement3D` at more than small rotations (EL-009), which is
+[deprecated](../u/U8_deprecated_element_types.md). The section-based
 corotational elements, such as `CorotationalTimoshenkoBeamElement3D`, have none of them and are the ones
 to use for large rotations. They need enough elements on a slender beam
 ([below](#mesh-for-slender-beams), EL-013).
