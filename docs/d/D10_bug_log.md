@@ -29,6 +29,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [JI-002](#ji-002) | job input | Layered blade jobs leave out the trailing-edge bond and the pressed skins | Open | [#362](https://github.com/samhughes-fea/1d-fem/issues/362) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
+| [PP-003](#pp-003) | post-processing | Ply-thickness sensitivities of a blade's skins and caps let the outer mould line move | Fixed | [#295](https://github.com/samhughes-fea/1d-fem/issues/295) |
 | [PP-004](#pp-004) | post-processing | Skin ply-thickness sensitivities are wrong on kernel-meshed 2D sections where the skins press together at the trailing edge | Open | [#357](https://github.com/samhughes-fea/1d-fem/issues/357) |
 
 Areas: `EL` elements, `SC` sections, `SV` solvers, `PP` post-processing, `JI` job
@@ -335,6 +336,59 @@ made. PP-001's fallback in the ply checks is no longer needed and is removed.
 section forces of a gently curved cantilever against a straight twin with one element per
 sub-element.
 
+### PP-003
+
+**Status:** Fixed in [#348](https://github.com/samhughes-fea/1d-fem/pull/348), found
+2026-12-26. Affects 0.1.0 to 0.8.0.
+
+**Symptom.** In thin-walled blade jobs (`blade_beam_job`), the derivatives in
+`layup_sensitivity.csv` with respect to a skin or cap ply's thickness were wrong for the blade
+being designed. On the test wing the compliance and tip-deflection derivatives were 11 to 20 %
+too large. The derivatives of the section-force checks (`section_force_sensitivity.csv`, since
+0.6.0) held the same surface. Ply angles, webs, 2D sections on the geometry kernel's mesh and
+every analysis result were not affected. Issue
+[#295](https://github.com/samhughes-fea/1d-fem/issues/295).
+
+**Evidence.** A blade keeps its outer mould line, so a thicker skin or cap ply moves the
+laminate's mid-plane inward by half the change. The derivative held the mid-plane, so the outer
+face moved out instead. It was exact for the job as written, so the checks against re-solved
+jobs with the same offset passed. #296 documented it as a limit in R21.
+
+**Reproduce.** Write a thin-walled job with `blade_beam_job`, delete its
+`[Laminate_Fixed_Surface]` block and ask for a skin or cap ply's `thickness` in
+`layup_sensitivity.txt`: that is the old derivative. Compare it with the central difference of
+two jobs whose layer extents are \(\pm h\) thicker, as
+`test_blade_thickness_sensitivities_match_re_built_blades` does. That test needs public data
+only (a NACA 0024 wing from the geometry kernel):
+`python -m pytest tests/test_blade_beam_job.py -k re_built_blades`.
+
+**Why the tests missed it.** The thickness checks re-solved a box whose laminates have no
+offset, or a 2D blade mesh moved by its own node velocities. No test built a thin-walled blade
+again with a thicker ply, so none asked what the blade keeps in place.
+
+**Fix.** `laminate.txt` names the surface a laminate keeps (`[Laminate_Fixed_Surface]`),
+`blade_beam_job` writes `top` for skins and caps, and both kinds of derivative follow it (the
+section model's `LayupParameter.fixed_surface`, anisotropic-section-model 0.25).
+`test_blade_thickness_sensitivities_match_re_built_blades` compares them with jobs built again
+from thicker layers, within 1e-4. A blade job written before the fix has no such block: write
+it again, or add the block by hand.
+
+**What catches it now.** `test_blade_thickness_sensitivities_match_re_built_blades` (slow
+tests: `main`, the nightly run and `full-ci`) for the values,
+`test_blade_jobs_name_the_surface_each_laminate_keeps` (every pull request) for the block, and
+`test_section_force_thickness_holds_the_surface_laminate_txt_names` (slow) for the
+section-force checks.
+
+**Similar code.** The section-force checks had the same fault and are fixed with it. 2D blade
+jobs on the kernel's mesher (`section_mesher=section_solid_mesh`) keep the outer mould line and
+never had it (their own fault at the trailing edge is PP-004). 2D blade jobs on the deprecated `section_mesh_from_cut` still have it for skins,
+whose mid-line stays put in that mesh's node velocities; caps are right there. It is not fixed,
+because that mesher is being removed: use the kernel's. Jobs with sections written by hand
+keep the mid-plane unless `laminate.txt` names a surface, which is the documented default.
+
+**What remains.** When the loft itself is built again with a thicker skin, the wall mid-lines
+move and the webs shorten. The derivative does not include that: the skin's derivatives are 2
+to 5 % too small there (R21, "What a thickness holds"). Caps and webs agree.
 ### PP-004
 
 **Status:** Open, a known limit until a fixed geometry kernel is pinned (planned for 0.9.21);
