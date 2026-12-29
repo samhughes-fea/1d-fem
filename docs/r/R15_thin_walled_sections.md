@@ -132,23 +132,50 @@ laminate per wall segment (`laminate_for`) each wall's \(A\) is that of the elem
 and \(\mathbf r'\) comes from the layered cuts (`_layered_taper`), so (R15.1) is split by the
 laminates of `laminate.txt`, \(\mathbf C = \sum_l A_l \mathbf C_l\).
 
-**Range.** (R15.1) is first order in the walls' slope. A code-to-code check made outside this
-repository (beam against shells of made-up tapered elliptical tubes whose sections are held in shape, under self
-weight) found one laminate per segment as good as one laminate per tube, whatever the wall
-thickness, and the beam within about 2 % at 20 % of span while the chord changes by up to about
-0.7 m per metre of span. At 0.86 m per metre the flapwise deflection there was 11 % too small
-(about 1 % near the tip). A job whose elements change chord faster than 0.75 m per metre warns
-(`TAPER_CHORD_RATE`; the checked tube reaches 0.71). Its models are not stored here.
+**Its error.** (R15.1) keeps the section's shape and is first order in the walls' slope. The slope
+alone does not say how large the error is; how much the coupling changes the result does. On 20
+steep made-up tubes held in shape by rings, beam against shell under self weight (the section
+model's R9 section 3.9, its SM-042), the coupling's error was:
 
-Its test case, beam side only: an isotropic elliptical tube (\(E\) = 70 GPa, \(\nu\) = 0), 0.8 m
-round at the root, widening smoothly (a cosine blend) from \(x\) = 1.6 to 3.6 m to 1.7 x 0.6 m,
-then tapering linearly to 0.6 x 0.12 m at 18 m; 6 mm skin, caps four times and edges twice the
-skin, one laminate per wall segment; root clamped, self weight. Here the caps were taken as the
-middle 40 % of each surface's arc and the edges as its first and last 15 % (the outside check's
-widths are not known), with 36 Timoshenko elements. Beam with taper over beam without, at
-20 % of span: 1.032 edgewise and 0.964 flapwise (at the tip 1.021 and 0.987). The outside
-check's ratios of each to the shell, 0.973 and 1.014 without taper and 1.010 and 0.982 with it,
-give 1.038 and 0.968 for the same quotient.
+| The coupling changes the deflection by | Error left, against the shell |
+|---|---|
+| less than 10 % | up to 7 % |
+| 10 to 25 % | up to 15 % |
+| more than 25 % | up to 28 % |
+
+These are findings on one family of tubes, not a bound. **Run the beam with and without the
+coupling (`taper=False`) and use a shell model where the two differ by more than a tenth.** A job
+whose elements change chord by more than 0.75 m per metre of span warns (`TAPER_CHORD_RATE`);
+that is only a trigger, and below it the coupling is not known to be good. A tube with nothing
+to hold its shape deflects more than either says (1.5 times edgewise at a chord slope of 0.68,
+the section model's R9 section 3.9); it needs distortion modes or a shell.
+
+**Code-to-code check** (reference: shell models made outside this repository, whose sections are
+held in shape; not stored here). Made-up elliptical tubes of chord \(W\) and depth \(H\), clamped at \(x = 0\),
+isotropic (\(E\) = 70 GPa, \(\nu = 0\), 2700 kg/m³), under self weight. Walls are strips by the
+ellipse angle \(a\) (\(y = \tfrac W2\cos a\), \(z = \tfrac H2\sin a\)): caps where
+\(|\cos a| < 0.35\), edges where \(|\cos a| > 0.85\), skin elsewhere, 48 straight walls at equal
+steps of \(a\), each with the value at its middle. Ramps are \(r + (m - r)\,u^2(3 - 2u)\).
+
+- **Tube A**, 18 m: \(W = H\) = 0.8 m to 1.6 m; the ramp to \(W\) = 1.7 m, \(H\) = 0.6 m at 3.6 m;
+  linear to 0.6 m by 0.12 m at the tip. Skin 6 mm, edges 12 mm, caps 24 mm. Chord slope up to 0.675.
+- **Tube B**, 9 m: a circle of 0.8 m to 0.6 m; the ramp to 1.6 m by 0.4 m at 2 m; linear to 0.6 m
+  by 0.1 m. Skin 30 mm, edges 60 mm, caps 120 mm. Chord slope up to 0.86, depth slope up to 0.43.
+
+Timoshenko elements on the hand-written sections (0.1 to 0.5 m long; halving them moves the
+quotients by 1e-3 at most), deflection at 20 % of span:
+
+| Tube, direction | Beam with over without coupling, here | The same quotient, outside check | Beam with coupling over shell |
+|---|---|---|---|
+| A, edgewise | 1.038 | 1.038 (its beam over shell: 0.973 without, 1.010 with) | 1.010 |
+| A, flapwise | 0.968 | 0.968 (1.014 without, 0.982 with) | 0.982 |
+| B, edgewise | 1.121 | not given | not given |
+| B, flapwise | 0.735 | 0.735 | not restated here |
+
+Both tubes are reproduced to three figures (the outside check's beam of tube B first had too few
+stations, none at 20 % of span; refined, it gives 0.735 too). Tube B is a known limit, in the
+theory, not the code: the coupling changes its flapwise deflection by 27 %, in the range where
+the table above found errors of up to 28 %, so a shell is needed there.
 
 | Check | Kind | Reference | Tolerance, why |
 |---|---|---|---|

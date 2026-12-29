@@ -12,6 +12,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-002](#el-002) | elements | GBT elements joined the wrong unknowns where a section with two Saint-Venant warping fields (a circle) met one with three | Fixed | [#309](https://github.com/samhughes-fea/1d-fem/issues/309) |
 | [EL-003](#el-003) | elements | Mode-basis beams took the section model's round-off on the translations as an elastic foundation | Fixed | [#342](https://github.com/samhughes-fea/1d-fem/issues/342) |
 | [EL-004](#el-004) | elements | The matrix added mass cancelled water where the heave direction turned over between neighbouring elements | Fixed | [#355](https://github.com/samhughes-fea/1d-fem/issues/355) |
+| [EL-005](#el-005) | elements | With the twist in the section tables and no chord direction, the matrix model's added mass acted along the element's untwisted axes | Fixed (warns) | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [SC-001](#sc-001) | sections | GBT local and distortional modes are too stiff where a wall's laminate sits off its reference line | Open | [#385](https://github.com/samhughes-fea/1d-fem/issues/385) |
 | [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Fixed | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
@@ -29,6 +30,8 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-007](#ex-007) | examples | The windIO blade examples lofted a medial trailing edge, not the pinched one the changelog says they ask for | Fixed | [#365](https://github.com/samhughes-fea/1d-fem/issues/365) |
 | [JI-001](#ji-001) | job input | Blade jobs drop the section model's touching skins at the trailing edge | Open | [#363](https://github.com/samhughes-fea/1d-fem/issues/363) |
 | [JI-002](#ji-002) | job input | Layered blade jobs leave out the trailing-edge bond and the pressed skins | Open | [#362](https://github.com/samhughes-fea/1d-fem/issues/362) |
+| [JI-003](#ji-003) | job input | Edgewise values in `matrix_file` were ignored, and the settings took one value only | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
+| [JI-004](#ji-004) | job input | Edgewise values per station were taken as values per element when the counts matched | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [JI-005](#ji-005) | job input | Tapered blade jobs by wall label split their taper by the cut's wall stacks, not by the laminates of `laminate.txt` | Open | [#371](https://github.com/samhughes-fea/1d-fem/issues/371) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
@@ -195,6 +198,36 @@ chord direction flipped the same way everywhere, and backward elements with heav
 and no chordwise offset, are accepted and give the forward mesh's frequencies
 (`::test_el004_backward_elements_give_the_same_matrix_when_accepted`, 1e-9). The tests above
 fail before the fix and pass after it.
+
+### EL-005
+
+**Status:** Fixed (a warning), found 2026-12-29 in review of #368, before any release.
+
+**Affected versions.** None released: only the branch of #368 (`edgewise_mass_per_length`, on #356). The heave of #356 has the same fault.
+
+**Symptom.** When a blade's twist is in its section tables and not in the element frames
+(no `[twist]` column, elements untwisted), the elements' own `y` and `z` are not the chord's.
+With no `chord_direction` the added mass acted along them anyway: on the review's box with
+40 degrees of twist, the edgewise term alone gave 14.0 Hz against 12.1 Hz.
+
+**Effect on results.** Water put in the wrong direction, so flap and edge frequencies in water
+both wrong, silently.
+
+**Reproduce.** `tests/test_added_mass_matrix.py::test_el005_sections_turned_in_their_elements_warn_without_a_chord_direction`:
+a cantilever whose section mass table is a plate turned by 40 degrees, with no
+`chord_direction`.
+
+**Why the tests missed it.** Every check had untwisted sections or a twist in the element
+frames, where the tables follow the frames.
+
+**Similar code.** The strip model (`strip_heave`) and `[Hydrostatic]`'s `centre` read the same
+element axes and have the same limit; they are unchanged.
+
+**Fix.** The matrix model reads each element's section mass table and, when no
+`chord_direction` is given, warns if its principal axes are turned by more than 5 degrees in
+the element, naming the worst element and angle. It warns rather than refuses because a
+section's principal axes can sit off its chord for other reasons (camber, an offset spar).
+With a `chord_direction` per element it does not warn. The test fails before the fix.
 
 ## Sections (SC)
 
@@ -886,6 +919,56 @@ failure until this is fixed.
 
 **Fix.** Not made yet: it moves the results of new layered jobs on medial trailing edges. Best
 made with JI-001, on the same lines.
+
+### JI-003
+
+**Status:** Fixed, found 2026-12-29 in review of #368, before any release.
+
+**Affected versions.** None released: only the branch of #368 (`edgewise_mass_per_length`, on #356).
+
+**Symptom.** An `edgewise_mass_per_length` array inside `matrix_file` was ignored without a
+warning, so the job ran with no edgewise water. The settings file took one number only, so
+a job file could not describe a tapered blade: on the review's tapered box, the root value
+everywhere gave 13.6 Hz against 18.2 Hz.
+
+**Effect on results.** Edgewise frequencies in water too high, or the taper lost, silently.
+
+**Reproduce.** `tests/test_added_mass_matrix.py::test_ji003_edgewise_values_in_matrix_file_are_read`
+and `::test_ji003_a_matrix_file_with_arrays_that_are_not_read_is_refused`.
+
+**Why the tests missed it.** The file was only tested with the heave arrays.
+
+**Similar code.** No other array in `matrix_file` is read; any name 1d-fem does not read is
+now refused.
+
+**Fix.** `matrix_file` may hold `edgewise_span_m` and `edgewise_mass_per_length`, which are
+read; an array 1d-fem does not read is refused, and so are edgewise values given both in the
+file and in the settings. The tests fail before the fix.
+
+### JI-004
+
+**Status:** Fixed, found 2026-12-29 in review of #368, before any release.
+
+**Affected versions.** None released: only the branch of #368 (`edgewise_mass_per_length`, on #356).
+
+**Symptom.** bem gives the edgewise coefficient per station; 1d-fem took an array as one value
+per element. With as many stations as elements the two were mixed up unnoticed: on the
+review's tapered box, 18.7 Hz against 18.2 Hz.
+
+**Effect on results.** Edgewise water moved along the span by up to an element, silently.
+
+**Reproduce.** `tests/test_added_mass_matrix.py::test_ji004_values_per_station_are_not_taken_per_element`:
+4 values on 4 elements carried 3.5 kg where the stations' values integrate to 3.0 kg.
+
+**Why the tests missed it.** The per-element test built its own values per element.
+
+**Similar code.** The strip model's per-element coefficients (Python only) are per element by
+design and documented so.
+
+**Fix.** Several values must come with their stations, `edgewise_span_m` (arc length, as
+`span_m`, increasing, covering the beam); `m_e'` is linear between them and read at each
+Gauss point. Values without stations are refused, so values per element are no longer
+taken. The test fails before the fix.
 
 ### JI-005
 
