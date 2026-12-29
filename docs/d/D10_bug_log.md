@@ -626,7 +626,7 @@ other angle-derivative tests difference over 1e-3 degree on coupled laminates.
 ### SC-004
 
 **Status:** Open, a fault of the pinned section model (its D6 SM-048, issue 622 there), found
-2026-12-29. It affects 0.5.0 to 0.8.0 and main: every release with `[Section_Mesh_2D]`. The
+2026-12-29. Refused since this entry. It affects 0.5.0 to 0.8.0 and main: every release with `[Section_Mesh_2D]`. The
 section model has the fault in 0.8.1 to 0.25.0. Only sections meshed in 2D from their walls
 (`[Section_Mesh_2D]`, `SectionMesh.from_thin_walled`), with laminates offset from their lines
 (`[Laminate_Offset]`).
@@ -669,9 +669,14 @@ different mesher.
 **Why the tests missed it.** The 2D meshes of the tests and examples have no offsets, or one
 offset on every wall.
 
-**What catches it now.** Nothing yet. The section model's next release refuses such a corner
-with an error that names the points (its PR 623). That error stops a job that has one, and no
-job, test or example here.
+**What catches it now.** A job refuses such a `[Section_Mesh_2D]` section with an error that
+names the points and walls, once the section model has meshed it
+(`onedfem/pre_processing/open_corners.py`, `tests/test_open_corners.py`). The test is the
+section model's own: the walls' ends, ply thicknesses and offsets, so it needs no solve. Jobs
+with such a corner stop where they ran before; no job, test or example here has one. The
+section model's next release refuses these corners itself (its PR 623), first, so this error
+stays silent then. `test_the_section_model_meshes_the_open_corner_without_a_word` fails once a
+section model that refuses or fixes them is pinned: remove the error then.
 
 **Similar code.** Not known yet beyond the section model's own list above.
 
