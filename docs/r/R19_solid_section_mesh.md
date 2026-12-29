@@ -94,4 +94,6 @@ Checks (`tests/test_blade_beam_job.py`), on a NACA 0024 box spar with carbon cap
 - The section agrees with the thin-walled section of the same cut within 1.5 % in EA and
   both EIs.
 - Ply-thickness derivatives of a job match central differences of jobs whose meshes are
-  moved at the mesh's thickness velocities, on a straight and on a tapered blade.
+  moved at the mesh's thickness velocities, on a straight and on a tapered blade. They do
+  not match sections built again with a thicker skin where the skins press together at the
+  trailing edge, and the job warns (known limit, bug PP-004).

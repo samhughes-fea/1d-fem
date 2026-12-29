@@ -52,6 +52,7 @@ import os
 from typing import Dict, Mapping, Optional, Sequence
 
 
+from onedfem.post_processing.failure.pressed_walls import warn_pressed_thickness
 from onedfem.sections import section_import, section_module
 
 CHECK_COLUMNS = ("load_case", "element_id", "x", "criterion", "exposure", "margin", "mode", "wall_id", "ply", "n",
@@ -216,6 +217,7 @@ def write_section_force_sensitivity(job_dir: str, job_results_dir: str, elements
         strengths = parse_ply_strength_file(os.path.join(job_dir, PLY_STRENGTH_FILE))
     ids = [int(el.element_id) for el in elements]
     checks = section_strength_checks(job_dir, ids, thin_walled, solid, strengths, points_per_wall)
+    warn_pressed_thickness([so for so, i in zip(solid or (), ids) if i in checks], params)
     ply_failure = section_module("ply_failure")
     # the smooth criteria (maximum stress, Tsai-Wu): providers from 0.11 also differentiate
     # Hashin and Puck but keep these as the default, so the files do not change
