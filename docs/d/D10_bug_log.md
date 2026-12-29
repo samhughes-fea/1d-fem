@@ -360,7 +360,8 @@ size of the step's rotation squared, so it falls as steps are added.
 
 **Check that now catches it.** `tests/test_nonlinear_beams_shared.py`.
 
-**Until it is decided.** Correct it, or remove it in favour of the section-based types.
+**Fix.** None: the element is deprecated in favour of the section-based types, and a job that uses it
+says so ([U8](../u/U8_deprecated_element_types.md)). It goes not before 0.10.0.
 
 ### EL-010
 
