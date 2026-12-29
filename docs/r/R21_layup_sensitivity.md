@@ -121,9 +121,9 @@ meshed from its walls by the job: list it in a `[Section_Mesh_2D]` block of
 
 and it is meshed with `SectionMesh.from_thin_walled` from its walls and `laminate.txt`
 (junctions mitred where they can be, tied elsewhere) and analysed in 2D in place of the
-thin-walled analysis. `section_mesh_2d.txt` holds no node velocities, so its sections take
-ply angles only, and a thickness parameter on one of them is refused with a pointer to
-`[Section_Mesh_2D]`. The `value` column of a 2D thickness row is the ply thickness from
+thin-walled analysis. A section of `section_mesh_2d.txt` takes ply thicknesses only when the
+file has its `[Section_Node_Velocity]` block, as 2D blade jobs write it; without one it takes
+ply angles only, and a thickness parameter is refused with a pointer to `[Section_Mesh_2D]`. The `value` column of a 2D thickness row is the ply thickness from
 `laminate.txt`.
 
 **Known limit (bug PP-004).** Where a blade's skins press together at the trailing edge, the
