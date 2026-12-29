@@ -370,7 +370,7 @@ same node velocities, so a wrong velocity was on both sides.
 
 **What catches it now.** Both sensitivity writers warn, naming the plies and sections, when a
 thickness is asked for on a ply whose wall is pressed against another
-(`_warn_pressed_thickness`); no number changes. `test_pressed_skins_warn_of_their_thickness_derivative`
+(`warn_pressed_thickness`); no number changes. `test_pressed_skins_warn_of_their_thickness_derivative`
 checks the warning and `test_kernel_mesh_skin_thickness_matches_a_re_built_section` builds the
 section again. It is a strict expected failure: when a fixed kernel is pinned it passes, which
 fails the run until the mark and the warning are removed and this entry is closed.
