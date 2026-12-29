@@ -21,8 +21,9 @@ A ply angle enters the laminate only through the rotated stiffness of that ply,
 
 with \(\partial T / \partial \theta\) in closed form and the result per degree. A thickness
 change of ply \(k\) moves every interface \(z_j\) of the laminate by
-\(\partial z_j / \partial t_k = [j > k] - \tfrac12\) (the laminate stays centred on its wall
-midline), so
+\(\partial z_j / \partial t_k = [j > k] - \tfrac12\) while the laminate keeps its mid-plane in
+place, by \([j > k] - 1\) while it keeps its top face and by \([j > k]\) while it keeps its
+bottom face ("What a thickness holds" below), so
 
 \[
 \frac{\partial}{\partial t_k}\,\frac1p \sum_i \bar Q_i \left(z_{i+1}^p - z_i^p\right)
@@ -36,6 +37,32 @@ the wall's strains, \(K_c = P^T \mathrm{ABD}\,P\) with \(P = [I;\ -K_{rr}^{-1}K_
 the condensed resultants are zero). With `hoop = restrained` the same holds on the smaller
 set of condensed strains; a section that deforms in its plane (`hoop = deformable`, the
 default) keeps all six strains, so \(P = I\).
+
+### What a thickness holds
+
+`laminate.txt` says which surface of a laminate stays in place when a ply thickens, in its
+optional `[Laminate_Fixed_Surface]` block ([U6](../u/U6_thin_walled_section_input.md)):
+
+| `fixed_surface` | What stays | `[Laminate_Offset]` moves by | Use |
+|---|---|---|---|
+| `mid-plane` (default) | the mid-plane | 0 | webs; a laminate centred on its wall |
+| `top` | the face its last ply ends on | \(-\tfrac12\,dt\) | skins and caps on an outer mould line |
+| `bottom` | the face its first ply starts on | \(+\tfrac12\,dt\) | the opposite face |
+
+It is the section provider's `LayupParameter.fixed_surface` (section contract 3.24).
+`blade_beam_job` writes `top` for the skins and caps of its thin-walled sections, from wall
+labels or from layer extents, because the geometry keeps their outer face on the outer mould
+line. Webs stay centred. On a wing section with one skin, one cap and one web ply
+(`tests/test_blade_beam_job.py`, `test_blade_thickness_sensitivities_match_re_built_blades`):
+
+- Against jobs built again from thicker layers on the same loft, the derivatives of the
+  compliance, tip deflection and tip twist agree for every layer (the test asks for
+  \(10^{-4}\)).
+- Against jobs of a loft built again with thicker walls, caps and webs agree as well. A
+  thicker skin also moves the wall mid-lines, so the webs shorten. The derivative holds the
+  mid-lines and is 2 to 5 % smaller there.
+- With the mid-plane held instead, the compliance and tip-deflection derivatives of the skin
+  and cap plies are 11 to 20 % larger.
 
 ### Section stiffness and mass
 
@@ -102,13 +129,16 @@ A `thickness` parameter moves the mesh nodes: with the node velocity \(V = \part
 each quadrature point moves and its weight changes with \(\nabla\cdot V\), the tie weights of
 butt-jointed corners and T-junctions move with the nodes, and the Giavotto systems are
 differentiated through both. What stays put is the mesh's own choice, carried in its
-velocities. On a mesh built from the walls (`[Section_Mesh_2D]`, and the section
-model's deprecated `section_mesh_from_cut` of a blade cut) the wall mid-lines stay put and each
-stack stays centred on its mid-line, as for thin-walled sections. On a section the
+velocities. On a mesh built from the walls by the job (`[Section_Mesh_2D]`) the wall mid-lines
+stay put and each stack keeps the surface `laminate.txt` names for it, as for thin-walled
+sections. The section model's deprecated `section_mesh_from_cut` of a blade cut keeps the
+skins' and webs' mid-lines and stacks a cap inward from the skin, so its skin thickness
+derivatives let the outer mould line move (bug PP-003). On a section the
 geometry kernel meshed (the section model's `SectionMesh.from_kernel`) a skin or a cap
-keeps its outer mould line and grows inward, and a web grows about its mid-line. Each
-is the exact derivative of its own family of sections, so the two give different
-thickness derivatives of the same blade. The mass changes too (the eigen and buckling
+keeps its outer mould line and grows inward, and a web grows about its mid-line. A
+mesh read from `section_mesh_2d.txt` does not say which surface it keeps: leave its laminates
+out of `[Laminate_Fixed_Surface]` and its velocities are taken as they are. A laminate that is
+named `top` or `bottom` there is refused on such a mesh. A 2D blade job writes no block. The mass changes too (the eigen and buckling
 derivatives carry \(\partial M\)). Only a mesh that knows \(V\) takes it, so the section is
 meshed from its walls by the job: list it in a `[Section_Mesh_2D]` block of
 `section_geometry.txt`,
@@ -241,7 +271,8 @@ buckling - - 1
 
 The job writes `secondary_results/sensitivity/layup_sensitivity.csv` with columns
 `parameter, laminate_id, ply, kind, value, response, response_value, derivative,
-relative_derivative`. The parameter label is `L{laminate_id}.p{ply}.{kind}`. For thickness
+relative_derivative`. The parameter label is `L{laminate_id}.p{ply}.{kind}`,
+with `@top` or `@bottom` after a thickness that holds that face. For thickness
 parameters `relative_derivative` is the logarithmic derivative \((t / J)\,\partial J/\partial t\).
 
 ## Checks
@@ -287,29 +318,9 @@ reaches a target twist per unit flap deflection.
   `[Section_Taper_Laminate]`) or split by other laminates than the mesh's without ply rates, 2D meshes without ply tags
   (blade cuts), nonlinear prestress, second-order static and
   rotating (centrifugal) jobs are refused.
-- Wall mid-lines are held fixed on thin-walled sections and on meshes built from the
-  walls: a thickness change grows the stack about its mid-surface. A section mesh from
-  the geometry kernel holds the outer mould line of skins and caps instead ("Sections meshed in 2D"
-  above); the blade job's 2D sections are the latter when it is given the kernel's mesher
-  (`blade_beam_job(kind="2d", section_mesher=section_solid_mesh)`), and the former without it.
-- **Laminate offsets are held fixed too.** The section model's `section_derivative`
-  keeps a laminate's `offset` (`[Laminate_Offset]` in `laminate.txt`) as it is, so the
-  derivative is exact for the job as written. A blade is not built that way: on skins and
-  caps the geometry keeps the outer mould line, so a blade re-built with a thicker ply
-  (`blade_beam_job`, from wall labels or from layer extents through
-  `ThinWalledSection.from_layered_cut`) moves the stack's mid-plane inward by half the
-  change, through the stack's offset or the skin's mid-line. The job's thickness
-  derivative of a skin or cap ply misses that move; web plies are not affected (webs stay
-  centred). On a box with eight CFRP cap plies stacked on a 2 mm GFRP skin top and bottom and
-  ±45° GFRP webs (`tests/test_layup_sensitivity.py`,
-  `test_thickness_derivative_holds_the_laminate_offset`), against a blade that keeps its
-  outer mould line, the derivative of the flapwise EI is 6 % high for a cap ply and 20
-  times for a skin ply, and on a 4 m cantilever under a tip load the derivatives of the tip
-  flap deflection and of the compliance are 7 % high for a cap ply and 33 to 35 % for a skin
-  ply; web thicknesses agree to 1e-6. Sections the geometry kernel meshed keep the outer
-  mould line already and are not affected. Elsewhere, for a derivative at a fixed outer
-  mould line, take central differences of re-built blade jobs. anisotropic-section-model
-  tracks an offset derivative (its issue 450); until it has one, 1d-fem does not differentiate the offset.
+- The wall mid-lines do not move with a thickness. On a blade whose loft is built again with a
+  thicker skin they do, and the webs shorten; that part is not in the derivative ("What a
+  thickness holds" above).
 - Eigenvalue derivatives assume simple eigenvalues. For repeated frequencies (a doubly
   symmetric section) the derivative of each of them depends on the chosen modes.
 - Loads are taken as independent of the layup, so gravity and inertial loads, whose

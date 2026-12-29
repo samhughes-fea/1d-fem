@@ -22,6 +22,7 @@ from .utilities import evaluate_shape_functions_from_coefficients
 from .dof_layout import mesh_dof_per_node
 from .element_frame import straight_frame
 from .added_mass import added_mass_per_element, AddedMass, AddedMassObject, element_added_mass
+from .added_mass_matrix import AddedMassMatrix, AddedMassStation, added_mass_matrix_from_settings, added_mass_stations, edgewise_added_mass
 from .gauss_point_data import ElementObject, ForceObject
 from .hydrostatic import element_hydrostatic, Hydrostatic, hydrostatic_per_element, HydrostaticObject
 from .rotating_frame import element_rotating_frame, RotatingFrameObject, Rotation, rotation_from_settings
@@ -33,9 +34,14 @@ from .parallel_compute import (
 )
 
 __all__ = [
+    "added_mass_matrix_from_settings",
     "added_mass_per_element",
+    "added_mass_stations",
+    "edgewise_added_mass",
     "AddedMass",
+    "AddedMassMatrix",
     "AddedMassObject",
+    "AddedMassStation",
     "beam_field_interpolation",
     "chain",
     "compute_element_force_parallel",

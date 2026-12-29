@@ -16,9 +16,17 @@ File layout (comments start with ``#``)::
     [laminate_id] [offset]
     1  -0.004
 
+    [Laminate_Fixed_Surface]                                  # optional
+    [laminate_id] [fixed_surface]
+    1  top
+
 Plies are numbered 1..n within each laminate, bottom ply first. ``[Laminate_Offset]``
 gives the height of a laminate's mid-plane above its wall's reference line (along the
-wall normal); laminates not listed have none. Materials become laminate-constitutive-model
+wall normal); laminates not listed have none. ``[Laminate_Fixed_Surface]`` names the
+surface a laminate keeps in place when a ply thickens, for ply-thickness sensitivities
+(``layup_sensitivity.txt``): ``mid-plane`` (the default: its offset is held), ``top`` (the
+face its last ply ends on, the outer mould line of a blade's skins and caps) or
+``bottom``. It changes no analysis. Materials become laminate-constitutive-model
 ``MaterialCard`` objects and plies its ``Ply(material, thickness, angle)`` (through the section provider's
 ``card_from_constants`` and ``make_ply``). See
 docs/u/U6_thin_walled_section_input.md.
@@ -33,11 +41,16 @@ from onedfem.sections import section_import
 PLY_MATERIAL_HEADER = "[ply_material]"
 LAMINATE_HEADER = "[laminate]"
 LAMINATE_OFFSET_HEADER = "[laminate_offset]"
+LAMINATE_FIXED_SURFACE_HEADER = "[laminate_fixed_surface]"
+_HEADERS = (PLY_MATERIAL_HEADER, LAMINATE_HEADER, LAMINATE_OFFSET_HEADER, LAMINATE_FIXED_SURFACE_HEADER)
 
 PLY_MATERIAL_SUBHEADER = ["[material_id]", "[E1]", "[E2]", "[G12]", "[nu12]", "[G13]", "[G23]"]
 PLY_MATERIAL_SUBHEADER_RHO = PLY_MATERIAL_SUBHEADER + ["[rho]"]
 LAMINATE_SUBHEADER = ["[laminate_id]", "[ply]", "[material_id]", "[angle_deg]", "[thickness]"]
 LAMINATE_OFFSET_SUBHEADER = ["[laminate_id]", "[offset]"]
+LAMINATE_FIXED_SURFACE_SUBHEADER = ["[laminate_id]", "[fixed_surface]"]
+#: the section provider's ``LayupParameter.fixed_surface`` names
+FIXED_SURFACES = ("mid-plane", "top", "bottom")
 
 
 def preprocess_lines(filepath: str) -> List[str]:
@@ -195,18 +208,51 @@ def parse_laminates(sub: str, rows: Sequence[str], materials: Dict[int, Material
 
 def parse_laminate_file(filepath: str) -> Dict[int, WallLaminate]:
     """Read ``laminate.txt`` and return ``{laminate_id: WallLaminate}``."""
-    blocks = split_blocks(preprocess_lines(filepath), [PLY_MATERIAL_HEADER, LAMINATE_HEADER, LAMINATE_OFFSET_HEADER])
+    blocks = split_blocks(preprocess_lines(filepath), _HEADERS)
     for h in (PLY_MATERIAL_HEADER, LAMINATE_HEADER):
         if h not in blocks:
             raise ValueError(f"Missing {h} block in {filepath}")
     materials = parse_ply_materials(*blocks[PLY_MATERIAL_HEADER])
     offsets = parse_laminate_offsets(*blocks[LAMINATE_OFFSET_HEADER]) if LAMINATE_OFFSET_HEADER in blocks else None
-    return parse_laminates(*blocks[LAMINATE_HEADER], materials, offsets)
+    laminates = parse_laminates(*blocks[LAMINATE_HEADER], materials, offsets)
+    unknown = sorted(set(_fixed_surfaces(blocks)) - set(laminates))
+    if unknown:
+        raise ValueError(f"[Laminate_Fixed_Surface] names unknown laminate_id {unknown}")
+    return laminates
+
+
+def _fixed_surfaces(blocks) -> Dict[int, str]:
+    if LAMINATE_FIXED_SURFACE_HEADER not in blocks:
+        return {}
+    sub, rows = blocks[LAMINATE_FIXED_SURFACE_HEADER]
+    if not tokens_match(sub, LAMINATE_FIXED_SURFACE_SUBHEADER):
+        raise ValueError("[Laminate_Fixed_Surface] sub-header must be (case-insensitive): "
+                         f"{' '.join(LAMINATE_FIXED_SURFACE_SUBHEADER)}")
+    out: Dict[int, str] = {}
+    for ln in rows:
+        parts = ln.split()
+        if len(parts) != 2:
+            raise ValueError(f"Malformed [Laminate_Fixed_Surface] row (expected 2 columns): {ln!r}")
+        lid, surface = to_int(parts[0], "laminate_id", ln), parts[1].lower()
+        if lid in out:
+            raise ValueError(f"Duplicate [Laminate_Fixed_Surface] laminate_id: {lid}")
+        if surface not in FIXED_SURFACES:
+            raise ValueError(f"[Laminate_Fixed_Surface] of laminate {lid} must be one of {FIXED_SURFACES}, "
+                             f"got {parts[1]!r}")
+        out[lid] = surface
+    return out
+
+
+def parse_laminate_fixed_surfaces(filepath: str) -> Dict[int, str]:
+    """``{laminate_id: "mid-plane", "top" or "bottom"}`` of the ``[Laminate_Fixed_Surface]`` block
+    of ``laminate.txt`` (empty without it): the surface a laminate keeps in place when a ply
+    thickens."""
+    return _fixed_surfaces(split_blocks(preprocess_lines(filepath), _HEADERS))
 
 
 def parse_ply_material_file(filepath: str) -> Dict[int, MaterialCard]:
     """Read only the ``[Ply_Material]`` block of ``laminate.txt``: ``{material_id: MaterialCard}``."""
-    blocks = split_blocks(preprocess_lines(filepath), [PLY_MATERIAL_HEADER, LAMINATE_HEADER, LAMINATE_OFFSET_HEADER])
+    blocks = split_blocks(preprocess_lines(filepath), _HEADERS)
     if PLY_MATERIAL_HEADER not in blocks:
         raise ValueError(f"Missing {PLY_MATERIAL_HEADER} block in {filepath}")
     return parse_ply_materials(*blocks[PLY_MATERIAL_HEADER])
@@ -217,14 +263,15 @@ def _ply_constants(card) -> tuple:
     return (e.E1, e.E2, e.G12, e.v12, e.G13, e.G23, float(card.density or 0.0))
 
 
-def format_laminate_file(laminates: Dict[int, WallLaminate]) -> str:
+def format_laminate_file(laminates: Dict[int, WallLaminate], fixed_surfaces: Dict[int, str] | None = None) -> str:
     """Text of a ``laminate.txt`` for ``{laminate_id: WallLaminate}``.
 
     Ply materials are numbered from 1 in order of first use (materials with the same
     constants and density share an id); the file keeps a card's 2D ply constants
     (``E1 E2 G12 nu12 G13 G23``) and density. The file has no shear correction column, so every laminate must use the
     default 5/6. Laminates with an ``offset`` are listed in a ``[Laminate_Offset]``
-    block.
+    block, and those that ``fixed_surfaces`` says keep another surface than their mid-plane
+    in a ``[Laminate_Fixed_Surface]`` block.
     """
     DEFAULT_SHEAR_CORRECTION = section_import("thin_walled", "DEFAULT_SHEAR_CORRECTION")
 
@@ -245,5 +292,8 @@ def format_laminate_file(laminates: Dict[int, WallLaminate]) -> str:
     offsets = "".join(f"{lid} {float(lam.offset)!r}\n" for lid, lam in laminates.items()
                       if float(getattr(lam, "offset", 0.0)) != 0.0)
     tail = ("\n[Laminate_Offset]\n" + " ".join(LAMINATE_OFFSET_SUBHEADER) + "\n" + offsets) if offsets else ""
+    held = "".join(f"{lid} {surface}\n" for lid, surface in (fixed_surfaces or {}).items() if surface != "mid-plane")
+    if held:
+        tail += "\n[Laminate_Fixed_Surface]\n" + " ".join(LAMINATE_FIXED_SURFACE_SUBHEADER) + "\n" + held
     return ("[Ply_Material]\n" + " ".join(PLY_MATERIAL_SUBHEADER_RHO) + "\n" + mats
             + "\n[Laminate]\n" + " ".join(LAMINATE_SUBHEADER) + "\n" + "".join(rows) + tail)

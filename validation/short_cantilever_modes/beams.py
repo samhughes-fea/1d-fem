@@ -26,7 +26,7 @@ import logging
 import os
 import shutil
 from dataclasses import dataclass, replace
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
@@ -121,6 +121,64 @@ def share_solid_modes() -> None:
     S._modes = new
 
 
+_THIN_MEMO: List[tuple] = []
+
+
+def _thin_signature(analysis) -> Tuple[tuple, np.ndarray]:
+    """What the modes of a thin-walled section depend on: its walls, and its numbers in one row,
+    each in units of its own kind (lengths of the section, stiffnesses of its laminates)."""
+    sec = analysis.section
+    ids = tuple((w.wall_id, w.start, w.end, w.laminate_id) for w in sec.walls)
+    pts = np.array([sec.points[k] for k in sorted(sec.points)], dtype=float).ravel()
+    row = [pts / np.abs(pts).max()]
+    for k in sorted(analysis.laminates):
+        lam = analysis.laminates[k]
+        A, B, D, H = (np.asarray(m()) for m in (lam.A, lam.B, lam.D, lam.H))
+        row += [np.ravel(m) / np.abs(m).max() for m in (A, D, H)]
+        row += [np.ravel(B) / (np.abs(A).max() * lam.thickness), np.log([np.abs(m).max() for m in (A, D, H)])]
+    row.append(np.log([np.abs(pts).max()]))
+    return (ids, analysis.hoop, str(analysis.n_sub), str(analysis.junctions)), np.concatenate(row)
+
+
+def share_thin_modes() -> None:
+    """Make every ``CrossSectionModes`` of the same thin-walled section return one solution of
+    its eigenproblems, so the job and the displacement map here use the same basis.
+
+    A mode's sign is arbitrary. The section model makes its largest entry positive, but on a
+    symmetric section an antisymmetric mode has two largest entries, equal and opposite, and
+    round-off picks one. The job reads its section back from text, so its round-off differs
+    from the one of the section built here, and the two could disagree on the sign: read in
+    the wrong sign, the torsion warping mode put the L/4 warping amplitude of the CFRP box 95
+    times too high (EX-008). Sections equal to 1e-7, wider than the nine digits of the job's
+    text, share the first solution."""
+    from functools import cached_property
+
+    from anisotropic_section_model.thin_walled.cross_section_modes import CrossSectionModes as S
+
+    def share(name: str) -> None:
+        original = S.__dict__[name].func
+        if hasattr(original, "_original"):            # already shared
+            return
+
+        def solve(self):
+            ids, row = _thin_signature(self.analysis)
+            key = (name, self.wall_theory, ids)
+            for k, r, out in _THIN_MEMO:
+                if k == key and r.shape == row.shape and np.abs(r - row).max() < 1e-7:
+                    return out
+            out = original(self)
+            _THIN_MEMO.append((key, row, out))
+            return out
+
+        solve._original = original  # type: ignore[attr-defined]
+        new = cached_property(solve)
+        new.__set_name__(S, name)
+        setattr(S, name, new)
+
+    share("_modes")
+    share("_warping_basis")
+
+
 def _solid_modes(model: Model, kind: str = "aluminium"):
     from anisotropic_section_model.solid.cross_section_modes import SolidCrossSectionModes
     from anisotropic_section_model.solid.section_analysis import SolidSectionAnalysis
@@ -147,6 +205,7 @@ def write_and_run(case: C.Case, model: Model, work: str) -> np.ndarray:
     from onedfem.workflow_orchestrator.run_job import process_job
 
     share_solid_modes()
+    share_thin_modes()
     n_el = n_elements(case)
     kind = case.section
     spec = common.CantileverSpec(case.length, n_el, model.element, _thin_section(model, kind),
@@ -368,6 +427,7 @@ def run_eigen(model: Model, length: float, n_el: int, work: str, n_modes: int = 
     from onedfem.workflow_orchestrator.run_job import process_job
 
     share_solid_modes()
+    share_thin_modes()
     spec = common.CantileverSpec(length, n_el, model.element, _thin_section(model), tip_load=[0.0] * 6,
                                  modes=model.modes, shear_modes=model.shear_modes,
                                  warping=1 if model.element == BENS else 0)

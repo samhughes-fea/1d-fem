@@ -11,6 +11,17 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-001](#el-001) | elements | The Euler-Bernoulli element's mass on isotropic sections was not the consistent beam mass | Fixed | [#183](https://github.com/samhughes-fea/1d-fem/issues/183) |
 | [EL-002](#el-002) | elements | GBT elements joined the wrong unknowns where a section with two Saint-Venant warping fields (a circle) met one with three | Fixed | [#309](https://github.com/samhughes-fea/1d-fem/issues/309) |
 | [EL-003](#el-003) | elements | Mode-basis beams took the section model's round-off on the translations as an elastic foundation | Fixed | [#342](https://github.com/samhughes-fea/1d-fem/issues/342) |
+| [EL-004](#el-004) | elements | The matrix added mass cancelled water where the heave direction turned over between neighbouring elements | Fixed | [#355](https://github.com/samhughes-fea/1d-fem/issues/355) |
+| [EL-005](#el-005) | elements | With the twist in the section tables and no chord direction, the matrix model's added mass acted along the element's untwisted axes | Fixed (warns) | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
+| [EL-006](#el-006) | elements | Total Lagrangian shear-deformable beams bend wrongly in the x-z plane at large displacement: a shear term has the wrong sign | Open | [#378](https://github.com/samhughes-fea/1d-fem/issues/378) |
+| [EL-007](#el-007) | elements | `gesdb_kernel = native` is too stiff at small loads and seldom converges | Open | [#379](https://github.com/samhughes-fea/1d-fem/issues/379) |
+| [EL-008](#el-008) | elements | Updated Lagrangian beams forget the forces of earlier load steps | Open | [#381](https://github.com/samhughes-fea/1d-fem/issues/381) |
+| [EL-009](#el-009) | elements | `CorotationalBeamElement3D` is stretched by a rigid rotation | Open | [#382](https://github.com/samhughes-fea/1d-fem/issues/382) |
+| [EL-010](#el-010) | elements | Corotational beams took a wrong length for elements along X on a mesh with a tilted, twisted or curved element | Open | [#387](https://github.com/samhughes-fea/1d-fem/issues/387) |
+| [EL-011](#el-011) | elements | `GEBTUnshearableBeamElement3D` solves a tilted beam as if it lay along X | Open | [#388](https://github.com/samhughes-fea/1d-fem/issues/388) |
+| [EL-012](#el-012) | elements | Distributed loads were too large on elements along X on a mesh with a tilted, twisted or curved element | Open | [#390](https://github.com/samhughes-fea/1d-fem/issues/390) |
+| [SC-001](#sc-001) | sections | GBT local and distortional modes are too stiff where a wall's laminate sits off its reference line | Open | [#385](https://github.com/samhughes-fea/1d-fem/issues/385) |
+| [SC-002](#sc-002) | sections | GBT ply-angle derivatives miss a warping field where the ply's turn breaks a symmetry of the section | Open | [#395](https://github.com/samhughes-fea/1d-fem/issues/395) |
 | [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Fixed | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
@@ -23,9 +34,20 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-003](#ex-003) | examples | `blade_section_2d` stopped with an `AttributeError` on laminate-constitutive-model 0.7.0's `MaterialCard` | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-004](#ex-004) | examples | The CalculiX prism references ran multithreaded SPOOLES, which is not repeatable | Fixed | [#214](https://github.com/samhughes-fea/1d-fem/issues/214) |
 | [EX-005](#ex-005) | examples | `11_blade_section_2d` and two IEA 15 MW validation tests no longer match their committed numbers | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
+| [EX-006](#ex-006) | examples | The windIO blade binder gave a wall segment no layer reaches one stand-in ply at the kernel's whole wall thickness | Fixed | [#359](https://github.com/samhughes-fea/1d-fem/issues/359) |
+| [EX-007](#ex-007) | examples | The windIO blade examples lofted a medial trailing edge, not the pinched one the changelog says they ask for | Fixed | [#365](https://github.com/samhughes-fea/1d-fem/issues/365) |
+| [EX-008](#ex-008) | examples | The short-cantilever harness could read a GBT warping amplitude with the wrong sign, 95 times too high on the CFRP box | Fixed | [#273](https://github.com/samhughes-fea/1d-fem/issues/273) |
+| [JI-001](#ji-001) | job input | Blade jobs drop the section model's touching skins at the trailing edge | Open | [#363](https://github.com/samhughes-fea/1d-fem/issues/363) |
+| [JI-002](#ji-002) | job input | Layered blade jobs leave out the trailing-edge bond and the pressed skins | Open | [#362](https://github.com/samhughes-fea/1d-fem/issues/362) |
+| [JI-003](#ji-003) | job input | Edgewise values in `matrix_file` were ignored, and the settings took one value only | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
+| [JI-004](#ji-004) | job input | Edgewise values per station were taken as values per element when the counts matched | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
+| [JI-005](#ji-005) | job input | Tapered blade jobs by wall label split their taper by the cut's wall stacks, not by the laminates of `laminate.txt` | Open | [#371](https://github.com/samhughes-fea/1d-fem/issues/371) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
+| [PP-003](#pp-003) | post-processing | Ply-thickness sensitivities of a blade's skins and caps let the outer mould line move | Fixed | [#295](https://github.com/samhughes-fea/1d-fem/issues/295) |
 | [PP-004](#pp-004) | post-processing | Skin ply-thickness sensitivities are wrong on kernel-meshed 2D sections where the skins press together at the trailing edge | Open | [#357](https://github.com/samhughes-fea/1d-fem/issues/357) |
+| [PP-005](#pp-005) | post-processing | Wall and ply stresses of GBT beams are wrong where the section changes along the beam | Open | [#380](https://github.com/samhughes-fea/1d-fem/issues/380) |
+| [PP-006](#pp-006) | post-processing | Positions along elements on X were wrong on a mesh with a tilted, twisted or curved element | Open | [#389](https://github.com/samhughes-fea/1d-fem/issues/389) |
 
 Areas: `EL` elements, `SC` sections, `SV` solvers, `PP` post-processing, `JI` job
 input, `EX` examples, `PK` packaging and releases.
@@ -103,6 +125,13 @@ padded field out; layup sensitivities refuse a padded element.
 
 **Status:** Fixed, found 2026-12-28.
 
+**Affected versions.** 0.8.0, the only release with the mode-basis elements
+(`LinearGeneralisedModeBeamElement3D` and its corotational version).
+
+**Effect on results.** Displacements of long, slender mode-basis beams are wrong, by an
+amount that grows with `L^4 / EI`: about 1e-5 on the 8 m box below, several per cent on a
+laminated box of 100 m. The size depends on the linear algebra library.
+
 **Symptom.** `test_a_free_isotropic_beam_expands_without_stress` on the mode-basis element
 (basis `("beam", 0)` and `("solid_gbt", 2)`) failed with numpy 1.26.4 built without OpenBLAS:
 the tip deflection `w` of the free, heated 8 m box was off by 1.3e-5 relative, against 1e-5.
@@ -125,6 +154,433 @@ zero) they are true terms (`gamma = u' + k x u`) and `D` is kept. The rotation r
 derivatives `q'` are kept. The free heated box is now exact to 1e-7 or better
 (`tests/test_mode_basis_translation_stiffness.py`); the stored mode-basis results of
 `validation/short_cantilever_modes` move by 3e-8 at most.
+
+**Reproduce.** On 0.8.0, copy `tests/test_mode_basis_translation_stiffness.py` from the fix and
+run its `test_a_free_heated_mode_basis_beam_bends_exactly` with the guard's import and unit
+tests taken out: the tip is off by 6e-6 to 1.3e-5 against the closed form. All its inputs are
+in the tests.
+
+**Why the tests missed it.** The mode-basis tests used short beams, where the lever
+`k L^4 / EI` is small, and the one that saw it allowed 1e-5, just above the error with the
+usual numpy wheels.
+
+**Similar code.** The corotational mode-basis element had the same fault and takes the guarded
+stiffness from the linear element. The other beam elements work from strains (6 x 6, Benscoter,
+third-order and GBT stiffness), which hold no translation amplitude, so they cannot have it.
+
+**Check that catches it now.** `test_a_free_heated_mode_basis_beam_bends_exactly` holds the free
+heated box to 1e-7, and `translation_free_stiffness` refuses a stiffness whose translation
+entries are more than round-off.
+
+### EL-004
+
+**Status:** Fixed, found 2026-12-29 in review of #356, before any release.
+
+**Affected versions.** None released: only the branch of #356 (`[AddedMass] model = matrix`).
+
+**Symptom.** One matrix couples every station along the span, so heave measured one way in
+one element and the other way in the next cancels water instead of adding it. On the
+5-chord steel plate of V20 (10 Euler-Bernoulli elements, bem's matrix), `chord_direction`
+alternating `(0, 1)` and `(0, -1)` gave a first flap frequency of 2.52 Hz in water against
+1.86 Hz; on the review's box, 8.9 Hz against 6.9 Hz. Elements numbered backwards did the
+same with `heave_local_axis = y`, since a backward element's local `y` turns over (its
+local `z` does not). A backward element also turned over the chordwise mid-chord offset.
+
+**Effect on results.** Frequencies in water too high, by as much as the water's whole share,
+with no error or warning.
+
+**Reproduce.** `tests/test_added_mass_matrix.py::test_el004_flipped_chord_directions_are_refused`
+and `::test_el004_backward_elements_with_heave_along_y_are_refused`: a uniform cantilever
+5 chords long with the matrix of `tests/data/finite_plate_5_chords.npz`, and either the chord
+flipped on every other element or elements 3 to 5 numbered tip to root.
+
+**Why the tests missed it.** Every check used one chord direction and elements numbered
+root to tip. The strip model, element by element, is not affected: `Phi_h^T Phi_h` does not
+change sign.
+
+**Similar code.** The strip model and the hydrostatic and rotating-frame terms act element by
+element and are not affected. The edgewise term (#368) is element by element too; its
+mid-chord offset is checked by the same test.
+
+**Fix.** `added_mass_stations` compares each element's heave direction, and its chord
+direction where a mid-chord offset along the chord is given, with its neighbour's at their
+shared node, and refuses a turn of more than 90 degrees, naming the two elements. A
+chord direction flipped the same way everywhere, and backward elements with heave along `z`
+and no chordwise offset, are accepted and give the forward mesh's frequencies
+(`::test_el004_backward_elements_give_the_same_matrix_when_accepted`, 1e-9). The tests above
+fail before the fix and pass after it.
+
+### EL-005
+
+**Status:** Fixed (a warning), found 2026-12-29 in review of #368, before any release.
+
+**Affected versions.** None released: only the branch of #368 (`edgewise_mass_per_length`, on #356). The heave of #356 has the same fault.
+
+**Symptom.** When a blade's twist is in its section tables and not in the element frames
+(no `[twist]` column, elements untwisted), the elements' own `y` and `z` are not the chord's.
+With no `chord_direction` the added mass acted along them anyway: on the review's box with
+40 degrees of twist, the edgewise term alone gave 14.0 Hz against 12.1 Hz.
+
+**Effect on results.** Water put in the wrong direction, so flap and edge frequencies in water
+both wrong, silently.
+
+**Reproduce.** `tests/test_added_mass_matrix.py::test_el005_sections_turned_in_their_elements_warn_without_a_chord_direction`:
+a cantilever whose section mass table is a plate turned by 40 degrees, with no
+`chord_direction`.
+
+**Why the tests missed it.** Every check had untwisted sections or a twist in the element
+frames, where the tables follow the frames.
+
+**Similar code.** The strip model (`strip_heave`) and `[Hydrostatic]`'s `centre` read the same
+element axes and have the same limit; they are unchanged.
+
+**Fix.** The matrix model reads each element's section mass table and, when no
+`chord_direction` is given, warns if its principal axes are turned by more than 5 degrees in
+the element, naming the worst element and angle. It warns rather than refuses because a
+section's principal axes can sit off its chord for other reasons (camber, an offset spar).
+With a `chord_direction` per element it does not warn. The test fails before the fix.
+
+### EL-006
+
+**Status:** Open, found 2026-12-29 by checking `GeometricallyExactShearDeformableBeam3D` against
+large-rotation solutions ([#378](https://github.com/samhughes-fea/1d-fem/issues/378)). A fix is ready and changes results.
+
+**Affected.** `NonlinearTimoshenkoBeamElement3D`, `NonlinearReddyBeamElement3D`,
+`NonlinearLevinsonBeamElement3D` and `GeometricallyExactShearDeformableBeam3D`, which share one
+strain operator, in 0.1.0 to 0.8.0. Nonlinear jobs that bend the beam in its x-z plane, and
+buckling jobs with a nonlinear static prestress on these elements. Linear, Euler-Bernoulli,
+updated Lagrangian and corotational elements are not affected.
+
+**Symptom.** A square section bends differently in its two planes, and Newton converges on it. Under
+a tip force the deflection is 0.4 % too large at a tip rotation of 0.05 rad, 15 % at 0.25 rad and
+156 % at 0.46 rad, against Reissner's shear-deformable beam (the issue gives the case). In the x-y
+plane the element is 4.7 % too stiff at 0.25 rad, the limit of a moderate-rotation element.
+
+**Cause.** `GreenLagrangeStrainOperator` adds `theta_y u_x'` to `gamma_xz`. The shape functions carry
+`theta_y` as minus the nodal rotation, so the term is `-theta_y u_x'`.
+
+**Reproduce.** `tests/test_nonlinear_beams_shared.py`, the symmetric section, where the four elements
+are expected failures. The issue has a script.
+
+**Why the tests missed it.** `tests/test_green_lagrange_timoshenko_nl.py` compares the term with a
+copy of the same formula. The elements' other checks are at small displacement, or compare an element
+with itself.
+
+**Similar code.** The Euler-Bernoulli version has no shear terms, and the corotational elements take
+their strains in the element frame. All of them pass the check below.
+
+**Check that now catches it.** `tests/test_nonlinear_beams_shared.py`: the same deflection in both
+planes (numerics, symmetry).
+
+### EL-007
+
+**Status:** Open, found 2026-12-29 ([#379](https://github.com/samhughes-fea/1d-fem/issues/379)).
+
+**Affected.** `GeometricallyExactShearDeformableBeam3D` with `gesdb_kernel = native`, which is off by
+default. The kernel is in 0.2.0 to 0.8.0; measured on main only.
+
+**Symptom.** Clamped beam as in EL-006 with a tip moment for 0.05 rad, where the answer is the linear
+one: 14 % too stiff with 16 elements, 3.9 % with 32, no convergence with 64. From 0.2 rad no
+run with a tip moment converged.
+
+**Cause.** Not fully known yet. The kernel integrates shear with the full rule, where the other
+Timoshenko elements use a reduced one, so its stiffness at rest is not theirs (bending rows 33 %
+stiffer on one test element). Its tangent also differs from the derivative of its internal force, by
+5.5 % at displacements of 0.02 on that element.
+
+**Reproduce.** Example 21's job (`write_job`) with `gesdb_kernel = native` in `[Nonlinear]` and a hundredth
+of the circle's moment.
+
+**Why the tests missed it.** They compare its strains with the default kernel's at round-off
+displacements and check that its forces differ at larger ones. None compares a deflection.
+
+**Similar code.** Not known yet.
+
+**What catches it now.** Nothing yet.
+
+**Fix.** None yet: correct the kernel, or remove the option.
+
+### EL-008
+
+**Status:** Open, found 2026-12-29 while looking for the fault of EL-006 in other elements
+([#381](https://github.com/samhughes-fea/1d-fem/issues/381)).
+
+**Affected.** `UpdatedLagrangianEulerBernoulliBeamElement3D`, `...Timoshenko...`, `...Reddy...` and
+`...Levinson...`, in 0.2.0 to 0.8.0, in nonlinear static, nonlinear buckling and nonlinear transient
+jobs. No example, validation case or stored result uses them, and no default picks them.
+
+**Symptom.** A load applied in `n` equal steps gives (n + 1) / 2 times the right displacement, even
+for a tiny load: 1.5 times with 2 steps, 5.5 times with 10. One step, the default, is right for small
+loads. In a nonlinear transient job every time step counts: a step-loaded cantilever at small load
+peaked at 16 times the linear answer. Newton converges and nothing is logged.
+
+**Cause.** After each converged step the element takes the deformed shape as its reference
+(`update_reference_configuration`), but `UpdatedLagrangianChordMixin.internal_force_vector` gives the
+forces of the displacements since then only. The forces the reference carries are left out.
+
+**Reproduce.** `tests/test_nonlinear_beams_shared.py`, the tiny load, where these elements are
+expected failures with 2 and 10 steps.
+
+**Why the tests missed it.** They check that the runner updates the reference and that the element's
+force is zero right after an update, which is the fault itself. None compares a displacement
+reached in more than one step.
+
+**Similar code.** No other element moves its reference. Every other nonlinear element passes the check
+below.
+
+**Check that now catches it.** `tests/test_nonlinear_beams_shared.py`: a tiny load in 1, 2 and 10
+steps against the linear element (numerics).
+
+**Until it is fixed.** Use the corotational element of the same theory.
+
+### EL-009
+
+**Status:** Open, found 2026-12-29 with EL-008 ([#382](https://github.com/samhughes-fea/1d-fem/issues/382)).
+
+**Affected.** `CorotationalBeamElement3D`, the older 12-DOF beam, in 0.1.0 to 0.8.0. The section-based
+corotational types (`CorotationalTimoshenkoBeamElement3D` and its family) are not affected. No
+example, validation case or stored result uses it.
+
+**Symptom.** Turned as a rigid body it develops an axial force of about `EA theta^2 / 2`, where the
+answer is zero. A cantilever under a tip force is 0.35 % too stiff at 0.05 rad with 16 elements, and
+at 0.25 rad Newton does not converge: the job stops with an error and a result marked partial.
+
+**Cause.** `internal_force_vector` turns the whole displacement into the axes of the current chord,
+`T^T K_local (T U_e)`, and does not take the chord's own motion out of it.
+
+**Reproduce.** `tests/test_nonlinear_beams_shared.py`, the symmetric section, where it is an expected
+failure.
+
+**Why the tests missed it.** They check its tangent at zero and small displacement and that a small
+job converges. None turns the element as a rigid body.
+
+**Similar code.** The updated Lagrangian elements carry the same error within one load step, of the
+size of the step's rotation squared, so it falls as steps are added.
+
+**Check that now catches it.** `tests/test_nonlinear_beams_shared.py`.
+
+**Until it is decided.** Correct it, or remove it in favour of the section-based types.
+
+### EL-010
+
+**Status:** Open (a fix is ready and changes results), found 2026-12-29 with Lee's frame ([#387](https://github.com/samhughes-fea/1d-fem/issues/387)).
+
+**Affected.** `CorotationalEulerBernoulliBeamElement3D`, `...Timoshenko...`, `...Benscoter...`, `...GBT...`,
+`...Reddy...` and `...Levinson...`, in 0.1.0 to 0.8.0, on a mesh where some element is tilted, twisted or
+curved and another is not: it lies along global +X, without twist, and starts away from `x = 0`. A
+straight blade whose twist starts partway along is one, with no prebend or sweep. No
+example, validation case, stored result or committed job uses these elements on such a mesh.
+
+**Symptom.** Far too soft at any load, with no warning. Under a tiny tip load, against the linear element
+on the same mesh of three equal elements, the tip moves
+
+- 1.88 to 1.89 times as far with two elements along X, then a 5 degree kink;
+- 2.31 to 2.46 times as far on an L frame;
+- about 370 times as far, or for GBT not at all, with the first beam moved to `x = 10`.
+
+**Cause.** On such a mesh a tilted element's coordinates are written in its own axes, node 1 at the
+origin, but the others' stayed global. `CorotationalMixin._cr_setup` read the length as node 2's `x`,
+which for them is the global `x`. EL-012 and PP-006 are the same mistake in other places.
+
+**Reproduce.** The issue gives the meshes. Turning the whole model about Y, so that every element is
+tilted, gives the right answer.
+
+**Why the tests missed it.** The tests of tilted corotational beams tilt every element, or have no
+element that starts away from `x = 0` along X. The published frame they used, Williams' toggle, has two
+tilted members.
+
+**Similar code.** Mass, added mass, rotation, weight and buoyancy, linear buckling and wall loads were
+checked the same way and were right. Distributed loads (EL-012) and positions (PP-006) were not.
+
+**Until it is fixed.** Turn or tilt the whole model slightly, so that no element lies along X.
+
+### EL-011
+
+**Status:** Open, found 2026-12-29 with EL-010 ([#388](https://github.com/samhughes-fea/1d-fem/issues/388)).
+
+**Affected.** `GEBTUnshearableBeamElement3D` in 0.1.0 to 0.8.0, on any beam that is not along global X or
+is twisted or curved. A beam along X is right. Only example 21 uses it, along X.
+
+**Symptom.** A cantilever with a small tip load across it, tilted in the x-z plane, moves too far, with no
+warning: by 0.8 % at 5 degrees, 13 % at 20 degrees and 100 % at 45 degrees (`UZ`, against the linear
+element).
+
+**Cause.** The class inherits `supports_element_frame` from the linear Euler-Bernoulli element, so a tilted
+element's coordinates are written in its own axes. Its kinematics read them as global, and never turn the
+displacements.
+
+**Reproduce.** The issue gives the case.
+
+**Why the tests missed it.** They all lay the beam along X.
+
+**Similar code.** The other nonlinear types refuse tilted elements, or have EL-010.
+
+**Until it is fixed.** Use `CorotationalEulerBernoulliBeamElement3D`, the same theory.
+
+### EL-012
+
+**Status:** Open (a fix is ready and changes results), found 2026-12-29 while looking for the mistake of EL-010 in other code
+([#390](https://github.com/samhughes-fea/1d-fem/issues/390)).
+
+**Affected.** `distributed_load.txt` on every element that takes tilted elements, linear beams and bars
+too, in 0.1.0 to 0.8.0, on the meshes of EL-010. Point loads, wall loads and weight were right. No
+example, validation case, stored result or committed job has such a load on such a mesh.
+
+**Symptom.** Too much load, with no warning. On the test's mesh, three elements 0.3 long that start at
+`x = 1`, the last one tilted, a uniform load adds up to 3.5 times what it should, and a linear beam's tip
+moves 1.8 to 2.4 times as far. A straight beam whose twist starts partway along has the fault too.
+
+**Cause.** `framed_element._straight` spread the load over the global `x` of node 2, as in EL-010.
+
+**Reproduce.** The issue gives the mesh.
+
+**Why the tests missed it.** The tests of distributed loads on tilted beams tilt every element.
+
+**Until it is fixed.** As for EL-010.
+
+## Sections (SC)
+
+### SC-001
+
+**Status:** Open, a known limit of the pinned section model (its D6 GB-025, issue 602 there),
+found 2026-12-29. Affects 0.2.0 to 0.8.0 and main as far as known: the section model has it in
+0.18.0, 0.22.0 and 0.25.0, and its earlier releases were not run (0.1.0 had its own section code,
+not checked). Only thin-walled sections with GBT modes
+(`[modes]` > 0 in `element_section.txt`) whose laminates sit off the walls' lines: a
+`[Laminate_Offset]`, or a blade job's stacks put on a surface (`blade_beam_job` with wall
+labels puts its caps on the skin; layered jobs put their stacks on the outer mould line).
+
+**Symptom.** The section model bends a wall that sits off its line too stiffly in the GBT
+distortional and local modes, so local buckling loads, and the frequencies and static
+deformation of those modes, come out too high, on the unsafe side. Classical, Timoshenko and
+Benscoter stiffnesses and the beam results that use only them are right. Through a 1d-fem
+`LinearGBTBeamElement3D` column (10 modes, pinned ends), a 0.6 x 0.4 m aluminium box with 12 mm
+walls buckles locally at 127.3 MPa (half-wave 0.6 m) with its lines on the mid-planes; drawn on
+the outer faces, with the laminates offset by half a thickness, the same box gives 190.0 MPa,
+1.5 times too high. The section model's own checks give 1.5 times on outer faces and 1.7 times
+on inner faces. 0.25.0 gives no warning.
+
+On the made-up NACA 0024 test wing of `tests/test_blade_beam_job.py` (chord 1 m, a wall-label
+job whose 8 mm caps sit 4 mm off the skin's line), a 1 m pinned column of 20
+`LinearGBTBeamElement3D` elements with 12 modes buckles at 840 kN; with the offsets set to zero,
+which moves the caps 4 mm but puts every laminate on its line, at 605 kN, so 1.39 times. Four
+shear modes (`[shear_modes]` 4) give 758 kN against 586 kN, still 1.29 times, so they are not
+a workaround.
+
+No example, validation case or stored result has an offset laminate on a GBT section. One test
+does, `test_gbt_blade_job_of_sections_that_change_shape` (caps 4 mm off the skin's line, a
+static twist): its taper-to-prism twist ratio is 1.0153 against 1.0196 with the offsets dropped,
+and it asserts only more than 1.01. Issue [#385](https://github.com/samhughes-fea/1d-fem/issues/385).
+
+**Evidence.** In the section model a mode's wall neither stretches round the section nor
+shears at its reference line, when both belong at the laminate's own planes. Set at a line off
+them, the layers slide as the wall bends, and it resists bending along the beam with
+`D + A e^2` in place of `D`. With the two conditions at the laminate's planes, a trial there
+gave one body the same modes on either set of lines. The cause is in the section model.
+
+**Reproduce.** `python -m pytest tests/test_blade_beam_job.py -k "off_their_lines or caps_on_the_skin"`
+shows the warning on a made-up box and a made-up blade job. The box above is example 06's
+column job (`examples/buckling/06_gbt_buckling`) with the section's points moved out by half a
+thickness and `[Laminate_Offset]` set to half a thickness.
+
+**Workaround.** Draw the lines on the walls' mid-planes. For blade jobs, which put stacks on a
+surface by design, treat GBT local buckling loads and the frequencies of local modes as too
+high until the fix is pinned; the beam's own stiffness and the global results are right.
+
+**Why the tests missed it.** The GBT buckling checks (square tube, lipped channel against a
+finite strip) all have their lines on the mid-planes. No check compared a section with offsets
+against the same section drawn on its mid-planes.
+
+**What catches it now.** When the section model gives no warning of its own (0.25.0),
+`attach_section_analyses` warns of every thin-walled GBT section with such walls, naming the
+section and walls (`warn_off_line_gbt`). The mark is the section model's: a wall whose bending
+about its line is more than 1.12 times its own, which a uniform wall reaches a tenth of its
+thickness off the line. `test_gbt_modes_on_walls_off_their_lines_warn` and
+`test_gbt_blade_job_with_caps_on_the_skin_warns` check it. The warning is silent, and the tests are
+skipped, once the pinned section model has its own warning (`CrossSectionModes._slid_walls`) or
+its fix (`free_planes` in `thin_walled.cross_section_modes`). The warning and the tests go when
+a section model with the fix is pinned.
+
+**Similar code.** 2D (solid) sections are meshed on the walls as they are and have no offsets.
+The corotational and rotating-frame GBT elements and GBT layup sensitivities use the same
+section matrices and have the same fault; the warning covers them, since it is given when the
+sections are built.
+
+**Fix.** None here: it belongs to the section model.
+
+### SC-002
+
+**Status:** Open, a known limit of the pinned section model (its D6 GB-027, issue 607 there),
+found 2026-12-29. Affects 0.1.0 to 0.8.0 and main: every release has GBT layup sensitivities,
+and the section model has the fault in 0.18.0 and 0.21.0 to 0.25.0 (other releases: not known
+yet). Only `LinearGBTBeamElement3D` jobs with `layup_sensitivity.txt`; Timoshenko and Benscoter
+jobs are right.
+
+**Symptom.** In `layup_sensitivity.csv`, the derivative with respect to a ply's angle misses part
+of its rate when turning that ply breaks a symmetry of the section and its laminates: a ply at
+0 degrees in a laminate without extension-shear coupling, or a part of a wall turning alone. 0.8.0
+gives no warning. Made-up checks: a 4 m cantilever of 4 GBT elements with 2 modes under static tip
+loads, on the 0.6 x 0.3 m carbon box of `tests/test_layup_sensitivity.py`, the same box without its
+top wall (a channel), and a 0.3 x 0.3 m I-section whose top flange's right half has a laminate of
+its own. Each derivative by a 0 degree ply's angle is compared with central differences of jobs
+built again with steps of 1e-2 to 1 degree:
+
+| Section, laminate of the ply | Fields at 0 and 0.1 degrees | Error |
+|---|---|---|
+| channel, cap [45,-45,0,0,10,0,-45,45] | 4, 4 | below 1e-6 |
+| channel, cap [45,45,0,0,0,0,45,45] | 4, 4 | below 1e-6 |
+| channel, cap [0,0,0,15,15,0,0,0] | 4, 4 | below 1e-6 |
+| channel, cap [45,-45,0,0,0,0,-45,45] | 3, 4 | 0.34 to 0.44 % |
+| channel, cap [45,-45,0,0,0,0,45,-45] | 3, 4 | 0.3 to 0.8 % |
+| channel, cap [0,90,0,0,90,0,90,0] | 2, 3 | 2.1 to 2.5 % |
+| box, cap [0,90,0,0,90,0,90,0] | 2, 4 | 0.13 % |
+| channel, side walls [45,-45,0,0,-45,45] | 3, 4 | 18 to 22 % |
+| I-section, half a flange [45,-45,0,0,0,0,-45,45] | 3, 5 | 1.6 % (UZ), 46 % (RX), 56 % (compliance) |
+
+"Fields" is the section model's count of Saint-Venant warping fields (`n_sv_warping`), for the
+section as it is and with the ply turned by 0.1 degrees. The section model's report adds an
+I-section with one of its equal flanges turned at 30 degrees, 0.6 % off. Blade caps of 0 degree
+plies and triax skins are of the affected kind. No example, validation case, stored result or
+test is affected. Issue [#395](https://github.com/samhughes-fea/1d-fem/issues/395).
+
+**Evidence.** A warping field that vanishes by the symmetry is left out of the section, and
+appears as soon as the ply turns; the derivative does not see it come in. The count above grows
+in every case that is off at 0 degrees; of the cases that are right, it grows only for the 90
+degree ply of the cross-ply cap. The derivatives at 0.5 and 2 degrees of
+the side walls agree with central differences within 0.14 % and 0.04 %, and a line through them
+meets the differences at 0 degrees, not the derivative. The cause is in the section model.
+
+**Reproduce.** `python -m pytest --runxfail tests/test_layup_sensitivity.py -k cross_ply_cap`,
+the cross-ply channel.
+
+**Workaround.** A central difference of two jobs with the ply turned by -0.3 and +0.3 degrees.
+On the side walls it agrees with the differences over 1 degree within 0.4 %, on the I-section
+with those over 0.1 degree within 1e-4. The mean of the derivatives at -0.1 and +0.1 degrees,
+which the section model's report found within 0.06 % on its cases, is within 0.01 % on the
+I-section and the cross-ply channel but 2 to 4 % off in the twist and compliance of the side
+walls, whose derivative at 0.1 degrees is still 1.4 to 1.7 % off.
+
+**Why the tests missed it.** The GBT job test differentiates a 10 degree ply of a coupled
+laminate. Its step, 1e-3 degree, would not have shown the fault either: at exactly 0 degrees a
+difference over -+1e-3 degree agrees with the wrong derivative or scatters, while steps of
+1e-2 degree and more agree with each other.
+
+**What catches it now.** The layup sensitivities of a GBT job build its section again with each
+angle parameter's ply turned by 0.1 degrees, and warn of every parameter whose section gains a
+warping field (`warn_missing_warping`); no number changes. It also warns of the 90 degree ply of
+the cross-ply cap, whose derivative is right, and it does not catch the side walls' 0.14 % at
+0.5 degrees, which the section model's report puts down to a second fault: a weak warping field
+just under its size cut-off is dropped (its PR 596 fixes that one). A field that is dropped, not
+missing by symmetry, does not change the count. It is silent once the section model counts the fields itself
+(`thin_walled.missing_warping_fields`). `test_gbt_angle_of_a_ply_that_breaks_a_symmetry_warns`
+checks the warning, and `test_gbt_angle_derivative_of_a_cross_ply_cap_matches_central_differences`
+is a strict expected failure: when a fixed section model is pinned it passes, which fails the run
+until the mark and the warning are removed and this entry is closed.
+
+**Similar code.** Timoshenko and Benscoter jobs on the cross-ply channel are right to 1e-7. The
+other angle-derivative tests difference over 1e-3 degree on coupled laminates.
+
+**Fix.** None here: it belongs to the section model.
 
 ## Solvers (SV)
 
@@ -331,6 +787,59 @@ made. PP-001's fallback in the ply checks is no longer needed and is removed.
 section forces of a gently curved cantilever against a straight twin with one element per
 sub-element.
 
+### PP-003
+
+**Status:** Fixed in [#348](https://github.com/samhughes-fea/1d-fem/pull/348), found
+2026-12-26. Affects 0.1.0 to 0.8.0.
+
+**Symptom.** In thin-walled blade jobs (`blade_beam_job`), the derivatives in
+`layup_sensitivity.csv` with respect to a skin or cap ply's thickness were wrong for the blade
+being designed. On the test wing the compliance and tip-deflection derivatives were 11 to 20 %
+too large. The derivatives of the section-force checks (`section_force_sensitivity.csv`, since
+0.6.0) held the same surface. Ply angles, webs, 2D sections on the geometry kernel's mesh and
+every analysis result were not affected. Issue
+[#295](https://github.com/samhughes-fea/1d-fem/issues/295).
+
+**Evidence.** A blade keeps its outer mould line, so a thicker skin or cap ply moves the
+laminate's mid-plane inward by half the change. The derivative held the mid-plane, so the outer
+face moved out instead. It was exact for the job as written, so the checks against re-solved
+jobs with the same offset passed. #296 documented it as a limit in R21.
+
+**Reproduce.** Write a thin-walled job with `blade_beam_job`, delete its
+`[Laminate_Fixed_Surface]` block and ask for a skin or cap ply's `thickness` in
+`layup_sensitivity.txt`: that is the old derivative. Compare it with the central difference of
+two jobs whose layer extents are \(\pm h\) thicker, as
+`test_blade_thickness_sensitivities_match_re_built_blades` does. That test needs public data
+only (a NACA 0024 wing from the geometry kernel):
+`python -m pytest tests/test_blade_beam_job.py -k re_built_blades`.
+
+**Why the tests missed it.** The thickness checks re-solved a box whose laminates have no
+offset, or a 2D blade mesh moved by its own node velocities. No test built a thin-walled blade
+again with a thicker ply, so none asked what the blade keeps in place.
+
+**Fix.** `laminate.txt` names the surface a laminate keeps (`[Laminate_Fixed_Surface]`),
+`blade_beam_job` writes `top` for skins and caps, and both kinds of derivative follow it (the
+section model's `LayupParameter.fixed_surface`, anisotropic-section-model 0.25).
+`test_blade_thickness_sensitivities_match_re_built_blades` compares them with jobs built again
+from thicker layers, within 1e-4. A blade job written before the fix has no such block: write
+it again, or add the block by hand.
+
+**What catches it now.** `test_blade_thickness_sensitivities_match_re_built_blades` (slow
+tests: `main`, the nightly run and `full-ci`) for the values,
+`test_blade_jobs_name_the_surface_each_laminate_keeps` (every pull request) for the block, and
+`test_section_force_thickness_holds_the_surface_laminate_txt_names` (slow) for the
+section-force checks.
+
+**Similar code.** The section-force checks had the same fault and are fixed with it. 2D blade
+jobs on the kernel's mesher (`section_mesher=section_solid_mesh`) keep the outer mould line and
+never had it (their own fault at the trailing edge is PP-004). 2D blade jobs on the deprecated `section_mesh_from_cut` still have it for skins,
+whose mid-line stays put in that mesh's node velocities; caps are right there. It is not fixed,
+because that mesher is being removed: use the kernel's. Jobs with sections written by hand
+keep the mid-plane unless `laminate.txt` names a surface, which is the documented default.
+
+**What remains.** When the loft itself is built again with a thicker skin, the wall mid-lines
+move and the webs shorten. The derivative does not include that: the skin's derivatives are 2
+to 5 % too small there (R21, "What a thickness holds"). Caps and webs agree.
 ### PP-004
 
 **Status:** Open, a known limit until a fixed geometry kernel is pinned (planned for 0.9.21);
@@ -380,6 +889,54 @@ together in the same way. Its derivatives there were not compared with re-built 
 gives the same warning.
 
 **Fix.** None here: it belongs to the kernel.
+
+### PP-005
+
+**Status:** Open, found 2026-12-29 by the section model project ([#380](https://github.com/samhughes-fea/1d-fem/issues/380)). A fix is ready and
+changes results.
+
+**Affected.** `wall_stresses.csv` and `ply_failure.csv` of GBT beams (`LinearGBTBeamElement3D`,
+`CorotationalGBTBeamElement3D`) whose thin-walled section is not the same on every element, in 0.1.0
+to 0.8.0. Displacements, frequencies and buckling loads are right, and so is a beam with one section.
+
+**Symptom.** A uniform box beam whose one cross-section is written twice, the second time with the
+points in the opposite order, is the same beam whichever of the two an element names. Its
+displacements agree to round-off, but the stresses are off by up to 9 % of the largest one, and for a
+channel by 110 %. The issue gives the case.
+
+**Cause.** Neighbouring elements share the amplitudes of fields that `align_gbt_sections` turns to
+continue each other. `element_recovery.element_wall_field` multiplies them by the strains of the
+section's own fields, which are not turned.
+
+**Effect on stored results.** The GBT flange stresses at 81 mm of the two tapered boxes in
+`validation/short_cantilever_modes`. The stored +37 % of `gbt_m8` in `torque_tapered` is chance.
+
+**Why the tests missed it.** The GBT stress tests use one section along the beam, where nothing is
+turned.
+
+### PP-006
+
+**Status:** Open (a fix is ready and changes results), found 2026-12-29 while looking for the mistake of EL-010 in other code
+([#389](https://github.com/samhughes-fea/1d-fem/issues/389)).
+
+**Affected.** Every element that takes tilted elements, linear and nonlinear, in 0.1.0 to 0.8.0, on the
+meshes of EL-010: the positions in `gauss_points.csv`, `wall_stresses.csv` and `ply_failure.csv`, the
+extreme-fibre profile's positions and arc length, and the element a stress station is looked up in. Example
+15, a space truss, has such a mesh, but reads no positions; no other example, validation case, stored
+result or committed job has one.
+
+**Symptom.** The points of an element along X are spread over the global `x` of its second node: the
+element from 96 to 120 was reported from 96 to 216. A stress asked for at a position (`stress_stations.txt`) can
+come from the wrong element or the wrong point of it. The stresses of a given Gauss point are right.
+
+**Cause.** `stations.axis_point` read the length as node 2's `x`, as in EL-010.
+
+**Reproduce.** The issue gives the mesh.
+
+**Why the tests missed it.** They read positions on straight beams or on meshes with every element
+tilted or curved.
+
+**Until it is fixed.** As for EL-010.
 
 ## Packaging (PK)
 
@@ -468,10 +1025,9 @@ constants on `MaterialCard.elastic`. The example went unrun because of
 
 **Fix.** The cap check reads `material.elastic.E1`, as `examples/_shared/thin_walled_jobs.py`
 does. Verified by running the example against the blade database: it completes, and
-`tests/test_blade_examples.py`'s cap check holds (−4.0 %, inside −8 % to −2 %). Its numbers
-have drifted from the committed ones (cap stress difference −4.0 % against −5.2 %); that is
-left to [#168](https://github.com/samhughes-fea/1d-fem/issues/168) with the other stale
-examples.
+`tests/test_blade_examples.py`'s cap check holds. Its numbers had drifted a little from the
+ones then committed, the cap stress difference among them; that is left to
+[#168](https://github.com/samhughes-fea/1d-fem/issues/168) with the other stale examples.
 
 ### EX-004
 
@@ -490,23 +1046,22 @@ multithreaded runs, while one thread agreed with `SOLVER=ITERATIVE CHOLESKY` wit
 **Fix.** `prism.ccx_env()` sets `OMP_NUM_THREADS` and `CCX_NPROC_EQUATION_SOLVER` to 1, and
 every prism run in `validation/iea15mw_sections` and `validation/short_cantilever_modes` uses
 it. `tests/test_short_cantilever_modes.py` checks that `section_stiffness` hands ccx one thread.
-The committed IEA 15 MW prism references were made multithreaded. The root station matches
-the 2D section within 2e-5. The 70 % span two-chord prism's +19.5 % GJ and +22.7 % edge
-shear are put down to end restraint (the four-chord prism converges), and still need a
-single-threaded rerun to confirm, which needs the blade database.
+The IEA 15 MW prism references were made multithreaded, and still need a single-threaded rerun
+with the blade database. Their root station matches the 2D section. The two-chord outboard
+prism's higher torsion and edge shear stiffness is put down to end restraint, an effect
+`verification/blade_section_prism` shows on a public section, run on one thread.
 
 ### EX-005
 
 **Status:** Fixed, found 2026-12-09.
 
-**Symptom.** Run against the blade database, `11_blade_section_2d` gives a cap stress
-difference of −4.0 % against its README's −5.2 %, a largest interlaminar shear of 2.28 MPa
-against 2.32 MPa, and a sandwich core's largest τxn of 18.7 against 41.2 (`summary.json`
-units). Two tests in `tests/test_iea15mw_validation.py` fail with the database found:
-`test_seventy_percent_span_2d_carbon` (2D to thin-walled carbon ratio 4.8 %, the test wants
-more than 5 %) and `test_max_chord_2d_section_meshes_and_matches_thin_walled` (GJ off by
-1.04 %, the test wants less than 1 %). Both fail the same way on `main` with the data at the
-old path, so the lookup fix of [EX-002](#ex-002) did not cause them.
+**Symptom.** Run against the blade database, `11_blade_section_2d` no longer gave the numbers
+its README quoted: the cap stress difference and the largest interlaminar shear moved a
+little, and a sandwich core's largest τxn a lot. Two tests in
+`tests/test_iea15mw_validation.py` failed with the database found, each past its bound:
+`test_seventy_percent_span_2d_carbon` (the ratio of the 2D to the thin-walled carbon) and
+`test_max_chord_2d_section_meshes_and_matches_thin_walled` (GJ). Both failed the same way on
+`main` with the data at the old path, so the lookup fix of [EX-002](#ex-002) did not cause them.
 
 **Evidence.** Reported in [#168](https://github.com/samhughes-fea/1d-fem/issues/168) on
 2026-12-09 alongside [EX-001](#ex-001). These cases skip in CI without the private blade
@@ -521,5 +1076,322 @@ traced; that mesher is deprecated and these cases no longer use it.
 material (#286). Its caps end on the webs' inner faces, so they hold less carbon than the
 thin-walled caps where they held more, and the bounds on the cap's carbon and stress changed
 sign with that. The bounds with the carbon matched are the old ones, and pass. The interlaminar
-shear agrees with a new CalculiX prism of the same mesh, well inside the example's 12 %. The
-committed numbers are gone since #285.
+shear agrees with a new CalculiX prism of the same mesh, inside the example's bound. The
+committed numbers are gone since #285. The two tests' checks now run on public sections in
+`tests/test_blade_section_models.py`, in CI, so they can no longer go stale unseen.
+
+### EX-006
+
+**Status:** Fixed, found 2026-12-29 in a review of the code.
+
+**Affected.** `examples/_shared/windio_blade.binder`, used by examples 29 and 30, from #225
+(2026-12-12) to now, so 0.8.0 too. The package code (`src/onedfem`) is not affected.
+
+**Symptom.** A wall segment that no windIO layer reaches comes from the section model's
+`segment_laminates` with its wall label (`shear_web_0`, `skin_...`) and the kernel's wall
+thickness. The binder gave a web segment one ply of the web's skin layer (`web0_skinLE`) and a
+skin segment one ply of the outer skin layer (`Shell_skin`), each at that whole thickness. A
+sandwich web became one solid glass laminate. With the kernel's web thickness counting only the
+skins, as it does on 0.9.19, the core is lost; once the kernel counts the core in it (its
+BG-275), the web becomes solid glass the full sandwich thick, far too stiff.
+
+**Effect on results.** None found on the current pins (kernel 0.9.19): on the blade examples
+29 and 30 use, no segment of any cut is outside every layer, so the binder never took a stand-in
+and their `stand_ins` record was empty. On kernels before 0.9.19 the kernel built such walls
+in three short span ranges (implicit-geometry-kernel#281), and there it gave them the wrong
+stiffness. Which results that moved on those older pins: not known yet.
+
+**Reproduce.** Public: `tests/test_windio_blade_binder.py` asks the binder, with a ply book
+made from a made-up windIO blade (a foam-cored web, a glass skin), for a web segment no layer
+reaches (`("shear_web_0",)`, 30 mm, the sandwich's thickness). The old binder returns a 30 mm
+laminate of the web's skin glass, more than ten times as stiff in plane as the sandwich.
+
+**Cause.** The stand-in was a stop-gap for kernel walls that no layer reached
+(implicit-geometry-kernel#281). It took the ply's material from a guess and its thickness from
+the kernel's wall, which describes the outline and not the layup, and nothing compared the
+result with what the blade file says about that wall.
+
+**Fix.** The binder takes every ply from the blade file: a segment's laminate is the windIO
+layers the kernel places on it, at the file's thicknesses (a web its skin, filler and skin
+layers). A segment that no layer reaches is a `ValueError` that names its wall labels and its
+span; any other key the book lacks stays a `KeyError`. The skin stand-in had the same fault
+(one ply of the outer skin at the kernel's skin thickness, losing any core or cap) and is
+removed with it. The examples no longer write a `stand_ins` record. Re-run on the current pins,
+examples 29 and 30 give the same results as before the fix, as no stand-in was taken.
+
+**Why the tests missed it.** No test called the binder: it lives in the examples, and the two
+examples that use it need the private blade database, so they skip in CI. The section model's
+thickness check compares a laminate with the thickness it was asked for, which the stand-in
+matched by construction. The stand-in was documented as intended, so no review looked at its
+stiffness.
+
+**Similar code.** The skin branch of the same binder, fixed here. No other `laminate_for` in the
+package, the examples or the validation gives a guessed ply: the package passes the caller's
+`laminate_for` through, and the tests that bind by wall label (`tests/test_blade_beam_job.py`)
+give each label its own declared laminate on purpose. The strength stand-in of example 30 (the
+carbon's transverse and shear strengths taken from glass) is a stated modelling choice on
+strengths, not a thickness, and is listed in its `summary.json`.
+
+**Check that now catches it.** `tests/test_windio_blade_binder.py` (numerics, a made-up windIO
+blade, runs in CI): a web stacks the file's three layers, and a web, skin or capped skin no
+layer reaches raises. It fails on the old binder.
+
+### EX-007
+
+**Status:** Fixed, found 2026-12-29 in a review of the code.
+
+**Affected.** `examples/_shared/windio_blade.blade`, used by examples 29 and 30, from #259
+(2026-12-18, geometry kernel 0.9.15) to now, so 0.8.0 too. The package code is not affected.
+
+**Symptom.** `blade()` calls `blade_from_windio(doc)` with no trailing edge, so since the
+kernel's 0.9.15 it lofts the default medial edge. The changelog of #259 says the tests and
+examples pass `trailing_edge="pinch"`; #259 named it in `_shared/iea15mw_stations.py` only.
+On a medial edge a layered job (`layers_for`, `laminate_for`) leaves out the trailing-edge
+bond and keeps the pressed skins at full thickness ([JI-002](#ji-002), [#362](https://github.com/samhughes-fea/1d-fem/issues/362)).
+
+**Effect on results.** Examples 29 and 30 rerun with the pinched edge on the current pins:
+the section stiffness and mass move only at the few stations where the edge closes, most near
+the root transition and at the tip, and most in torsion; the blade mass and frequencies barely
+move, and example 30's worst plies and section forces do not change. Their results are not stored in this repository (#285).
+
+**Reproduce.** `blade_from_windio(doc).trailing_edge` is `"medial"`
+for any windIO document on kernel 0.9.15 or later.
+`tests/test_windio_blade_edge.py`
+checks what `blade()` asks for.
+
+**Fix.** `blade()` passes `trailing_edge="pinch"`, the edge the examples were written for, on
+which a layered job and a job by wall label give the same section. The examples' READMEs say so.
+
+**Why the tests missed it.** The examples need the private blade database and skip in CI, and
+no test looked at what `blade()` asks the kernel for. #259 searched the tests and the station
+helper for kernel calls, not the windIO helper.
+
+**Similar code.** `_shared/iea15mw_stations.py` names the edge (#259). The package code lofts
+nothing. The validation and the other blade examples build their blades from that helper.
+
+**Check that now catches it.** `tests/test_windio_blade_edge.py` (numerics, runs in CI) records
+the arguments `blade()` gives the kernel and fails unless the edge is `"pinch"`.
+
+### EX-008
+
+**Status:** Fixed, found 2026-12-26 on a rerun of the harness, cause found 2026-12-29.
+
+**Affected.** `validation/short_cantilever_modes` (`beams.py`, `taper.py`), from #213 (2026-12-11)
+to now, so the 0.8.0 source tree has it. The package code is not affected.
+
+**Symptom.** For the CFRP box under torque (`torque_cfrp`), model `gbt_m8_s8`, a rerun gave a
+warping amplitude at L/4 about 95 times the stored one. Tip twist did not move.
+
+**Effect on results.** Only the harness's warping amplitudes and what it derives from the modes'
+warping shapes. The displacements, stresses and frequencies of the job were right. The stored
+value has the right sign. On the tapered box the tip warping amplitude of `gbt_m8_s8` also
+changed by 0.3 % with the number of threads.
+
+**Reproduce.** `test_warping_amplitude_does_not_depend_on_the_sign_of_a_mode` in
+`tests/test_short_cantilever_modes.py` flips the sign of the torsion warping mode in the
+harness's own solution. The harness before the fix then gives about 100 times the solid's amplitude, with the other sign.
+
+**Cause.** The harness solved the section's modes a second time to turn the job's mode amplitudes
+into displacements, on a section built in memory; the job had read its section from text. A
+mode's sign is arbitrary. The section model makes the largest entry positive, but on a symmetric
+section an antisymmetric mode has two largest entries, equal and opposite, and round-off
+picks one. When the two solutions disagreed on the torsion warping mode, its part was
+subtracted instead of added. It is not a mix of nearly equal eigenvalues, as the issue supposed.
+
+**Fix.** Equal sections share one solution of the modes in the harness (`share_thin_modes`), so
+the job and the displacement map use the same basis. Today's results do not depend on it beyond
+round-off, except the 0.3 % above, which is now the same with 1 and 2 threads.
+
+**Why the tests missed it.** The tests checked the twist, the distortion and the stresses. None
+compared the warping amplitude of a laminated box with the solid, and the sign depends on the machine's linear algebra.
+
+**Similar code.** The harness's 2D-solid modes already shared one solution.
+`validation/nonlinear_solid_box/run.py` and `examples/buckling/06_gbt_buckling` also solve the
+modes apart from their jobs and have modes with such ties. In the first a wrong sign would fail
+its flattening test (slow, runs in full CI). In the second it could change the drawn shape and
+the shares of the mode classes, not the buckling stress; no test covers that. In the package, stress
+recovery builds the modes again from the job's own section object: 60 repeats, with 1 and with 4
+threads, gave the same bits, so no wrong stress is known.
+
+**Check that now catches it.** The test above (code to code, the CalculiX C3D20 solid): the
+amplitude at L/4 within 10 % of the solid's, as the model's own error is 6 %, and the job and the harness must
+share one solution. It fails on the old harness.
+
+## Job input (JI)
+
+### JI-001
+
+**Status:** Open, found 2026-12-29. Affects no released combination: it starts when the pinned
+section model has `MidlineGeometry.touching` (its PR 550, not released yet; 0.25.0 has not).
+
+**Symptom.** Where a blade's skins touch at the trailing edge, that section model lets shear flow
+cross between them. A thin-walled job of `blade_beam_job` loses what it needs for that, with no
+warning, so the job's sections are softer than the cut's. Section read back from the job against
+the cut's own, with the head of that PR (NACA 0012, chord 1 m, 8 mm caps, 2 mm webs):
+
+| Trailing edge, skin | Edgewise shear | Flapwise shear | GJ |
+|---|---|---|---|
+| medial, pressed skins, 9 mm | -0.3 % | -1.4 % | -2.7 % |
+| pinched, 3 mm | -0.9 % | -0.1 % | -0.5 % |
+| blunt base, pinched, 3 mm | -0.9 % | -0.1 % | -0.5 % |
+
+EA and both EI move by less than 0.05 %. With section model 0.25.0 the two sections are equal to
+round-off. Issue [#363](https://github.com/samhughes-fea/1d-fem/issues/363).
+
+**Evidence.** `MidlineGeometry.touching` is left out where the job's sections are renumbered
+(`blade_beam_job`), in `_layered_from_cut`, and in `section_geometry.txt`, which has no place for
+it. Rebuilding the section with it gives the cut's stiffness exactly.
+
+**Reproduce.** With such a section model, write a job from a blade with a closed trailing edge and
+compare `job.sections[1].section.touching` with that of the section
+`parse_section_geometry_file` reads: the second is `None`.
+
+**Why the tests missed it.** The pinned section model has nothing to lose yet.
+
+**Similar code.** Scripts that rebuild `MidlineGeometry` from points and walls
+(`examples/_shared/thin_walled_jobs.py`) would lose it too, for a section taken from a cut. Theirs
+are written by hand. JI-002 is in the same function.
+
+**Fix.** Not made yet. Three optional blocks in `section_geometry.txt`, for the edges, the bond
+walls and the thickness pressed out of the skins; without them a job keeps its results. The
+check is a job written from a cut and read back, against the cut's 6x6 to round-off, for a
+pressed, a pinched and a blunt edge. It has to come with the move to that section model.
+
+### JI-002
+
+**Status:** Open, found 2026-12-29. Affects 0.8.0 and later, on blades with a medial trailing
+edge, the geometry kernel's default.
+
+**Symptom.** A blade job with one laminate per wall segment (`layers_for`, `laminate_for`) leaves
+out the trailing-edge bond and keeps the skins ahead of it at full thickness, although they are
+pressed together, with no warning. Against the same blade written by wall label, which has both
+(chord 1 m, 8 mm caps, 2 mm webs, section model 0.25.0):
+
+| Section, skin | EA | EI chordwise | Edgewise shear | Flapwise shear | GJ | Mass |
+|---|---|---|---|---|---|---|
+| NACA 0012, 9 mm | +0.03 % | -0.1 % | -0.2 % | +0.4 % | +0.8 % | +0.04 % |
+| NACA 0012, 3 mm | +0.01 % | +0.2 % | -0.2 % | +0.1 % | +0.2 % | +0.06 % |
+| NACA 0024, 3 mm | +0.01 % | +0.1 % | -0.1 % | +0.04 % | +0.1 % | +0.03 % |
+
+With a pinched trailing edge the two jobs agree to round-off. The layered blade examples, 29 and
+30, name no trailing edge (`examples/_shared/windio_blade.py`), so with geometry kernel 0.9.15 or
+later they get the medial default and have this fault when they are run. How much their results
+move is not measured here; the repository holds none of them. Issue
+[#362](https://github.com/samhughes-fea/1d-fem/issues/362).
+
+**Evidence.** `_layered_from_cut` builds its walls from the cut's mid-surface alone. The section
+model's own `ThinWalledSection.from_layered_cut` adds the bond and presses the skins, as
+`thin_walled_from_cut` does for the label jobs.
+
+**Reproduce.** `python -m pytest --runxfail tests/test_blade_beam_job.py -k layered_job_keeps_the_trailing_edge_bond`,
+a made-up NACA 0012 section.
+
+**Workaround.** Use a pinched trailing edge, where both routes give the same section.
+
+**Why the tests missed it.** Every blade of the tests asks for a pinched trailing edge.
+
+**What catches it now.** `test_layered_job_keeps_the_trailing_edge_bond`, a strict expected
+failure until this is fixed.
+
+**Fix.** Not made yet: it moves the results of new layered jobs on medial trailing edges. Best
+made with JI-001, on the same lines.
+
+### JI-003
+
+**Status:** Fixed, found 2026-12-29 in review of #368, before any release.
+
+**Affected versions.** None released: only the branch of #368 (`edgewise_mass_per_length`, on #356).
+
+**Symptom.** An `edgewise_mass_per_length` array inside `matrix_file` was ignored without a
+warning, so the job ran with no edgewise water. The settings file took one number only, so
+a job file could not describe a tapered blade: on the review's tapered box, the root value
+everywhere gave 13.6 Hz against 18.2 Hz.
+
+**Effect on results.** Edgewise frequencies in water too high, or the taper lost, silently.
+
+**Reproduce.** `tests/test_added_mass_matrix.py::test_ji003_edgewise_values_in_matrix_file_are_read`
+and `::test_ji003_a_matrix_file_with_arrays_that_are_not_read_is_refused`.
+
+**Why the tests missed it.** The file was only tested with the heave arrays.
+
+**Similar code.** No other array in `matrix_file` is read; any name 1d-fem does not read is
+now refused.
+
+**Fix.** `matrix_file` may hold `edgewise_span_m` and `edgewise_mass_per_length`, which are
+read; an array 1d-fem does not read is refused, and so are edgewise values given both in the
+file and in the settings. The tests fail before the fix.
+
+### JI-004
+
+**Status:** Fixed, found 2026-12-29 in review of #368, before any release.
+
+**Affected versions.** None released: only the branch of #368 (`edgewise_mass_per_length`, on #356).
+
+**Symptom.** bem gives the edgewise coefficient per station; 1d-fem took an array as one value
+per element. With as many stations as elements the two were mixed up unnoticed: on the
+review's tapered box, 18.7 Hz against 18.2 Hz.
+
+**Effect on results.** Edgewise water moved along the span by up to an element, silently.
+
+**Reproduce.** `tests/test_added_mass_matrix.py::test_ji004_values_per_station_are_not_taken_per_element`:
+4 values on 4 elements carried 3.5 kg where the stations' values integrate to 3.0 kg.
+
+**Why the tests missed it.** The per-element test built its own values per element.
+
+**Similar code.** The strip model's per-element coefficients (Python only) are per element by
+design and documented so.
+
+**Fix.** Several values must come with their stations, `edgewise_span_m` (arc length, as
+`span_m`, increasing, covering the beam); `m_e'` is linear between them and read at each
+Gauss point. Values without stations are refused, so values per element are no longer
+taken. The test fails before the fix.
+
+### JI-005
+
+**Status:** Open, found 2026-12-29. Affects 0.1.0 to 0.8.0 and main: every release has the same
+path (the job renumbers its laminates by stack and writes the split as the section model
+numbers it); the wrong derivative was measured on main. Only thin-walled blade jobs written by wall label with their taper
+(`blade_beam_job(geometry, laminates, ...)`, `taper=True`, the default), on the cut path and on
+the section-jet path.
+
+**Symptom.** The layup sensitivities of such a job's tapered elements take the taper share of
+the wrong laminates. `[Section_Taper_Laminate]` numbers its rows by the cut's wall stacks
+(`section_taper_from_geometry`, eight on a two-web NACA 0024 wing), while `laminate.txt` merges
+equal stacks and numbers them its own way (three on the same wing), so laminate `l` of a
+`layup_sensitivity.txt` parameter picks the share of another stack, or of none. Made-up wing:
+chord 1.4 m to 0.5 m over 4 m, 3 mm glass skins, carbon caps, two webs, two Timoshenko
+elements, tip loads. The derivative of the tip deflections with respect to the angle of a
++45 degree skin ply, against central differences of jobs built again (h = 0.5 degree):
+
+| Job | UZ at tip | UY at tip |
+|---|---|---|
+| `taper=True` | -4.5 % | -0.4 % |
+| `taper=False` | +1e-4 | +1e-4 |
+
+The displacements, stresses and the `[Section_Taper]` rows themselves are right. A ply at 0
+degrees hides the fault, since the walls' axial stiffness is stationary there. Whether
+`section_force_sensitivity.csv` is affected too is not known yet. Issue
+[#371](https://github.com/samhughes-fea/1d-fem/issues/371).
+
+**Evidence.** `job.tapers[e].parts` has keys 1 to 8 and `laminate.txt` 1 to 3; the job renumbers
+the walls' laminates (`lam_ids` in `blade_beam_job`) but writes the split as the section model
+numbered it.
+
+**Reproduce.** `python -m pytest --runxfail tests/test_blade_beam_job.py -k label_taper_split_names_the_job_laminates`.
+
+**Why the tests missed it.** The blade sensitivity tests run with `taper=False`, and the only
+check of a split's laminate ids is for 2D sections (`_check_split_taper_2d`); nothing compared a
+thin-walled split with `laminate.txt`.
+
+**Similar code.** The layered jobs' taper (#370) is built on the job's own sections, so its split
+uses `laminate.txt`'s ids; `test_layered_taper_split_names_the_job_laminates` and
+`test_layered_taper_angle_sensitivities_match_re_built_blades` check it. 2D blade sections carry
+per-ply rates in the mesh's numbering and are checked by `_check_split_taper_2d`.
+
+**What catches it now.** `test_label_taper_split_names_the_job_laminates`, a strict expected
+failure until this is fixed.
+
+**Fix.** Not made yet: it moves the layup sensitivities of tapered label jobs, so it waits for the
+maintainer. Two ways: build the label taper on the job's sections as the layered one is
+(`_layered_taper`), or refuse layup sensitivities of a tapered thin-walled element whose split
+names a laminate `laminate.txt` does not have.

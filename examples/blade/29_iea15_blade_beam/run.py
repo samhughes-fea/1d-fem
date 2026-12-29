@@ -232,7 +232,7 @@ def study(work: str) -> dict:
     doc, geo, extents, book = blade()
     length = float(geo.stations[-1].z - geo.stations[0].z)
     pub = published(doc)
-    laminate_for, stand_ins = binder(book)
+    laminate_for = binder(book)
     jobs = os.path.join(work, "jobs")
     results = {}
     layered40 = None
@@ -263,8 +263,7 @@ def study(work: str) -> dict:
     return {"n_el": N_EL, "length": length, "nodes": layered40.z.tolist(), "meshes": list(MESHES),
             "results": {str(n): r for n, r in results.items()}, "sections": rows, "published_stations": st,
             "mass": mass, "mass_tables": mass_tables, "mass_published_stations": mass_stations,
-            "report": report_values(), "shapes": shapes,
-            "stand_ins": {k: sorted(set(v)) for k, v in stand_ins.items()}}
+            "report": report_values(), "shapes": shapes}
 
 
 # --------------------------------------------------------------------------- figures
@@ -369,5 +368,4 @@ if __name__ == "__main__":
     r = s["results"][str(s["n_el"])]
     print(f"blade mass {s['mass']:.0f} kg; published tables {s['mass_tables']:.0f} kg; report {s['report']['blade_mass']:.0f} kg")
     print(f"flap 1 {r['flap'][0]:.4f} Hz (tables {r['flap'][1]:.4f}); edge 1 {r['edge'][0]:.4f} Hz (tables {r['edge'][1]:.4f})")
-    print("stand-in web segments:", s["stand_ins"])
     enforce(s)

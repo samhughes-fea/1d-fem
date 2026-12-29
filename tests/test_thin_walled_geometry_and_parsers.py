@@ -171,3 +171,24 @@ def test_laminate_offset_round_trip(tmp_path):
     path.write_text(text + "9 0.001\n")
     with pytest.raises(ValueError, match="unknown laminate_id"):
         parse_laminate_file(str(path))
+
+
+def test_laminate_fixed_surface_round_trip(tmp_path):
+    """``[Laminate_Fixed_Surface]`` lists the laminates that keep a face; the laminates are the same without it."""
+    from onedfem.pre_processing import format_laminate_file, parse_laminate_fixed_surfaces
+
+    mat = ply_material(E1=140e9, E2=10e9, G12=5e9, nu12=0.3, G13=5e9, G23=3.5e9, rho=1600.0)
+    lams = {k: WallLaminate([ply(mat, 0.0, 1e-3), ply(mat, 45.0, 1e-3)], offset=-0.001 * k) for k in (1, 2, 3)}
+    text = format_laminate_file(lams, {1: "top", 2: "mid-plane", 3: "bottom"})
+    path = tmp_path / "laminate.txt"
+    path.write_text(text)
+    assert parse_laminate_fixed_surfaces(str(path)) == {1: "top", 3: "bottom"}
+    assert {k: lam.offset for k, lam in parse_laminate_file(str(path)).items()} == {1: -0.001, 2: -0.002, 3: -0.003}
+    path.write_text(format_laminate_file(lams, {1: "mid-plane"}))
+    assert path.read_text() == format_laminate_file(lams)
+    assert parse_laminate_fixed_surfaces(str(path)) == {}
+    for row, match in (("9 top\n", "unknown laminate_id"), ("2 outer\n", "must be one of"), ("1 top\n", "Duplicate"),
+                       ("2\n", "expected 2 columns")):
+        path.write_text(text + row)
+        with pytest.raises(ValueError, match=match):
+            parse_laminate_file(str(path))

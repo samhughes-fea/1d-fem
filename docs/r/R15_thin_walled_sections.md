@@ -109,6 +109,80 @@ All checks are in `tests/test_thin_walled_section_analysis.py`.
 | Mirror-symmetric section and layup | no couplings | 1e-10 |
 | Wall resultants | \(\int \mathbf Z^\top\mathbf K\mathbf e_w\,ds = \mathbf F\) | 1e-8 |
 
+## Taper coupling
+
+A beam whose walls are inclined to its axis, \(\mathbf r' = d\mathbf r/dx \ne 0\), carries
+part of its shear force in the walls' axial stress (the Resal effect). With the fibre strain
+\(\varepsilon_f = \varepsilon + z\kappa_y - y\kappa_z + y'\gamma_{xy} + z'\gamma_{xz}\) and
+the walls' axial membrane stiffness \(A\) (hoop free), the section stiffness gains
+
+\[
+\mathbf C = \oint A\,\mathbf f\,\mathbf r'^{\top} ds,\qquad
+\mathbf Q = \oint A\,\mathbf r'\mathbf r'^{\top} ds,\qquad
+\mathbf f = (1,\ z,\ -y),
+\tag{R15.1}
+\]
+
+\(\mathbf C\) coupling \((\varepsilon, \kappa_y, \kappa_z)\) with \((\gamma_{xy}, \gamma_{xz})\) and
+\(\mathbf Q\) added to the shear block (the section model's `thin_walled.taper`;
+`section_taper.txt`, [U6](../u/U6_thin_walled_section_input.md)). `blade_beam_job` takes
+\(\mathbf r'\) from two cuts a thousandth of the element either side of its middle. With one
+laminate per wall label they are the section model's `section_taper_from_geometry`; with one
+laminate per wall segment (`laminate_for`) each wall's \(A\) is that of the element's own stack
+and \(\mathbf r'\) comes from the layered cuts (`_layered_taper`), so (R15.1) is split by the
+laminates of `laminate.txt`, \(\mathbf C = \sum_l A_l \mathbf C_l\).
+
+**Its error.** (R15.1) keeps the section's shape and is first order in the walls' slope. The slope
+alone does not say how large the error is; how much the coupling changes the result does. On 20
+steep made-up tubes held in shape by rings, beam against shell under self weight (the section
+model's R9 section 3.9, its SM-042), the coupling's error was:
+
+| The coupling changes the deflection by | Error left, against the shell |
+|---|---|
+| less than 10 % | up to 7 % |
+| 10 to 25 % | up to 15 % |
+| more than 25 % | up to 28 % |
+
+These are findings on one family of tubes, not a bound. **Run the beam with and without the
+coupling (`taper=False`) and use a shell model where the two differ by more than a tenth.** A job
+whose elements change chord by more than 0.75 m per metre of span warns (`TAPER_CHORD_RATE`);
+that is only a trigger, and below it the coupling is not known to be good. A tube with nothing
+to hold its shape deflects more than either says (1.5 times edgewise at a chord slope of 0.68,
+the section model's R9 section 3.9); it needs distortion modes or a shell.
+
+**Code-to-code check** (reference: shell models made outside this repository, whose sections are
+held in shape; not stored here). Made-up elliptical tubes of chord \(W\) and depth \(H\), clamped at \(x = 0\),
+isotropic (\(E\) = 70 GPa, \(\nu = 0\), 2700 kg/m³), under self weight. Walls are strips by the
+ellipse angle \(a\) (\(y = \tfrac W2\cos a\), \(z = \tfrac H2\sin a\)): caps where
+\(|\cos a| < 0.35\), edges where \(|\cos a| > 0.85\), skin elsewhere, 48 straight walls at equal
+steps of \(a\), each with the value at its middle. Ramps are \(r + (m - r)\,u^2(3 - 2u)\).
+
+- **Tube A**, 18 m: \(W = H\) = 0.8 m to 1.6 m; the ramp to \(W\) = 1.7 m, \(H\) = 0.6 m at 3.6 m;
+  linear to 0.6 m by 0.12 m at the tip. Skin 6 mm, edges 12 mm, caps 24 mm. Chord slope up to 0.675.
+- **Tube B**, 9 m: a circle of 0.8 m to 0.6 m; the ramp to 1.6 m by 0.4 m at 2 m; linear to 0.6 m
+  by 0.1 m. Skin 30 mm, edges 60 mm, caps 120 mm. Chord slope up to 0.86, depth slope up to 0.43.
+
+Timoshenko elements on the hand-written sections (0.1 to 0.5 m long; halving them moves the
+quotients by 1e-3 at most), deflection at 20 % of span:
+
+| Tube, direction | Beam with over without coupling, here | The same quotient, outside check | Beam with coupling over shell |
+|---|---|---|---|
+| A, edgewise | 1.038 | 1.038 (its beam over shell: 0.973 without, 1.010 with) | 1.010 |
+| A, flapwise | 0.968 | 0.968 (1.014 without, 0.982 with) | 0.982 |
+| B, edgewise | 1.121 | not given | not given |
+| B, flapwise | 0.735 | 0.735 | not restated here |
+
+Both tubes are reproduced to three figures (the outside check's beam of tube B first had too few
+stations, none at 20 % of span; refined, it gives 0.735 too). Tube B is a known limit, in the
+theory, not the code: the coupling changes its flapwise deflection by 27 %, in the range where
+the table above found errors of up to 28 %, so a shell is needed there.
+
+| Check | Kind | Reference | Tolerance, why |
+|---|---|---|---|
+| Layered job without layer extents against the label job (`test_layered_taper_without_extents_is_the_label_taper`) | equations | the section model's `section_taper_from_geometry` on the same loft | 1e-12 of the largest entry: the same walls, stacks and cuts, numbered otherwise, so round-off only |
+| Split rebuilds the rows, \(\mathbf C, \mathbf Q = \sum_l A_l(\cdot)_l\) over `laminate.txt` (`test_layered_taper_split_names_the_job_laminates`) | equations | (R15.1) term by term | 1e-12 of the largest entry: the same sum in another order |
+| Skin-ply angle derivatives of a tapered layered job (`test_layered_taper_angle_sensitivities_match_re_built_blades`) | numerics | central differences of jobs built again, h = 1e-3 degree | 1e-5 relative: truncation about 1e-7 and round-off about 1e-9; a split naming other laminates moves them by 0.7 % or more |
+
 ## Limits
 
 - Thin walls only: walls are Kirchhoff plates, and the wall transverse shear stiffness \(\mathbf H\) is not used here. A wall's own transverse shear would add boundary layers about \(t/3\) wide at free edges and junctions, which would need graded meshes. Thick walls and through-thickness stresses are left to the 2D section solver (PRs 14–16).

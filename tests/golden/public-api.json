@@ -591,6 +591,33 @@
     "rotary_inertia"
    ]
   },
+  "onedfem.pre_processing.AddedMassMatrix": {
+   "kind": "class",
+   "signature": "(span_m: 'Any', heave_kg: 'Any', pitch_kg_m2: 'Any' = None, midchord: 'Any' = (0.0, 0.0), chord_direction: 'Any' = None, heave_local_axis: 'str' = 'z', matrix_source: 'str' = '', model: 'str' = 'matrix', edgewise_mass_per_length: 'Any' = None, edgewise_span_m: 'Any' = None) -> None",
+   "members": {
+    "edge_direction": "(self, index: 'int', n_elements: 'int') -> 'np.ndarray'",
+    "edgewise_at": "(self, s: 'npt.ArrayLike') -> 'np.ndarray'",
+    "formula": "property -> str",
+    "has_edgewise": "property -> bool",
+    "has_pitch": "property -> bool",
+    "n_stations": "property -> int",
+    "pitch_note": "property -> str",
+    "placement": "(self, index: 'int', n_elements: 'int') -> 'Tuple[np.ndarray, np.ndarray]'",
+    "source": "property -> str"
+   },
+   "attributes": [
+    "chord_direction",
+    "edgewise_mass_per_length",
+    "edgewise_span_m",
+    "heave_kg",
+    "heave_local_axis",
+    "matrix_source",
+    "midchord",
+    "model",
+    "pitch_kg_m2",
+    "span_m"
+   ]
+  },
   "onedfem.pre_processing.AddedMassObject": {
    "kind": "class",
    "signature": "(element_id: 'int', model: 'AddedMass', M_a: 'npt.NDArray[np.float64]', gauss_data: 'List[AddedMassGaussPointData]' = <factory>) -> None",
@@ -599,6 +626,22 @@
     "element_id",
     "gauss_data",
     "model"
+   ]
+  },
+  "onedfem.pre_processing.AddedMassStation": {
+   "kind": "class",
+   "signature": "(index: 'int', span_m: 'float', element_id: 'int', xi: 'float', direction: 'npt.NDArray[np.float64]', offset: 'npt.NDArray[np.float64]', dofs: 'npt.NDArray[np.int64]', Phi_heave: 'npt.NDArray[np.float64]', Phi_pitch: 'npt.NDArray[np.float64]', heave_kg_diagonal: 'float' = 0.0) -> None",
+   "attributes": [
+    "Phi_heave",
+    "Phi_pitch",
+    "direction",
+    "dofs",
+    "element_id",
+    "heave_kg_diagonal",
+    "index",
+    "offset",
+    "span_m",
+    "xi"
    ]
   },
   "onedfem.pre_processing.ElementFactory": {
@@ -792,9 +835,17 @@
    "kind": "constant",
    "value": "'thermal_load_per_element'"
   },
+  "onedfem.pre_processing.added_mass_matrix_from_settings": {
+   "kind": "function",
+   "signature": "(simulation_settings: 'Dict[str, Any]') -> 'Optional[AddedMassMatrix]'"
+  },
   "onedfem.pre_processing.added_mass_per_element": {
    "kind": "function",
    "signature": "(simulation_settings: 'Dict[str, Any]', n_elements: 'int') -> 'Optional[List[AddedMass]]'"
+  },
+  "onedfem.pre_processing.added_mass_stations": {
+   "kind": "function",
+   "signature": "(elements: 'Sequence', coordinates: 'npt.ArrayLike', connectivity: 'Sequence', matrix: 'AddedMassMatrix') -> 'List[AddedMassStation]'"
   },
   "onedfem.pre_processing.attach_section_analyses": {
    "kind": "function",
@@ -828,6 +879,10 @@
    "kind": "function",
    "signature": "(dof_per_node: 'int') -> 'List[str]'"
   },
+  "onedfem.pre_processing.edgewise_added_mass": {
+   "kind": "function",
+   "signature": "(elements: 'Sequence', coordinates: 'npt.ArrayLike', connectivity: 'Sequence', matrix: 'AddedMassMatrix', n_gauss: 'int' = 4) -> 'List[Tuple[npt.NDArray[np.int64], npt.NDArray[np.float64]]]'"
+  },
   "onedfem.pre_processing.effective_buckling_config": {
    "kind": "function",
    "signature": "(settings: 'Dict[str, Any]') -> 'Dict[str, Any]'"
@@ -851,8 +906,14 @@
   "onedfem.pre_processing.element_library.AddedMass": {
    "same as": "onedfem.pre_processing.AddedMass"
   },
+  "onedfem.pre_processing.element_library.AddedMassMatrix": {
+   "same as": "onedfem.pre_processing.AddedMassMatrix"
+  },
   "onedfem.pre_processing.element_library.AddedMassObject": {
    "same as": "onedfem.pre_processing.AddedMassObject"
+  },
+  "onedfem.pre_processing.element_library.AddedMassStation": {
+   "same as": "onedfem.pre_processing.AddedMassStation"
   },
   "onedfem.pre_processing.element_library.Element1DBase": {
    "kind": "class",
@@ -1314,8 +1375,14 @@
    "kind": "constant",
    "value": "'section_load_per_element'"
   },
+  "onedfem.pre_processing.element_library.added_mass_matrix_from_settings": {
+   "same as": "onedfem.pre_processing.added_mass_matrix_from_settings"
+  },
   "onedfem.pre_processing.element_library.added_mass_per_element": {
    "same as": "onedfem.pre_processing.added_mass_per_element"
+  },
+  "onedfem.pre_processing.element_library.added_mass_stations": {
+   "same as": "onedfem.pre_processing.added_mass_stations"
   },
   "onedfem.pre_processing.element_library.beam_field_interpolation": {
    "same as": "onedfem.pre_processing.beam_field_interpolation"
@@ -1334,6 +1401,9 @@
   },
   "onedfem.pre_processing.element_library.compute_element_stiffness_parallel": {
    "same as": "onedfem.pre_processing.compute_element_stiffness_parallel"
+  },
+  "onedfem.pre_processing.element_library.edgewise_added_mass": {
+   "same as": "onedfem.pre_processing.edgewise_added_mass"
   },
   "onedfem.pre_processing.element_library.element_added_mass": {
    "same as": "onedfem.pre_processing.element_added_mass"
@@ -4585,7 +4655,7 @@
   },
   "onedfem.pre_processing.format_laminate_file": {
    "kind": "function",
-   "signature": "(laminates: 'Dict[int, WallLaminate]') -> 'str'"
+   "signature": "(laminates: 'Dict[int, WallLaminate]', fixed_surfaces: 'Dict[int, str] | None' = None) -> 'str'"
   },
   "onedfem.pre_processing.format_section_geometry": {
    "kind": "function",
@@ -4734,9 +4804,13 @@
    "kind": "function",
    "signature": "(filepath: 'str') -> 'Dict[int, WallLaminate]'"
   },
+  "onedfem.pre_processing.parse_laminate_fixed_surfaces": {
+   "kind": "function",
+   "signature": "(filepath: 'str') -> 'Dict[int, str]'"
+  },
   "onedfem.pre_processing.parse_layup_sensitivity_file": {
    "kind": "function",
-   "signature": "(path: 'str') -> 'Tuple[List[LayupParameter], List[Response]]'"
+   "signature": "(path: 'str', laminate_path: 'Optional[str]' = None) -> 'Tuple[List[LayupParameter], List[Response]]'"
   },
   "onedfem.pre_processing.parse_ply_material_file": {
    "kind": "function",
@@ -4901,6 +4975,9 @@
   },
   "onedfem.pre_processing.parsing.parse_laminate_file": {
    "same as": "onedfem.pre_processing.parse_laminate_file"
+  },
+  "onedfem.pre_processing.parsing.parse_laminate_fixed_surfaces": {
+   "same as": "onedfem.pre_processing.parse_laminate_fixed_surfaces"
   },
   "onedfem.pre_processing.parsing.parse_layup_sensitivity_file": {
    "same as": "onedfem.pre_processing.parse_layup_sensitivity_file"
@@ -5718,6 +5795,10 @@
    "kind": "function",
    "signature": "(*, U_prev: 'np.ndarray', load_factor_prev: 'float', radius: 'float', psi: 'float', previous_increment: 'tuple[np.ndarray, float] | None', system: 'Callable[[np.ndarray, float], ArcLengthSystem]', newton_tol: 'float', newton_relative_tol: 'float | None', newton_tol_delta_u: 'float', newton_max_iter: 'int', load_increment_index: 'int', iteration_callback: 'Callable[[NonlinearEquilibriumIterationRecord], None] | None' = None) -> 'ArcLengthStepResult'"
   },
+  "onedfem.processing.assemble_added_mass_matrix": {
+   "kind": "function",
+   "signature": "(elements: 'Sequence', coordinates: 'npt.ArrayLike', connectivity: 'Sequence', matrix: 'AddedMassMatrix', total_dof: 'int') -> 'Tuple[sp.csr_matrix, List[AddedMassStation]]'"
+  },
   "onedfem.processing.assemble_global_force_vector": {
    "kind": "function",
    "signature": "(elements: List, element_force_vectors: Optional[Sequence], total_dof: int, *, job_results_dir: Union[str, pathlib.Path, NoneType] = None, local_global_dof_map: Optional[List[numpy.ndarray]] = None) -> numpy.ndarray"
@@ -5864,6 +5945,9 @@
   "onedfem.processing.eigen.apply_boundary_conditions": {
    "kind": "function",
    "signature": "(K_global: scipy.sparse._csr.csr_matrix, M_global: scipy.sparse._csr.csr_matrix, fixed_dofs: Union[Sequence[int], numpy.ndarray, NoneType] = None, prescribed_displacements: Optional[dict] = None) -> Tuple[scipy.sparse._csr.csr_matrix, scipy.sparse._csr.csr_matrix, numpy.ndarray]"
+  },
+  "onedfem.processing.eigen.assemble_added_mass_matrix": {
+   "same as": "onedfem.processing.assemble_added_mass_matrix"
   },
   "onedfem.processing.eigen.assemble_global_matrices": {
    "kind": "function",

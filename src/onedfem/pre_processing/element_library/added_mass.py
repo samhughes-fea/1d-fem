@@ -68,6 +68,17 @@ Rotary added inertia (``inertia_per_length``, zero by default)
     ``Phi_a = e_x^T N_theta``. The pitch is the same at every point of a rigid
     section, so ``I_a'`` sits on the torsion DOFs whatever the plate's offset.
 
+Limit: thick sections
+    The plate formulas leave the thickness ``t`` out. An elliptic section of the
+    same chord has the same heave added mass, but its pitch added inertia is the
+    plate's times ``(1 - (t / chord)**2)**2`` (Newman 1977, as above). The plate's
+    ``I_a'`` is therefore 13 % too high at 24 % thickness and 42 % too high at
+    40 %, and a round section has none. The computed twist frequencies in water
+    are then too low. The edgewise added mass left out here is
+    ``rho_fluid * pi * (t / 2)**2`` for the ellipse, ``(t / chord)**2`` of its
+    heave added mass. ``inertia_per_length`` is used as given, without a
+    correction for thickness.
+
 The default is off: no ``[AddedMass]`` block, or ``model`` unset, leaves the
 structural mass unchanged.
 
@@ -107,6 +118,8 @@ __all__ = [
 ]
 
 STRIP_HEAVE_MODEL = "strip_heave"
+
+MATRIX_MODEL = "matrix"
 
 STRIP_HEAVE_FORMULA = "rho_fluid * pi * (chord/2)**2"
 
@@ -283,13 +296,7 @@ class AddedMass:
 
         B's section components ``(X, Y)`` are the element's ``(z, y)``.
         """
-        r = np.array([0.0, self.midchord[1], self.midchord[0]])
-        if self.chord_direction is None:
-            n = np.zeros(3)
-            n[_heave_index(self.heave_local_axis)] = 1.0
-            return n, r
-        t = np.array([0.0, self.chord_direction[1], self.chord_direction[0]])
-        return np.cross([1.0, 0.0, 0.0], t), r
+        return _heave_and_offset_local(self.midchord, self.chord_direction, self.heave_local_axis)
 
     @property
     def formula(self) -> str:
@@ -352,6 +359,30 @@ def _heave_index(axis: str) -> int:
     return 1 if axis == "y" else 2
 
 
+def _edge_direction_local(chord_direction, heave_local_axis: str) -> np.ndarray:
+    """The chord direction ``t`` in element section axes: B's ``(X, Y)`` is ``(z, y)``.
+
+    With no ``chord_direction`` it is the section axis normal to the heave axis and the beam axis.
+    """
+    t = np.zeros(3)
+    if chord_direction is None:
+        t[2 if heave_local_axis == "y" else 1] = 1.0
+        return t
+    t[1], t[2] = chord_direction[1], chord_direction[0]
+    return t
+
+
+def _heave_and_offset_local(midchord, chord_direction, heave_local_axis: str) -> Tuple[np.ndarray, np.ndarray]:
+    """Heave direction ``n`` and mid-chord point ``r`` in element section axes; B's ``(X, Y)`` is ``(z, y)``."""
+    r = np.array([0.0, midchord[1], midchord[0]])
+    if chord_direction is None:
+        n = np.zeros(3)
+        n[_heave_index(heave_local_axis)] = 1.0
+        return n, r
+    t = np.array([0.0, chord_direction[1], chord_direction[0]])
+    return np.cross([1.0, 0.0, 0.0], t), r
+
+
 def _twist_rotation(R0: np.ndarray, R1: np.ndarray):
     """``R(t)``, ``t`` in [0, 1]: ``R0`` turned about its ``x`` by ``t`` times the twist to ``R1``."""
     beta = float(np.arctan2(R0[:, 2] @ R1[:, 1], R0[:, 1] @ R1[:, 1]))
@@ -361,6 +392,56 @@ def _twist_rotation(R0: np.ndarray, R1: np.ndarray):
         return R0 @ np.array([[1.0, 0.0, 0.0], [0.0, c, -s], [0.0, s, c]])
 
     return R
+
+
+class _ElementRows:
+    """The heave and pitch rows of one straight element at any ``xi`` (module notes, weak form).
+
+    Shared by the strip model, which reads them at Gauss points, and the span
+    matrix model (``added_mass_matrix``), which reads them at the caller's stations.
+    """
+
+    def __init__(self, element, p0, p1, R0, R1, n_dof, what: str):
+        if getattr(element, "_frame_arc", None) is not None:
+            raise NotImplementedError(
+                f"Element {element.element_id}: {what} is not available "
+                "for curved elements"
+            )
+        kind = getattr(element, "bending_interpolation", None)
+        if kind not in ("hermite", "linear"):
+            raise NotImplementedError(
+                f"Element {element.element_id}: {what} is a beam model; "
+                f"{type(element).__name__} has no bending interpolation"
+            )
+        p0 = np.asarray(p0, dtype=np.float64)
+        p1 = np.asarray(p1, dtype=np.float64)
+        if R0 is None:
+            R0 = getattr(element, "_frame_R0", None)
+        R0 = np.eye(3) if R0 is None else np.asarray(R0, dtype=np.float64)
+        if R1 is None:
+            R1 = getattr(element, "_frame_R1", None)
+        R1 = R0 if R1 is None else np.asarray(R1, dtype=np.float64)
+        if n_dof is None:
+            n_dof = int(np.asarray(element.assemble_global_dof_indices()).size)
+        self.kind = kind
+        self.n_dof = int(n_dof)
+        self.L = float(np.linalg.norm(p1 - p0))
+        self.R0 = R0
+        self.T = node_dof_rotation(R0, R1, self.n_dof)
+        self.Rt = _twist_rotation(R0, R1)
+
+    def rows(self, xi: float, n_loc: np.ndarray, r_loc: np.ndarray):
+        """``(direction, offset, Phi_h, Phi_p)`` at ``xi``: heave axis and mid-chord point (global), and the two rows."""
+        Rs = self.Rt(0.5 * (1.0 + xi))
+        N = beam_field_interpolation(xi, self.L, self.kind)
+        F = np.zeros((6, self.n_dof))
+        F[:, :12] = N
+        F = np.vstack([self.R0 @ F[:3], self.R0 @ F[3:]]) @ self.T
+        direction = Rs @ n_loc
+        offset = Rs @ r_loc
+        Phi_h = direction @ F[:3] + np.cross(offset, direction) @ F[3:]
+        Phi_p = Rs[:, 0] @ F[3:]
+        return direction, offset, Phi_h, Phi_p
 
 
 def element_added_mass(
@@ -380,51 +461,19 @@ def element_added_mass(
     axes. ``n_dof`` defaults to the element's DOF count; DOFs past the first 12
     get no added mass. Curved elements raise.
     """
-    if getattr(element, "_frame_arc", None) is not None:
-        raise NotImplementedError(
-            f"Element {element.element_id}: strip-heave added mass is not available "
-            "for curved elements"
-        )
-    kind = getattr(element, "bending_interpolation", None)
-    if kind not in ("hermite", "linear"):
-        raise NotImplementedError(
-            f"Element {element.element_id}: strip-heave added mass is a beam model; "
-            f"{type(element).__name__} has no bending interpolation"
-        )
-    p0 = np.asarray(p0, dtype=np.float64)
-    p1 = np.asarray(p1, dtype=np.float64)
-    if R0 is None:
-        R0 = getattr(element, "_frame_R0", None)
-    R0 = np.eye(3) if R0 is None else np.asarray(R0, dtype=np.float64)
-    if R1 is None:
-        R1 = getattr(element, "_frame_R1", None)
-    R1 = R0 if R1 is None else np.asarray(R1, dtype=np.float64)
-    if n_dof is None:
-        n_dof = int(np.asarray(element.assemble_global_dof_indices()).size)
-    L = float(np.linalg.norm(p1 - p0))
-    T = node_dof_rotation(R0, R1, n_dof)
-    Rt = _twist_rotation(R0, R1)
+    op = _ElementRows(element, p0, p1, R0, R1, n_dof, what="strip-heave added mass")
     n_loc, r_loc = model.heave_and_offset_local()
     m_a = model.mass_per_length
     i_a = model.inertia_per_length
     assert m_a is not None and i_a is not None  # __post_init__ fills both
 
-    M_a = np.zeros((n_dof, n_dof))
+    M_a = np.zeros((op.n_dof, op.n_dof))
     cache: List[AddedMassGaussPointData] = []
     xg, wg = np.polynomial.legendre.leggauss(n_gauss)
-    detJ = 0.5 * L
+    detJ = 0.5 * op.L
     for xi, w in zip(xg, wg):
-        t = 0.5 * (1.0 + xi)
-        Rs = Rt(t)
-        N = beam_field_interpolation(xi, L, kind)
-        F = np.zeros((6, n_dof))
-        F[:, :12] = N
-        F = np.vstack([R0 @ F[:3], R0 @ F[3:]]) @ T
-        direction = Rs @ n_loc
-        offset = Rs @ r_loc
-        Phi_h = direction @ F[:3] + np.cross(offset, direction) @ F[3:]
+        direction, offset, Phi_h, Phi_p = op.rows(xi, n_loc, r_loc)
         M_a += w * detJ * m_a * np.outer(Phi_h, Phi_h)
-        Phi_p = Rs[:, 0] @ F[3:]
         if i_a:
             M_a += w * detJ * i_a * np.outer(Phi_p, Phi_p)
         cache.append(
@@ -455,9 +504,20 @@ def _settings(simulation_settings: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     chord = cfg.get("chord")
     mass = cfg.get("mass_per_length")
     inertia = cfg.get("inertia_per_length")
+    label = STRIP_HEAVE_MODEL if model is None else str(model).strip().lower()
+    edgewise = (cfg.get("edgewise_mass_per_length"), cfg.get("edgewise_span_m"))
+    if any(v is not None for v in edgewise) and label != MATRIX_MODEL:
+        raise ValueError(
+            f"[AddedMass] edgewise_mass_per_length goes with model = {MATRIX_MODEL}, not with strips; "
+            f"got model = {model!r}"
+        )
     if all(v is None for v in (model, rho, chord, mass, inertia)):
         return None
-    label = STRIP_HEAVE_MODEL if model is None else str(model).strip().lower()
+    if label == MATRIX_MODEL:
+        raise ValueError(
+            f"[AddedMass] model = {MATRIX_MODEL} is a matrix over the span, not a coefficient per "
+            "element; read it with added_mass_matrix_from_settings"
+        )
     if label != STRIP_HEAVE_MODEL:
         raise ValueError(
             f"[AddedMass] model must be {STRIP_HEAVE_MODEL!r} (Newman/Theodorsen "

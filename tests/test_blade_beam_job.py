@@ -534,6 +534,59 @@ def test_gbt_blade_job_of_sections_that_change_shape(tmp_path):
     assert twist > 1.01 * run(job, tmp_path)[-1, 3]
 
 
+def _box_analysis(offset, angles=(0, 45, -45, -45, 45, 0)):
+    """A 0.4 x 0.2 m box of 3 mm glass walls, their laminate ``offset`` off the walls' lines."""
+    from anisotropic_section_model.thin_walled import MidlineGeometry, MidlineWall, ThinWalledSectionAnalysis
+
+    corners = {1: (-0.2, -0.1), 2: (0.2, -0.1), 3: (0.2, 0.1), 4: (-0.2, 0.1)}
+    skin = lam(GLASS, list(angles))
+    return ThinWalledSectionAnalysis(MidlineGeometry(corners, [MidlineWall(i, i, i % 4 + 1, 1) for i in corners]),
+                                     {1: WallLaminate(list(skin.plies), offset=offset)})
+
+
+@pytest.mark.skipif(__import__("onedfem.pre_processing.off_line_walls", fromlist=["x"]).section_model_warns(),
+                    reason="SC-001: the section model warns of these walls itself")
+def test_gbt_modes_on_walls_off_their_lines_warn():
+    """SC-001: GBT modes of walls whose laminates sit off their lines warn, by section and wall. A
+    uniform wall warns from a tenth of its thickness off the line (equations: its bending about the
+    line is ``D + A e^2 = 1.12 D`` there); walls on their lines and sections without GBT modes stay
+    quiet."""
+    import warnings
+
+    from onedfem.pre_processing.off_line_walls import warn_off_line_gbt
+
+    with pytest.warns(UserWarning, match=r"^section 7: walls 1, 2, 3, 4 have laminates off .*SC-001"):
+        warn_off_line_gbt(_box_analysis(1.5e-3), 7, 2)
+    with pytest.warns(UserWarning, match="SC-001"):
+        warn_off_line_gbt(_box_analysis(0.11 * 3e-3, [0] * 6), 7, 2)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        warn_off_line_gbt(_box_analysis(0.09 * 3e-3, [0] * 6), 7, 2)
+        warn_off_line_gbt(_box_analysis(0.0), 7, 2)
+        warn_off_line_gbt(_box_analysis(1.5e-3), 7, 0)
+
+
+@pytest.mark.skipif(__import__("onedfem.pre_processing.off_line_walls", fromlist=["x"]).section_model_warns(),
+                    reason="SC-001: the section model warns of these walls itself")
+def test_gbt_blade_job_with_caps_on_the_skin_warns(tmp_path):
+    """SC-001: a blade job by wall labels stacks its caps on the skin, off their lines; with GBT modes
+    the job warns once it builds its sections, without them it does not."""
+    import warnings
+
+    from onedfem.workflow_orchestrator.job_model import load_job
+
+    geo = geometry([Station(0.0, 1.0, AF, pitch_axis=0.3), Station(1.0, 1.0, AF, pitch_axis=0.3)])
+    job = blade_beam_job(str(tmp_path / "g"), geo, LAMS, 1, taper=False, element_type="LinearGBTBeamElement3D",
+                         gbt_modes=2, loads={1.0: [0, 0, 0, 1e3, 0, 0]})
+    with pytest.warns(UserWarning, match="SC-001"):
+        load_job(job.job_dir, str(tmp_path / "w"))
+    job = blade_beam_job(str(tmp_path / "t"), geo, LAMS, 1, taper=False, element_type="LinearTimoshenkoBeamElement3D",
+                         loads={1.0: [0, 0, 0, 1e3, 0, 0]})
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        load_job(job.job_dir, str(tmp_path / "w"))
+
+
 @pytest.mark.parametrize("kw", [{"gbt_modes": 0}, {"kind": "2d"}, {"walls_around": 20, "taper": False}, {"taper": "x"},
                                 {"element_type": "LinearTimoshenkoBeamElement3D", "gbt_modes": 0}])
 def test_shape_taper_refusals(tmp_path, kw):
@@ -541,6 +594,31 @@ def test_shape_taper_refusals(tmp_path, kw):
     base = dict(element_type="LinearGBTBeamElement3D", gbt_modes=2, taper="shape")
     with pytest.raises(ValueError, match="shape"):
         blade_beam_job(str(tmp_path / "x"), geo, LAMS, 1, **{**base, **kw})
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="JI-002: a layered job leaves out the trailing-edge bond and the pressed skins")
+def test_layered_job_keeps_the_trailing_edge_bond(tmp_path):
+    """On a medial trailing edge a job from layer extents has the section of the job from wall labels."""
+    from anisotropic_section_model.thin_walled.section_analysis import ThinWalledSectionAnalysis
+    from implicit_geometry_kernel.structure import LayerExtent
+    from laminate_constitutive_model.laminate_mechanics import Laminate
+
+    t = {"skin": 0.009, "cap": 0.008, "web": 0.002}
+    book = {"skin": (GLASS, 45.0), "cap": (CARBON, 0.0), "web": (GLASS, -45.0)}
+    geo = BladeGeometry([Station(z, 1.0, Airfoil.naca4("0012"), pitch_axis=0.3) for z in (0.0, 2.0)], "2D-F-LC-0R", t["skin"],
+                        t["cap"], t["web"], web_positions=(0.18, 0.48), pitch_axis=0.3, trailing_edge="medial")
+    label = blade_beam_job(str(tmp_path / "label"), geo, region_laminates({k: WallLaminate([ply(*book[k], t[k])]) for k in book}),
+                           1, taper=False)
+    graph = geo.section_at(1.0).shell_graph()
+    loop = [r.name for r in graph.loop]
+    ext = [LayerExtent(f"skin@{r}", r, (0.0, 1.0), t["skin"], layer="skin", position=1) for r in loop]
+    ext += [LayerExtent(f"cap@{r}", r, (0.0, 1.0), t["cap"], layer="cap", position=0) for r in loop if "spar_cap" in r]
+    ext += [LayerExtent(f"web@{r.name}", r.name, (0.0, 1.0), t["web"], layer="web") for r in graph.webs]
+    layered = blade_beam_job(str(tmp_path / "layered"), geo, {}, 1, taper=False, layers_for=_jet_layers(geo, ext),
+                             laminate_for=lambda keys, ts, z: Laminate([ply(*book[_kind(k)], x) for k, x in zip(keys, ts)]))
+    K = [np.asarray(ThinWalledSectionAnalysis(j.sections[1].section, j.sections[1].laminates).stiffness) for j in (label, layered)]
+    np.testing.assert_allclose(np.diag(K[1]), np.diag(K[0]), rtol=1e-6)
 
 
 def test_junctions_reach_every_section(tmp_path):
@@ -692,6 +770,82 @@ def test_layered_cuts_take_the_plies_of_each_segment(tmp_path):
                                    atol=1e-9 * np.abs(K).max())
 
 
+def _capped_blade(tmp_path, name, change=None, layered=True):
+    """A one-element blade job of skin, cap and web plies, one of them ``(layer, h)`` thicker:
+    layer extents on one geometry (``layered``), or a loft built again with the wall thicker."""
+    from implicit_geometry_kernel.structure import LayerExtent
+    from laminate_constitutive_model.laminate_mechanics import Laminate
+
+    st = [Station(0.0, 1.0, AF, pitch_axis=0.3), Station(2.0, 1.0, AF, pitch_axis=0.3)]
+    t = {"skin": 0.003, "cap": 0.008, "web": 0.002}
+    if change:
+        t[change[0]] += change[1]
+    book = {"skin": (GLASS, 45.0), "cap": (CARBON, 0.0), "web": (GLASS, -45.0)}
+    kw = {"taper": False, "loads": {2.0: [0.0, 2e3, 5e3, 1e3, 0.0, 0.0]}}
+    d = str(tmp_path / name)
+    if not layered:
+        geo = BladeGeometry(st, "2D-F-LC-0R", t["skin"], t["cap"], t["web"], web_positions=(0.18, 0.48), pitch_axis=0.3,
+                            trailing_edge="pinch")
+        return blade_beam_job(d, geo, region_laminates({k: WallLaminate([ply(*book[k], t[k])]) for k in book}), 1, **kw)
+    geo = geometry(st)
+    graph = geo.section_at(1.0).shell_graph()
+    loop = [r.name for r in graph.loop]
+    ext = [LayerExtent(f"skin@{r}", r, (0.0, 1.0), t["skin"], layer="skin", position=1) for r in loop]
+    ext += [LayerExtent(f"cap@{r}", r, (0.0, 1.0), t["cap"], layer="cap", position=0) for r in loop if "spar_cap" in r]
+    ext += [LayerExtent(f"web@{r.name}", r.name, (0.0, 1.0), t["web"], layer="web") for r in graph.webs]
+    return blade_beam_job(d, geo, {}, 1, layers_for=_jet_layers(geo, ext), **kw, laminate_for=lambda keys, ts, z: Laminate(
+        [ply(*book[_kind(k)], x) for k, x in zip(keys, ts)]))
+
+
+@pytest.mark.parametrize("layered", [True, False], ids=["layers", "labels"])
+def test_blade_jobs_name_the_surface_each_laminate_keeps(layered, tmp_path):
+    """Skins and caps keep the outer mould line (``top``); the web's laminate is not listed."""
+    from onedfem.pre_processing import parse_laminate_fixed_surfaces
+
+    job = _capped_blade(tmp_path, "job", layered=layered)
+    held = parse_laminate_fixed_surfaces(os.path.join(job.job_dir, "laminate.txt"))
+    _, lams = _section_file(job)
+    web = [lid for lid, lam_ in lams.items() if lam_.lcm_plies[0].angle == -45.0]
+    assert len(web) == 1 and held == {lid: "top" for lid in lams if lid not in web}
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("layered", [True, False], ids=["layers", "labels"])
+def test_blade_thickness_sensitivities_match_re_built_blades(layered, tmp_path):
+    """Thickness derivatives of a blade job against jobs of the blade built again with the thicker
+    layer, summed over the laminates that hold it. On layer extents every layer agrees; when the
+    loft itself is built again, so do caps and webs, while a skin also moves the walls' mid-lines
+    (the webs shorten), which the derivative holds."""
+    from onedfem.pre_processing.parsing.layup_sensitivity_parser import Response, format_layup_sensitivity_file
+    from anisotropic_section_model.thin_walled import LayupParameter
+
+    base = _capped_blade(tmp_path, "base", layered=layered)
+    _, lams = _section_file(base)
+    angle = {"skin": 45.0, "cap": 0.0, "web": -45.0}
+    where = {k: [(lid, i) for lid, lam_ in lams.items() for i, p in enumerate(lam_.lcm_plies) if p.angle == a]
+             for k, a in angle.items()}
+    responses = [Response("compliance"), Response("displacement", 1, "UZ"), Response("displacement", 1, "RX")]
+
+    def solve(job, params):
+        with open(os.path.join(job.job_dir, "layup_sensitivity.txt"), "w", encoding="utf-8") as f:
+            f.write(format_layup_sensitivity_file([LayupParameter(*p, "thickness") for p in params], responses))
+        return _sensitivities(job.job_dir, tmp_path, os.path.basename(job.job_dir)).values()
+
+    rows = list(solve(base, [p for ps in where.values() for p in ps]))
+    h = 1e-6
+    for layer, held in where.items():
+        values = [{r["response"]: float(r["response_value"]) for r in solve(
+            _capped_blade(tmp_path, f"{layer}{s}", (layer, s * h), layered), held[:1])} for s in (1, -1)]
+        for r in responses:
+            fd = (values[0][r.label] - values[1][r.label]) / (2 * h)
+            exact = sum(float(q["derivative"]) for q in rows
+                        if q["response"] == r.label and (int(q["laminate_id"]), int(q["ply"]) - 1) in held)
+            if layered or layer != "skin":
+                assert exact == pytest.approx(fd, rel=1e-4), (layer, r.label)
+            elif r.label != "RX@1":
+                assert exact == pytest.approx(fd, rel=0.06), (layer, r.label)
+
+
 def test_layered_cuts_refusals(tmp_path):
     geo = geometry([Station(0.0, 1.0, AF), Station(1.0, 1.0, AF)])
 
@@ -704,5 +858,152 @@ def test_layered_cuts_refusals(tmp_path):
         blade_beam_job(str(tmp_path / "x"), geo, {}, 1, taper=False, layers_for=lf)
     with pytest.raises(ValueError, match="kind='thin_walled'"):
         blade_beam_job(str(tmp_path / "x"), geo, {}, 1, kind="2d", taper=False, laminate_for=lf, layers_for=lf)
-    with pytest.raises(ValueError, match="taper=False"):
-        blade_beam_job(str(tmp_path / "x"), geo, {}, 1, laminate_for=lf, layers_for=lf)
+
+
+TAPERED = [Station(0.0, 1.2, AF, twist=6.0, pitch_axis=0.3), Station(4.0, 0.8, AF, twist=0.0, pitch_axis=0.3)]
+
+
+def _stacked(keys, thicknesses, z):
+    """``laminate_for`` that stacks each key's wall laminate, as a label job merges a cap on a skin."""
+    return WallLaminate([p for k in keys for p in LAMS[_kind(k)].lcm_plies])
+
+
+def _book_extents(geo, cap=(0.0, 1.0)):
+    """Layer extents of skin, cap and web plies; the cap covers ``cap`` of each spar-cap run, so
+    other segments of the same wall label get other stacks."""
+    from implicit_geometry_kernel.structure import LayerExtent
+
+    graph = geo.section_at(1.0).shell_graph()
+    loop = [r.name for r in graph.loop]
+    ext = [LayerExtent(f"skin@{r}", r, (0.0, 1.0), 0.003, layer="skin", position=1) for r in loop]
+    ext += [LayerExtent(f"cap@{r}", r, cap, 0.008, layer="cap", position=0) for r in loop if "spar_cap" in r]
+    ext += [LayerExtent(f"web@{r.name}", r.name, (0.0, 1.0), 0.002, layer="web") for r in graph.webs]
+    return ext
+
+
+def _book(angles):
+    from laminate_constitutive_model.laminate_mechanics import Laminate
+
+    mats = {"skin": GLASS, "cap": CARBON, "web": GLASS}
+    return lambda keys, ts, z: Laminate([ply(mats[_kind(k)], angles[_kind(k)], x) for k, x in zip(keys, ts)])
+
+
+ANGLES = {"skin": 45.0, "cap": 0.0, "web": -45.0}
+
+
+@pytest.mark.parametrize("jets", [False, True], ids=["cuts", "jets"])
+def test_layered_taper_without_extents_is_the_label_taper(jets, tmp_path):
+    """Equations check. With no layer extents every segment keeps its wall label, so the taper of
+    the layered job (``_layered_taper``) must be the label job's (the section model's
+    ``section_taper_from_geometry``) on the same tapered, twisted loft, cut by the builder or
+    read from section jets (their span rates). Tolerance 1e-12 of the largest entry: the walls,
+    stacks and cuts are the same and only their numbering differs, so only round-off may differ."""
+    import functools
+
+    geo = geometry(TAPERED)
+    kw = {}
+    if jets:
+        from implicit_geometry_kernel.blade import BladeField, probe, reference_axis
+
+        kw = {"probe": functools.partial(probe, BladeField(geo, refine=False)), "axis": reference_axis(geo)}
+    base = blade_beam_job(str(tmp_path / "base"), geo, LAMS, 3, **kw)
+    layered = blade_beam_job(str(tmp_path / "layered"), geo, {}, 3, laminate_for=_stacked,
+                             layers_for=_jet_layers(geo, []), **kw)
+    assert sorted(layered.tapers) == [0, 1, 2]
+    for e, t in base.tapers.items():
+        row = t.as_row()
+        assert np.abs(row).max() > 0.0
+        np.testing.assert_allclose(layered.tapers[e].as_row(), row, rtol=0.0, atol=1e-12 * np.abs(row).max())
+
+
+def _split_ok(job):
+    """``C, Q = sum_l A_l parts[l]`` over laminates ``l`` of ``laminate.txt`` (U6, ``section_taper.txt``)."""
+    from anisotropic_section_model.thin_walled import beam_wall_stiffness
+    from onedfem.pre_processing.parsing.section_taper_parser import parse_section_taper_file
+
+    _, lams = _section_file(job)
+    read = parse_section_taper_file(os.path.join(job.job_dir, "section_taper.txt"))
+    assert sorted(read) == sorted(job.tapers)
+    for e, t in read.items():
+        np.testing.assert_array_equal(t.as_row(), job.tapers[e].as_row())
+        assert set(t.parts) <= set(lams), (e, sorted(t.parts), sorted(lams))
+        total = sum(float(beam_wall_stiffness(lams[lid]).matrix[0, 0]) * np.asarray(row) for lid, row in t.parts.items())
+        np.testing.assert_allclose(total, t.as_row(), rtol=0.0, atol=1e-12 * np.abs(t.as_row()).max())
+
+
+def test_layered_taper_split_names_the_job_laminates(tmp_path):
+    """Equations check. A layered job whose caps cover part of each cap run (so a wall label has
+    several stacks) writes ``[Section_Taper_Laminate]`` rows that rebuild its ``[Section_Taper]``
+    rows exactly, ``C, Q = sum_l A_l parts[l]``, and every ``l`` is a laminate of ``laminate.txt``,
+    with ``A_l`` its axial wall stiffness. Tolerance 1e-12 of the largest entry: a sum of the same
+    terms in another order."""
+    geo = geometry(TAPERED)
+    job = blade_beam_job(str(tmp_path / "job"), geo, {}, 3, laminate_for=_book(ANGLES),
+                         layers_for=_jet_layers(geo, _book_extents(geo, cap=(0.2, 0.8))))
+    _split_ok(job)
+
+
+@pytest.mark.xfail(strict=True, reason="JI-005: a label job's taper split names the cut's wall stacks, not laminate.txt")
+def test_label_taper_split_names_the_job_laminates(tmp_path):
+    """The same check on a label job (``section_taper_from_geometry``), which numbers the split by
+    the cut's wall stacks (eight on this loft) while ``laminate.txt`` merges equal stacks (three)."""
+    _split_ok(blade_beam_job(str(tmp_path / "job"), geometry(TAPERED), LAMS, 2))
+
+
+def _tapered_layered(tmp_path, name, d_skin=0.0):
+    """A two-element tapered layered blade job under tip loads, its skin plies turned by ``d_skin`` degrees."""
+    geo = geometry(TAPERED)
+    angles = dict(ANGLES, skin=ANGLES["skin"] + d_skin)
+    return blade_beam_job(str(tmp_path / name), geo, {}, 2, laminate_for=_book(angles), pretwist=False,
+                          layers_for=_jet_layers(geo, _book_extents(geo, cap=(0.2, 0.8))),
+                          loads={4.0: [0.0, 2e3, 5e3, 1e3, 0.0, 0.0]})
+
+
+@pytest.mark.slow
+def test_layered_taper_angle_sensitivities_match_re_built_blades(tmp_path):
+    """Numerics check. The skin-ply angle derivative of the tip deflections and twist of a tapered
+    layered job (the taper's share through ``[Section_Taper_Laminate]``) against central
+    differences of jobs built again with the skin plies turned by -+1e-2 degree. (A cap ply at
+    0 degrees would not do: the walls' axial stiffness is stationary there, so the taper's share
+    of its derivative is zero whichever laminates the split names.) Tolerance 1e-5 relative, which
+    still catches a taper share that names the wrong laminates (it moved the derivatives by
+    percent). The step sits between two errors, both measured on this job. Truncation, of order
+    h^2: below 1e-7 at h = 1e-2 (3e-6 to 8e-6 at h = 1e-1). Noise: the section model's shear
+    stiffnesses of these sections carry round-off of up to about 5e-9 of their size, which a
+    difference over 2h magnifies as 1/h: up to 1.1e-5 at h = 1e-3, so that step failed on some
+    machines and passed on others, and about 1e-6 at h = 1e-2."""
+    from onedfem.pre_processing.parsing.layup_sensitivity_parser import Response, format_layup_sensitivity_file
+    from anisotropic_section_model.thin_walled import LayupParameter
+
+    base = _tapered_layered(tmp_path, "base")
+    assert base.tapers
+    _, lams = _section_file(base)
+    # the skin plies are the only ones at +45 degrees (caps 0, webs -45)
+    skin = [(lid, i) for lid, lam_ in lams.items() for i, p in enumerate(lam_.lcm_plies) if p.angle == ANGLES["skin"]]
+    assert skin
+    responses = [Response("displacement", 2, "UY"), Response("displacement", 2, "UZ"), Response("displacement", 2, "RX")]
+    with open(os.path.join(base.job_dir, "layup_sensitivity.txt"), "w", encoding="utf-8") as f:
+        f.write(format_layup_sensitivity_file([LayupParameter(lid, i, "angle") for lid, i in skin], responses))
+    rows = _sensitivities(base.job_dir, tmp_path, "base").values()
+    h = 1e-2
+    U = [run(_tapered_layered(tmp_path, f"skin{s}", s * h), tmp_path)[2] for s in (1, -1)]
+    for r, comp in zip(responses, (1, 2, 3)):
+        fd = (U[0][comp] - U[1][comp]) / (2 * h)
+        exact = sum(float(q["derivative"]) for q in rows if q["response"] == r.label)
+        assert exact == pytest.approx(fd, rel=1e-5), r.label
+
+
+def test_steep_taper_warns(tmp_path):
+    """A job whose elements change chord faster than the checked range (``TAPER_CHORD_RATE``) warns
+    when it writes their taper coupling, and not without it."""
+    import warnings
+    from onedfem.interfaces.blade.blade_beam_job import TAPER_CHORD_RATE
+
+    st = [Station(0.0, 1.6, AF, pitch_axis=0.3), Station(1.0, 0.8, AF, pitch_axis=0.3)]
+    assert 0.8 > TAPER_CHORD_RATE
+    with pytest.warns(UserWarning, match="m per metre of span"):
+        blade_beam_job(str(tmp_path / "steep"), geometry(st), LAMS, 1)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        blade_beam_job(str(tmp_path / "prismatic"), geometry(st), LAMS, 1, taper=False)
+        blade_beam_job(str(tmp_path / "gentle"), geometry(TAPERED), LAMS, 1)

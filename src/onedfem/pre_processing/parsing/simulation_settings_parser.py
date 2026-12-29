@@ -162,7 +162,7 @@ def _get_defaults():
             "prestress": True,          # centrifugal stiffening (K_sigma of the centrifugal state)
             "omega_sweep": None,        # eigen: list of rad/s for a Campbell table
         },
-        # Labelled strip-heave added mass in water. Off while model and every
+        # Labelled added mass in water (strip_heave, or matrix). Off while model and every
         # coefficient are unset. rho_fluid, chord and rotary_inertia are deprecated (0.9.0). See pre_processing/element_library/added_mass.py.
         "added_mass": {
             "model": None,              # strip_heave
@@ -174,6 +174,14 @@ def _get_defaults():
             "midchord": None,           # (X, Y) m in B from the beam axis; None is (0, 0)
             "chord_direction": None,    # (X, Y) in B, leading to trailing edge; heave is its normal
             "rotary_inertia": False,    # deprecated: plate pitch added inertia rho pi (c/2)^4 / 8 about mid-chord
+            # model = matrix: full added mass over stations along the span (added_mass_matrix.py)
+            "matrix_file": None,        # .npz with span_m, heave_kg (and pitch_kg_m2); relative to this file
+            "matrix_source": None,      # the caller's label of where the matrices came from
+            "span_m": None,             # Python only: (n,) m, arc length from the first node
+            "heave_kg": None,           # Python only: (n, n) kg
+            "edgewise_mass_per_length": None,  # kg/m along the chord, model = matrix only; one value, or in matrix_file
+            "edgewise_span_m": None,    # Python or matrix_file: stations (m) of per-station edgewise values
+            "pitch_kg_m2": None,        # Python only: (n, n) kg m^2; only from bem with thickness_ratio (bem issue 42)
         },
         # Weight and buoyancy as a static prestress for eigen jobs. Off while gravity
         # is unset. See pre_processing/element_library/hydrostatic.py.
@@ -757,12 +765,20 @@ def parse_simulation_settings(file_path):
                     am = simulation_settings["added_mass"]
                     if key == "model":
                         am[key] = str(value).strip().lower()
-                    elif key in ("rho_fluid", "chord", "mass_per_length", "inertia_per_length"):
+                    elif key in ("rho_fluid", "chord", "mass_per_length", "inertia_per_length",
+                                 "edgewise_mass_per_length"):
                         am[key] = _convert_value(value, float)
                     elif key == "heave_local_axis":
                         am[key] = str(value).strip().lower()
                     elif key == "rotary_inertia":
                         am[key] = str(value).strip().lower()
+                    elif key == "matrix_file":
+                        path = os.path.expanduser(str(value).strip())
+                        if not os.path.isabs(path):
+                            path = os.path.join(os.path.dirname(os.path.abspath(file_path)), path)
+                        am[key] = path
+                    elif key == "matrix_source":
+                        am[key] = str(value).strip()
                     elif key in ("midchord", "chord_direction"):
                         pair = [float(t) for t in re.split(r"[,\s]+", value.strip()) if t]
                         if len(pair) != 2:

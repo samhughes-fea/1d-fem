@@ -12,6 +12,7 @@ import numpy as np
 
 from onedfem.pre_processing.parsing import (
     parse_laminate_file,
+    parse_laminate_fixed_surfaces,
     parse_section_geometry_file,
     parse_section_junctions,
     parse_section_mesh,
@@ -21,6 +22,7 @@ from onedfem.pre_processing.parsing import (
     THERMAL_LOAD_FILE,
     parse_thermal_load_file,
 )
+from onedfem.pre_processing.off_line_walls import warn_off_line_gbt
 from onedfem.pre_processing.section_loads import SECTION_LOAD_KEY, section_loads_per_element
 from onedfem.pre_processing.thermal_loads import (
     THERMAL_KEY,
@@ -99,6 +101,9 @@ def solid_analyses_from_geometry(laminate_path: str, geometry_path: str, expansi
     if unknown:
         raise ValueError(f"[Section_Mesh_2D] names sections {unknown} that section_geometry.txt does not define")
     kw = {"materials": _expanding_ply_materials(laminate_path, expansions)} if expansions else {}
+    held = parse_laminate_fixed_surfaces(laminate_path)
+    if held:                                                 # what the node velocities keep in place (contract 3.24)
+        kw["fixed_surfaces"] = held
     out = {}
     for sid, (along, rows_per_ply) in two_d.items():
         mesh = SectionMesh.from_thin_walled(sections[sid], laminates, elements_along=along,
@@ -179,6 +184,7 @@ def gbt_taper_sections(rows, assignment, modes_of, shear_of, analyses, cells_of=
         sid = assignment[e]
         key = (sid, near, step)
         if key not in made:
+            warn_off_line_gbt(at[sid], sid, modes_of[sid])
             try:
                 made[key] = SectionAnalysis.from_thin_walled(
                     at[sid], sid, gbt_modes=modes_of[sid], gbt_shear_modes=shear_of[sid], gbt=True,
@@ -682,6 +688,8 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
         sid = assignment[e]
         max_modes[sid] = max(max_modes[sid], modes_of[e])
         max_shear[sid] = max(max_shear[sid], shear_of[e])
+    for sid in gbt_sections & set(analyses):
+        warn_off_line_gbt(analyses[sid], sid, max_modes[sid])
     per_section = {
         sid: SectionAnalysis.from_thin_walled(
             a, sid, **({"gbt": True, "gbt_modes": max_modes[sid], "gbt_shear_modes": max_shear[sid],

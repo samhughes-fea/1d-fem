@@ -173,18 +173,21 @@ def test_unknown_elements_are_refused(tmp_path):
 
 
 # ---------------------------------------------------------------------- layup sensitivities
-def _run_sensitivity(tmp_path, name, d_angle=0.0, d_thickness=0.0):
-    """The envelope job with ``layup_sensitivity.txt``; cap ply 3 (a 0-degree ply) changed by the deltas."""
+def _run_sensitivity(tmp_path, name, d_angle=0.0, d_thickness=0.0, top=False):
+    """The envelope job with ``layup_sensitivity.txt``; cap ply 3 (a 0-degree ply) changed by the deltas.
+    ``top``: ``laminate.txt`` holds the cap's top face, so its offset moves by minus half the change."""
     from onedfem.pre_processing.parsing.layup_sensitivity_parser import format_layup_sensitivity_file
+    from onedfem.pre_processing import format_laminate_file
     from onedfem.workflow_orchestrator.run_job import process_job
-    from anisotropic_section_model.thin_walled.layup_sensitivity import LayupParameter
+    from anisotropic_section_model.thin_walled import LayupParameter, WallLaminate
 
     sec = _section()
     cap = list(sec.laminates[1])
     m, a, t = cap[2]
     cap[2] = (m, a + d_angle, t + d_thickness)
     sec = common.SectionSpec(points=sec.points, walls=sec.walls, materials=sec.materials,
-                             laminates={1: cap, 2: sec.laminates[2]})
+                             laminates={1: cap, 2: sec.laminates[2]},
+                             offsets={1: -0.002 - 0.5 * d_thickness} if top else {})
     spec = common.CantileverSpec(L, N_EL, "LinearTimoshenkoBeamElement3D", sec, list(TIP))
     job = os.path.join(str(tmp_path), "jobs", name)
     common.write_job(job, spec)
@@ -196,6 +199,11 @@ def _run_sensitivity(tmp_path, name, d_angle=0.0, d_thickness=0.0):
         fh.write(format_ply_strength_file({1: STRENGTH}))
     with open(os.path.join(job, "section_forces.txt"), "w", encoding="utf-8") as fh:
         fh.write(format_section_forces_file(rows))
+    if top:
+        an = common.build_analysis(sec)
+        lams = {lid: WallLaminate(list(lam.plies), offset=sec.offsets.get(lid, 0.0)) for lid, lam in an.laminates.items()}
+        with open(os.path.join(job, "laminate.txt"), "w", encoding="utf-8") as fh:
+            fh.write(format_laminate_file(lams, {1: "top"}))
     params = [LayupParameter(1, 2, "angle"), LayupParameter(1, 2, "thickness"), LayupParameter(2, 1, "angle")]
     with open(os.path.join(job, "layup_sensitivity.txt"), "w", encoding="utf-8") as fh:
         fh.write(format_layup_sensitivity_file(params, []))
@@ -236,6 +244,24 @@ def test_section_force_sensitivities_match_rebuilt_jobs(tmp_path):
     for e in env:   # the envelope takes the governing (heavier) case
         if e["element_id"] == "0":
             assert e["load_case"] == "heavy"
+
+
+@pytest.mark.slow
+def test_section_force_thickness_holds_the_surface_laminate_txt_names(tmp_path):
+    """The checks' derivatives take ``[Laminate_Fixed_Surface]`` as the job's own do."""
+    h = 1e-7
+    rows = _read(os.path.join(_run_sensitivity(tmp_path, "top", top=True), "section_force_sensitivity.csv"))
+    plus, minus = (_read(os.path.join(_run_sensitivity(tmp_path, f"top{s}", d_thickness=s * h, top=True),
+                                      "section_force_checks.csv")) for s in (1, -1))
+    key = lambda c: (c["load_case"], c["element_id"], c["criterion"])  # noqa: E731
+    fp, fm = ({key(c): float(c["exposure"]) for c in checks} for checks in (plus, minus))
+    compared = 0
+    for r in rows:
+        if r["parameter"] == "L1.p3.thickness@top" and r["criterion"] == "tsai_wu" and r["near_tie"] != "True":
+            fd = (fp[key(r)] - fm[key(r)]) / (2.0 * h)
+            assert float(r["derivative"]) == pytest.approx(fd, rel=1e-4, abs=1e-6 * float(r["exposure"])), r
+            compared += 1
+    assert compared >= 2
 
 
 def test_public_forces_frame_is_refused(tmp_path):

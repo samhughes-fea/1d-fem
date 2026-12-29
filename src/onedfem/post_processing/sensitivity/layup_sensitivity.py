@@ -308,6 +308,13 @@ def layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter],
     if len(gbt_sections) > 1:
         raise NotImplementedError("layup sensitivities of GBT elements need one section along the beam (the "
                                   "alignment of several sections' mode bases is not differentiated)")
+    if gbt_sections:
+        from onedfem.post_processing.sensitivity.missing_warping import warn_missing_warping
+
+        CrossSectionModes = section_import("thin_walled", "CrossSectionModes")
+        gbt_tw = next(tw for el, tw in zip(elements, thin_walled) if _kind(el) == "gbt" and tw is not None)
+        modes_cache[id(gbt_tw)] = CrossSectionModes(gbt_tw)
+        warn_missing_warping([(gbt_tw, modes_cache[id(gbt_tw)])], params)
     rows: List[dict] = []
 
     dofs = [el.assemble_global_dof_indices() for el in elements]
@@ -595,7 +602,8 @@ def write_layup_sensitivity(job_dir: str, job_results_dir: str, element_dictiona
     """Write ``layup_sensitivity.csv`` for a job with ``layup_sensitivity.txt``; the path, or ``None``.
     ``element_objects`` (the solved elements' Gauss data) places the points of ``strength``
     responses, as ``ply_failure.csv``."""
-    params, responses = parse_layup_sensitivity_file(os.path.join(job_dir, LAYUP_SENSITIVITY_FILE))
+    params, responses = parse_layup_sensitivity_file(os.path.join(job_dir, LAYUP_SENSITIVITY_FILE),
+                                                     os.path.join(job_dir, "laminate.txt"))
     if not params:
         return None
     from onedfem.pre_processing import mesh_dof_per_node, dof_names

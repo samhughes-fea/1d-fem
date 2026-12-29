@@ -114,10 +114,10 @@ def _capped_box(change=None, keep_mould_line=False):
 @pytest.mark.parametrize("prm", [LayupParameter(1, 0, "thickness"), LayupParameter(1, 9, "thickness"),
                                  LayupParameter(2, 1, "thickness")], ids=lambda p: p.label)
 def test_thickness_derivative_holds_the_laminate_offset(prm):
-    """R21 "Limits": a ply thickness grows the stack about its mid-plane, with the wall line and
-    ``[Laminate_Offset]`` held. On a capped skin the derivative is 6 % (cap ply) to 20 times
-    (a skin ply) off a blade's flapwise EI that keeps its outer mould line; webs agree.
-    If the second assertion fails the section model now moves the offset: update R21 and U6."""
+    """R21 "What a thickness holds": by default a ply thickness grows the stack about its mid-plane,
+    with the wall line and ``[Laminate_Offset]`` held. On a capped skin that is 6 % (cap ply) to
+    20 times (a skin ply) off a blade's flapwise EI that keeps its outer mould line; webs agree.
+    ``fixed_surface="top"`` is the derivative at the outer mould line."""
     h = 1e-7
     d = from_provider(section_derivative(_capped_box(), prm)).stiffness
     held = (_capped_box((prm, h)).stiffness - _capped_box((prm, -h)).stiffness) / (2 * h)
@@ -128,6 +128,82 @@ def test_thickness_derivative_holds_the_laminate_offset(prm):
         assert gap <= 1e-6
     else:
         assert gap >= 0.05
+        top = from_provider(section_derivative(_capped_box(), dataclasses.replace(prm, fixed_surface="top"))).stiffness
+        assert np.abs(top - oml).max() <= 1e-6 * np.abs(oml).max()
+
+
+def _capped_job(name, change=None, two_d=False, element="LinearTimoshenkoBeamElement3D", held=True):
+    """A cantilever job on the capped box, its cap's outer face held by ``laminate.txt``."""
+    from onedfem.pre_processing import format_laminate_file
+
+    an = _capped_box(change, keep_mould_line=True)
+    pts = {k: tuple(p) for k, p in CAPPED_BOX.points.items()}
+    sec = common.SectionSpec(pts, [(w.wall_id, w.start, w.end, w.laminate_id) for w in CAPPED_BOX.walls], {1: CFJ},
+                             {1: [(1, 0.0, 1e-3)], 2: [(1, 0.0, 1e-3)]})
+    spec = common.CantileverSpec(4.0, 2, element, sec, [0.0, 3e3, 20e3, 5e3, 0.0, 0.0])
+    job = os.path.join(_WORK, "jobs", name)
+    common.write_job(job, spec)
+    common.write_supports(job, spec)
+    with open(os.path.join(job, "laminate.txt"), "w", encoding="utf-8") as f:
+        f.write(format_laminate_file(an.laminates, {1: "top", 2: "mid-plane"} if held else None))
+    if two_d:
+        with open(os.path.join(job, "section_geometry.txt"), "a", encoding="utf-8") as f:
+            f.write("\n[Section_Mesh_2D]\n[section_id] [elements_along] [rows_per_ply]\n1 4 1\n")
+    with open(os.path.join(job, "layup_sensitivity.txt"), "w", encoding="utf-8") as f:
+        f.write(format_layup_sensitivity_file(HELD_PARAMS, [Response("displacement", 2, "UZ"), Response("compliance")]))
+    return job
+
+
+HELD_PARAMS = [LayupParameter(1, 0, "thickness"), LayupParameter(1, 9, "thickness"), LayupParameter(2, 1, "thickness")]
+
+
+def _sensitivity_rows(job, name):
+    from onedfem.workflow_orchestrator.run_job import process_job
+
+    res = common.results_dir(os.path.join(_WORK, "results", name))
+    logging.disable(logging.WARNING)
+    try:
+        process_job(job, res, {}, {}, force_serial=True, max_processes_per_job=1)
+    finally:
+        logging.disable(logging.NOTSET)
+    with open(os.path.join(res, "secondary_results", "sensitivity", "layup_sensitivity.csv"), newline="",
+              encoding="utf-8") as f:
+        return {(int(r["laminate_id"]), int(r["ply"]) - 1, r["response"]): r for r in csv.DictReader(f)}
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("two_d", [False, True], ids=["thin-walled", "meshed-from-walls"])
+def test_job_thickness_holds_the_surface_laminate_txt_names(two_d):
+    """``[Laminate_Fixed_Surface]`` top: a job's thickness derivatives are those of jobs written
+    again with the thicker ply and the offset moved by minus half of it."""
+    base = _sensitivity_rows(_capped_job("held", two_d=two_d), "held")
+    assert {r["parameter"] for r in base.values()} == {"L1.p1.thickness@top", "L1.p10.thickness@top", "L2.p2.thickness"}
+    h = 1e-7
+    for prm in HELD_PARAMS:
+        rp, rm = (_sensitivity_rows(_capped_job("held_fd", (prm, s * h), two_d), "held_fd") for s in (1, -1))
+        for (lid, ply_, resp), row in base.items():
+            if (lid, ply_) == (prm.laminate_id, prm.ply):
+                fd = (float(rp[lid, ply_, resp]["response_value"]) - float(rm[lid, ply_, resp]["response_value"])) / (2 * h)
+                assert float(row["derivative"]) == pytest.approx(fd, rel=2e-5), (prm.label, resp)
+
+
+def test_a_mesh_that_does_not_keep_the_named_surface_is_refused():
+    """A ``section_mesh_2d.txt`` mesh does not say what its node velocities hold, so ``top`` is
+    refused on it instead of answered with another derivative."""
+    from anisotropic_section_model.solid import SectionMesh, SolidSectionAnalysis
+    from onedfem.post_processing.sensitivity.layup_sensitivity import _section_derivative
+
+    tw = _capped_box()
+    mesh = SectionMesh.from_thin_walled(tw.section, tw.laminates, elements_along=2)
+    mesh.fixed_surfaces = None
+    prm = LayupParameter(1, 0, "thickness", fixed_surface="top")
+    with pytest.raises(ValueError, match="does not say which surface"):
+        _section_derivative(SolidSectionAnalysis(mesh), prm, benscoter=False, geometric=False)
+
+
+def test_a_parameter_file_refuses_a_fixed_surface():
+    with pytest.raises(ValueError, match="Laminate_Fixed_Surface"):
+        format_layup_sensitivity_file([LayupParameter(1, 0, "thickness", fixed_surface="top")], [Response("compliance")])
 
 
 def test_parser_round_trip(tmp_path):
@@ -222,7 +298,7 @@ def _write_tapered_2d(job, sec, elements_along=4):
 
 
 def _run(name, sec, kind, element="LinearTimoshenkoBeamElement3D", precurvature=None, taper=False, two_d=False,
-         modes=0, shear_modes=0):
+         modes=0, shear_modes=0, params=None):
     from onedfem.workflow_orchestrator.run_job import process_job
 
     tip = BUCKLING_TIP if kind == "buckling" else [0.0, 3e3, 20e3, 5e3, 0.0, 0.0]
@@ -262,7 +338,7 @@ def _run(name, sec, kind, element="LinearTimoshenkoBeamElement3D", precurvature=
                     "num_modes = 4\nbuckling_prestress = linear_static\nbuckling_load_factor = 1.0\n")
     with open(os.path.join(job, "layup_sensitivity.txt"), "w", encoding="utf-8") as f:
         # section_mesh_2d.txt carries the mesh's node velocities (contract 2.1): thicknesses too
-        f.write(format_layup_sensitivity_file(list(JOB_PARAMS), RESPONSES[kind]))
+        f.write(format_layup_sensitivity_file(list(JOB_PARAMS if params is None else params), RESPONSES[kind]))
     res = common.results_dir(os.path.join(_WORK, "results", name))
     logging.disable(logging.WARNING)
     try:
@@ -620,6 +696,65 @@ def test_gbt_job_sensitivities_match_central_differences(kind, shear):
                 continue
             fd = (float(rp[label, resp]["response_value"]) - float(rm[label, resp]["response_value"])) / (2 * h)
             assert float(row["derivative"]) == pytest.approx(fd, rel=3e-5), (label, resp)
+
+
+def _channel(cap, web=(0.0, 90.0, 90.0, 0.0), change=None):
+    """The box without its top wall, ``change`` = ``(LayupParameter, step)`` on laminate 1 or 2."""
+    cap, web = list(cap), list(web)
+    if change is not None:
+        (cap if change[0].laminate_id == 1 else web)[change[0].ply] += change[1]
+    return common.SectionSpec({1: (-B / 2, -H / 2), 2: (B / 2, -H / 2), 3: (B / 2, H / 2), 4: (-B / 2, H / 2)},
+                              [(1, 1, 2, 1), (2, 2, 3, 2), (4, 4, 1, 2)], {1: CFJ},
+                              {1: [(1, a, 0.5e-3) for a in cap], 2: [(1, a, 0.5e-3) for a in web]})
+
+
+CROSS_PLY = (0.0, 90.0, 0.0, 0.0, 90.0, 0.0, 90.0, 0.0)
+
+
+@pytest.mark.skipif(__import__("onedfem.post_processing.sensitivity.missing_warping", fromlist=["x"]).section_model_counts(),
+                    reason="SC-002: the section model counts the missing warping fields itself")
+def test_gbt_angle_of_a_ply_that_breaks_a_symmetry_warns():
+    """SC-002: the 0 degree cap ply of a cross-ply channel gains the section a warping field when it
+    turns, so its GBT angle derivative warns; the 10 degree ply of a coupled cap and a thickness
+    do not."""
+    import warnings
+
+    from anisotropic_section_model.thin_walled import CrossSectionModes
+    from onedfem.post_processing.sensitivity.missing_warping import warn_missing_warping
+    from onedfem.pre_processing.section_job import _restrained
+
+    tw = _restrained(common.build_analysis(_channel(CROSS_PLY)))
+    with pytest.warns(UserWarning, match=r"^L1\.p3\.angle: .*SC-002"):
+        warn_missing_warping([(tw, CrossSectionModes(tw))], [LayupParameter(1, 2, "angle"),
+                                                              LayupParameter(1, 2, "thickness")])
+    coupled = _restrained(common.build_analysis(_channel(CAP, WEB)))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        warn_missing_warping([(coupled, CrossSectionModes(coupled))], [LayupParameter(1, 4, "angle"),
+                                                                        LayupParameter(1, 2, "angle")])
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="SC-002: the section model leaves a warping field out of the GBT angle derivative")
+def test_gbt_angle_derivative_of_a_cross_ply_cap_matches_central_differences():
+    """SC-002, numerics: the tip deflection and twist of a GBT cantilever on the cross-ply channel,
+    by the 0 degree cap ply's angle, against a central difference over -+0.1 degree. Tolerance
+    1e-4 relative: the difference's truncation there is below 1e-5 on coupled caps, and the fault
+    is 2 % here. A difference over -+1e-3 degree would not do: it falls on the derivative's wrong
+    value at exactly 0 degrees. It passes once a fixed section model is pinned, which fails the
+    run until the mark, the warning and the entry are cleared."""
+    import warnings
+
+    el, prm, h = "LinearGBTBeamElement3D", LayupParameter(1, 2, "angle"), 0.1
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", UserWarning)
+        base = _run("sc002", _channel(CROSS_PLY), "static", el, modes=2,
+                    params=[prm])
+    rp = _run("sc002_p", _channel(CROSS_PLY, change=(prm, h)), "static", el, modes=2, params=[prm])
+    rm = _run("sc002_m", _channel(CROSS_PLY, change=(prm, -h)), "static", el, modes=2, params=[prm])
+    for (label, resp), row in base.items():
+        fd = (float(rp[label, resp]["response_value"]) - float(rm[label, resp]["response_value"])) / (2 * h)
+        assert float(row["derivative"]) == pytest.approx(fd, rel=1e-4), (label, resp)
 
 
 def test_unsupported_elements_are_refused():
