@@ -634,15 +634,15 @@ def test_eigen_job_reads_edgewise_with_the_matrix(tmp_path):
     assert "edgewise_mass_per_length = 1.5" in text and "edgewise:" in text
 
 
-# --- JI-001, JI-002, EL-005: edgewise input that was taken silently ------------------------------
+# --- JI-003, JI-004, EL-005: edgewise input that was taken silently ------------------------------
 
 
 def _write_npz(path, **arrays):
     np.savez(path, span_m=[1.0], heave_kg=[[0.0]], **arrays)
 
 
-def test_ji001_edgewise_values_in_matrix_file_are_read(tmp_path):
-    """JI-001. ``edgewise_mass_per_length`` in ``matrix_file`` was ignored without a warning,
+def test_ji003_edgewise_values_in_matrix_file_are_read(tmp_path):
+    """JI-003. ``edgewise_mass_per_length`` in ``matrix_file`` was ignored without a warning,
     and the settings file took one number only, so a tapered blade could not be described.
     Both now come from the file, with their stations, and give the Python input's matrix
     (tolerance 0: the same arrays)."""
@@ -663,21 +663,21 @@ def test_ji001_edgewise_values_in_matrix_file_are_read(tmp_path):
     ({"edgewise_kg_per_m": [1.0, 1.0]}, "which 1d-fem does not read"),
     ({"edgewise_mass_per_length": [1.0, 1.0, 1.0, 1.0]}, "no edgewise_span_m"),
 ])
-def test_ji001_a_matrix_file_with_arrays_that_are_not_read_is_refused(tmp_path, arrays, match):
+def test_ji003_a_matrix_file_with_arrays_that_are_not_read_is_refused(tmp_path, arrays, match):
     _write_npz(tmp_path / "plate.npz", **arrays)
     with pytest.raises(ValueError, match=match):
         added_mass_matrix_from_settings({"added_mass": {"model": "matrix", "matrix_file": str(tmp_path / "plate.npz")}})
 
 
-def test_ji001_edgewise_in_the_file_and_the_settings_is_refused(tmp_path):
+def test_ji003_edgewise_in_the_file_and_the_settings_is_refused(tmp_path):
     _write_npz(tmp_path / "plate.npz", edgewise_mass_per_length=1.0)
     with pytest.raises(ValueError, match="give it once"):
         added_mass_matrix_from_settings({"added_mass": {"model": "matrix", "matrix_file": str(tmp_path / "plate.npz"),
                                                         "edgewise_mass_per_length": 1.0}})
 
 
-def test_ji002_values_per_station_are_not_taken_per_element():
-    """JI-002. bem gives values per station; with as many stations as elements they were taken
+def test_ji004_values_per_station_are_not_taken_per_element():
+    """JI-004. bem gives values per station; with as many stations as elements they were taken
     for one value per element, unnoticed. Values without their stations are refused now (4
     elements, 4 values). With their stations at 0, 2/3, 4/3 and 2 m they sit there: on 6
     elements, whose nodes hold the stations, a rigid edge translation carries their trapezoidal

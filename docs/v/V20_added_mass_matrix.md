@@ -87,7 +87,7 @@ mid-chord offset along it is given (bug [EL-004](../d/D10_bug_log.md#el-004)).
   water then resists twist. No twist frequency is checked here.
 - **Edgewise.** It is off unless `edgewise_mass_per_length` is given, and goes with
   `model = matrix` only. Several values come with their stations, `edgewise_span_m`
-  (bugs [JI-001](../d/D10_bug_log.md#ji-001) and [JI-002](../d/D10_bug_log.md#ji-002)).
+  (bugs [JI-003](../d/D10_bug_log.md#ji-003) and [JI-004](../d/D10_bug_log.md#ji-004)).
 - **Twist in the section tables.** With no `chord_direction` the water acts along the
   elements' own axes. Where the twist is in the section tables and not in the element
   frames, give `chord_direction` per element; a section turned by more than 5 degrees in its

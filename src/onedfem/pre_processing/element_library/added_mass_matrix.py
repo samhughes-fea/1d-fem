@@ -53,7 +53,7 @@ Edgewise (optional, off by default)
     the stations ``edgewise_span_m`` (arc length, as ``span_m``), which must be
     given with them and cover the beam; ``m_e'`` is linear between them. Values
     without their stations are refused, so values per station are never taken
-    for values per element (bug JI-002). Both may come in ``matrix_file``. It is
+    for values per element (bug JI-004). Both may come in ``matrix_file``. It is
     two-dimensional, so it goes on element by element: the motion of the
     mid-chord point along the chord ``t`` is ``e = t . (u + theta x r)``,
     ``Phi_e = t^T N_u + (r x t)^T N_theta``, and
