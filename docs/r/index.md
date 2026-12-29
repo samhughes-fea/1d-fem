@@ -32,6 +32,7 @@ Usage is in the [U manual](../u/index.md) and the evidence in the [V manual](../
 | [R23](R23_generalised_mode_beam.md) | General mode-basis beam element for ASM's generalised section basis | Partly built |
 | [R24](R24_thermal_moisture_loads.md) | Thermal and moisture loads on 2D sections | |
 | [R25](R25_section_loads.md) | Loads on the section's mesh, for mode-basis beams | |
+| [R26](R26_section_field_beam.md) | Beam element with its own section fields at each node | |
 
 The R documents were written before the standard's eight-part layout (problem;
 definitions and assumptions; derivation; algorithm; implementation; limits;
@@ -62,6 +63,7 @@ R13_gebt_shear
 R23_generalised_mode_beam
 R24_thermal_moisture_loads
 R25_section_loads
+R26_section_field_beam
 ```
 
 ```{toctree}
