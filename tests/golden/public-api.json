@@ -593,9 +593,12 @@
   },
   "onedfem.pre_processing.AddedMassMatrix": {
    "kind": "class",
-   "signature": "(span_m: 'Any', heave_kg: 'Any', pitch_kg_m2: 'Any' = None, midchord: 'Any' = (0.0, 0.0), chord_direction: 'Any' = None, heave_local_axis: 'str' = 'z', matrix_source: 'str' = '', model: 'str' = 'matrix') -> None",
+   "signature": "(span_m: 'Any', heave_kg: 'Any', pitch_kg_m2: 'Any' = None, midchord: 'Any' = (0.0, 0.0), chord_direction: 'Any' = None, heave_local_axis: 'str' = 'z', matrix_source: 'str' = '', model: 'str' = 'matrix', edgewise_mass_per_length: 'Any' = None, edgewise_span_m: 'Any' = None) -> None",
    "members": {
+    "edge_direction": "(self, index: 'int', n_elements: 'int') -> 'np.ndarray'",
+    "edgewise_at": "(self, s: 'npt.ArrayLike') -> 'np.ndarray'",
     "formula": "property -> str",
+    "has_edgewise": "property -> bool",
     "has_pitch": "property -> bool",
     "n_stations": "property -> int",
     "pitch_note": "property -> str",
@@ -604,6 +607,8 @@
    },
    "attributes": [
     "chord_direction",
+    "edgewise_mass_per_length",
+    "edgewise_span_m",
     "heave_kg",
     "heave_local_axis",
     "matrix_source",
@@ -873,6 +878,10 @@
   "onedfem.pre_processing.dof_names": {
    "kind": "function",
    "signature": "(dof_per_node: 'int') -> 'List[str]'"
+  },
+  "onedfem.pre_processing.edgewise_added_mass": {
+   "kind": "function",
+   "signature": "(elements: 'Sequence', coordinates: 'npt.ArrayLike', connectivity: 'Sequence', matrix: 'AddedMassMatrix', n_gauss: 'int' = 4) -> 'List[Tuple[npt.NDArray[np.int64], npt.NDArray[np.float64]]]'"
   },
   "onedfem.pre_processing.effective_buckling_config": {
    "kind": "function",
@@ -1392,6 +1401,9 @@
   },
   "onedfem.pre_processing.element_library.compute_element_stiffness_parallel": {
    "same as": "onedfem.pre_processing.compute_element_stiffness_parallel"
+  },
+  "onedfem.pre_processing.element_library.edgewise_added_mass": {
+   "same as": "onedfem.pre_processing.edgewise_added_mass"
   },
   "onedfem.pre_processing.element_library.element_added_mass": {
    "same as": "onedfem.pre_processing.element_added_mass"
