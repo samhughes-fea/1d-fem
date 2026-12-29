@@ -250,6 +250,10 @@ THIN_WALLED_KEY = "thin_walled_analysis_per_element"
 #: field its section was padded with (``pad_gbt_warping``), over the element's warping fields,
 #: or ``None``; absent when no section was padded
 GBT_NULL_WARPING_KEY = "gbt_null_warping_per_element"
+#: per element, the turns ``(Rw, Rm)`` that ``align_gbt_sections`` gave its GBT section's warping
+#: and mode fields (new fields ``R`` times the section's own, so its own amplitudes are ``R^T``
+#: times the element's), or ``None``; absent when no section was turned
+GBT_TURN_KEY = "gbt_turn_per_element"
 
 
 def pad_gbt_warping(sa, n_sv: int):
@@ -737,6 +741,9 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
         out[GBT_TAPER_KEY] = tuple(e in gbt_tapers for e in ids)
     if null_warping is not None:
         out[GBT_NULL_WARPING_KEY] = null_warping_vectors(unpadded, null_warping, align)
+    if align:
+        out[GBT_TURN_KEY] = tuple((np.asarray(align[k]["Rw"], dtype=float), np.asarray(align[k]["Rm"], dtype=float))
+                                  if k in align else None for k in range(len(ids)))
     if gbt_rows:
         out["gbt_modes"] = np.array([modes_of.get(e, 0) if e in gbt_rows else 0 for e in ids], dtype=int)
         out["gbt_shear_modes"] = np.array([shear_of.get(e, 0) if e in gbt_rows else 0 for e in ids], dtype=int)

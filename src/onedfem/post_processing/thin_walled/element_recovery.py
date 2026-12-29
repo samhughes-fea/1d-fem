@@ -13,7 +13,8 @@ displacements, and their rate along the beam:
 - **Benscoter:** the Saint-Venant wall strains plus the restrained-warping terms
   ``eps_xx += omega psi'`` and ``gamma_xs += omega_s (psi - phi)``.
 - **GBT:** the plane-section strains, the warping-mode and the distortional-mode
-  strains, including the hoop curvature ``kappa_ss``.
+  strains, including the hoop curvature ``kappa_ss``. Amplitudes that belong to turned
+  fields (``section_job.align_gbt_sections``) are turned back to the section's own first.
 - **Reddy, Levinson:** the Saint-Venant wall strains plus the slaved shear warping,
   ``eps_xx += Psi(s) . chi``.
 
@@ -159,9 +160,19 @@ def element_wall_field(element, U_e: npt.ArrayLike, xi: float, analysis, wall_id
     own = element.n_warping - element.n_shear - null
     keep = np.delete(np.arange(n), [k + own + j for k in (6, 6 + element.n_warping) for j in range(null)])
 
+    # The element's amplitudes belong to its section's fields as turned to the neighbour's
+    # (align_gbt_sections); the provider's strain map has the section's own fields (PP-005).
+    turn = getattr(element, "_gbt_turn", None)
+    T = np.eye(n)
+    if turn is not None:
+        for R, starts in ((turn[0], (6, 6 + element.n_warping)),
+                          (turn[1], tuple(6 + 2 * element.n_warping + k * m for k in range(3)))):
+            for start in starts:
+                T[start:start + R.shape[0], start:start + R.shape[0]] = R.T
+
     def eps(x):
         B, _, _ = element._B_at(x)
-        return (S * (B @ U))[keep]
+        return (T @ (S * (B @ U)))[keep]
 
     e = eps(xi)
     ex = (eps(xi + h) - eps(xi - h)) / (2 * h) * (2.0 / element.L)

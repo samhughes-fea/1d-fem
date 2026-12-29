@@ -245,6 +245,9 @@ class Element1DBase(ABC):
         null_warping = element_dictionary.get("gbt_null_warping_per_element")
         self._gbt_null_vectors = None if null_warping is None else null_warping[idx]
         self._gbt_null_warping = 0 if self._gbt_null_vectors is None else int(self._gbt_null_vectors.shape[1])
+        # turns (Rw, Rm) of its GBT section's fields towards the neighbour's (align_gbt_sections)
+        turns = element_dictionary.get("gbt_turn_per_element")
+        self._gbt_turn = None if turns is None else turns[idx]
 
         # Thin-walled anisotropic section assigned through element_section.txt (None if absent).
         per_element = element_dictionary.get("section_analysis_per_element")
