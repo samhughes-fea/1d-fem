@@ -943,7 +943,6 @@ def test_layered_taper_split_names_the_job_laminates(tmp_path):
     _split_ok(job)
 
 
-@pytest.mark.xfail(strict=True, reason="JI-005: a label job's taper split names the cut's wall stacks, not laminate.txt")
 def test_label_taper_split_names_the_job_laminates(tmp_path):
     """The same check on a label job (``section_taper_from_geometry``), which numbers the split by
     the cut's wall stacks (eight on this loft) while ``laminate.txt`` merges equal stacks (three)."""
@@ -987,6 +986,42 @@ def test_layered_taper_angle_sensitivities_match_re_built_blades(tmp_path):
     rows = _sensitivities(base.job_dir, tmp_path, "base").values()
     h = 1e-2
     U = [run(_tapered_layered(tmp_path, f"skin{s}", s * h), tmp_path)[2] for s in (1, -1)]
+    for r, comp in zip(responses, (1, 2, 3)):
+        fd = (U[0][comp] - U[1][comp]) / (2 * h)
+        exact = sum(float(q["derivative"]) for q in rows if q["response"] == r.label)
+        assert exact == pytest.approx(fd, rel=1e-5), r.label
+
+
+def _tapered_label(tmp_path, name, d_skin=0.0):
+    """A two-element tapered label blade job under tip loads, its +45 degree skin plies turned by ``d_skin`` degrees."""
+    skin = [a + d_skin if a == 45 else a for a in (0, 45, -45, -45, 45, 0)]
+    return blade_beam_job(str(tmp_path / name), geometry(TAPERED), dict(LAMS, skin=lam(GLASS, skin)), 2, pretwist=False,
+                          loads={4.0: [0.0, 2e3, 5e3, 1e3, 0.0, 0.0]})
+
+
+@pytest.mark.slow
+def test_label_taper_angle_sensitivities_match_re_built_blades(tmp_path):
+    """Numerics check (JI-005). The +45 degree skin-ply angle derivative of the tip deflections and
+    twist of a tapered label job against central differences of jobs built again with those plies
+    turned by -+1e-2 degree, as ``test_layered_taper_angle_sensitivities_match_re_built_blades``
+    does for layered jobs, with the same tolerance and step and for the same reasons. Before the
+    fix the taper's share named the cut's wall stacks and UZ was 4.5 % off."""
+    from onedfem.pre_processing.parsing.layup_sensitivity_parser import Response, format_layup_sensitivity_file
+    from anisotropic_section_model.thin_walled import LayupParameter
+
+    base = _tapered_label(tmp_path, "base")
+    assert base.tapers
+    _, lams = _section_file(base)
+    # +45 degree plies outside the webs (the only four-ply laminate) are the skin's: the caps are 0
+    skin = [(lid, i) for lid, lam_ in lams.items() if len(lam_.lcm_plies) != 4
+            for i, p in enumerate(lam_.lcm_plies) if p.angle == 45.0]
+    assert skin
+    responses = [Response("displacement", 2, "UY"), Response("displacement", 2, "UZ"), Response("displacement", 2, "RX")]
+    with open(os.path.join(base.job_dir, "layup_sensitivity.txt"), "w", encoding="utf-8") as f:
+        f.write(format_layup_sensitivity_file([LayupParameter(lid, i, "angle") for lid, i in skin], responses))
+    rows = _sensitivities(base.job_dir, tmp_path, "base").values()
+    h = 1e-2
+    U = [run(_tapered_label(tmp_path, f"skin{s}", s * h), tmp_path)[2] for s in (1, -1)]
     for r, comp in zip(responses, (1, 2, 3)):
         fd = (U[0][comp] - U[1][comp]) / (2 * h)
         exact = sum(float(q["derivative"]) for q in rows if q["response"] == r.label)
