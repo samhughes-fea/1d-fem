@@ -82,8 +82,7 @@ far face. They also differ in what a ply thickness moves
 ([R21](R21_layup_sensitivity.md)).
 
 For now the kernel's mesh cannot be used on some blade sections, and the job stops with an
-error: the kernel refuses some blunt trailing edges, and the section model refuses a mesh with
-an element folded beside a cap's end. Leave out `section_mesher` for such a section to use the
+error: the kernel refuses some blunt trailing edges. Leave out `section_mesher` for such a section to use the
 section model's own mesher, which stays until the kernel's takes them all.
 
 Element angles follow the thin-walled convention, so the same laminates give the same
@@ -95,4 +94,6 @@ Checks (`tests/test_blade_beam_job.py`), on a NACA 0024 box spar with carbon cap
 - The section agrees with the thin-walled section of the same cut within 1.5 % in EA and
   both EIs.
 - Ply-thickness derivatives of a job match central differences of jobs whose meshes are
-  moved at the mesh's thickness velocities, on a straight and on a tapered blade.
+  moved at the mesh's thickness velocities, on a straight and on a tapered blade. They do
+  not match sections built again with a thicker skin where the skins press together at the
+  trailing edge, and the job warns (known limit, bug PP-004).

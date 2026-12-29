@@ -487,7 +487,7 @@ def _shape_sections(geometry, z, z_cut, L, cuts, section_of, walls_around):
     element length either side (kept on the blade), are numbered from ``n + 1`` on, four per
     element and on that element's walls.
     """
-    matched_sections = section_import("thin_walled.matched_walls", "matched_sections")
+    matched_sections = section_import("thin_walled", "matched_sections")
     n = len(cuts)
     at = {float(zc): section_of(cut, e + 1) for e, (zc, cut) in enumerate(zip(z_cut, cuts))}
     built, rows = {}, {}
@@ -651,7 +651,7 @@ def blade_beam_job(
         ``implicit_geometry_kernel.mesh.section_solid_mesh`` (kernel 0.9.18 or later;
         this package does not import the kernel). Without it the cuts are meshed by the
         section provider's own mesher, which is deprecated and goes once the kernel's
-        meshes every blade section, not before 0.10.0. Until then it is the way round a
+        meshes every blade section, not before 0.9.0. Until then it is the way round a
         section that the kernel's mesher refuses.
     gbt_cell_modes : bool
         Put the cell shear-flow modes of each section first among its ``gbt_modes`` (the
@@ -751,7 +751,7 @@ def blade_beam_job(
     sections: Dict[int, object] = {}
     if kind == "thin_walled":
         from onedfem.pre_processing import format_laminate_file, format_section_geometry
-        thin_walled_from_cut = section_import("thin_walled.from_geometry", "thin_walled_from_cut")
+        thin_walled_from_cut = section_import("thin_walled", "thin_walled_from_cut")
         MidlineGeometry, MidlineWall = section_import("thin_walled", "MidlineGeometry", "MidlineWall")
 
         lam_ids: Dict[object, int] = {}
@@ -785,10 +785,10 @@ def blade_beam_job(
             renumbered, {sid: n_sub for sid in renumbered},
             junctions=None if junctions == "points" else {sid: junctions for sid in renumbered}))
     else:
-        write_section_mesh_2d = section_import("solid.from_geometry", "write_section_mesh_2d")
+        write_section_mesh_2d = section_import("solid", "write_section_mesh_2d")
         if section_mesher is None:
             warnings.warn("blade_beam_job(kind='2d') without section_mesher uses the section provider's own mesher, which "
-                          "is deprecated and goes once the kernel's takes every blade section, not before 0.10.0: pass "
+                          "is deprecated and goes once the kernel's takes every blade section, not before 0.9.0: pass "
                           "section_mesher=implicit_geometry_kernel.mesh.section_solid_mesh",
                           DeprecationWarning, stacklevel=2)
             mesh_cut = section_import("solid.from_geometry", "section_mesh_from_cut")
@@ -846,7 +846,7 @@ def blade_beam_job(
         write("section_taper.txt", format_section_taper_file({}, tapers_gbt=shapes))
     elif taper:
         from onedfem.pre_processing import format_section_taper_file
-        section_taper_from_geometry = section_import("thin_walled.taper", "section_taper_from_geometry")
+        section_taper_from_geometry = section_import("thin_walled", "section_taper_from_geometry")
 
         for e, zc in enumerate(z_cut):
             # a 2D section's taper also carries its rates in the mesh's ply numbering (contract 3.2)

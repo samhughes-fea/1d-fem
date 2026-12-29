@@ -10,6 +10,7 @@ design change, such as a breaking section-contract release, is not a bug.
 |---|---|---|---|---|
 | [EL-001](#el-001) | elements | The Euler-Bernoulli element's mass on isotropic sections was not the consistent beam mass | Fixed | [#183](https://github.com/samhughes-fea/1d-fem/issues/183) |
 | [EL-002](#el-002) | elements | GBT elements joined the wrong unknowns where a section with two Saint-Venant warping fields (a circle) met one with three | Fixed | [#309](https://github.com/samhughes-fea/1d-fem/issues/309) |
+| [EL-003](#el-003) | elements | Mode-basis beams took the section model's round-off on the translations as an elastic foundation | Fixed | [#342](https://github.com/samhughes-fea/1d-fem/issues/342) |
 | [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Fixed | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
@@ -24,6 +25,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-005](#ex-005) | examples | `11_blade_section_2d` and two IEA 15 MW validation tests no longer match their committed numbers | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
+| [PP-004](#pp-004) | post-processing | Skin ply-thickness sensitivities are wrong on kernel-meshed 2D sections where the skins press together at the trailing edge | Open | [#357](https://github.com/samhughes-fea/1d-fem/issues/357) |
 
 Areas: `EL` elements, `SC` sections, `SV` solvers, `PP` post-processing, `JI` job
 input, `EX` examples, `PK` packaging and releases.
@@ -96,6 +98,33 @@ its length takes up the round tube's work within 2.5 % with anisotropic-section-
 0.23.0 (within 0.3 % once the provider matches neighbouring fields in their own metric, its
 issue on `gbt_alignment`). `tests/test_gbt_unequal_warping.py`. Wall recovery leaves the
 padded field out; layup sensitivities refuse a padded element.
+
+### EL-003
+
+**Status:** Fixed, found 2026-12-28.
+
+**Symptom.** `test_a_free_isotropic_beam_expands_without_stress` on the mode-basis element
+(basis `("beam", 0)` and `("solid_gbt", 2)`) failed with numpy 1.26.4 built without OpenBLAS:
+the tip deflection `w` of the free, heated 8 m box was off by 1.3e-5 relative, against 1e-5.
+With the ready-made numpy wheels it was off by 5.65e-6 and passed.
+
+**Evidence.** On a straight section the rows and columns of the translation amplitudes `q` of
+u, v and w in `mode_basis.stiffness` are zero by construction, since a translation strains
+nothing; the section model's `D` carries round-off there, about 5e-14 of its largest entry
+(-6.5e-3 against 1.4e11 for `w`), its size and sign set by the BLAS that summed it. In the beam
+it is an elastic foundation on the translations, with the lever `k L^4 / EI` (5.8e-5 here): the
+relative error fell from 9.6e-6 near the root to 5.7e-6 at the tip, as a foundation's does.
+With the six rigid motions removed from `D` the error was 2.9e-9, the classic elements' level.
+It grows with `L^4` (7 % at 100 m on a laminated box, found by the section model project).
+Issue [#342](https://github.com/samhughes-fea/1d-fem/issues/342).
+
+**Fix.** The element reads `D` through `translation_free_stiffness`, which sets those rows and
+columns to zero when the basis' `rates` are zero, and refuses a `D` whose translation entries
+are above 1e-10 of its largest (not round-off). On a curved or twisted section (`rates` not
+zero) they are true terms (`gamma = u' + k x u`) and `D` is kept. The rotation rows and the
+derivatives `q'` are kept. The free heated box is now exact to 1e-7 or better
+(`tests/test_mode_basis_translation_stiffness.py`); the stored mode-basis results of
+`validation/short_cantilever_modes` move by 3e-8 at most.
 
 ## Solvers (SV)
 
@@ -301,6 +330,56 @@ made. PP-001's fallback in the ply checks is no longer needed and is removed.
 `test_curved_gauss_point_section_forces_match_a_straight_twin` checks the Gauss-point
 section forces of a gently curved cantilever against a straight twin with one element per
 sub-element.
+
+### PP-004
+
+**Status:** Open, a known limit until a fixed geometry kernel is pinned (planned for 0.9.21);
+found 2026-12-29. Affects 0.8.0 and later, in 2D blade jobs on the kernel's mesher
+(`blade_beam_job(kind="2d", section_mesher=section_solid_mesh)`).
+
+**Symptom.** The derivatives with respect to a skin ply's thickness, in `layup_sensitivity.csv`
+and in the section-force checks' sensitivities, are wrong when the skins press together at the trailing
+edge. 0.8.0 gives no warning. Against sections built again with a skin 0.01 mm thicker and
+thinner (chord 1 m, 8 mm caps, 2 mm webs, 10 mm elements; the tip columns are a 2 m cantilever):
+
+| Section, skin | Flapwise shear stiffness | GJ | Tip deflection | Tip twist |
+|---|---|---|---|---|
+| NACA 0024, 3 mm | -0.6 % | -0.9 % | -1.4 % | -2.3 % |
+| NACA 0024, 9 mm | -2.0 % | -2.2 % | not run | not run |
+| NACA 0012, 9 mm | -7.3 % | -5.7 % | +18 % | -18 % |
+
+Thicker skins on thinner sections are worse. Stiffness, stresses and every other analysis
+result are right, and so are ply-angle derivatives. Caps and webs agree with re-built sections.
+Thin-walled jobs and meshes made from walls (`[Section_Mesh_2D]`) do not use these velocities.
+No example or stored result uses such a derivative. Issue [#357](https://github.com/samhughes-fea/1d-fem/issues/357).
+
+**Evidence.** The derivative moves the mesh at its node velocities. Where the skins meet, the
+kernel's mesher squeezes both stacks into the space there is, and its thickness velocities hold
+that squeeze fixed while the ply thickens. With the velocities of the re-built mesh used aft of
+90 % chord only, the errors of the table's stiffnesses fall below 0.1 %. The cause is in
+implicit-geometry-kernel (its bug BG-274).
+
+**Reproduce.** `python -m pytest --runxfail tests/test_blade_beam_job.py -k matches_a_re_built_section`,
+a NACA 0012 section with 9 mm skins, made up and public.
+
+**Workaround.** Build the section again for the changed skin thickness and take the difference
+of the two jobs, instead of using the derivative.
+
+**Why the tests missed it.** The 2D blade tests compared the derivative with meshes moved at the
+same node velocities, so a wrong velocity was on both sides.
+
+**What catches it now.** Both sensitivity writers warn, naming the plies and sections, when a
+thickness is asked for on a ply whose wall is pressed against another
+(`warn_pressed_thickness`); no number changes. `test_pressed_skins_warn_of_their_thickness_derivative`
+checks the warning and `test_kernel_mesh_skin_thickness_matches_a_re_built_section` builds the
+section again. It is a strict expected failure: when a fixed kernel is pinned it passes, which
+fails the run until the mark and the warning are removed and this entry is closed.
+
+**Similar code.** The section model's deprecated `section_mesh_from_cut` presses the skins
+together in the same way. Its derivatives there were not compared with re-built sections, and it
+gives the same warning.
+
+**Fix.** None here: it belongs to the kernel.
 
 ## Packaging (PK)
 

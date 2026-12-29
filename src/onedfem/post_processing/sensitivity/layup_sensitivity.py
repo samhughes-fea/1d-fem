@@ -280,7 +280,9 @@ def layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter],
     ``{element_id: SectionStrength}`` and the Gauss points of each element
     (``strength_sensitivity``).
     """
-    section_analysis_derivative = section_import("thin_walled.layup_sensitivity", "section_analysis_derivative")
+    from onedfem.post_processing.failure import warn_pressed_thickness
+
+    section_analysis_derivative = section_import("thin_walled", "section_analysis_derivative")
     import scipy.sparse as sp
     import scipy.sparse.linalg as spla
 
@@ -291,6 +293,7 @@ def layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter],
     tapers = tuple(tapers) if tapers is not None else (None,) * len(elements)
     for p in params:
         _check_thickness_velocities(thin_walled, p, tapers)
+    warn_pressed_thickness(thin_walled, params)
     for el, taper in zip(elements, tapers):
         _check_element(el, taper)
     for el, tw, taper in zip(elements, thin_walled, tapers):
@@ -480,8 +483,8 @@ def element_section_derivative(sa, dd):
 
 def _gbt_derivative(modes_cache, tw, d, sa) -> dict:
     """The ``SectionDerivative`` GBT fields for section ``tw`` in the layout of ``sa``."""
-    CrossSectionModes = section_import("thin_walled.cross_section_modes", "CrossSectionModes")
-    gbt_section_derivative = section_import("thin_walled.layup_sensitivity", "gbt_section_derivative")
+    CrossSectionModes = section_import("thin_walled", "CrossSectionModes")
+    gbt_section_derivative = section_import("thin_walled", "gbt_section_derivative")
 
     if getattr(sa, "gbt_cell_modes", 0):
         raise NotImplementedError("layup sensitivities of a GBT section with cell shear-flow modes ([cell_modes]) "
@@ -500,7 +503,7 @@ def _section_derivative(an, p: LayupParameter, benscoter: bool, geometric: bool,
     """``section_derivative`` of a thin-walled section, ``solid_section_derivative`` of a 2D one,
     with the derivative of ``taper`` (a ``SectionTaper``) when given. ``laminates`` gives a 2D
     section the laminates of its ply tags, for a taper split by laminate (contract 3.1)."""
-    section_derivative = section_import("thin_walled.layup_sensitivity", "section_derivative")
+    section_derivative = section_import("thin_walled", "section_derivative")
     if _is_solid(an):
         solid_section_derivative = section_import("solid", "solid_section_derivative")
 

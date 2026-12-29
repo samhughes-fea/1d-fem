@@ -5,9 +5,9 @@
 | Repository | Role | Version | What the example takes from it |
 |---|---|---|---|
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | the section mesher and thin-walled cut (`interfaces.blade`) and the Gauss-point drawing |
-| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.23.0 | the 2D layered section (`SolidSectionAnalysis`, interface stresses) and the thin-walled ply stresses it is compared with |
+| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.25.0 | the 2D layered section (`SolidSectionAnalysis`, interface stresses) and the thin-walled ply stresses it is compared with |
 | [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.14.0 | ply cards (`Ply`) for the station's laminates |
-| [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel) | input | 0111d01 | the station's section geometry (`Airfoil`, `Station`, `BladeGeometry`) and its cut |
+| [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel) | input | v0.9.19 | the station's section geometry (`Airfoil`, `Station`, `BladeGeometry`) and its cut |
 | blade database (private) | data | catalogue key `iea15` | the IEA Wind 15 MW station profiles, layups and materials (`precomp_sections`), looked up by `examples/_shared/private_data.py` |
 
 This example solves one section under given forces, which is anisotropic-section-model's scope, and reads the blade's derived PreComp file rather than building it from windIO through the kernel and plybook. It stays here until 1d-fem's section mesher moves down and plybook can build the blade ([#169](https://github.com/samhughes-fea/1d-fem/issues/169)).
@@ -60,9 +60,11 @@ caps, which run between the web mid-lines along the skin's.
 `SolidSectionAnalysis.interface_stresses` recovers σnn, τsn and τxn on all ply interfaces
 from the two element rows of each ply next to the interface. The largest interlaminar shear is
 at the foot of the rear web, where the web, the skin and the end of the suction-side cap
-meet. It is a corner between three materials, so its peak depends on the element size; the
-comparison with the solid below is on the same mesh. A thin-walled section cannot resolve
-it: its walls meet at a point on their mid-lines.
+meet. It is a corner between three materials, so its peak depends on the element size:
+σnn and τsn there do not converge as the mesh is refined, and τxn rises again with more
+rows per ply. The peak is therefore not a strength result. It checks the stress recovery
+against the solid below on the same mesh, and that is all it is used for. A thin-walled
+section cannot resolve it: its walls meet at a point on their mid-lines.
 
 ### Against a 3D solid
 

@@ -66,7 +66,7 @@ def section_mesh(
     SectionMesh
         The section provider's mesh, measured from the cut's pitch-axis point.
     """
-    kernel_layer_split = section_import("solid.from_kernel", "kernel_layer_split")
+    kernel_layer_split = section_import("solid", "kernel_layer_split")
     SectionMesh = section_import("solid", "SectionMesh")
     split = kernel_layer_split(cut, laminates, library, thickness_tol=thickness_tol)
     mesh = mesher(cut, element_size=element_size, rows_per_layer=rows_per_ply, order=2, regions="walls", split=split)
@@ -76,12 +76,12 @@ def section_mesh(
 
 def write_section_mesh_2d(*args: Any, **kwargs: Any) -> Any:
     """Write ``section_mesh_2d.txt``: the section provider's ``solid.from_geometry.write_section_mesh_2d``."""
-    return section_import("solid.from_geometry", "write_section_mesh_2d")(*args, **kwargs)
+    return section_import("solid", "write_section_mesh_2d")(*args, **kwargs)
 
 
 def section_mesh_from_cut(*args: Any, **kwargs: Any) -> Any:
     """The section provider's own mesh of a cut. Deprecated: use :func:`section_mesh`."""
     warnings.warn("onedfem.interfaces.blade.solid_sections.section_mesh_from_cut is deprecated and will be removed "
-                  "once the kernel's mesher takes every blade section, not before 0.10.0: use section_mesh(cut, laminates, implicit_geometry_kernel.mesh.section_solid_mesh)",
+                  "once the kernel's mesher takes every blade section, not before 0.9.0: use section_mesh(cut, laminates, implicit_geometry_kernel.mesh.section_solid_mesh)",
                   DeprecationWarning, stacklevel=2)
     return section_import("solid.from_geometry", "section_mesh_from_cut")(*args, **kwargs)

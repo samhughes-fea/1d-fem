@@ -79,7 +79,7 @@ def element_wall_field(element, U_e: npt.ArrayLike, xi: float, analysis, wall_id
 
     Returns the field and the hoop condition to complete it with.
     """
-    SaintVenantRecovery = section_import("thin_walled.stress_recovery", "SaintVenantRecovery")
+    SaintVenantRecovery = section_import("thin_walled", "SaintVenantRecovery")
     from onedfem.pre_processing import local_state
 
     # a rotated element's displacements in its own axes; a curved one's sub-element at xi
@@ -134,7 +134,7 @@ def element_wall_field(element, U_e: npt.ArrayLike, xi: float, analysis, wall_id
         e8x[:6] = analysis.flexibility @ (_T_RATE @ F)
 
         def field(s):
-            G = analysis._benscoter_wall_strains(analysis.point_at(wall_id, s))
+            G = analysis.benscoter_wall_strains_at(wall_id, s)
             return G @ e8, G @ e8x
 
         return field, analysis.hoop
@@ -144,7 +144,7 @@ def element_wall_field(element, U_e: npt.ArrayLike, xi: float, analysis, wall_id
         raise NotImplementedError(f"element {element.element_id}: wall stresses of a GBT section that changes shape "
                                   "along the element ([Section_Taper_GBT]) are not recovered: the provider's wall "
                                   "strain map is the prismatic section's")
-    CrossSectionModes = section_import("thin_walled.cross_section_modes", "CrossSectionModes")
+    CrossSectionModes = section_import("thin_walled", "CrossSectionModes")
 
     cells = bool(getattr(element.section_analysis, "gbt_cell_modes", 0))
     cm = getattr(analysis, "_cross_section_modes", None)
@@ -192,7 +192,7 @@ def element_wall_stress(
     wall_id, s : int, float
         Wall and distance along it.
     """
-    SaintVenantRecovery, wall_point_stress = section_import("thin_walled.stress_recovery", "SaintVenantRecovery", "wall_point_stress")
+    SaintVenantRecovery, wall_point_stress = section_import("thin_walled", "SaintVenantRecovery", "wall_point_stress")
     field, hoop = element_wall_field(element, U_e, xi, analysis, wall_id)
     rec = SaintVenantRecovery(analysis)
     w = analysis.section.wall(wall_id)

@@ -5,7 +5,7 @@
 | Repository | Role | Version | What the example takes from it |
 |---|---|---|---|
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | the beam job and its ply failure check at every Gauss point (`ply_strength.txt`) |
-| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.23.0 | the four criteria and ply strengths (`ply_failure.CRITERIA`, `material_strength`), the thin-walled and 2D sections (`SectionMesh`) |
+| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input | v0.25.0 | the four criteria and ply strengths (`ply_failure.CRITERIA`, `material_strength`), the thin-walled and 2D sections (`SectionMesh`) |
 | [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.14.0 | ply cards (`Ply`) |
 
 ## The example
@@ -21,7 +21,9 @@ criteria and writes `secondary_results/ply_failure/ply_failure.csv`:
 - on thin-walled sections, the checks run at the bottom and top of every ply, at points
   along each wall;
 - on 2D sections, the checks run at every quadrature point of the section mesh, in
-  material axes.
+  material axes. Each web stands on the face of the cap it meets, so the mesh has a
+  re-entrant corner at every web foot. The stresses there are singular, so the 2D first-ply
+  failure is taken **10 mm or more from every web foot** (`CORNER_ZONE`); see below.
 
 ```
 python examples/thin_walled/03_ply_failure/run.py
@@ -37,23 +39,33 @@ margin is `1 / f − 1`.
 
 ![Exposure along the span](figures/exposure_along_span.png)
 
-| First-ply failure | Thin-walled | 2D sections | Mode, place |
+| First-ply failure | Thin-walled | 2D sections, 10 mm or more from the web feet | Mode, place (thin-walled) |
 |---|---|---|---|
-| Maximum stress | 7.11 × load | 7.31 × load | in-plane shear, front web |
-| Tsai-Wu | 5.37 × load | 4.41 × load | rear web at the cap corner |
-| Hashin | 6.17 × load | 6.17 × load | matrix tension, rear web |
-| Puck | 5.77 × load | 5.72 × load | inter-fibre mode A, rear web |
+| Maximum stress | 7.11 × load | 7.58 × load | in-plane shear, front web |
+| Tsai-Wu | 5.37 × load | 5.37 × load | rear web at the cap |
+| Hashin | 6.17 × load | 6.30 × load | matrix tension, rear web |
+| Puck | 5.77 × load | 5.89 × load | inter-fibre mode A, rear web |
 
-- All four criteria put first failure at the root, in an outer `±45` ply of a web where it
+- On thin-walled sections all four criteria put first failure at the root, in an outer `±45` ply of a web where it
   meets a cap. For Tsai-Wu, Hashin and Puck it is the rear web, where the flapwise shear and
   the torque shear flow add up. Maximum stress follows the ply shear that bending causes in
   the `±45` plies, which is nearly the same in both webs; the front web leads by a hair.
-- The interactive criteria (Tsai-Wu, Hashin, Puck) fail the matrix at 4.4–6.2 times the
+- The interactive criteria (Tsai-Wu, Hashin, Puck) fail the matrix at 5.4–6.3 times the
   load. Maximum stress, which ignores the interaction of transverse tension and shear,
-  gives 7.1 times.
-- The thin-walled and 2D sections agree within 3 % for Hashin, Puck and maximum stress.
-  Tsai-Wu is 18 % lower on the 2D section because its worst point there is the cap–web
-  corner, where the 2D mesh resolves the stress concentration that thin walls cannot.
+  gives 7.1 to 7.6 times.
+- Outside the web feet the thin-walled and 2D sections agree within 3 % for Tsai-Wu
+  (0.1863 both), Hashin and Puck, and within 7 % for maximum stress, which the 2D section
+  puts lower (0.132 against 0.141). On the 2D section the worst points are in the caps'
+  outer `±45` plies next to the rear web, 45 to 55 mm from its foot.
+- **The web foot itself is not a strength result.** The corner between a web and the cap
+  face it stands on is re-entrant, and its stresses are singular: the largest exposure
+  inside 10 mm of it grows as the mesh is refined (Tsai-Wu 0.42, 0.58 and 0.77 with 1, 2
+  and 4 element rows per ply), and it falls to 0.24 when the web is tied into the cap
+  instead (`junctions="tie"`). From 10 mm outwards every one of these meshes, and the tied
+  joint, give the same exposures to within 0.004. The corner's peak at this mesh is kept in
+  `summary.json` (`2d_corner`) and marked on the figures, but it should not be read as a
+  load factor. Rating the joint needs a fracture or interlaminar criterion, which this
+  example does not apply.
 
 ### Against a hand calculation
 
@@ -85,7 +97,10 @@ rear web, top cap, front web) against the position through the wall. Each square
 evaluated point, coloured by its exposure, and the circle marks the worst. Top: the
 thin-walled model, at the bottom and top face of every ply, at points along each wall.
 Bottom: the 2D section, at every quadrature point of its mesh, placed on the nearest wall.
-The worst points sit where the rear web meets a cap. In the caps, the 0° plies are only at
+The shaded bands are the 10 mm round each web foot; the cross marks the largest exposure
+inside them, a singular corner whose value depends on the mesh, and the circle the worst
+point outside them. The figures plot every point, the corners included. The worst
+thin-walled points sit where the rear web meets a cap. In the caps, the 0° plies are only at
 about 0.1 of their fibre strength.
 
 ## Files

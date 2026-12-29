@@ -5,9 +5,9 @@
 | Repository | Role | Version | What the example takes from it |
 |---|---|---|---|
 | [1d-fem](https://github.com/samhughes-fea/1d-fem) | model | this checkout | the four beam theories and the section fields along the span |
-| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input, reference | v0.23.0 | the multi-cell thin-walled section and `SaintVenantRecovery` for the exact Saint-Venant reference |
+| [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | input, reference | v0.25.0 | the multi-cell thin-walled section and `SaintVenantRecovery` for the exact Saint-Venant reference |
 | [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.14.0 | GFRP and CFRP ply cards (`Ply`) |
-| [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel) | input | 0111d01 | the NACA 4418 outline (`Airfoil.naca4`), sampled at the skin points |
+| [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel) | input | v0.9.19 | the NACA 4418 outline (`Airfoil.naca4`), sampled at the skin points |
 
 ## The example
 
@@ -56,8 +56,8 @@ The shear centre is at y = 0.059 m, z = 0.046 m from the reference axis
 | Saint-Venant beam, exact (unit-load integral of the 6×6 flexibility) | 730.05 | 12.162 |
 | Euler-Bernoulli | 723.68 | 17.249 |
 | Timoshenko | 729.59 | 12.162 |
-| Benscoter | 729.60 | 12.135 |
-| GBT | 729.53 | 12.166 |
+| Benscoter | 729.60 | 12.134 |
+| GBT | 729.52 | 12.163 |
 
 - Euler-Bernoulli carries no shear force, so it misses the twist from the
   flapwise force acting 59 mm ahead of the shear centre (589 N·m against the

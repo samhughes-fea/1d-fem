@@ -84,7 +84,7 @@ def parse_section_taper_file(filepath: str) -> Dict[int, "SectionTaper"]:
     The ``[Section_Taper_2D]`` rows are ``parse_section_taper_2d``'s and the
     ``[Section_Taper_GBT]`` rows ``parse_section_taper_gbt``'s.
     """
-    SectionTaper = section_import("thin_walled.taper", "SectionTaper")
+    SectionTaper = section_import("thin_walled", "SectionTaper")
 
     blocks = split_blocks(preprocess_lines(filepath), _HEADERS)
     if not {SECTION_TAPER_HEADER, SECTION_TAPER_2D_HEADER, SECTION_TAPER_GBT_HEADER} & set(blocks):
