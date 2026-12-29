@@ -94,6 +94,7 @@ from .transient import (
 )
 from .eigen import (
     add_labelled_added_mass,
+    assemble_added_mass_matrix,
     assemble_hydrostatic,
     assemble_rotating_frame,
     campbell,
@@ -109,6 +110,7 @@ from .boundary_supports import resolve_penalty_fixed_dofs
 # Inner names, for this repository's other directories (docs/d/D4_testing.md, section 12).
 __all__ = [
     "add_labelled_added_mass",
+    "assemble_added_mass_matrix",
     "append_continuation_displacements_row",
     "append_continuation_history_row",
     "arc_length_step",

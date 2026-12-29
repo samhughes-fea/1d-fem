@@ -2,9 +2,13 @@
 # Input side: job parsing, the element library, meshes, loads and section input.
 
 from .element_library import (
+    added_mass_matrix_from_settings,
     added_mass_per_element,
+    added_mass_stations,
     AddedMass,
+    AddedMassMatrix,
     AddedMassObject,
+    AddedMassStation,
     beam_field_interpolation,
     chain,
     compute_element_force_parallel,
@@ -67,9 +71,13 @@ from .section_job import attach_section_analyses
 
 # Inner names, for this repository's other directories (docs/d/D4_testing.md, section 12).
 __all__ = [
+    "added_mass_matrix_from_settings",
     "added_mass_per_element",
+    "added_mass_stations",
     "AddedMass",
+    "AddedMassMatrix",
     "AddedMassObject",
+    "AddedMassStation",
     "attach_section_analyses",
     "beam_field_interpolation",
     "chain",
