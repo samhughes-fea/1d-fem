@@ -29,7 +29,7 @@ class GreenLagrangeStrainOperator:
         κ_y  = ∂θ_y/∂x + (∂u_x/∂x)(∂²θ_y/∂x²) + …   (linear Timoshenko row plus axial–curvature coupling on θ_y)
         κ_z  = ∂θ_z/∂x + (∂u_x/∂x)(∂²θ_z/∂x²) + …
         γ_xy = ∂u_y/∂x − θ_z + γ_nl_xy   (Timoshenko; γ_nl_xy = −θ_z·u_x' + θ_x·u_z' at centroid when shear NL on)
-        γ_xz = ∂u_z/∂x − θ_y + γ_nl_xz   (γ_nl_xz = θ_y·u_x' − θ_x·u_y')
+        γ_xz = ∂u_z/∂x − θ_y + γ_nl_xz   (γ_nl_xz = −θ_y·u_x' − θ_x·u_y'; θ_y as the shape functions carry it, minus the right-handed rotation)
         φ_x  = ∂θ_x/∂x (torsion, linear)
 
     When ``include_shear`` is False, γ_xy and γ_xz rows have no nonlinear supplement and shear rows of ``B_lin`` are zero.
@@ -129,9 +129,10 @@ class GreenLagrangeStrainOperator:
             theta_x = N[3, 3] * u_e[3] + N[9, 3] * u_e[9]
             theta_y = N[4, 4] * u_e[4] + N[10, 4] * u_e[10]
             theta_z = N[5, 5] * u_e[5] + N[11, 5] * u_e[11]
-            # Centroid: 2E_xy − γ_lin_xy and 2E_xz − γ_lin_xz with γ_lin = v' − θ_z, w' − θ_y
+            # Centroid: 2E_xy − γ_lin_xy and 2E_xz − γ_lin_xz with γ_lin = v' − θ_z, w' − θ_y. The shape
+            # functions carry θ_y = −(right-handed nodal rotation), so both u_x' terms are negative (EL-006)
             e_nl[3] = -theta_z * du_dx + theta_x * dw_dx
-            e_nl[4] = theta_y * du_dx - theta_x * dv_dx
+            e_nl[4] = -theta_y * du_dx - theta_x * dv_dx
 
         return e_nl
 
@@ -200,15 +201,15 @@ class GreenLagrangeStrainOperator:
             B_nl[3, 9] = dw_dx * N[9, 3]
             B_nl[3, 5] = -du_dx * N[5, 5]
             B_nl[3, 11] = -du_dx * N[11, 5]
-            # γ_nl_xz = theta_y * du_dx - theta_x * dv_dx
-            B_nl[4, 0] = theta_y * dN_dx[0, 0]
-            B_nl[4, 6] = theta_y * dN_dx[6, 0]
+            # γ_nl_xz = -theta_y * du_dx - theta_x * dv_dx
+            B_nl[4, 0] = -theta_y * dN_dx[0, 0]
+            B_nl[4, 6] = -theta_y * dN_dx[6, 0]
             B_nl[4, 1] = -theta_x * dN_dx[1, 1]
             B_nl[4, 7] = -theta_x * dN_dx[7, 1]
             B_nl[4, 3] = -dv_dx * N[3, 3]
             B_nl[4, 9] = -dv_dx * N[9, 3]
-            B_nl[4, 4] = du_dx * N[4, 4]
-            B_nl[4, 10] = du_dx * N[10, 4]
+            B_nl[4, 4] = -du_dx * N[4, 4]
+            B_nl[4, 10] = -du_dx * N[10, 4]
 
         return B_nl
 

@@ -38,9 +38,6 @@ SLOW_STEPS = (4, 10)                             # run with the slow tests: 1 an
 TWIN = {"CorotationalBeamElement3D": "LinearTimoshenkoBeamElement3D",
         "GeometricallyExactShearDeformableBeam3D": "LinearTimoshenkoBeamElement3D",
         "GEBTUnshearableBeamElement3D": "LinearEulerBernoulliBeamElement3D"}
-#: the elements that use the Green-Lagrange strain operator of the total Lagrangian Timoshenko beam
-SHEAR_SIGN = ("NonlinearTimoshenkoBeamElement3D", "NonlinearReddyBeamElement3D", "NonlinearLevinsonBeamElement3D",
-              "GeometricallyExactShearDeformableBeam3D")
 ELEMENTS = sorted(ElementFactory.NONLINEAR_ELEMENT_CLASS_MAP)
 
 
@@ -161,21 +158,13 @@ def _bugs(cases, faults):
     return out
 
 
-def _tiny_faults(name, steps):
-    if name.startswith("UpdatedLagrangian") and steps > 1:
-        return "EL-008 (#381): forgets the forces of earlier load steps"
-    return None
-
-
 def _plane_faults(name, steps):
-    if name in SHEAR_SIGN:
-        return "EL-006 (#378): a shear term of bending in the x-z plane has the wrong sign"
     if name == "CorotationalBeamElement3D":
         return "EL-009 (#382): does not converge, since a rigid rotation stretches it"
     return None
 
 
-@pytest.mark.parametrize("name, steps", _bugs([(n, s) for n in ELEMENTS for s in (1, 2, 10)], _tiny_faults))
+@pytest.mark.parametrize("name, steps", _bugs([(n, s) for n in ELEMENTS for s in (1, 2, 10)], lambda *_: None))
 def test_a_tiny_load_gives_the_linear_answer_in_both_planes(tip, name, steps):
     kind = _section_kind(name)
     linear = tip(_twin(name), kind, TINY, TINY, 1)
@@ -190,3 +179,48 @@ def test_a_symmetric_section_bends_the_same_in_both_planes(tip, name, steps):
     ux, uy, _, _, _, rz = tip(name, kind, MODERATE, 0.0, steps)
     vx, _, uz, _, ry, _ = tip(name, kind, 0.0, MODERATE, steps)
     np.testing.assert_allclose([vx, uz, -ry], [ux, uy, rz], rtol=0, atol=TOL_PLANES * abs(uy))
+
+
+UPDATED = [n for n in ELEMENTS if n.startswith("UpdatedLagrangian")]
+
+
+def _cantilever(tmp_path, monkeypatch, element, axial, lateral, steps, elements=8):
+    """Tip displacements of a longer mesh of the solid square under an axial and a z force."""
+    from onedfem.workflow_orchestrator.run_job import process_job
+
+    monkeypatch.setitem(globals(), "N_EL", elements)
+    job = tmp_path / f"{element}_{steps}"
+    _write(job, element, "square", 0.0, lateral, steps)
+    (job / "point_load.txt").write_text(
+        f"[Point load]\n[x] [y] [z] [F_x] [F_y] [F_z] [M_x] [M_y] [M_z]\n{L:g} 0 0 {axial:.15g} 0 {lateral:.15g} 0 0 0\n",
+        encoding="utf-8")
+    res = tmp_path / f"{element}_{steps}_results"
+    for sub in ("element_stiffness_matrices", "element_force_vectors", "primary_results", "secondary_results",
+                "logs", "maps", "diagnostics"):
+        (res / sub).mkdir(parents=True)
+    process_job(str(job), str(res), {}, {}, force_serial=True, max_processes_per_job=1)
+    U = np.loadtxt(res / "primary_results" / "global" / "U_global.csv", delimiter=",", skiprows=1)[:, 1]
+    return U.reshape(elements + 1, -1)[-1, :6]
+
+
+@pytest.mark.parametrize("name", UPDATED)
+def test_updated_lagrangian_column_keeps_its_compression_between_steps(tmp_path, monkeypatch, name):
+    """A cantilever compressed to half its buckling load, with a tiny side force, in 4 steps: the
+    deflection is the beam-column's, ``F (tan kL - kL) / (k^3 EI)``, twice the unloaded beam's
+    (equations). Tolerance 1 %: 8 elements and the shear strain leave 0.4 % or less."""
+    EI = E * _inertia("square")
+    P = 0.5 * np.pi ** 2 * EI / (4 * L ** 2)
+    k, side = np.sqrt(P / EI), 1e-4 * EI
+    uz = _cantilever(tmp_path, monkeypatch, name, -P, side, 4)[2]
+    assert uz == pytest.approx(side * (np.tan(k * L) - k * L) / (k ** 3 * EI), rel=0.01)
+
+
+def test_updated_lagrangian_steps_converge_to_the_elastica(tmp_path, monkeypatch):
+    """A cantilever under a dead tip force ``P L^2 / EI = 1`` deflects 0.30172 L (Bisshopp and
+    Drucker 1945, published study). The error left in each step is of the step's rotation squared, so
+    it falls about in proportion to the number of steps. Tolerance 1 % with 16 steps, of which the
+    mesh of 16 elements and the axial strain, which the elastica leaves out, take 0.5 %."""
+    EI = E * _inertia("square")
+    err = [_cantilever(tmp_path, monkeypatch, "UpdatedLagrangianEulerBernoulliBeamElement3D", 0.0, EI / L ** 2, n, 16)[2]
+           / (0.30172 * L) - 1 for n in (2, 16)]
+    assert abs(err[1]) < 0.01 and abs(err[1]) < 0.3 * abs(err[0])

@@ -92,6 +92,7 @@ converge. Past the first buckling load a fixed point can still exist, but it is 
 |---|---|---|
 | Pinned column, EB / Timoshenko / Reddy | Euler, Engesser | < 0.1 % |
 | Channel in compression at the centroid, web, centroid or shear-centre axis | flexural-torsional cubic (Timoshenko & Gere 5.4), `Γ = 0` for Timoshenko, `Γ` for Benscoter | < 0.15 %, same for every axis |
+| Wing with its shear centre off the centroid, as a column with four sets of end conditions (`tests/test_coupled_beams_published.py`) | Eslimy-Isfahany 1998, Table 4-2 ([V8](../v/V8_eigen_buckling_benchmarks.md#published-values)) | < 0.1 % |
 | Doubly symmetric I, uniform moment, EB / Timoshenko / Benscoter | TG 6.3 | < 0.1 % |
 | Monosymmetric I, both senses of moment | Trahair eq. 6.3 with the Wagner `β` | < 0.1 % |
 | Narrow rectangle: cantilever tip load, simple beam central load | 4.013 and 16.94 `√(EI_z GJ)/L²` | < 0.1 % |

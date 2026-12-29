@@ -5,7 +5,16 @@ This project keeps **resultant beam strains** in **Voigt form on the line** (see
 ## Total Lagrangian (`NonlinearTimoshenkoBeamElement3D`, `NonlinearEulerBernoulliBeamElement3D`)
 
 - Geometry and strain are referred to the **fixed mesh** (reference chord).
-- Large rotations appear through **Green–Lagrange** strain and stress resultants built from that fixed reference.
+- Rotations appear through **Green–Lagrange** strain and stress resultants built from that fixed reference.
+- The section's rotation is **linear** in the nodal rotations, so these are moderate-rotation elements. Under a tip force, a clamped Timoshenko beam (side/length 0.1) is 0.3 % too stiff at a tip rotation of 0.05 rad, 5 % at 0.25 rad and 12 % at 0.46 rad, whatever the mesh. Use the corotational elements for larger rotations.
+
+## Updated Lagrangian (`UpdatedLagrangianTimoshenkoBeamElement3D` and its Euler–Bernoulli, Reddy and Levinson twins)
+
+- The reference is the chord at the last converged load step. The element keeps the nodal forces that
+  state carries and turns them with the chord; a step adds the linear forces of its own displacements.
+- Rotations are linear within a step, so the error is of the step's rotation squared: a cantilever
+  under a tip force that turns it by 0.46 rad is 10 % off in one step, 2.6 % in 4 and 0.6 % in 16.
+  Give large rotations several load steps, or use the corotational elements.
 
 ## Co-rotational (`CorotationalBeamElement3D`)
 
@@ -26,11 +35,9 @@ This project keeps **resultant beam strains** in **Voigt form on the line** (see
 
 ## Known faults
 
-Open faults of these elements are in the [bug log](../d/D10_bug_log.md): the shear-deformable total
-Lagrangian beams in the x-z plane (EL-006), the updated Lagrangian beams with more than one load step
-(EL-008) and `CorotationalBeamElement3D` at more than small rotations (EL-009), which is
-[deprecated](../u/U8_deprecated_element_types.md). The section-based
-corotational elements, such as `CorotationalTimoshenkoBeamElement3D`, have none of them and are the ones
+The [bug log](../d/D10_bug_log.md) has one open fault of these elements: `CorotationalBeamElement3D` at
+more than small rotations (EL-009), which is [deprecated](../u/U8_deprecated_element_types.md). The section-based
+corotational elements, such as `CorotationalTimoshenkoBeamElement3D`, do not have it and are the ones
 to use for large rotations. They need enough elements on a slender beam
 ([below](#mesh-for-slender-beams), EL-013).
 

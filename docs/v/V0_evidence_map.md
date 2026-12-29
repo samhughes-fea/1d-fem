@@ -21,6 +21,8 @@ The repository contains both validation and verification documentation, but the 
 
 ## Validation entry points
 
+- [V21 · The Princeton beam](V21_princeton_beam.md), against measurements
+- [V22 · A beam with its tip in water](V22_beam_partly_in_water.md), against measurements
 - [`validation/README.md`](../../validation/README.md)
 - [`../validation/README_VALIDATION_ABAQUS.md`](../../validation/README_VALIDATION_ABAQUS.md)
 - [`../validation/static/README_VALIDATION_STATIC.md`](../../validation/static/README_VALIDATION_STATIC.md)
