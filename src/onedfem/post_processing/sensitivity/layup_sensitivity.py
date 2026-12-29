@@ -592,7 +592,8 @@ def write_layup_sensitivity(job_dir: str, job_results_dir: str, element_dictiona
     """Write ``layup_sensitivity.csv`` for a job with ``layup_sensitivity.txt``; the path, or ``None``.
     ``element_objects`` (the solved elements' Gauss data) places the points of ``strength``
     responses, as ``ply_failure.csv``."""
-    params, responses = parse_layup_sensitivity_file(os.path.join(job_dir, LAYUP_SENSITIVITY_FILE))
+    params, responses = parse_layup_sensitivity_file(os.path.join(job_dir, LAYUP_SENSITIVITY_FILE),
+                                                     os.path.join(job_dir, "laminate.txt"))
     if not params:
         return None
     from onedfem.pre_processing import mesh_dof_per_node, dof_names

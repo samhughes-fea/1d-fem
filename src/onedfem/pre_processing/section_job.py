@@ -12,6 +12,7 @@ import numpy as np
 
 from onedfem.pre_processing.parsing import (
     parse_laminate_file,
+    parse_laminate_fixed_surfaces,
     parse_section_geometry_file,
     parse_section_junctions,
     parse_section_mesh,
@@ -99,6 +100,9 @@ def solid_analyses_from_geometry(laminate_path: str, geometry_path: str, expansi
     if unknown:
         raise ValueError(f"[Section_Mesh_2D] names sections {unknown} that section_geometry.txt does not define")
     kw = {"materials": _expanding_ply_materials(laminate_path, expansions)} if expansions else {}
+    held = parse_laminate_fixed_surfaces(laminate_path)
+    if held:                                                 # what the node velocities keep in place (contract 3.24)
+        kw["fixed_surfaces"] = held
     out = {}
     for sid, (along, rows_per_ply) in two_d.items():
         mesh = SectionMesh.from_thin_walled(sections[sid], laminates, elements_along=along,
