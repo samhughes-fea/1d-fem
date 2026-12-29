@@ -50,7 +50,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-008](#ex-008) | examples | The short-cantilever harness could read a GBT warping amplitude with the wrong sign, 95 times too high on the CFRP box | Fixed | [#273](https://github.com/samhughes-fea/1d-fem/issues/273) |
 | [EX-009](#ex-009) | examples | Example 17 checks the untwist of a strip under tension against a formula with the fault it should find | Open | [#416](https://github.com/samhughes-fea/1d-fem/issues/416) |
 | [JI-001](#ji-001) | job input | Blade jobs drop the section model's touching skins at the trailing edge | Open | [#363](https://github.com/samhughes-fea/1d-fem/issues/363) |
-| [JI-002](#ji-002) | job input | Layered blade jobs leave out the trailing-edge bond and the pressed skins | Open | [#362](https://github.com/samhughes-fea/1d-fem/issues/362) |
+| [JI-002](#ji-002) | job input | Layered blade jobs leave out the trailing-edge bond and the pressed skins | Fixed | [#362](https://github.com/samhughes-fea/1d-fem/issues/362) |
 | [JI-003](#ji-003) | job input | Edgewise values in `matrix_file` were ignored, and the settings took one value only | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [JI-004](#ji-004) | job input | Edgewise values per station were taken as values per element when the counts matched | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [JI-005](#ji-005) | job input | Tapered blade jobs by wall label split their taper by the cut's wall stacks, not by the laminates of `laminate.txt` | Open | [#371](https://github.com/samhughes-fea/1d-fem/issues/371) |
@@ -1885,7 +1885,7 @@ pressed, a pinched and a blunt edge. It has to come with the move to that sectio
 
 ### JI-002
 
-**Status:** Open, found 2026-12-29. Affects 0.8.0 and later, on blades with a medial trailing
+**Status:** Fixed (this entry's fix), found 2026-12-29. Affects 0.8.0 and later, on blades with a medial trailing
 edge, the geometry kernel's default.
 
 **Symptom.** A blade job with one laminate per wall segment (`layers_for`, `laminate_for`) leaves
@@ -1900,9 +1900,9 @@ pressed together, with no warning. Against the same blade written by wall label,
 | NACA 0024, 3 mm | +0.01 % | +0.1 % | -0.1 % | +0.04 % | +0.1 % | +0.03 % |
 
 With a pinched trailing edge the two jobs agree to round-off. The layered blade examples, 29 and
-30, name no trailing edge (`examples/_shared/windio_blade.py`), so with geometry kernel 0.9.15 or
-later they get the medial default and have this fault when they are run. How much their results
-move is not measured here; the repository holds none of them. Issue
+30, loft their blades with a pinched trailing edge (`examples/_shared/windio_blade.py`, since
+#366), so they do not have it; before #366 they named none, got the medial default with geometry
+kernel 0.9.15 or later, and had it when run. Issue
 [#362](https://github.com/samhughes-fea/1d-fem/issues/362).
 
 **Evidence.** `_layered_from_cut` builds its walls from the cut's mid-surface alone. The section
@@ -1916,11 +1916,26 @@ a made-up NACA 0012 section.
 
 **Why the tests missed it.** Every blade of the tests asks for a pinched trailing edge.
 
-**What catches it now.** `test_layered_job_keeps_the_trailing_edge_bond`, a strict expected
-failure until this is fixed.
+**What catches it now.** `test_layered_job_keeps_the_trailing_edge_bond`: the layered job's
+section matches the label job's on a medial trailing edge (1e-6 relative on the stiffness
+diagonal; it now agrees to 1e-10).
 
-**Fix.** Not made yet: it moves the results of new layered jobs on medial trailing edges. Best
-made with JI-001, on the same lines.
+**Fix.** `_layered_from_cut` adds the bond walls and presses the skins ahead of them as the
+section model's `thin_walled_from_cut` does for the label jobs (its
+`thin_walled.trailing_edge_bond.medial_trailing_edge`, the `"pressed"` rule). Pinched trailing
+edges are unchanged. **It moves the sections of new layered jobs on medial trailing edges**; a
+job written before keeps its sections: write it again. The layered job's stiffness, new over old,
+on the made-up sections above:
+
+| Section, skin | EA | EI flapwise | EI chordwise | Edgewise shear | Flapwise shear | GJ |
+|---|---|---|---|---|---|---|
+| NACA 0012, 9 mm | -0.02 % | 0.00 % | +0.13 % | +0.23 % | -0.42 % | -0.79 % |
+| NACA 0012, 3 mm | -0.01 % | 0.00 % | -0.21 % | +0.16 % | -0.05 % | -0.23 % |
+| NACA 0024, 3 mm | 0.00 % | 0.00 % | -0.09 % | +0.15 % | -0.04 % | -0.14 % |
+
+Mass falls by 0.03 to 0.06 % (the first table's mass column, the other way round). JI-001 (the touching skins) is still
+open and comes with the section model release that brings them.
+
 
 ### JI-003
 

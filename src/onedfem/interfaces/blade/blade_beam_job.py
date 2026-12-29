@@ -489,7 +489,29 @@ def _layered_from_cut(cut, layers_for, laminate_for, thickness_tol, section_id):
         names[k] = seg.name
         layers[k] = tuple(keys)
         used.update((seg.start + 1, seg.end + 1))
-    points = {k + 1: tuple(p - o) for k, p in enumerate(np.asarray(mid.points, float)) if k + 1 in used}
+    # a medial trailing edge: its bond walls, and the skins ahead of it pressed into their depth,
+    # as the section model's thin_walled_from_cut builds them for the label jobs (bug JI-002)
+    medial_trailing_edge = section_import("thin_walled.trailing_edge_bond", "medial_trailing_edge")
+    seg_lam = [lams[w.laminate_id] for w in walls]
+    te = medial_trailing_edge(cut, mid.points, mid.segments, lambda k: seg_lam[k], "pressed")
+    for k, lam in te.pressed.items():
+        lid = len(lams) + 1
+        lams[lid] = WallLaminate(list(lam.plies), shear_correction=seg_lam[k].shear_correction, offset=float(lam.offset))
+        stack_names[lid] = stack_names[walls[k].laminate_id] + " pressed"
+        held[lid] = held[walls[k].laminate_id]
+        walls[k] = MidlineWall(walls[k].wall_id, walls[k].start, walls[k].end, lid)
+    for b in te.bond:
+        lid = len(lams) + 1
+        lams[lid] = WallLaminate(list(b.laminate.plies))
+        stack_names[lid] = b.name
+        held[lid] = "mid-plane"
+        k = len(walls) + 1
+        walls.append(MidlineWall(k, b.start + 1, b.end + 1, lid))
+        names[k] = b.name
+        layers[k] = (b.name,)
+        used.update((b.start + 1, b.end + 1))
+    P = np.asarray(te.points, float)
+    points = {k + 1: tuple(p - o) for k, p in enumerate(P) if k + 1 in used}
     section = MidlineGeometry(points, walls, lams.keys(), section_id=section_id)
     return GeometrySection(section, lams, names, layers, stack_names, (float(o[0]), float(o[1])), float(cut.z),
                            held)
