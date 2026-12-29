@@ -480,6 +480,11 @@ job = blade_beam_job("jobs/iea15", geometry, {}, n_elements=40, taper=False,
   them (`thin_walled.from_geometry.segment_laminates`): skins and caps keep their outer
   face on the outer mould line, webs stay centred. `laminate_for(keys, thicknesses, z)`
   returns the whole stack, innermost ply first.
+- A segment that no layer reaches arrives with its wall labels and the kernel's wall
+  thicknesses. A ply book has no ply of that name, so `book.laminate` refuses it; keep that
+  error rather than give the segment a stand-in ply, which the blade file does not support
+  (examples 29 and 30 use `_shared/windio_blade.binder`, which says which segment it is;
+  bug [EX-006](../d/D10_bug_log.md#ex-006) in the D manual).
 - The job's `laminate.txt` holds those offsets as numbers, with `top` in
   `[Laminate_Fixed_Surface]` for skins and caps, so ply-thickness sensitivities
   (`layup_sensitivity.txt`) keep the outer mould line, as the re-built blade does.
