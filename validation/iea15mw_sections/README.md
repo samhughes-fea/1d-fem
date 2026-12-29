@@ -35,7 +35,7 @@ The scripts in the second column make the references; 1d-fem depends on none of 
 
 ## Results
 
-Every number and figure here is computed from the blade database's files, so none is committed ([G-0026](https://github.com/samhughes-fea/repository-guidelines/blob/main/decisions/G-0026-public-reference-designs-can-be-local.md)). `report.md` holds the full tables after a run, with differences relative to the thin-walled section and bending about the tension centre with the shear forces free. `tests/test_iea15mw_validation.py` holds the tolerances.
+Every number and figure here is computed from the blade database's files, so none is committed ([G-0026](https://github.com/samhughes-fea/repository-guidelines/blob/main/decisions/G-0026-public-reference-designs-can-be-local.md)). `report.md` holds the full tables after a run, with differences relative to the thin-walled section and bending about the tension centre with the shear forces free. `tests/test_iea15mw_validation.py` checks that every station runs; the comparisons are tested on public sections in [`verification/blade_section_prism`](../../verification/blade_section_prism/README.md).
 
 ### Findings
 
