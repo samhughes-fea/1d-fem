@@ -17,9 +17,9 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-007](#el-007) | elements | `gesdb_kernel = native` is too stiff at small loads and seldom converges | Open | [#379](https://github.com/samhughes-fea/1d-fem/issues/379) |
 | [EL-008](#el-008) | elements | Updated Lagrangian beams forget the forces of earlier load steps | Open | [#381](https://github.com/samhughes-fea/1d-fem/issues/381) |
 | [EL-009](#el-009) | elements | `CorotationalBeamElement3D` is stretched by a rigid rotation | Open | [#382](https://github.com/samhughes-fea/1d-fem/issues/382) |
-| [EL-010](#el-010) | elements | Corotational beams took a wrong length for elements along X on a mesh with a tilted, twisted or curved element | Open | [#387](https://github.com/samhughes-fea/1d-fem/issues/387) |
+| [EL-010](#el-010) | elements | Corotational beams took a wrong length for elements along X on a mesh with a tilted, twisted or curved element | Fixed | [#387](https://github.com/samhughes-fea/1d-fem/issues/387) |
 | [EL-011](#el-011) | elements | `GEBTUnshearableBeamElement3D` solves a tilted beam as if it lay along X | Open | [#388](https://github.com/samhughes-fea/1d-fem/issues/388) |
-| [EL-012](#el-012) | elements | Distributed loads were too large on elements along X on a mesh with a tilted, twisted or curved element | Open | [#390](https://github.com/samhughes-fea/1d-fem/issues/390) |
+| [EL-012](#el-012) | elements | Distributed loads were too large on elements along X on a mesh with a tilted, twisted or curved element | Fixed | [#390](https://github.com/samhughes-fea/1d-fem/issues/390) |
 | [EL-013](#el-013) | elements | Section-based corotational beams lock when a slender element bends too much within itself | Open | [#391](https://github.com/samhughes-fea/1d-fem/issues/391) |
 | [SC-001](#sc-001) | sections | GBT local and distortional modes are too stiff where a wall's laminate sits off its reference line | Open | [#385](https://github.com/samhughes-fea/1d-fem/issues/385) |
 | [SC-002](#sc-002) | sections | GBT ply-angle derivatives miss a warping field where the ply's turn breaks a symmetry of the section | Open | [#395](https://github.com/samhughes-fea/1d-fem/issues/395) |
@@ -48,7 +48,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [PP-003](#pp-003) | post-processing | Ply-thickness sensitivities of a blade's skins and caps let the outer mould line move | Fixed | [#295](https://github.com/samhughes-fea/1d-fem/issues/295) |
 | [PP-004](#pp-004) | post-processing | Skin ply-thickness sensitivities are wrong on kernel-meshed 2D sections where the skins press together at the trailing edge | Open | [#357](https://github.com/samhughes-fea/1d-fem/issues/357) |
 | [PP-005](#pp-005) | post-processing | Wall and ply stresses of GBT beams are wrong where the section changes along the beam | Open | [#380](https://github.com/samhughes-fea/1d-fem/issues/380) |
-| [PP-006](#pp-006) | post-processing | Positions along elements on X were wrong on a mesh with a tilted, twisted or curved element | Open | [#389](https://github.com/samhughes-fea/1d-fem/issues/389) |
+| [PP-006](#pp-006) | post-processing | Positions along elements on X were wrong on a mesh with a tilted, twisted or curved element | Fixed | [#389](https://github.com/samhughes-fea/1d-fem/issues/389) |
 
 Areas: `EL` elements, `SC` sections, `SV` solvers, `PP` post-processing, `JI` job
 input, `EX` examples, `PK` packaging and releases.
@@ -364,7 +364,7 @@ size of the step's rotation squared, so it falls as steps are added.
 
 ### EL-010
 
-**Status:** Open (a fix is ready and changes results), found 2026-12-29 with Lee's frame ([#387](https://github.com/samhughes-fea/1d-fem/issues/387)).
+**Status:** Fixed, found 2026-12-29 with Lee's frame ([#387](https://github.com/samhughes-fea/1d-fem/issues/387)).
 
 **Affected.** `CorotationalEulerBernoulliBeamElement3D`, `...Timoshenko...`, `...Benscoter...`, `...GBT...`,
 `...Reddy...` and `...Levinson...`, in 0.1.0 to 0.8.0, on a mesh where some element is tilted, twisted or
@@ -383,8 +383,13 @@ on the same mesh of three equal elements, the tip moves
 origin, but the others' stayed global. `CorotationalMixin._cr_setup` read the length as node 2's `x`,
 which for them is the global `x`. EL-012 and PP-006 are the same mistake in other places.
 
-**Reproduce.** The issue gives the meshes. Turning the whole model about Y, so that every element is
-tilted, gives the right answer.
+**Fix.** `Element1DBase` writes the coordinates of every element of such a mesh in its own axes, so no
+kernel can make the mistake.
+
+**Reproduce, and the checks that now catch it.** `tests/test_rigid_motion_of_the_model.py`: turning and
+moving the whole model must not change its answer, for every beam type that takes tilted elements
+(numerics). `tests/test_arc_length.py`: Lee's frame, two hinged members at a right angle, against a rod
+solution (equations) and a published limit load (published study; [V11](../v/V11_nonlinear_buckling_benchmarks.md)).
 
 **Why the tests missed it.** The tests of tilted corotational beams tilt every element, or have no
 element that starts away from `x = 0` along X. The published frame they used, Williams' toggle, has two
@@ -392,8 +397,6 @@ tilted members.
 
 **Similar code.** Mass, added mass, rotation, weight and buoyancy, linear buckling and wall loads were
 checked the same way and were right. Distributed loads (EL-012) and positions (PP-006) were not.
-
-**Until it is fixed.** Turn or tilt the whole model slightly, so that no element lies along X.
 
 ### EL-011
 
@@ -410,17 +413,17 @@ element).
 element's coordinates are written in its own axes. Its kinematics read them as global, and never turn the
 displacements.
 
-**Reproduce.** The issue gives the case.
+**Reproduce.** `tests/test_rigid_motion_of_the_model.py`, where it is an expected failure.
 
 **Why the tests missed it.** They all lay the beam along X.
 
-**Similar code.** The other nonlinear types refuse tilted elements, or have EL-010.
+**Similar code.** The other nonlinear types either refuse tilted elements or pass the check.
 
 **Until it is fixed.** Use `CorotationalEulerBernoulliBeamElement3D`, the same theory.
 
 ### EL-012
 
-**Status:** Open (a fix is ready and changes results), found 2026-12-29 while looking for the mistake of EL-010 in other code
+**Status:** Fixed, found 2026-12-29 while looking for the mistake of EL-010 in other code
 ([#390](https://github.com/samhughes-fea/1d-fem/issues/390)).
 
 **Affected.** `distributed_load.txt` on every element that takes tilted elements, linear beams and bars
@@ -433,11 +436,12 @@ moves 1.8 to 2.4 times as far. A straight beam whose twist starts partway along 
 
 **Cause.** `framed_element._straight` spread the load over the global `x` of node 2, as in EL-010.
 
-**Reproduce.** The issue gives the mesh.
+**Fix.** That of EL-010.
+
+**Reproduce, and the check that now catches it.** `tests/test_rigid_motion_of_the_model.py` (numerics):
+the moved model, and the sum of the nodal loads against load times length.
 
 **Why the tests missed it.** The tests of distributed loads on tilted beams tilt every element.
-
-**Until it is fixed.** As for EL-010.
 
 ### EL-013
 
@@ -949,7 +953,7 @@ turned.
 
 ### PP-006
 
-**Status:** Open (a fix is ready and changes results), found 2026-12-29 while looking for the mistake of EL-010 in other code
+**Status:** Fixed, found 2026-12-29 while looking for the mistake of EL-010 in other code
 ([#389](https://github.com/samhughes-fea/1d-fem/issues/389)).
 
 **Affected.** Every element that takes tilted elements, linear and nonlinear, in 0.1.0 to 0.8.0, on the
@@ -964,12 +968,13 @@ come from the wrong element or the wrong point of it. The stresses of a given Ga
 
 **Cause.** `stations.axis_point` read the length as node 2's `x`, as in EL-010.
 
-**Reproduce.** The issue gives the mesh.
+**Fix.** That of EL-010.
+
+**Reproduce, and the check that now catches it.** `tests/test_rigid_motion_of_the_model.py` (numerics):
+Gauss point positions against the straight lines between the nodes, and wall stresses at a station.
 
 **Why the tests missed it.** They read positions on straight beams or on meshes with every element
 tilted or curved.
-
-**Until it is fixed.** As for EL-010.
 
 ## Packaging (PK)
 
