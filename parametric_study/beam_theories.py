@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-# Beam and material properties (S275JR CoTide C-channel)
+# Beam and material properties (S275JR C-channel)
 E = 2.1e11       # Young's modulus [Pa]
 G = 8.1e10       # Shear modulus [Pa]
 P = -500.0       # Point load [N] downward
