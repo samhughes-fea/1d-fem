@@ -24,6 +24,8 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-004](#ex-004) | examples | The CalculiX prism references ran multithreaded SPOOLES, which is not repeatable | Fixed | [#214](https://github.com/samhughes-fea/1d-fem/issues/214) |
 | [EX-005](#ex-005) | examples | `11_blade_section_2d` and two IEA 15 MW validation tests no longer match their committed numbers | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
 | [EX-006](#ex-006) | examples | The windIO blade binder gave a wall segment no layer reaches one stand-in ply at the kernel's whole wall thickness | Fixed | [#359](https://github.com/samhughes-fea/1d-fem/issues/359) |
+| [JI-001](#ji-001) | job input | Blade jobs drop the section model's touching skins at the trailing edge | Open | [#363](https://github.com/samhughes-fea/1d-fem/issues/363) |
+| [JI-002](#ji-002) | job input | Layered blade jobs leave out the trailing-edge bond and the pressed skins | Open | [#362](https://github.com/samhughes-fea/1d-fem/issues/362) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
 | [PP-003](#pp-003) | post-processing | Ply-thickness sensitivities of a blade's skins and caps let the outer mould line move | Fixed | [#295](https://github.com/samhughes-fea/1d-fem/issues/295) |
@@ -635,3 +637,81 @@ strengths, not a thickness, and is listed in its `summary.json`.
 blade, runs in CI): a web stacks the file's three layers, and a web, skin or capped skin no
 layer reaches raises. It fails on the old binder.
 
+## Job input (JI)
+
+### JI-001
+
+**Status:** Open, found 2026-12-29. Affects no released combination: it starts when the pinned
+section model has `MidlineGeometry.touching` (its PR 550, not released yet; 0.25.0 has not).
+
+**Symptom.** Where a blade's skins touch at the trailing edge, that section model lets shear flow
+cross between them. A thin-walled job of `blade_beam_job` loses what it needs for that, with no
+warning, so the job's sections are softer than the cut's. Section read back from the job against
+the cut's own, with the head of that PR (NACA 0012, chord 1 m, 8 mm caps, 2 mm webs):
+
+| Trailing edge, skin | Edgewise shear | Flapwise shear | GJ |
+|---|---|---|---|
+| medial, pressed skins, 9 mm | -0.3 % | -1.4 % | -2.7 % |
+| pinched, 3 mm | -0.9 % | -0.1 % | -0.5 % |
+| blunt base, pinched, 3 mm | -0.9 % | -0.1 % | -0.5 % |
+
+EA and both EI move by less than 0.05 %. With section model 0.25.0 the two sections are equal to
+round-off. Issue [#363](https://github.com/samhughes-fea/1d-fem/issues/363).
+
+**Evidence.** `MidlineGeometry.touching` is left out where the job's sections are renumbered
+(`blade_beam_job`), in `_layered_from_cut`, and in `section_geometry.txt`, which has no place for
+it. Rebuilding the section with it gives the cut's stiffness exactly.
+
+**Reproduce.** With such a section model, write a job from a blade with a closed trailing edge and
+compare `job.sections[1].section.touching` with that of the section
+`parse_section_geometry_file` reads: the second is `None`.
+
+**Why the tests missed it.** The pinned section model has nothing to lose yet.
+
+**Similar code.** Scripts that rebuild `MidlineGeometry` from points and walls
+(`examples/_shared/thin_walled_jobs.py`) would lose it too, for a section taken from a cut. Theirs
+are written by hand. JI-002 is in the same function.
+
+**Fix.** Not made yet. Three optional blocks in `section_geometry.txt`, for the edges, the bond
+walls and the thickness pressed out of the skins; without them a job keeps its results. The
+check is a job written from a cut and read back, against the cut's 6x6 to round-off, for a
+pressed, a pinched and a blunt edge. It has to come with the move to that section model.
+
+### JI-002
+
+**Status:** Open, found 2026-12-29. Affects 0.8.0 and later, on blades with a medial trailing
+edge, the geometry kernel's default.
+
+**Symptom.** A blade job with one laminate per wall segment (`layers_for`, `laminate_for`) leaves
+out the trailing-edge bond and keeps the skins ahead of it at full thickness, although they are
+pressed together, with no warning. Against the same blade written by wall label, which has both
+(chord 1 m, 8 mm caps, 2 mm webs, section model 0.25.0):
+
+| Section, skin | EA | EI chordwise | Edgewise shear | Flapwise shear | GJ | Mass |
+|---|---|---|---|---|---|---|
+| NACA 0012, 9 mm | +0.03 % | -0.1 % | -0.2 % | +0.4 % | +0.8 % | +0.04 % |
+| NACA 0012, 3 mm | +0.01 % | +0.2 % | -0.2 % | +0.1 % | +0.2 % | +0.06 % |
+| NACA 0024, 3 mm | +0.01 % | +0.1 % | -0.1 % | +0.04 % | +0.1 % | +0.03 % |
+
+With a pinched trailing edge the two jobs agree to round-off. The layered blade examples, 29 and
+30, name no trailing edge (`examples/_shared/windio_blade.py`), so with geometry kernel 0.9.15 or
+later they get the medial default and have this fault when they are run. How much their results
+move is not measured here; the repository holds none of them. Issue
+[#362](https://github.com/samhughes-fea/1d-fem/issues/362).
+
+**Evidence.** `_layered_from_cut` builds its walls from the cut's mid-surface alone. The section
+model's own `ThinWalledSection.from_layered_cut` adds the bond and presses the skins, as
+`thin_walled_from_cut` does for the label jobs.
+
+**Reproduce.** `python -m pytest --runxfail tests/test_blade_beam_job.py -k layered_job_keeps_the_trailing_edge_bond`,
+a made-up NACA 0012 section.
+
+**Workaround.** Use a pinched trailing edge, where both routes give the same section.
+
+**Why the tests missed it.** Every blade of the tests asks for a pinched trailing edge.
+
+**What catches it now.** `test_layered_job_keeps_the_trailing_edge_bond`, a strict expected
+failure until this is fixed.
+
+**Fix.** Not made yet: it moves the results of new layered jobs on medial trailing edges. Best
+made with JI-001, on the same lines.
