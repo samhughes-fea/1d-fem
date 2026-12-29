@@ -2355,7 +2355,7 @@
   },
   "onedfem.pre_processing.element_library.linear.beam.fosdt.section_field.transfer_fields": {
    "kind": "function",
-   "signature": "(stations: 'Sequence[SectionOperators]', rigid: 'Sequence[np.ndarray]', lengths: 'Sequence[float]', reach: 'float', n_fields: 'int', *, ends: 'Tuple[str, str]' = ('rigid', 'rigid'), line_loads: 'Optional[Sequence[np.ndarray]]' = None, end_loads: 'Optional[Tuple[Optional[np.ndarray], Optional[np.ndarray]]]' = None) -> 'List[np.ndarray]'"
+   "signature": "(stations: 'Sequence[SectionOperators]', rigid: 'Sequence[np.ndarray]', strains: 'Sequence[Any]', points: 'Sequence[Any]', lengths: 'Sequence[float]', reach: 'float', n_fields: 'int', *, ends: 'Tuple[str, str]' = ('rigid', 'rigid'), line_loads: 'Optional[Sequence[np.ndarray]]' = None, end_loads: 'Optional[Tuple[Optional[np.ndarray], Optional[np.ndarray]]]' = None) -> 'List[np.ndarray]'"
   },
   "onedfem.pre_processing.element_library.linear.beam.fosdt.section_field.unused_amplitudes": {
    "kind": "function",

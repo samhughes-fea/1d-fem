@@ -7,19 +7,20 @@ energy they carry (optimal local spaces of port reduction: Smetana and Patera 20
 
 from __future__ import annotations
 
-from typing import List, NamedTuple, Optional, Sequence, Tuple
+from typing import Any, List, NamedTuple, Optional, Sequence, Tuple
 
 import numpy as np
 import scipy.linalg as sla
+import scipy.sparse as sp
 
 from onedfem.pre_processing.element_library.linear.beam.fosdt.section_field.section_span import SectionOperators
 
 #: Kinds of member end: held in a rigid section (a clamp, a stiff plate), or free to deform.
 MEMBER_ENDS = ("rigid", "free")
 
-#: Share of the one-point rule's missing energy that is put back while fields are found. None leaves fields that
-#: alternate from node to node; all of it locks thin walls that bend along the member.
-ALTERNATION = 0.1
+#: Weights of the six strains ``[xx, yy, zz, yz, xz, xy]`` in the term that stops fields from alternating from node to
+#: node. All of the shears with ``x`` would stiffen thick walls that bend along the member.
+ALTERNATION = (1.0, 1.0, 1.0, 1.0, 0.1, 0.1)
 _LOST = 1e-7                                             # a field this small beside its set is round-off
 
 
@@ -34,19 +35,19 @@ def _dense(A) -> np.ndarray:
     return np.asarray(A.toarray() if hasattr(A, "toarray") else A, dtype=np.float64)
 
 
-def _element(station: SectionOperators, length: float, P0: np.ndarray, P1: np.ndarray, line: np.ndarray) -> _Piece:
+def _element(station: SectionOperators, length: float, B0, B1, points, line: np.ndarray) -> _Piece:
     """One element on every nodal unknown. The one-point rule misses fields that alternate from node to node, so
-    ``ALTERNATION L/12 (Pi1 U1 - Pi0 U0)^T K_ss (Pi1 U1 - Pi0 U0)`` is added, a share of the part of the exact
-    integral it leaves out. ``Pi`` removes the rigid motions of each node on its own section: on a tapering member
-    a rigid turn moves the two sections' nodes by different amounts, and must store nothing. The term is only for
-    finding fields: the beam element does not have it."""
+    ``L/12 (e1 - e0)^T C (e1 - e0)`` is added, the part of the exact integral it leaves out, with ``ALTERNATION`` on
+    the shears. ``e = B U`` are the strains of each end's section on its own nodes. Read on the middle section
+    instead, a curved wall that bends without stretching would seem to stretch where its curvature changes along
+    the member. The term is only for finding fields: the beam element does not have it."""
     a, s, c = _dense(station.xx) / length, _dense(station.xs), _dense(station.ss) * length / 4
-    J = np.hstack([np.eye(len(a)) - P @ np.linalg.solve(P.T @ P, P.T) for P in (P0, P1)])
-    J[:, :len(a)] *= -1
+    J = sp.hstack([-sp.csr_matrix(B0), sp.csr_matrix(B1)], format="csr")
+    D = sp.diags(np.tile(np.sqrt(ALTERNATION), J.shape[0] // 6))
     e, o = (s + s.T) / 2, (s - s.T) / 2
     f = length / 2 * line
     K = np.block([[a - e + c, -a - o + c], [-a + o + c, a + e + c]])
-    return _Piece(K + ALTERNATION * length / 12 * J.T @ (_dense(station.ss) @ J), np.vstack([f, f]))
+    return _Piece(K + length / 12 * _dense(J.T @ (D @ sp.csr_matrix(points) @ D) @ J), np.vstack([f, f]))
 
 
 def _join(a: _Piece, b: _Piece) -> _Piece:
@@ -87,8 +88,8 @@ def _turned(piece: _Piece) -> _Piece:
     return _Piece(piece.K[np.ix_(ix, ix)], piece.F[ix])
 
 
-def transfer_fields(stations: Sequence[SectionOperators], rigid: Sequence[np.ndarray], lengths: Sequence[float],
-                    reach: float, n_fields: int, *, ends: Tuple[str, str] = ("rigid", "rigid"),
+def transfer_fields(stations: Sequence[SectionOperators], rigid: Sequence[np.ndarray], strains: Sequence[Any],
+                    points: Sequence[Any], lengths: Sequence[float], reach: float, n_fields: int, *, ends: Tuple[str, str] = ("rigid", "rigid"),
                     line_loads: Optional[Sequence[np.ndarray]] = None,
                     end_loads: Optional[Tuple[Optional[np.ndarray], Optional[np.ndarray]]] = None) -> List[np.ndarray]:
     """The fields ``Phi`` (N, n) of every node of one member, for ``SectionSpan``.
@@ -104,6 +105,11 @@ def transfer_fields(stations: Sequence[SectionOperators], rigid: Sequence[np.nda
         One per element, the station ``SectionSpan`` takes.
     rigid : sequence
         One more than ``stations``: each node's rigid motions, (N, 6), on its own section.
+    strains : sequence
+        One more than ``stations``: the strain each node's own section has at its points when its unknowns move,
+        (6p, N), six rows ``[xx, yy, zz, yz, xz, xy]`` a point, on that node's mesh and without a taper's drift.
+    points : sequence
+        One per element, (6p, 6p): the material stiffness of the station's points times their share of the area.
     lengths : sequence
         The elements' lengths.
     reach : float
@@ -128,6 +134,12 @@ def transfer_fields(stations: Sequence[SectionOperators], rigid: Sequence[np.nda
     if len(rigid) != n_el + 1 or len(lengths) != n_el:
         raise ValueError(f"{n_el} stations need {n_el} lengths and {n_el + 1} sets of rigid motions, "
                          f"got {len(lengths)} and {len(rigid)}")
+    if len(strains) != n_el + 1 or len(points) != n_el:
+        raise ValueError(f"{n_el} stations need {n_el} sets of points and the strains of {n_el + 1} nodes, "
+                         f"got {len(points)} and {len(strains)}")
+    rows = points[0].shape[0]
+    if rows % 6 or any(B.shape != (rows, N) for B in strains) or any(C.shape != (rows, rows) for C in points):
+        raise ValueError("strains need six rows a point and one column an unknown, the same points at every node")
     if n_fields < 6 or reach <= 0.0:
         raise ValueError("n_fields must be at least 6 and reach positive")
     if any(kind not in MEMBER_ENDS for kind in ends):
@@ -143,7 +155,7 @@ def transfer_fields(stations: Sequence[SectionOperators], rigid: Sequence[np.nda
         if kind == "rigid" and np.any(f):
             raise ValueError("a load on a rigid end acts through its rigid motions: apply it to them")
     P = [np.asarray(p, dtype=np.float64) for p in rigid]
-    pieces = [_element(s, h, a, b, f) for s, h, a, b, f in zip(stations, lengths, P, P[1:], line)]
+    pieces = [_element(*e) for e in zip(stations, lengths, strains, strains[1:], points, line)]
     x = np.r_[0.0, np.cumsum(lengths)]
     slack = 1e-9 * x[-1]
     out: List[np.ndarray] = []

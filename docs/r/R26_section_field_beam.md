@@ -46,7 +46,8 @@ when the station lies on the straight lines between corresponding nodes: positio
 section changes nonlinearly, which acts as a weak spring. The element measures the energy of the six rigid motions
 and refuses a station above `RIGID_TOLERANCE`.
 
-**Fields from the member itself.** `transfer_fields` cuts out the piece of the member within a reach of node `i`,
+**Fields from the member itself.** `transfer_fields` takes the stations, each node's rigid motions and strains, and the stations' point stiffness. It
+cuts out the piece of the member within a reach of node `i`,
 with every nodal unknown and its own taper. Eliminating all but the node and the piece's two end sections leaves
 
 ```{math}
@@ -66,10 +67,12 @@ inside the piece, or on a free end, is not a motion of the ends: `A^{-1} f` is a
 - Loads: the first six amplitudes take point and distributed loads. A line load `f` on the section's nodes gives
   `L m^T f`, an end load `Phi_i^T f`.
 - Fields: dense elimination element by element out from the node. The one-point rule does not see a field that
-  alternates from node to node, so a tenth of what it leaves out of the exact integral is added while finding fields:
-  `0.1 L/12 (Pi_2 U_2 - Pi_1 U_1)^T K_ss (Pi_2 U_2 - Pi_1 U_1)`. `Pi_i` removes the rigid motions of node `i` on its
-  own section. With one `Pi` for both, a rigid turn of a tapering member would store energy and the fields come out too
-  stiff. The whole term, instead of a tenth, locks thin walls that bend along the member. The element has none of it.
+  alternates from node to node, so what it leaves out of the exact integral is added while finding fields:
+  `L/12 (e_2 - e_1)^T C (e_2 - e_1)`, with a tenth of the shears `xz` and `xy`, all of which would stiffen thick walls
+  that bend along the member. `e_i = B_i U_i` are the strains of node `i`'s section on its own nodes, without the drift.
+  With one `B` for both, from the middle section, a rigid turn of a tapering member would store energy, and a curved wall
+  that bends without stretching would seem to stretch where its curvature changes along the member: on a thin tube, 11
+  times the bending energy of the wall. The element has none of this term.
 - Every node of a mesh has the same number of DOFs. `unused_amplitudes` lists the ones to hold where a node has
   fewer fields, and refuses a node whose elements carry different ones.
 
@@ -110,5 +113,6 @@ provider's stresses.
 | Case | Reference | Agreement |
 |---|---|---|
 | 12 fields a node, tip forces and moments | the unreduced beam's energy | 1e-3 (rigid motions alone miss 30 %) |
+| A thin tube that ovals, its curvature changing along the member | the ends' own bending energy | the added term is below 1 % of its share |
 | A pinching load along part of the member, with its own field | the same fields without it | less than half the energy missed |
-| A pinching load on a free end, with its own field | the unreduced beam's energy | 7 % missed, 35 % without it |
+| A pinching load on a free end, with its own field | the unreduced beam's energy | 7 % missed, 50 % without it |
