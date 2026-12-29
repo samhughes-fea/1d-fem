@@ -1,6 +1,7 @@
 """Smoke tests of examples/blade/11_blade_section_2d."""
 
 import importlib.util
+import json
 import os
 
 import pytest
@@ -33,13 +34,38 @@ def _load(rel, name):
     return mod
 
 
-def test_blade_section_2d_example(tmp_path):
+@pytest.fixture(scope="module")
+def example(tmp_path_factory):
+    out = tmp_path_factory.mktemp("blade_section_2d")
     mod = _load("examples/blade/11_blade_section_2d/run.py", "blade_section_2d_run")
-    s = mod.main(plot=False, out_dir=str(tmp_path))
-    # caps: the 2D section holds less carbon than the thin-walled caps, so a little more stress
-    assert 0.01 < s["cap_sigma_xx"]["difference"] < 0.05
+    return mod.main(plot=False, out_dir=str(out)), out
+
+
+@pytest.fixture(scope="module")
+def bounds():
+    """The expected ranges, ``{name: [low, high]}``. They follow from the blade data, so they are
+    kept beside it (catalogue format ``section_stress_bounds``) and never in this repository."""
+    blades = _load("examples/_shared/private_data.py", "private_data_locator")
+    try:
+        path = blades.catalogue_input("iea15", "section_stress_bounds")
+    except blades.PrivateDataUnavailable as exc:
+        pytest.skip(f"no bounds for example 11's stresses: {exc}")
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def test_blade_section_2d_example(example):
+    s, out = example
     w = s["max_interface_shear"]
-    assert w is not None and 2e6 < abs(w["tau_xn"]) < 2e7
+    assert w is not None
     assert any(lab.startswith("shear_web") for lab in w["labels"])      # the web's foot beside the cap's end
     assert s["panel"]["n_elements"] == 8          # four plies, two rows each
-    assert os.path.exists(tmp_path / "summary.json")
+    assert os.path.exists(out / "summary.json")
+
+
+def test_blade_section_2d_stresses_are_in_their_bounds(example, bounds):
+    s, _ = example
+    low, high = bounds["cap_sigma_xx_difference"]
+    assert low < s["cap_sigma_xx"]["difference"] < high
+    low, high = bounds["max_interface_shear_tau_xn"]
+    assert low < abs(s["max_interface_shear"]["tau_xn"]) < high
