@@ -28,6 +28,8 @@ script that produces it.
 | [V18](V18_transient_rayleigh_cantilever.md) | Transient reference validation: Rayleigh-damped cantilever case |
 | [V19](V19_worked_examples.md) | The worked examples: what each checks, against what |
 | [V20](V20_added_mass_matrix.md) | Added mass as a full matrix over the span: checks, references and tolerances |
+| [V21](V21_princeton_beam.md) | The Princeton beam: large bending and twist against measurements |
+| [V22](V22_beam_partly_in_water.md) | A beam with its tip in water: frequencies against measurements |
 
 ## Validation cases
 
@@ -75,6 +77,8 @@ V17_transient_multi_dof
 V18_transient_rayleigh_cantilever
 V19_worked_examples
 V20_added_mass_matrix
+V21_princeton_beam
+V22_beam_partly_in_water
 ```
 
 ```{toctree}
