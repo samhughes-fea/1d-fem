@@ -910,12 +910,15 @@ def _tapered_layered(tmp_path, name, d_skin=0.0):
 def test_layered_taper_angle_sensitivities_match_re_built_blades(tmp_path):
     """Numerics check. The skin-ply angle derivative of the tip deflections and twist of a tapered
     layered job (the taper's share through ``[Section_Taper_Laminate]``) against central
-    differences of jobs built again with the skin plies turned by -+1e-3 degree. (A cap ply at
+    differences of jobs built again with the skin plies turned by -+1e-2 degree. (A cap ply at
     0 degrees would not do: the walls' axial stiffness is stationary there, so the taper's share
-    of its derivative is zero whichever laminates the split names.) Tolerance 1e-5
-    relative: the difference's truncation error is of order h^2 (about 1e-7 here) and the
-    solves' round-off over 2h about 1e-9; 1e-5 leaves room for both and still catches a taper
-    share that names the wrong laminates, which moved the derivatives by percent."""
+    of its derivative is zero whichever laminates the split names.) Tolerance 1e-5 relative, which
+    still catches a taper share that names the wrong laminates (it moved the derivatives by
+    percent). The step sits between two errors, both measured on this job. Truncation, of order
+    h^2: below 1e-7 at h = 1e-2 (3e-6 to 8e-6 at h = 1e-1). Noise: the section model's shear
+    stiffnesses of these sections carry round-off of up to about 5e-9 of their size, which a
+    difference over 2h magnifies as 1/h: up to 1.1e-5 at h = 1e-3, so that step failed on some
+    machines and passed on others, and about 1e-6 at h = 1e-2."""
     from onedfem.pre_processing.parsing.layup_sensitivity_parser import Response, format_layup_sensitivity_file
     from anisotropic_section_model.thin_walled import LayupParameter
 
@@ -929,7 +932,7 @@ def test_layered_taper_angle_sensitivities_match_re_built_blades(tmp_path):
     with open(os.path.join(base.job_dir, "layup_sensitivity.txt"), "w", encoding="utf-8") as f:
         f.write(format_layup_sensitivity_file([LayupParameter(lid, i, "angle") for lid, i in skin], responses))
     rows = _sensitivities(base.job_dir, tmp_path, "base").values()
-    h = 1e-3
+    h = 1e-2
     U = [run(_tapered_layered(tmp_path, f"skin{s}", s * h), tmp_path)[2] for s in (1, -1)]
     for r, comp in zip(responses, (1, 2, 3)):
         fd = (U[0][comp] - U[1][comp]) / (2 * h)
