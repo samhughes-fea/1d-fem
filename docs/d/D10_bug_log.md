@@ -23,7 +23,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-003](#ex-003) | examples | `blade_section_2d` stopped with an `AttributeError` on laminate-constitutive-model 0.7.0's `MaterialCard` | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-004](#ex-004) | examples | The CalculiX prism references ran multithreaded SPOOLES, which is not repeatable | Fixed | [#214](https://github.com/samhughes-fea/1d-fem/issues/214) |
 | [EX-005](#ex-005) | examples | `11_blade_section_2d` and two IEA 15 MW validation tests no longer match their committed numbers | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
-| [EX-007](#ex-007) | examples | The windIO blade examples lofted a medial trailing edge, not the pinched one the changelog says they ask for | Open | [#365](https://github.com/samhughes-fea/1d-fem/issues/365) |
+| [EX-007](#ex-007) | examples | The windIO blade examples lofted a medial trailing edge, not the pinched one the changelog says they ask for | Fixed | [#365](https://github.com/samhughes-fea/1d-fem/issues/365) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
 | [PP-004](#pp-004) | post-processing | Skin ply-thickness sensitivities are wrong on kernel-meshed 2D sections where the skins press together at the trailing edge | Open | [#357](https://github.com/samhughes-fea/1d-fem/issues/357) |
@@ -527,7 +527,7 @@ committed numbers are gone since #285.
 
 ### EX-007
 
-**Status:** Open, found 2026-12-29 in a review of the code.
+**Status:** Fixed, found 2026-12-29 in a review of the code.
 
 **Affected.** `examples/_shared/windio_blade.blade`, used by examples 29 and 30, from #259
 (2026-12-18, geometry kernel 0.9.15) to now, so 0.8.0 too. The package code is not affected.
@@ -549,5 +549,15 @@ for any windIO document on kernel 0.9.15 or later.
 `tests/test_windio_blade_edge.py`
 checks what `blade()` asks for.
 
-**Fix.** Not known yet.
+**Fix.** `blade()` passes `trailing_edge="pinch"`, the edge the examples were written for, on
+which a layered job and a job by wall label give the same section. The examples' READMEs say so.
 
+**Why the tests missed it.** The examples need the private blade database and skip in CI, and
+no test looked at what `blade()` asks the kernel for. #259 searched the tests and the station
+helper for kernel calls, not the windIO helper.
+
+**Similar code.** `_shared/iea15mw_stations.py` names the edge (#259). The package code lofts
+nothing. The validation and the other blade examples build their blades from that helper.
+
+**Check that now catches it.** `tests/test_windio_blade_edge.py` (numerics, runs in CI) records
+the arguments `blade()` gives the kernel and fails unless the edge is `"pinch"`.

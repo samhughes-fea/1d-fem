@@ -55,7 +55,7 @@ one tensile, compressive and shear strength each.
 |---|---|
 | Blade | windIO file of catalogue key `iea15`, 117 m, prebent, twisted |
 | Beam | 20 `LinearTimoshenkoBeamElement3D` on the prebent pitch axis, root clamped; each element's pretwist rate from the twist gradient, so each is a chain of 8 sub-elements; 16 Gauss points per element |
-| Sections | thin-walled, one cut at each element's mid-span, as in example 29 |
+| Sections | thin-walled, one cut at each element's mid-span, pinched trailing edge, as in example 29 |
 | Analysis | linear static; ply checks at every Gauss point; no wall-stress tables (an empty `[Stress_Station]` block) |
 | Stand-in plies | the webs of the last cut, where no windIO web layer reaches ([implicit-geometry-kernel#281](https://github.com/samhughes-fea/implicit-geometry-kernel/issues/281)) |
 

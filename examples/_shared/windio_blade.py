@@ -11,7 +11,14 @@ from typing import Callable, Dict, Tuple
 
 
 def blade(windio):
-    """``(doc, geometry, extents, book)`` of the windIO file ``windio``."""
+    """``(doc, geometry, extents, book)`` of the windIO file ``windio``.
+
+    The blade is lofted with a pinched trailing edge (``trailing_edge="pinch"``), named
+    here because the geometry kernel's default has been ``"medial"`` since 0.9.15. A
+    layered job (``layers_for``, ``laminate_for``) on a medial edge leaves out the
+    trailing-edge bond and the pressed skins (JI-002, issue #362); on a pinched
+    edge it gives the same section as a job by wall label (bug EX-007).
+    """
     from implicit_geometry_kernel.blade import (
         blade_from_windio,
         layer_extents_from_windio,
@@ -20,7 +27,7 @@ def blade(windio):
     from plybook.windio import book_from_windio
 
     doc = read_windio_document(str(windio))
-    geo = blade_from_windio(doc)
+    geo = blade_from_windio(doc, trailing_edge="pinch")
     extents, skipped = layer_extents_from_windio(doc, geo)
     if skipped:
         raise RuntimeError(f"the kernel placed no extent for windIO layers {skipped}")
