@@ -308,6 +308,13 @@ def layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter],
     if len(gbt_sections) > 1:
         raise NotImplementedError("layup sensitivities of GBT elements need one section along the beam (the "
                                   "alignment of several sections' mode bases is not differentiated)")
+    if gbt_sections:
+        from onedfem.post_processing.sensitivity.missing_warping import warn_missing_warping
+
+        CrossSectionModes = section_import("thin_walled", "CrossSectionModes")
+        gbt_tw = next(tw for el, tw in zip(elements, thin_walled) if _kind(el) == "gbt" and tw is not None)
+        modes_cache[id(gbt_tw)] = CrossSectionModes(gbt_tw)
+        warn_missing_warping([(gbt_tw, modes_cache[id(gbt_tw)])], params)
     rows: List[dict] = []
 
     dofs = [el.assemble_global_dof_indices() for el in elements]

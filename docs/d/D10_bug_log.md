@@ -21,6 +21,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-011](#el-011) | elements | `GEBTUnshearableBeamElement3D` solves a tilted beam as if it lay along X | Open | [#388](https://github.com/samhughes-fea/1d-fem/issues/388) |
 | [EL-012](#el-012) | elements | Distributed loads were too large on elements along X on a mesh with a tilted, twisted or curved element | Open | [#390](https://github.com/samhughes-fea/1d-fem/issues/390) |
 | [SC-001](#sc-001) | sections | GBT local and distortional modes are too stiff where a wall's laminate sits off its reference line | Open | [#385](https://github.com/samhughes-fea/1d-fem/issues/385) |
+| [SC-002](#sc-002) | sections | GBT ply-angle derivatives miss a warping field where the ply's turn breaks a symmetry of the section | Open | [#395](https://github.com/samhughes-fea/1d-fem/issues/395) |
 | [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Fixed | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
@@ -504,6 +505,80 @@ a section model with the fix is pinned.
 The corotational and rotating-frame GBT elements and GBT layup sensitivities use the same
 section matrices and have the same fault; the warning covers them, since it is given when the
 sections are built.
+
+**Fix.** None here: it belongs to the section model.
+
+### SC-002
+
+**Status:** Open, a known limit of the pinned section model (its D6 GB-027, issue 607 there),
+found 2026-12-29. Affects 0.1.0 to 0.8.0 and main: every release has GBT layup sensitivities,
+and the section model has the fault in 0.18.0 and 0.21.0 to 0.25.0 (other releases: not known
+yet). Only `LinearGBTBeamElement3D` jobs with `layup_sensitivity.txt`; Timoshenko and Benscoter
+jobs are right.
+
+**Symptom.** In `layup_sensitivity.csv`, the derivative with respect to a ply's angle misses part
+of its rate when turning that ply breaks a symmetry of the section and its laminates: a ply at
+0 degrees in a laminate without extension-shear coupling, or a part of a wall turning alone. 0.8.0
+gives no warning. Made-up checks: a 4 m cantilever of 4 GBT elements with 2 modes under static tip
+loads, on the 0.6 x 0.3 m carbon box of `tests/test_layup_sensitivity.py`, the same box without its
+top wall (a channel), and a 0.3 x 0.3 m I-section whose top flange's right half has a laminate of
+its own. Each derivative by a 0 degree ply's angle is compared with central differences of jobs
+built again with steps of 1e-2 to 1 degree:
+
+| Section, laminate of the ply | Fields at 0 and 0.1 degrees | Error |
+|---|---|---|
+| channel, cap [45,-45,0,0,10,0,-45,45] | 4, 4 | below 1e-6 |
+| channel, cap [45,45,0,0,0,0,45,45] | 4, 4 | below 1e-6 |
+| channel, cap [0,0,0,15,15,0,0,0] | 4, 4 | below 1e-6 |
+| channel, cap [45,-45,0,0,0,0,-45,45] | 3, 4 | 0.34 to 0.44 % |
+| channel, cap [45,-45,0,0,0,0,45,-45] | 3, 4 | 0.3 to 0.8 % |
+| channel, cap [0,90,0,0,90,0,90,0] | 2, 3 | 2.1 to 2.5 % |
+| box, cap [0,90,0,0,90,0,90,0] | 2, 4 | 0.13 % |
+| channel, side walls [45,-45,0,0,-45,45] | 3, 4 | 18 to 22 % |
+| I-section, half a flange [45,-45,0,0,0,0,-45,45] | 3, 5 | 1.6 % (UZ), 46 % (RX), 56 % (compliance) |
+
+"Fields" is the section model's count of Saint-Venant warping fields (`n_sv_warping`), for the
+section as it is and with the ply turned by 0.1 degrees. The section model's report adds an
+I-section with one of its equal flanges turned at 30 degrees, 0.6 % off. Blade caps of 0 degree
+plies and triax skins are of the affected kind. No example, validation case, stored result or
+test is affected. Issue [#395](https://github.com/samhughes-fea/1d-fem/issues/395).
+
+**Evidence.** A warping field that vanishes by the symmetry is left out of the section, and
+appears as soon as the ply turns; the derivative does not see it come in. The count above grows
+in every case that is off at 0 degrees; of the cases that are right, it grows only for the 90
+degree ply of the cross-ply cap. The derivatives at 0.5 and 2 degrees of
+the side walls agree with central differences within 0.14 % and 0.04 %, and a line through them
+meets the differences at 0 degrees, not the derivative. The cause is in the section model.
+
+**Reproduce.** `python -m pytest --runxfail tests/test_layup_sensitivity.py -k cross_ply_cap`,
+the cross-ply channel.
+
+**Workaround.** A central difference of two jobs with the ply turned by -0.3 and +0.3 degrees.
+On the side walls it agrees with the differences over 1 degree within 0.4 %, on the I-section
+with those over 0.1 degree within 1e-4. The mean of the derivatives at -0.1 and +0.1 degrees,
+which the section model's report found within 0.06 % on its cases, is within 0.01 % on the
+I-section and the cross-ply channel but 2 to 4 % off in the twist and compliance of the side
+walls, whose derivative at 0.1 degrees is still 1.4 to 1.7 % off.
+
+**Why the tests missed it.** The GBT job test differentiates a 10 degree ply of a coupled
+laminate. Its step, 1e-3 degree, would not have shown the fault either: at exactly 0 degrees a
+difference over -+1e-3 degree agrees with the wrong derivative or scatters, while steps of
+1e-2 degree and more agree with each other.
+
+**What catches it now.** The layup sensitivities of a GBT job build its section again with each
+angle parameter's ply turned by 0.1 degrees, and warn of every parameter whose section gains a
+warping field (`warn_missing_warping`); no number changes. It also warns of the 90 degree ply of
+the cross-ply cap, whose derivative is right, and it does not catch the side walls' 0.14 % at
+0.5 degrees, which the section model's report puts down to a second fault: a weak warping field
+just under its size cut-off is dropped (its PR 596 fixes that one). A field that is dropped, not
+missing by symmetry, does not change the count. It is silent once the section model counts the fields itself
+(`thin_walled.missing_warping_fields`). `test_gbt_angle_of_a_ply_that_breaks_a_symmetry_warns`
+checks the warning, and `test_gbt_angle_derivative_of_a_cross_ply_cap_matches_central_differences`
+is a strict expected failure: when a fixed section model is pinned it passes, which fails the run
+until the mark and the warning are removed and this entry is closed.
+
+**Similar code.** Timoshenko and Benscoter jobs on the cross-ply channel are right to 1e-7. The
+other angle-derivative tests difference over 1e-3 degree on coupled laminates.
 
 **Fix.** None here: it belongs to the section model.
 

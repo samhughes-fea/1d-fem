@@ -298,7 +298,7 @@ def _write_tapered_2d(job, sec, elements_along=4):
 
 
 def _run(name, sec, kind, element="LinearTimoshenkoBeamElement3D", precurvature=None, taper=False, two_d=False,
-         modes=0, shear_modes=0):
+         modes=0, shear_modes=0, params=None):
     from onedfem.workflow_orchestrator.run_job import process_job
 
     tip = BUCKLING_TIP if kind == "buckling" else [0.0, 3e3, 20e3, 5e3, 0.0, 0.0]
@@ -338,7 +338,7 @@ def _run(name, sec, kind, element="LinearTimoshenkoBeamElement3D", precurvature=
                     "num_modes = 4\nbuckling_prestress = linear_static\nbuckling_load_factor = 1.0\n")
     with open(os.path.join(job, "layup_sensitivity.txt"), "w", encoding="utf-8") as f:
         # section_mesh_2d.txt carries the mesh's node velocities (contract 2.1): thicknesses too
-        f.write(format_layup_sensitivity_file(list(JOB_PARAMS), RESPONSES[kind]))
+        f.write(format_layup_sensitivity_file(list(JOB_PARAMS if params is None else params), RESPONSES[kind]))
     res = common.results_dir(os.path.join(_WORK, "results", name))
     logging.disable(logging.WARNING)
     try:
@@ -696,6 +696,65 @@ def test_gbt_job_sensitivities_match_central_differences(kind, shear):
                 continue
             fd = (float(rp[label, resp]["response_value"]) - float(rm[label, resp]["response_value"])) / (2 * h)
             assert float(row["derivative"]) == pytest.approx(fd, rel=3e-5), (label, resp)
+
+
+def _channel(cap, web=(0.0, 90.0, 90.0, 0.0), change=None):
+    """The box without its top wall, ``change`` = ``(LayupParameter, step)`` on laminate 1 or 2."""
+    cap, web = list(cap), list(web)
+    if change is not None:
+        (cap if change[0].laminate_id == 1 else web)[change[0].ply] += change[1]
+    return common.SectionSpec({1: (-B / 2, -H / 2), 2: (B / 2, -H / 2), 3: (B / 2, H / 2), 4: (-B / 2, H / 2)},
+                              [(1, 1, 2, 1), (2, 2, 3, 2), (4, 4, 1, 2)], {1: CFJ},
+                              {1: [(1, a, 0.5e-3) for a in cap], 2: [(1, a, 0.5e-3) for a in web]})
+
+
+CROSS_PLY = (0.0, 90.0, 0.0, 0.0, 90.0, 0.0, 90.0, 0.0)
+
+
+@pytest.mark.skipif(__import__("onedfem.post_processing.sensitivity.missing_warping", fromlist=["x"]).section_model_counts(),
+                    reason="SC-002: the section model counts the missing warping fields itself")
+def test_gbt_angle_of_a_ply_that_breaks_a_symmetry_warns():
+    """SC-002: the 0 degree cap ply of a cross-ply channel gains the section a warping field when it
+    turns, so its GBT angle derivative warns; the 10 degree ply of a coupled cap and a thickness
+    do not."""
+    import warnings
+
+    from anisotropic_section_model.thin_walled import CrossSectionModes
+    from onedfem.post_processing.sensitivity.missing_warping import warn_missing_warping
+    from onedfem.pre_processing.section_job import _restrained
+
+    tw = _restrained(common.build_analysis(_channel(CROSS_PLY)))
+    with pytest.warns(UserWarning, match=r"^L1\.p3\.angle: .*SC-002"):
+        warn_missing_warping([(tw, CrossSectionModes(tw))], [LayupParameter(1, 2, "angle"),
+                                                              LayupParameter(1, 2, "thickness")])
+    coupled = _restrained(common.build_analysis(_channel(CAP, WEB)))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        warn_missing_warping([(coupled, CrossSectionModes(coupled))], [LayupParameter(1, 4, "angle"),
+                                                                        LayupParameter(1, 2, "angle")])
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="SC-002: the section model leaves a warping field out of the GBT angle derivative")
+def test_gbt_angle_derivative_of_a_cross_ply_cap_matches_central_differences():
+    """SC-002, numerics: the tip deflection and twist of a GBT cantilever on the cross-ply channel,
+    by the 0 degree cap ply's angle, against a central difference over -+0.1 degree. Tolerance
+    1e-4 relative: the difference's truncation there is below 1e-5 on coupled caps, and the fault
+    is 2 % here. A difference over -+1e-3 degree would not do: it falls on the derivative's wrong
+    value at exactly 0 degrees. It passes once a fixed section model is pinned, which fails the
+    run until the mark, the warning and the entry are cleared."""
+    import warnings
+
+    el, prm, h = "LinearGBTBeamElement3D", LayupParameter(1, 2, "angle"), 0.1
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", UserWarning)
+        base = _run("sc002", _channel(CROSS_PLY), "static", el, modes=2,
+                    params=[prm])
+    rp = _run("sc002_p", _channel(CROSS_PLY, change=(prm, h)), "static", el, modes=2, params=[prm])
+    rm = _run("sc002_m", _channel(CROSS_PLY, change=(prm, -h)), "static", el, modes=2, params=[prm])
+    for (label, resp), row in base.items():
+        fd = (float(rp[label, resp]["response_value"]) - float(rm[label, resp]["response_value"])) / (2 * h)
+        assert float(row["derivative"]) == pytest.approx(fd, rel=1e-4), (label, resp)
 
 
 def test_unsupported_elements_are_refused():
