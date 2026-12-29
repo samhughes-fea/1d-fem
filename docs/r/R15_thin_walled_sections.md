@@ -109,6 +109,53 @@ All checks are in `tests/test_thin_walled_section_analysis.py`.
 | Mirror-symmetric section and layup | no couplings | 1e-10 |
 | Wall resultants | \(\int \mathbf Z^\top\mathbf K\mathbf e_w\,ds = \mathbf F\) | 1e-8 |
 
+## Taper coupling
+
+A beam whose walls are inclined to its axis, \(\mathbf r' = d\mathbf r/dx \ne 0\), carries
+part of its shear force in the walls' axial stress (the Resal effect). With the fibre strain
+\(\varepsilon_f = \varepsilon + z\kappa_y - y\kappa_z + y'\gamma_{xy} + z'\gamma_{xz}\) and
+the walls' axial membrane stiffness \(A\) (hoop free), the section stiffness gains
+
+\[
+\mathbf C = \oint A\,\mathbf f\,\mathbf r'^{\top} ds,\qquad
+\mathbf Q = \oint A\,\mathbf r'\mathbf r'^{\top} ds,\qquad
+\mathbf f = (1,\ z,\ -y),
+\tag{R15.1}
+\]
+
+\(\mathbf C\) coupling \((\varepsilon, \kappa_y, \kappa_z)\) with \((\gamma_{xy}, \gamma_{xz})\) and
+\(\mathbf Q\) added to the shear block (the section model's `thin_walled.taper`;
+`section_taper.txt`, [U6](../u/U6_thin_walled_section_input.md)). `blade_beam_job` takes
+\(\mathbf r'\) from two cuts a thousandth of the element either side of its middle. With one
+laminate per wall label they are the section model's `section_taper_from_geometry`; with one
+laminate per wall segment (`laminate_for`) each wall's \(A\) is that of the element's own stack
+and \(\mathbf r'\) comes from the layered cuts (`_layered_taper`), so (R15.1) is split by the
+laminates of `laminate.txt`, \(\mathbf C = \sum_l A_l \mathbf C_l\).
+
+**Range.** (R15.1) is first order in the walls' slope. A code-to-code check made outside this
+repository (beam against shells of made-up tapered elliptical tubes whose sections are held in shape, under self
+weight) found one laminate per segment as good as one laminate per tube, whatever the wall
+thickness, and the beam within about 2 % at 20 % of span while the chord changes by up to about
+0.7 m per metre of span. At 0.86 m per metre the flapwise deflection there was 11 % too small
+(about 1 % near the tip). A job whose elements change chord faster than 0.75 m per metre warns
+(`TAPER_CHORD_RATE`; the checked tube reaches 0.71). Its models are not stored here.
+
+Its test case, beam side only: an isotropic elliptical tube (\(E\) = 70 GPa, \(\nu\) = 0), 0.8 m
+round at the root, widening smoothly (a cosine blend) from \(x\) = 1.6 to 3.6 m to 1.7 x 0.6 m,
+then tapering linearly to 0.6 x 0.12 m at 18 m; 6 mm skin, caps four times and edges twice the
+skin, one laminate per wall segment; root clamped, self weight. Here the caps were taken as the
+middle 40 % of each surface's arc and the edges as its first and last 15 % (the outside check's
+widths are not known), with 36 Timoshenko elements. Beam with taper over beam without, at
+20 % of span: 1.032 edgewise and 0.964 flapwise (at the tip 1.021 and 0.987). The outside
+check's ratios of each to the shell, 0.973 and 1.014 without taper and 1.010 and 0.982 with it,
+give 1.038 and 0.968 for the same quotient.
+
+| Check | Kind | Reference | Tolerance, why |
+|---|---|---|---|
+| Layered job without layer extents against the label job (`test_layered_taper_without_extents_is_the_label_taper`) | equations | the section model's `section_taper_from_geometry` on the same loft | 1e-12 of the largest entry: the same walls, stacks and cuts, numbered otherwise, so round-off only |
+| Split rebuilds the rows, \(\mathbf C, \mathbf Q = \sum_l A_l(\cdot)_l\) over `laminate.txt` (`test_layered_taper_split_names_the_job_laminates`) | equations | (R15.1) term by term | 1e-12 of the largest entry: the same sum in another order |
+| Skin-ply angle derivatives of a tapered layered job (`test_layered_taper_angle_sensitivities_match_re_built_blades`) | numerics | central differences of jobs built again, h = 1e-3 degree | 1e-5 relative: truncation about 1e-7 and round-off about 1e-9; a split naming other laminates moves them by 0.7 % or more |
+
 ## Limits
 
 - Thin walls only: walls are Kirchhoff plates, and the wall transverse shear stiffness \(\mathbf H\) is not used here. A wall's own transverse shear would add boundary layers about \(t/3\) wide at free edges and junctions, which would need graded meshes. Thick walls and through-thickness stresses are left to the 2D section solver (PRs 14–16).
