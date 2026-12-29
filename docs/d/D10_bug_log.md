@@ -24,6 +24,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-004](#ex-004) | examples | The CalculiX prism references ran multithreaded SPOOLES, which is not repeatable | Fixed | [#214](https://github.com/samhughes-fea/1d-fem/issues/214) |
 | [EX-005](#ex-005) | examples | `11_blade_section_2d` and two IEA 15 MW validation tests no longer match their committed numbers | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
 | [EX-006](#ex-006) | examples | The windIO blade binder gave a wall segment no layer reaches one stand-in ply at the kernel's whole wall thickness | Fixed | [#359](https://github.com/samhughes-fea/1d-fem/issues/359) |
+| [EX-007](#ex-007) | examples | The windIO blade examples lofted a medial trailing edge, not the pinched one the changelog says they ask for | Fixed | [#365](https://github.com/samhughes-fea/1d-fem/issues/365) |
 | [JI-001](#ji-001) | job input | Blade jobs drop the section model's touching skins at the trailing edge | Open | [#363](https://github.com/samhughes-fea/1d-fem/issues/363) |
 | [JI-002](#ji-002) | job input | Layered blade jobs leave out the trailing-edge bond and the pressed skins | Open | [#362](https://github.com/samhughes-fea/1d-fem/issues/362) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
@@ -582,6 +583,43 @@ strengths, not a thickness, and is listed in its `summary.json`.
 **Check that now catches it.** `tests/test_windio_blade_binder.py` (numerics, a made-up windIO
 blade, runs in CI): a web stacks the file's three layers, and a web, skin or capped skin no
 layer reaches raises. It fails on the old binder.
+
+### EX-007
+
+**Status:** Fixed, found 2026-12-29 in a review of the code.
+
+**Affected.** `examples/_shared/windio_blade.blade`, used by examples 29 and 30, from #259
+(2026-12-18, geometry kernel 0.9.15) to now, so 0.8.0 too. The package code is not affected.
+
+**Symptom.** `blade()` calls `blade_from_windio(doc)` with no trailing edge, so since the
+kernel's 0.9.15 it lofts the default medial edge. The changelog of #259 says the tests and
+examples pass `trailing_edge="pinch"`; #259 named it in `_shared/iea15mw_stations.py` only.
+On a medial edge a layered job (`layers_for`, `laminate_for`) leaves out the trailing-edge
+bond and keeps the pressed skins at full thickness ([JI-002](#ji-002), [#362](https://github.com/samhughes-fea/1d-fem/issues/362)).
+
+**Effect on results.** Examples 29 and 30 rerun with the pinched edge on the current pins:
+the section stiffness and mass move only at the few stations where the edge closes, most near
+the root transition and at the tip, by up to some percent in torsion there; the blade mass and
+frequencies move by less than 0.05 %, and example 30's worst plies and section forces do not
+change. Their results are not stored in this repository (#285).
+
+**Reproduce.** `blade_from_windio(doc).trailing_edge` is `"medial"`
+for any windIO document on kernel 0.9.15 or later.
+`tests/test_windio_blade_edge.py`
+checks what `blade()` asks for.
+
+**Fix.** `blade()` passes `trailing_edge="pinch"`, the edge the examples were written for, on
+which a layered job and a job by wall label give the same section. The examples' READMEs say so.
+
+**Why the tests missed it.** The examples need the private blade database and skip in CI, and
+no test looked at what `blade()` asks the kernel for. #259 searched the tests and the station
+helper for kernel calls, not the windIO helper.
+
+**Similar code.** `_shared/iea15mw_stations.py` names the edge (#259). The package code lofts
+nothing. The validation and the other blade examples build their blades from that helper.
+
+**Check that now catches it.** `tests/test_windio_blade_edge.py` (numerics, runs in CI) records
+the arguments `blade()` gives the kernel and fails unless the edge is `"pinch"`.
 
 ## Job input (JI)
 

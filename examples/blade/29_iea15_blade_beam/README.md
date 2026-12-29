@@ -59,6 +59,10 @@ thicknesses: a web its skin, filler and skin layers. A segment that no windIO la
 is an error that names it and its span; no laminate is guessed for it (bug
 [EX-006](../../../docs/d/D10_bug_log.md#ex-006)).
 
+The blade is lofted with a pinched trailing edge (`trailing_edge="pinch"`, in
+`_shared/windio_blade.py`). The geometry kernel's default is a medial edge, which layered
+jobs do not yet bond ([EX-007](../../../docs/d/D10_bug_log.md#ex-007)).
+
 ## Results
 
 The script writes `summary.json` and two figures beside this file, all git-ignored:
