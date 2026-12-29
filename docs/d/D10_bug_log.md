@@ -13,6 +13,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-003](#el-003) | elements | Mode-basis beams took the section model's round-off on the translations as an elastic foundation | Fixed | [#342](https://github.com/samhughes-fea/1d-fem/issues/342) |
 | [EL-004](#el-004) | elements | The matrix added mass cancelled water where the heave direction turned over between neighbouring elements | Fixed | [#355](https://github.com/samhughes-fea/1d-fem/issues/355) |
 | [EL-005](#el-005) | elements | With the twist in the section tables and no chord direction, the matrix model's added mass acted along the element's untwisted axes | Fixed (warns) | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
+| [SC-001](#sc-001) | sections | GBT local and distortional modes are too stiff where a wall's laminate sits off its reference line | Open | [#385](https://github.com/samhughes-fea/1d-fem/issues/385) |
 | [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Fixed | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
@@ -227,6 +228,76 @@ element axes and have the same limit; they are unchanged.
 the element, naming the worst element and angle. It warns rather than refuses because a
 section's principal axes can sit off its chord for other reasons (camber, an offset spar).
 With a `chord_direction` per element it does not warn. The test fails before the fix.
+
+## Sections (SC)
+
+### SC-001
+
+**Status:** Open, a known limit of the pinned section model (its D6 GB-025, issue 602 there),
+found 2026-12-29. Affects 0.2.0 to 0.8.0 and main as far as known: the section model has it in
+0.18.0, 0.22.0 and 0.25.0, and its earlier releases were not run (0.1.0 had its own section code,
+not checked). Only thin-walled sections with GBT modes
+(`[modes]` > 0 in `element_section.txt`) whose laminates sit off the walls' lines: a
+`[Laminate_Offset]`, or a blade job's stacks put on a surface (`blade_beam_job` with wall
+labels puts its caps on the skin; layered jobs put their stacks on the outer mould line).
+
+**Symptom.** The section model bends a wall that sits off its line too stiffly in the GBT
+distortional and local modes, so local buckling loads, and the frequencies and static
+deformation of those modes, come out too high, on the unsafe side. Classical, Timoshenko and
+Benscoter stiffnesses and the beam results that use only them are right. Through a 1d-fem
+`LinearGBTBeamElement3D` column (10 modes, pinned ends), a 0.6 x 0.4 m aluminium box with 12 mm
+walls buckles locally at 127.3 MPa (half-wave 0.6 m) with its lines on the mid-planes; drawn on
+the outer faces, with the laminates offset by half a thickness, the same box gives 190.0 MPa,
+1.5 times too high. The section model's own checks give 1.5 times on outer faces and 1.7 times
+on inner faces. 0.25.0 gives no warning.
+
+On the made-up NACA 0024 test wing of `tests/test_blade_beam_job.py` (chord 1 m, a wall-label
+job whose 8 mm caps sit 4 mm off the skin's line), a 1 m pinned column of 20
+`LinearGBTBeamElement3D` elements with 12 modes buckles at 840 kN; with the offsets set to zero,
+which moves the caps 4 mm but puts every laminate on its line, at 605 kN, so 1.39 times. Four
+shear modes (`[shear_modes]` 4) give 758 kN against 586 kN, still 1.29 times, so they are not
+a workaround.
+
+No example, validation case or stored result has an offset laminate on a GBT section. One test
+does, `test_gbt_blade_job_of_sections_that_change_shape` (caps 4 mm off the skin's line, a
+static twist): its taper-to-prism twist ratio is 1.0153 against 1.0196 with the offsets dropped,
+and it asserts only more than 1.01. Issue [#385](https://github.com/samhughes-fea/1d-fem/issues/385).
+
+**Evidence.** In the section model a mode's wall neither stretches round the section nor
+shears at its reference line, when both belong at the laminate's own planes. Set at a line off
+them, the layers slide as the wall bends, and it resists bending along the beam with
+`D + A e^2` in place of `D`. With the two conditions at the laminate's planes, a trial there
+gave one body the same modes on either set of lines. The cause is in the section model.
+
+**Reproduce.** `python -m pytest tests/test_blade_beam_job.py -k "off_their_lines or caps_on_the_skin"`
+shows the warning on a made-up box and a made-up blade job. The box above is example 06's
+column job (`examples/buckling/06_gbt_buckling`) with the section's points moved out by half a
+thickness and `[Laminate_Offset]` set to half a thickness.
+
+**Workaround.** Draw the lines on the walls' mid-planes. For blade jobs, which put stacks on a
+surface by design, treat GBT local buckling loads and the frequencies of local modes as too
+high until the fix is pinned; the beam's own stiffness and the global results are right.
+
+**Why the tests missed it.** The GBT buckling checks (square tube, lipped channel against a
+finite strip) all have their lines on the mid-planes. No check compared a section with offsets
+against the same section drawn on its mid-planes.
+
+**What catches it now.** When the section model gives no warning of its own (0.25.0),
+`attach_section_analyses` warns of every thin-walled GBT section with such walls, naming the
+section and walls (`warn_off_line_gbt`). The mark is the section model's: a wall whose bending
+about its line is more than 1.12 times its own, which a uniform wall reaches a tenth of its
+thickness off the line. `test_gbt_modes_on_walls_off_their_lines_warn` and
+`test_gbt_blade_job_with_caps_on_the_skin_warns` check it. The warning is silent, and the tests are
+skipped, once the pinned section model has its own warning (`CrossSectionModes._slid_walls`) or
+its fix (`free_planes` in `thin_walled.cross_section_modes`). The warning and the tests go when
+a section model with the fix is pinned.
+
+**Similar code.** 2D (solid) sections are meshed on the walls as they are and have no offsets.
+The corotational and rotating-frame GBT elements and GBT layup sensitivities use the same
+section matrices and have the same fault; the warning covers them, since it is given when the
+sections are built.
+
+**Fix.** None here: it belongs to the section model.
 
 ## Solvers (SV)
 
