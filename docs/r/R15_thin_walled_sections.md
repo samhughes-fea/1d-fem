@@ -163,14 +163,14 @@ steps of \(a\), each with the value at its middle. Ramps are \(r + (m - r)\,u^2(
   by 0.1 m. Skin 30 mm, edges 60 mm, caps 120 mm. Chord slope up to 0.86, depth slope up to 0.43.
 
 Timoshenko elements on the hand-written sections (0.1 to 0.5 m long; halving them moves the
-quotients by 1e-4), deflection at 20 % of span:
+quotients by 1e-3 at most), deflection at 20 % of span:
 
 | Tube, direction | Beam with over without coupling, here | Shell's quotient (beam over shell, without / with) | Beam with coupling over shell |
 |---|---|---|---|
 | A, edgewise | 1.038 | 1.038 (0.973 / 1.010) | 1.010 |
 | A, flapwise | 0.968 | 0.968 (1.014 / 0.982) | 0.982 |
 | B, edgewise | 1.121 | not given | not given |
-| B, flapwise | 0.734 | 0.747 (1.194 / 0.892) | 0.877 against the shell's 0.892 |
+| B, flapwise | 0.735 | 0.747 (1.194 / 0.892) | 0.877 against the shell's 0.892 |
 
 Tube A is reproduced to three figures. Tube B is a known limit: the coupling changes the flapwise
 deflection by 27 % and leaves it 11 to 12 % too small, as the table above leads one to expect;
