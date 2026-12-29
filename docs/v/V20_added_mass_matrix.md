@@ -2,7 +2,7 @@
 
 ## Scope
 
-Checks `[AddedMass] model = matrix`
+Checks `[AddedMass] model = matrix`, with its optional edgewise term,
 ([`added_mass_matrix.py`](../../src/onedfem/pre_processing/element_library/added_mass_matrix.py),
 [U4](../u/U4_analysis_settings.md)): the caller's added-mass matrices over stations along
 the span, `heave_kg` and `pitch_kg_m2`, put on the beam as
@@ -26,7 +26,23 @@ All checks are in `tests/test_added_mass_matrix.py` and run in CI.
 | Code to code | Uniform steel cantilever 5 chords long (chord 0.2032 m, 4.84 mm thick, 7830 kg/m³, water 1000 kg/m³), with bem's matrix: strip theory reads the first three bending frequencies low by 7.6, 9.3 and 12.4 % | bem V7, which gives 7.6 and 9.3 % at five chords and agrees with a doublet-panel shell model (7.6 and 9.4 %); 12.4 % for mode 3 from the same calculation | ± 0.05 percentage points | the references are given to 0.1 % |
 | Measurement | The same plate: water/air frequency ratios in bending modes 1 to 3, 0.464, 0.475 and 0.492 | Lindholm, Kana, Chu and Abramson (1965), *Elastic vibration characteristics of cantilever plates in water*, Journal of Ship Research 9, 11–22. Second-hand: not read in the paper itself, but as [bem V7](https://github.com/samhughes-fea/bem/blob/main/docs/v/V7_finite_plate.md) quotes them from later papers | 3.5 % | potential flow sits 1 to 2.3 % above this test (bem V7), and the quoted values differ by up to 3 % between papers |
 
-The code-to-code and measurement checks need bem's matrix. It is stored as test input in
+### Edgewise added mass (`edgewise_mass_per_length`)
+
+| Kind | Check | Reference | Tolerance | Why that tolerance |
+|---|---|---|---|---|
+| Equations | The edgewise matrix is the strip operator with its normal turned onto the chord, with the mid-chord off the axis, with and without a turned chord | `element_added_mass` with `heave_local_axis = y`, or the chord turned by a right angle | 1e-12 of the largest entry | the same quadrature: round-off only |
+| Equations | A rigid edgewise translation carries `m_e' L`; with the mid-chord `X` off the axis a rigid twist carries `m_e' L X²`; flap and edge do not couple | the kinetic energy | 1e-12 relative | round-off only |
+| Equations | A uniform cantilever's edgewise frequencies fall by `√(m / (m + m_e'))` in every mode, and its flap frequencies do not move | closed form for a beam whose mass is all in its translation | 1e-5 relative | the section's own rotary inertia `ρ I_z` takes no water; with `I_z / A = 1e-6 m²` it moves the ratios by at most 3.6e-6, and a hundred times that at `1e-4 m²` |
+| Equations | A round section (`I_y = I_z`) with the same water normal to and along the chord has the same flap and edge frequencies | symmetry | 1e-9 relative | round-off of two eigen solves |
+| Numerics | Values per element go on element by element, and the result is exactly symmetric and positive semi-definite; zero is the same as none | the sum of one-element runs; eigenvalues | 1e-12 | round-off |
+| End to end | An eigen job reads `edgewise_mass_per_length` with `model = matrix`, writes it with the model, and no frequency rises | `M_a` is positive semi-definite | 1e-12 | round-off |
+
+No code-to-code or measurement check of the edgewise term is made here. bem checks its
+coefficient against exact potential flow round ellipses, Joukowski aerofoils and a square
+(bem V6), but compares it with no measurement. We know of no published measurement of
+edgewise frequencies in water, and no other beam code here takes the same input.
+
+The code-to-code and measurement checks of the bending need bem's matrix. It is stored as test input in
 [`tests/data/finite_plate_5_chords.npz`](../../tests/data/README.md), with the bem commit
 (`d5ffc235`) and the call that made it.
 
@@ -49,6 +65,10 @@ coefficients given with the matrix, or matrix input without `model = matrix`.
   plate's, too heavy for thick sections (bem issue 42). A pitch matrix is used with a
   `UserWarning` that says so. Leaving pitch out makes twist frequencies read high, since no
   water then resists twist. No twist frequency is checked here.
-- **Edgewise.** There is no edgewise (chordwise) added mass, as in the strip model
-  ([#354](https://github.com/samhughes-fea/1d-fem/issues/354)).
+- **Edgewise.** It is off unless `edgewise_mass_per_length` is given, and goes with
+  `model = matrix` only. bem's coefficient (62ba7bb, its R7.7 and R7.8) is that of an
+  endless blade, so it is a little too heavy where water escapes round the tip. bem's own
+  comparison with a boundary-element solution of a whole blade reads edgewise frequencies a
+  few per cent low. The heave-edgewise cross term of a cambered section is left out; bem puts
+  it below 0.5 % of the heave mass on its test blade.
 - No blade has been compared with a measurement in water.

@@ -44,6 +44,20 @@ Checks of the input (an error, never a silent wrong number)
     ``|A - A^T| <= tol`` and ``lambda_min >= -tol`` with
     ``tol = 100 n eps max|lambda|``. The stored matrices are ``(A + A^T)/2``.
 
+Edgewise (optional, off by default)
+    ``edgewise_mass_per_length`` ``m_e'`` (kg/m), one value or one per element, is
+    the added mass per unit span of the section moving along its chord, as the
+    fluid-load tool's ``edgewise_added_mass_per_length`` gives it from the
+    section's outline (bem 62ba7bb, its R7.7 and R7.8; an ellipse of thickness
+    ``tau c`` has ``rho pi (tau c / 2)**2``). It is two-dimensional, so it goes on
+    element by element: the motion of the mid-chord point along the chord ``t``
+    is ``e = t . (u + theta x r)``, ``Phi_e = t^T N_u + (r x t)^T N_theta``, and
+    ``M_a += Phi_e^T Phi_e m_e' w_g detJ`` at Gauss points. ``t`` is
+    ``chord_direction``, or with none the section axis normal to the heave axis.
+    It goes with ``model = matrix`` only; with strips it is refused. Heave and
+    edgewise do not couple (a cambered section's cross term is left out; the
+    fluid-load tool puts it below 0.5 % of the heave mass on its test blade).
+
 Not counted twice
     The matrix holds all the water the plate moves, the strip's included, so it
     replaces ``strip_heave``: with ``model = matrix`` the strip coefficients
@@ -52,7 +66,9 @@ Not counted twice
     ``model = matrix`` is refused too.
 
 Limits
-    Edgewise (chordwise) added mass is zero, as in the strip model. Bending is
+    Edgewise added mass is zero unless ``edgewise_mass_per_length`` is given; it
+    is a little too heavy, since the water that escapes round the tip is left
+    out. Bending is
     checked on a uniform thin plate (``docs/v/V20_added_mass_matrix.md``). Give
     ``pitch_kg_m2`` only from bem 7af7159f (its PR 44) or later with the sections'
     ``thickness_ratio``: without it bem's pitch inertia is a thin plate's, too heavy
@@ -65,7 +81,7 @@ Public API
 ----------
 MATRIX_FORMULA, MATRIX_MODEL, MATRIX_SOURCE, PITCH_MATRIX_WARNING, AddedMassMatrix,
 AddedMassStation, added_mass_matrix_from_settings, beam_span_layout,
-added_mass_stations.
+added_mass_stations, edgewise_added_mass, EDGEWISE_FORMULA.
 """
 
 from __future__ import annotations
@@ -81,11 +97,13 @@ import numpy.typing as npt
 from onedfem.pre_processing.element_library.added_mass import (
     MATRIX_MODEL,
     _ElementRows,
+    _edge_direction_local,
     _heave_and_offset_local,
     _section_pair,
 )
 
 __all__ = [
+    "EDGEWISE_FORMULA",
     "MATRIX_FORMULA",
     "MATRIX_MODEL",
     "MATRIX_SOURCE",
@@ -95,9 +113,12 @@ __all__ = [
     "added_mass_matrix_from_settings",
     "beam_span_layout",
     "added_mass_stations",
+    "edgewise_added_mass",
 ]
 
 MATRIX_FORMULA = "M_a = G_h^T heave_kg G_h + G_p^T pitch_kg_m2 G_p"
+
+EDGEWISE_FORMULA = "; edgewise: sum over Gauss points of Phi_e^T Phi_e m_e' w detJ"
 
 MATRIX_SOURCE = (
     "the caller's span_m, heave_kg and pitch_kg_m2: added mass of the whole plate over "
@@ -158,6 +179,7 @@ class AddedMassMatrix:
     heave_local_axis: str = "z"
     matrix_source: str = ""
     model: str = MATRIX_MODEL
+    edgewise_mass_per_length: Any = None
 
     def __post_init__(self):
         if str(self.model).strip().lower() != MATRIX_MODEL:
@@ -191,6 +213,14 @@ class AddedMassMatrix:
             t.setflags(write=False)
             object.__setattr__(self, "chord_direction", t)
         object.__setattr__(self, "matrix_source", str(self.matrix_source or ""))
+        if self.edgewise_mass_per_length is not None:
+            m_e = np.array(self.edgewise_mass_per_length, dtype=np.float64)
+            if m_e.ndim > 1 or not np.all(np.isfinite(m_e)) or np.any(m_e < 0.0):
+                raise ValueError(
+                    "edgewise_mass_per_length must be one value or one per element (n_elem,), finite and >= 0 (kg/m)"
+                )
+            m_e.setflags(write=False)
+            object.__setattr__(self, "edgewise_mass_per_length", m_e)
 
     @property
     def n_stations(self) -> int:
@@ -201,8 +231,28 @@ class AddedMassMatrix:
         return self.pitch_kg_m2 is not None and bool(np.any(self.pitch_kg_m2))
 
     @property
+    def has_edgewise(self) -> bool:
+        return self.edgewise_mass_per_length is not None and bool(np.any(self.edgewise_mass_per_length))
+
+    def edgewise(self, index: int, n_elements: int) -> float:
+        """Edgewise added mass per length (kg/m) of element ``index``; 0 when not given."""
+        if self.edgewise_mass_per_length is None:
+            return 0.0
+        m_e = self.edgewise_mass_per_length
+        if m_e.ndim == 0:
+            return float(m_e)
+        if m_e.shape[0] != n_elements:
+            raise ValueError(f"edgewise_mass_per_length has {m_e.shape[0]} values for {n_elements} elements")
+        return float(m_e[index])
+
+    def edge_direction(self, index: int, n_elements: int) -> np.ndarray:
+        """The chord direction ``t`` of element ``index`` in its section axes."""
+        tdir = None if self.chord_direction is None else _row(self.chord_direction, index, n_elements, "chord_direction")
+        return _edge_direction_local(tdir, self.heave_local_axis)
+
+    @property
     def formula(self) -> str:
-        return MATRIX_FORMULA
+        return MATRIX_FORMULA + (EDGEWISE_FORMULA if self.has_edgewise else "")
 
     @property
     def source(self) -> str:
@@ -360,6 +410,42 @@ def added_mass_stations(
     return stations
 
 
+def edgewise_added_mass(
+    elements: Sequence,
+    coordinates: npt.ArrayLike,
+    connectivity: Sequence,
+    matrix: AddedMassMatrix,
+    n_gauss: int = 4,
+) -> List[Tuple[npt.NDArray[np.int64], npt.NDArray[np.float64]]]:
+    """Each element's edgewise added mass on its global DOFs, ``(dofs, M_e)``; empty when none is given.
+
+    ``M_e = sum_g Phi_e^T Phi_e m_e' w_g detJ``, with ``Phi_e = t^T N_u + (r x t)^T N_theta``
+    the motion along the chord of the mid-chord point (module notes).
+    """
+    if not matrix.has_edgewise:
+        return []
+    elements = list(elements)
+    xyz = np.asarray(coordinates, dtype=np.float64)
+    conn = [tuple(int(v) for v in tuple(c)[:2]) for c in connectivity]
+    xg, wg = np.polynomial.legendre.leggauss(n_gauss)
+    out = []
+    for k, element in enumerate(elements):
+        m_e = matrix.edgewise(k, len(elements))
+        if m_e == 0.0:
+            continue
+        dofs = np.asarray(element.assemble_global_dof_indices(), dtype=np.int64).ravel()
+        n0, n1 = conn[k]
+        op = _ElementRows(element, xyz[n0], xyz[n1], None, None, dofs.size, what="edgewise added mass")
+        t_loc = matrix.edge_direction(k, len(elements))
+        _, r_loc = matrix.placement(k, len(elements))
+        M_e = np.zeros((dofs.size, dofs.size))
+        for xi, w in zip(xg, wg):
+            _, _, Phi_e, _ = op.rows(xi, t_loc, r_loc)
+            M_e += w * 0.5 * op.L * m_e * np.outer(Phi_e, Phi_e)
+        out.append((dofs, 0.5 * (M_e + M_e.T)))
+    return out
+
+
 def _given(value) -> bool:
     return value is not None
 
@@ -377,6 +463,11 @@ def added_mass_matrix_from_settings(simulation_settings: Dict[str, Any]) -> Opti
     label = None if model is None else str(model).strip().lower()
     has_matrix = any(_given(cfg.get(key)) for key in MATRIX_KEYS)
     if label != MATRIX_MODEL:
+        if _given(cfg.get("edgewise_mass_per_length")):
+            raise ValueError(
+                f"[AddedMass] edgewise_mass_per_length goes with model = {MATRIX_MODEL}, not with strips; "
+                f"got model = {model!r}"
+            )
         if has_matrix:
             raise ValueError(
                 f"[AddedMass] span_m, heave_kg, pitch_kg_m2 and matrix_file go with model = {MATRIX_MODEL}; "
@@ -415,4 +506,5 @@ def added_mass_matrix_from_settings(simulation_settings: Dict[str, Any]) -> Opti
         chord_direction=cfg.get("chord_direction"),
         heave_local_axis=str(cfg.get("heave_local_axis") or "z"),
         matrix_source=str(cfg.get("matrix_source") or (path or "")),
+        edgewise_mass_per_length=cfg.get("edgewise_mass_per_length"),
     )

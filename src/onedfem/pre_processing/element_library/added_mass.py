@@ -348,6 +348,19 @@ def _heave_index(axis: str) -> int:
     return 1 if axis == "y" else 2
 
 
+def _edge_direction_local(chord_direction, heave_local_axis: str) -> np.ndarray:
+    """The chord direction ``t`` in element section axes: B's ``(X, Y)`` is ``(z, y)``.
+
+    With no ``chord_direction`` it is the section axis normal to the heave axis and the beam axis.
+    """
+    t = np.zeros(3)
+    if chord_direction is None:
+        t[2 if heave_local_axis == "y" else 1] = 1.0
+        return t
+    t[1], t[2] = chord_direction[1], chord_direction[0]
+    return t
+
+
 def _heave_and_offset_local(midchord, chord_direction, heave_local_axis: str) -> Tuple[np.ndarray, np.ndarray]:
     """Heave direction ``n`` and mid-chord point ``r`` in element section axes; B's ``(X, Y)`` is ``(z, y)``."""
     r = np.array([0.0, midchord[1], midchord[0]])
@@ -480,9 +493,14 @@ def _settings(simulation_settings: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     chord = cfg.get("chord")
     mass = cfg.get("mass_per_length")
     inertia = cfg.get("inertia_per_length")
+    label = STRIP_HEAVE_MODEL if model is None else str(model).strip().lower()
+    if cfg.get("edgewise_mass_per_length") is not None and label != MATRIX_MODEL:
+        raise ValueError(
+            f"[AddedMass] edgewise_mass_per_length goes with model = {MATRIX_MODEL}, not with strips; "
+            f"got model = {model!r}"
+        )
     if all(v is None for v in (model, rho, chord, mass, inertia)):
         return None
-    label = STRIP_HEAVE_MODEL if model is None else str(model).strip().lower()
     if label == MATRIX_MODEL:
         raise ValueError(
             f"[AddedMass] model = {MATRIX_MODEL} is a matrix over the span, not a coefficient per "

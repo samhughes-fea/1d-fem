@@ -179,6 +179,7 @@ def _get_defaults():
             "matrix_source": None,      # the caller's label of where the matrices came from
             "span_m": None,             # Python only: (n,) m, arc length from the first node
             "heave_kg": None,           # Python only: (n, n) kg
+            "edgewise_mass_per_length": None,  # kg/m along the chord, with model = matrix only
             "pitch_kg_m2": None,        # Python only: (n, n) kg m^2; only from bem with thickness_ratio (bem issue 42)
         },
         # Weight and buoyancy as a static prestress for eigen jobs. Off while gravity
@@ -763,7 +764,8 @@ def parse_simulation_settings(file_path):
                     am = simulation_settings["added_mass"]
                     if key == "model":
                         am[key] = str(value).strip().lower()
-                    elif key in ("rho_fluid", "chord", "mass_per_length", "inertia_per_length"):
+                    elif key in ("rho_fluid", "chord", "mass_per_length", "inertia_per_length",
+                                 "edgewise_mass_per_length"):
                         am[key] = _convert_value(value, float)
                     elif key == "heave_local_axis":
                         am[key] = str(value).strip().lower()
