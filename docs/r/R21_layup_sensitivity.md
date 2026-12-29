@@ -132,7 +132,8 @@ differentiated through both. What stays put is the mesh's own choice, carried in
 velocities. On a mesh built from the walls by the job (`[Section_Mesh_2D]`) the wall mid-lines
 stay put and each stack keeps the surface `laminate.txt` names for it, as for thin-walled
 sections. The section model's deprecated `section_mesh_from_cut` of a blade cut keeps the
-mid-planes. On a section the
+skins' and webs' mid-lines and stacks a cap inward from the skin, so its skin thickness
+derivatives let the outer mould line move (bug PP-003). On a section the
 geometry kernel meshed (the section model's `SectionMesh.from_kernel`) a skin or a cap
 keeps its outer mould line and grows inward, and a web grows about its mid-line. A
 mesh read from `section_mesh_2d.txt` does not say which surface it keeps: leave its laminates

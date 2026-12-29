@@ -354,7 +354,13 @@ jobs with the same offset passed. #296 documented it as a limit in R21.
 `[Laminate_Fixed_Surface]` block and ask for a skin or cap ply's `thickness` in
 `layup_sensitivity.txt`: that is the old derivative. Compare it with the central difference of
 two jobs whose layer extents are \(\pm h\) thicker, as
-`test_blade_thickness_sensitivities_match_re_built_blades` does.
+`test_blade_thickness_sensitivities_match_re_built_blades` does. That test needs public data
+only (a NACA 0024 wing from the geometry kernel):
+`python -m pytest tests/test_blade_beam_job.py -k re_built_blades`.
+
+**Why the tests missed it.** The thickness checks re-solved a box whose laminates have no
+offset, or a 2D blade mesh moved by its own node velocities. No test built a thin-walled blade
+again with a thicker ply, so none asked what the blade keeps in place.
 
 **Fix.** `laminate.txt` names the surface a laminate keeps (`[Laminate_Fixed_Surface]`),
 `blade_beam_job` writes `top` for skins and caps, and both kinds of derivative follow it (the
@@ -362,6 +368,19 @@ section model's `LayupParameter.fixed_surface`, anisotropic-section-model 0.25).
 `test_blade_thickness_sensitivities_match_re_built_blades` compares them with jobs built again
 from thicker layers, within 1e-4. A blade job written before the fix has no such block: write
 it again, or add the block by hand.
+
+**What catches it now.** `test_blade_thickness_sensitivities_match_re_built_blades` (slow
+tests: `main`, the nightly run and `full-ci`) for the values,
+`test_blade_jobs_name_the_surface_each_laminate_keeps` (every pull request) for the block, and
+`test_section_force_thickness_holds_the_surface_laminate_txt_names` (slow) for the
+section-force checks.
+
+**Similar code.** The section-force checks had the same fault and are fixed with it. 2D blade
+jobs on the kernel's mesher (`section_mesher=section_solid_mesh`) keep the outer mould line and
+never had it (their own fault at the trailing edge is PP-004). 2D blade jobs on the deprecated `section_mesh_from_cut` still have it for skins,
+whose mid-line stays put in that mesh's node velocities; caps are right there. It is not fixed,
+because that mesher is being removed: use the kernel's. Jobs with sections written by hand
+keep the mid-plane unless `laminate.txt` names a surface, which is the documented default.
 
 **What remains.** When the loft itself is built again with a thicker skin, the wall mid-lines
 move and the webs shorten. The derivative does not include that: the skin's derivatives are 2
