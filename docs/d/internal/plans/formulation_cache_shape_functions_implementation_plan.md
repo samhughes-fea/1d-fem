@@ -23,7 +23,7 @@
 
 **Element types that currently return `np.ndarray`** (not ElementObject) and are not in the static formulation-cache path:
 
-- co_tide_beam_C, co_tide_beam_ML, tidal_benchmark_blade_C, tidal_benchmark_blade_ML (return type hint `np.ndarray` from `element_stiffness_matrix()`; not in `ELEMENT_CLASS_MAP` for the static runner used here).
+- the C and ML variants of an earlier steel-channel beam element, tidal_benchmark_blade_C, tidal_benchmark_blade_ML (return type hint `np.ndarray` from `element_stiffness_matrix()`; not in `ELEMENT_CLASS_MAP` for the static runner used here).
 
 ---
 
@@ -67,7 +67,7 @@ See the contract in `src/onedfem/pre_processing/element_library/gauss_point_data
 ### Phase 3: Optional extensions (out of scope for minimal plan)
 
 - **N(ξ) at node locations**: If needed for extrapolation, store or compute N at node natural coordinates (e.g. ξ = -1, +1) per element type; or compute on the fly in the projector from the element’s shape function API when available.
-- **Co-tide / tidal_benchmark**: If these are later integrated into the static formulation-cache pipeline, they must be changed to return ElementObject/ForceObject with full `gauss_data` including `shape_functions` (and `shape_derivatives` for stiffness), following the same contract as EB/Timoshenko/Levinson.
+- **Steel-channel beam and tidal_benchmark elements**: If these are later integrated into the static formulation-cache pipeline, they must be changed to return ElementObject/ForceObject with full `gauss_data` including `shape_functions` (and `shape_derivatives` for stiffness), following the same contract as EB/Timoshenko/Levinson.
 
 ---
 
