@@ -146,9 +146,10 @@ def element_wall_field(element, U_e: npt.ArrayLike, xi: float, analysis, wall_id
                                   "strain map is the prismatic section's")
     CrossSectionModes = section_import("thin_walled", "CrossSectionModes")
 
+    cells = bool(getattr(element.section_analysis, "gbt_cell_modes", 0))
     cm = getattr(analysis, "_cross_section_modes", None)
-    if cm is None:
-        cm = CrossSectionModes(analysis)
+    if cm is None or bool(getattr(cm, "cell_modes", False)) != cells:
+        cm = CrossSectionModes(analysis, **({"cell_modes": True} if cells else {}))
         analysis._cross_section_modes = cm
     m, p = element.n_modes, element.n_shear
     n = 6 + 2 * element.n_warping + 3 * m

@@ -82,7 +82,7 @@ ENGINE_FRAME, ELEMENT_FRAME = "engine", "element"
 #: ``tests/test_section_import_strings.py`` checks this table against every
 #: ``section_import`` / ``section_module`` call.
 PROVIDER_MODULES: Dict[str, Tuple[str, ...]] = {
-    "section_analysis": ("SectionAnalysis",),
+    "section_analysis": ("SECTION_API_VERSION", "SectionAnalysis"),
     "axes": ("from_swapped",),
     "ply_failure": ("CRITERIA", "DEFAULT_GRADIENT_CRITERIA", "GRADIENT_CRITERIA", "material_strength",
                     "exposures", "ply_stress_from_wall"),
