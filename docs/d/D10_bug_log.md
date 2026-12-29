@@ -23,6 +23,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-003](#ex-003) | examples | `blade_section_2d` stopped with an `AttributeError` on laminate-constitutive-model 0.7.0's `MaterialCard` | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-004](#ex-004) | examples | The CalculiX prism references ran multithreaded SPOOLES, which is not repeatable | Fixed | [#214](https://github.com/samhughes-fea/1d-fem/issues/214) |
 | [EX-005](#ex-005) | examples | `11_blade_section_2d` and two IEA 15 MW validation tests no longer match their committed numbers | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
+| [EX-006](#ex-006) | examples | The windIO blade binder gave a wall segment no layer reaches one stand-in ply at the kernel's whole wall thickness | Open | [#359](https://github.com/samhughes-fea/1d-fem/issues/359) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
 
@@ -472,3 +473,32 @@ thin-walled caps where they held more, and the bounds on the cap's carbon and st
 sign with that. The bounds with the carbon matched are the old ones, and pass. The interlaminar
 shear agrees with a new CalculiX prism of the same mesh, well inside the example's 12 %. The
 committed numbers are gone since #285.
+
+### EX-006
+
+**Status:** Open, found 2026-12-29 (reported by the lead project from a reading of the code).
+
+**Affected.** `examples/_shared/windio_blade.binder`, used by examples 29 and 30, from #225
+(2026-12-12) to now, so 0.8.0 too. The package code (`src/onedfem`) is not affected.
+
+**Symptom.** A wall segment that no windIO layer reaches comes from the section model's
+`segment_laminates` with its wall label (`shear_web_0`, `skin_...`) and the kernel's wall
+thickness. The binder gave a web segment one ply of the web's skin layer (`web0_skinLE`) and a
+skin segment one ply of the outer skin layer (`Shell_skin`), each at that whole thickness. A
+sandwich web became one solid glass laminate. With the kernel's web thickness counting only the
+skins, as it does on 0.9.19, the core is lost; once the kernel counts the core in it (its
+BG-275), the web becomes solid glass the full sandwich thick, far too stiff.
+
+**Effect on results.** None found on the current pins (kernel 0.9.19): on the blade examples
+29 and 30 use, no segment of any cut is outside every layer, so the binder never took a stand-in
+and their `stand_ins` record was empty. On kernels before 0.9.19 the kernel built such walls
+in three short span ranges (implicit-geometry-kernel#281), and there it gave them the wrong
+stiffness. Which results that moved on those older pins: not known yet.
+
+**Reproduce.** Public: `tests/test_windio_blade_binder.py` asks the binder, with a ply book
+made from a made-up windIO blade (a foam-cored web, a glass skin), for a web segment no layer
+reaches (`("shear_web_0",)`, 30 mm, the sandwich's thickness). The old binder returns a 30 mm
+laminate of the web's skin glass, more than ten times as stiff in plane as the sandwich.
+
+**Fix.** Not known yet.
+
