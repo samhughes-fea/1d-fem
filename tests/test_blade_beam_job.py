@@ -543,6 +543,31 @@ def test_shape_taper_refusals(tmp_path, kw):
         blade_beam_job(str(tmp_path / "x"), geo, LAMS, 1, **{**base, **kw})
 
 
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="JI-002: a layered job leaves out the trailing-edge bond and the pressed skins")
+def test_layered_job_keeps_the_trailing_edge_bond(tmp_path):
+    """On a medial trailing edge a job from layer extents has the section of the job from wall labels."""
+    from anisotropic_section_model.thin_walled.section_analysis import ThinWalledSectionAnalysis
+    from implicit_geometry_kernel.structure import LayerExtent
+    from laminate_constitutive_model.laminate_mechanics import Laminate
+
+    t = {"skin": 0.009, "cap": 0.008, "web": 0.002}
+    book = {"skin": (GLASS, 45.0), "cap": (CARBON, 0.0), "web": (GLASS, -45.0)}
+    geo = BladeGeometry([Station(z, 1.0, Airfoil.naca4("0012"), pitch_axis=0.3) for z in (0.0, 2.0)], "2D-F-LC-0R", t["skin"],
+                        t["cap"], t["web"], web_positions=(0.18, 0.48), pitch_axis=0.3, trailing_edge="medial")
+    label = blade_beam_job(str(tmp_path / "label"), geo, region_laminates({k: WallLaminate([ply(*book[k], t[k])]) for k in book}),
+                           1, taper=False)
+    graph = geo.section_at(1.0).shell_graph()
+    loop = [r.name for r in graph.loop]
+    ext = [LayerExtent(f"skin@{r}", r, (0.0, 1.0), t["skin"], layer="skin", position=1) for r in loop]
+    ext += [LayerExtent(f"cap@{r}", r, (0.0, 1.0), t["cap"], layer="cap", position=0) for r in loop if "spar_cap" in r]
+    ext += [LayerExtent(f"web@{r.name}", r.name, (0.0, 1.0), t["web"], layer="web") for r in graph.webs]
+    layered = blade_beam_job(str(tmp_path / "layered"), geo, {}, 1, taper=False, layers_for=_jet_layers(geo, ext),
+                             laminate_for=lambda keys, ts, z: Laminate([ply(*book[_kind(k)], x) for k, x in zip(keys, ts)]))
+    K = [np.asarray(ThinWalledSectionAnalysis(j.sections[1].section, j.sections[1].laminates).stiffness) for j in (label, layered)]
+    np.testing.assert_allclose(np.diag(K[1]), np.diag(K[0]), rtol=1e-6)
+
+
 def test_junctions_reach_every_section(tmp_path):
     """``junctions="faces"`` writes the option for every section, and a job without it writes none."""
     from onedfem.pre_processing.parsing.section_geometry_parser import parse_section_junctions
@@ -690,31 +715,6 @@ def test_layered_cuts_take_the_plies_of_each_segment(tmp_path):
         K = ThinWalledSectionAnalysis(secs[1 + 3 * e], lams).classical_stiffness
         np.testing.assert_allclose(K, direct.analysis.classical_stiffness, rtol=1e-9,
                                    atol=1e-9 * np.abs(K).max())
-
-
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="JI-002: a layered job leaves out the trailing-edge bond and the pressed skins")
-def test_layered_job_keeps_the_trailing_edge_bond(tmp_path):
-    """On a medial trailing edge a job from layer extents has the section of the job from wall labels."""
-    from anisotropic_section_model.thin_walled.section_analysis import ThinWalledSectionAnalysis
-    from implicit_geometry_kernel.structure import LayerExtent
-    from laminate_constitutive_model.laminate_mechanics import Laminate
-
-    t = {"skin": 0.009, "cap": 0.008, "web": 0.002}
-    book = {"skin": (GLASS, 45.0), "cap": (CARBON, 0.0), "web": (GLASS, -45.0)}
-    geo = BladeGeometry([Station(z, 1.0, Airfoil.naca4("0012"), pitch_axis=0.3) for z in (0.0, 2.0)], "2D-F-LC-0R", t["skin"],
-                        t["cap"], t["web"], web_positions=(0.18, 0.48), pitch_axis=0.3, trailing_edge="medial")
-    label = blade_beam_job(str(tmp_path / "label"), geo, region_laminates({k: WallLaminate([ply(*book[k], t[k])]) for k in book}),
-                           1, taper=False)
-    graph = geo.section_at(1.0).shell_graph()
-    loop = [r.name for r in graph.loop]
-    ext = [LayerExtent(f"skin@{r}", r, (0.0, 1.0), t["skin"], layer="skin", position=1) for r in loop]
-    ext += [LayerExtent(f"cap@{r}", r, (0.0, 1.0), t["cap"], layer="cap", position=0) for r in loop if "spar_cap" in r]
-    ext += [LayerExtent(f"web@{r.name}", r.name, (0.0, 1.0), t["web"], layer="web") for r in graph.webs]
-    layered = blade_beam_job(str(tmp_path / "layered"), geo, {}, 1, taper=False, layers_for=_jet_layers(geo, ext),
-                             laminate_for=lambda keys, ts, z: Laminate([ply(*book[_kind(k)], x) for k, x in zip(keys, ts)]))
-    K = [np.asarray(ThinWalledSectionAnalysis(j.sections[1].section, j.sections[1].laminates).stiffness) for j in (label, layered)]
-    np.testing.assert_allclose(np.diag(K[1]), np.diag(K[0]), rtol=1e-6)
 
 
 def test_layered_cuts_refusals(tmp_path):
