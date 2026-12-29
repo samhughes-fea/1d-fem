@@ -61,6 +61,7 @@ class UpdatedLagrangianEulerBernoulliBeamElement3D(UpdatedLagrangianChordMixin, 
 
     def update_reference_configuration(self, U_e: np.ndarray) -> None:
         """Runner hook: bake the increment into the chord; later Newton steps use ``U - U_ref``."""
+        self._carry_state(U_e)
         du = self._increment(U_e)
         self.node_coords = self.configuration_update_operator.apply_translations(self.node_coords, du)
         self._U_ref = np.asarray(U_e, dtype=np.float64).ravel()[:12].copy()
