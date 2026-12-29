@@ -27,6 +27,7 @@ script that produces it.
 | [V17](V17_transient_multi_dof.md) | Transient multi-DOF reference validation |
 | [V18](V18_transient_rayleigh_cantilever.md) | Transient reference validation: Rayleigh-damped cantilever case |
 | [V19](V19_worked_examples.md) | The worked examples: what each checks, against what |
+| [V20](V20_added_mass_matrix.md) | Added mass as a full matrix over the span: checks, references and tolerances |
 
 ## Validation cases
 
@@ -73,6 +74,7 @@ V16_transient_sdof
 V17_transient_multi_dof
 V18_transient_rayleigh_cantilever
 V19_worked_examples
+V20_added_mass_matrix
 ```
 
 ```{toctree}

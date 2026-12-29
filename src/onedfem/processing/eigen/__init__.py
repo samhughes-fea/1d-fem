@@ -16,7 +16,7 @@ from onedfem.processing.eigen.assembly import (
 )
 from onedfem.processing.eigen.boundary_conditions import apply_boundary_conditions, PENALTY
 from .smallest_generalized_eigenpairs import smallest_generalized_eigenpairs
-from .added_mass import add_labelled_added_mass, mesh_arrays
+from .added_mass import add_labelled_added_mass, assemble_added_mass_matrix, mesh_arrays
 from .hydrostatic import assemble_hydrostatic, hydrostatic_prestress, write_hydrostatic
 from .rotating_frame import assemble_rotating_frame, campbell, rotating_frame_vibration
 from .metrics import modal_effective_mass_fraction_z
@@ -26,6 +26,7 @@ __all__ = [
     "_scatter_element_matrix",
     "add_labelled_added_mass",
     "apply_boundary_conditions",
+    "assemble_added_mass_matrix",
     "assemble_global_matrices",
     "assemble_hydrostatic",
     "assemble_rotating_frame",
