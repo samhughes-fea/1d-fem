@@ -1,6 +1,6 @@
 """Cell shear-flow modes of GBT sections with more than one cell: the ``[cell_modes]`` column.
 
-The modes are the section provider's (contract 3.25); the job tests are skipped on an older one.
+The modes are the section provider's (contract 3.26); the job tests are skipped on an older one.
 
 - ``element_section.txt`` takes the fifth column, and refuses a value other than 0 or 1.
 - A section is built with the modes for every element on it, or for none.
@@ -20,8 +20,8 @@ import pytest
 from anisotropic_section_model.section_analysis import SECTION_API_VERSION
 
 GBT = "LinearGBTBeamElement3D"
-needs_cells = pytest.mark.skipif(tuple(SECTION_API_VERSION) < (3, 25),
-                                 reason="the section provider has no cell shear-flow modes (contract 3.25)")
+needs_cells = pytest.mark.skipif(tuple(SECTION_API_VERSION) < (3, 26),
+                                 reason="the section provider has no cell shear-flow modes (contract 3.26)")
 L, N_EL = 4.0, 8
 WALLS = ((1, 1, 2), (2, 2, 3), (3, 3, 4), (4, 4, 5), (5, 5, 6), (6, 6, 1), (7, 2, 5))    # wall 7: the web
 
