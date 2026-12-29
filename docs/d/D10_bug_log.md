@@ -47,7 +47,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
 | [PP-003](#pp-003) | post-processing | Ply-thickness sensitivities of a blade's skins and caps let the outer mould line move | Fixed | [#295](https://github.com/samhughes-fea/1d-fem/issues/295) |
 | [PP-004](#pp-004) | post-processing | Skin ply-thickness sensitivities are wrong on kernel-meshed 2D sections where the skins press together at the trailing edge | Open | [#357](https://github.com/samhughes-fea/1d-fem/issues/357) |
-| [PP-005](#pp-005) | post-processing | Wall and ply stresses of GBT beams are wrong where the section changes along the beam | Open | [#380](https://github.com/samhughes-fea/1d-fem/issues/380) |
+| [PP-005](#pp-005) | post-processing | Wall and ply stresses of GBT beams were wrong where the section changes along the beam | Fixed | [#380](https://github.com/samhughes-fea/1d-fem/issues/380) |
 | [PP-006](#pp-006) | post-processing | Positions along elements on X were wrong on a mesh with a tilted, twisted or curved element | Fixed | [#389](https://github.com/samhughes-fea/1d-fem/issues/389) |
 
 Areas: `EL` elements, `SC` sections, `SV` solvers, `PP` post-processing, `JI` job
@@ -949,27 +949,61 @@ gives the same warning.
 
 ### PP-005
 
-**Status:** Open, found 2026-12-29 by the section model project ([#380](https://github.com/samhughes-fea/1d-fem/issues/380)). A fix is ready and
-changes results.
+**Status:** Fixed, found 2026-12-29, by the section model project. In 0.1.0 to 0.8.0.
 
-**Affected.** `wall_stresses.csv` and `ply_failure.csv` of GBT beams (`LinearGBTBeamElement3D`,
-`CorotationalGBTBeamElement3D`) whose thin-walled section is not the same on every element, in 0.1.0
-to 0.8.0. Displacements, frequencies and buckling loads are right, and so is a beam with one section.
+**Symptom.** On a beam of GBT elements (`LinearGBTBeamElement3D`,
+`CorotationalGBTBeamElement3D`) whose thin-walled section is not the same on every element,
+`wall_stresses.csv` and `ply_failure.csv` were wrong, with no message. Displacements,
+frequencies and buckling loads were right. Issue
+[#380](https://github.com/samhughes-fea/1d-fem/issues/380).
 
-**Symptom.** A uniform box beam whose one cross-section is written twice, the second time with the
-points in the opposite order, is the same beam whichever of the two an element names. Its
-displacements agree to round-off, but the stresses are off by up to 9 % of the largest one, and for a
-channel by 110 %. The issue gives the case.
+**Evidence.** A uniform box beam (200 x 100 mm, 3 mm walls, 1.2 m, 8 elements, 2 modes) has
+its one cross-section written twice, the second time with the points in the opposite order.
+With either section on every element the mid-wall axial stresses agree to 1e-15. With the two
+in turn, still the same beam, the displacements agreed to 1e-16 but the stresses were off by up
+to 9 % of the largest one, and on the same section without its fourth wall, a channel, by 110 %.
+Neighbouring elements share the amplitudes of their sections' fields,
+so `align_gbt_sections` turns each section's fields to continue its neighbour's, and the solved
+amplitudes belong to the turned fields. `element_recovery.element_wall_field` multiplied them by
+the strain map of the section's own fields. A mode's sign carries no meaning, so the stresses
+depended on how each section's eigen-solution came out.
 
-**Cause.** Neighbouring elements share the amplitudes of fields that `align_gbt_sections` turns to
-continue each other. `element_recovery.element_wall_field` multiplies them by the strains of the
-section's own fields, which are not turned.
+**Effect on stored results.** Only the GBT flange stresses at 81 mm of the two tapered boxes in
+`validation/short_cantilever_modes`. For `torque_tapered`, against the solid's 31.6 MPa at the
+flange edge:
 
-**Effect on stored results.** The GBT flange stresses at 81 mm of the two tapered boxes in
-`validation/short_cantilever_modes`. The stored +37 % of `gbt_m8` in `torque_tapered` is chance.
+| Model | Stored | Before the fix, section model 0.25.0 | With the fix |
+|---|---|---|---|
+| `gbt_m0` | -88 % | -112.2 % | -112.1 % |
+| `gbt_m4` | -41 % | -101.5 % | -100.8 % |
+| `gbt_m8` | +37 % | -102.7 % | -101.1 % |
+| `gbt_m8_s8` | -101.1 % | -101.7 % | -101.4 % |
 
-**Why the tests missed it.** The GBT stress tests use one section along the beam, where nothing is
-turned.
+The +37 % was chance. Sections that do not change shape inside an element leave out the
+distortion a taper brings, so this model misses the stress altogether (R4, "Sections that
+change shape"). `flap_shear_tapered` moves by 0.1 % of the solid's stress or less. The stored
+values are not rewritten here
+([#377](https://github.com/samhughes-fea/1d-fem/issues/377)).
+
+**Why the tests missed it.** The GBT stress tests use one section along the beam, where nothing
+is turned. The tests with changing sections check displacements and the turned matrices.
+The one comparison of stresses on a tapered GBT beam is the stored one above, which no test
+reruns.
+
+**Similar code.** Checked: ply failure takes its stresses from the same function and had the
+fault. Wall loads (`wall_load.txt`) are turned with the section, and so are the matrices behind
+the buckling prestress and the Brazier terms. Layup sensitivities build the modes afresh too, but
+refuse GBT beams with more than one section. GBT elements on 2D sections and elements that
+change shape (`[Section_Taper_GBT]`) refuse stress recovery. Mode-basis elements hold the turned
+fields themselves and are right. No plot draws GBT fields from the amplitudes.
+The wall stresses of a section padded with a missing warping field (EL-002) had the
+fault as well, and dropped the padded field before turning back.
+
+**Fix.** The job keeps each element's turns (`section_job.GBT_TURN_KEY`), and the recovery turns
+the amplitudes back to the section's own fields before it uses them.
+`tests/test_gbt_turned_wall_stresses.py` checks a box and a channel written in both orders
+against the beam with one section (1e-9 of the largest stress, for round-off; 1e-13 measured),
+and that mode-basis stresses do not depend on the turn.
 
 ### PP-006
 

@@ -20,6 +20,10 @@ section. Code:
 | Benscoter | Saint-Venant strains plus `eps_xx += omega psi'`, `gamma_xs += omega_s (psi - phi)` | equilibrium for the Saint-Venant part, the element interpolation for the warping part |
 | GBT | plane-section, warping-mode and distortional-mode strains, including the hoop curvature `kappa_ss` | the element interpolation |
 
+On a beam whose section changes, GBT amplitudes belong to fields turned to continue the
+neighbour's ([R4](R4_gbt_modes.md), "Tapered and pretwisted beams"). The recovery turns them back,
+\(a_{\mathrm{own}} = R^T a\), before it applies the section's own strain map.
+
 The kept strains are `[eps_xx, gamma_xs, kappa_xx, kappa_xs]`, plus `kappa_ss`
 for GBT. With no distributed load the Saint-Venant rate is exact: the wall
 strains are linear in the section forces and `T_RATE` is nilpotent, so
