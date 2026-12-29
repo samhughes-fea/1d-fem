@@ -6,7 +6,7 @@ textbook ply constants. The geometry kernel cuts and meshes them.
 
 from __future__ import annotations
 
-from typing import Dict, Tuple
+from typing import Dict, Optional, Tuple
 
 import numpy as np
 from anisotropic_section_model.solid.section_analysis import SolidSectionAnalysis
@@ -42,7 +42,8 @@ def _laminate(constants: Dict[str, float], angles, thickness: float) -> WallLami
     return WallLaminate([Ply(card, thickness / len(angles), float(a)) for a in angles])
 
 
-def build(name: str, cap_scale: float = 1.0) -> Tuple[object, object]:
+def build(name: str, cap_scale: float = 1.0, element_size: Optional[float] = None,
+          rows_per_ply: int = 1) -> Tuple[object, object]:
     """``(thin-walled geometry, 2D mesh)`` of a section, its cap stiffness times ``cap_scale``."""
     airfoil, layout, skin, size = SECTIONS[name]
     stations = [Station(z, CHORD, airfoil, pitch_axis=0.3) for z in (0.0, 2.0)]
@@ -56,7 +57,14 @@ def build(name: str, cap_scale: float = 1.0) -> Tuple[object, object]:
         by_kind = {"skin": _laminate(GLASS, [45, -45], skin), "web": _laminate(FOAM, [0], WEB_T),
                    "cap": _laminate(cap, [0], CAP_T)}
     laminates = region_laminates(by_kind)
-    return thin_walled_from_cut(cut, laminates), section_mesh(cut, laminates, section_solid_mesh, element_size=size)
+    return thin_walled_from_cut(cut, laminates), section_mesh(
+        cut, laminates, section_solid_mesh, element_size=element_size or size, rows_per_ply=rows_per_ply)
+
+
+#: the stress check: a flapwise shear of 10 kN five chords outboard and a torque, FORCES order
+STRESS_FORCES = np.array([0.0, -50e3, 0.0, 0.0, 10e3, 5e3])
+#: its 2D mesh: two rows per ply, which the interface stresses need, and elements of 20 mm
+STRESS_MESH = {"element_size": 0.02, "rows_per_ply": 2}
 
 
 def carbon_area_2d(mesh) -> float:
