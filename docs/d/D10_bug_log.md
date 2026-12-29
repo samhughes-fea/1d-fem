@@ -13,7 +13,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-003](#el-003) | elements | Mode-basis beams took the section model's round-off on the translations as an elastic foundation | Fixed | [#342](https://github.com/samhughes-fea/1d-fem/issues/342) |
 | [EL-004](#el-004) | elements | The matrix added mass cancelled water where the heave direction turned over between neighbouring elements | Fixed | [#355](https://github.com/samhughes-fea/1d-fem/issues/355) |
 | [EL-005](#el-005) | elements | With the twist in the section tables and no chord direction, the matrix model's added mass acted along the element's untwisted axes | Fixed (warns) | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
-| [EL-006](#el-006) | elements | Total Lagrangian shear-deformable beams bend wrongly in the x-z plane at large displacement: a shear term has the wrong sign | Open | [#378](https://github.com/samhughes-fea/1d-fem/issues/378) |
+| [EL-006](#el-006) | elements | Total Lagrangian shear-deformable beams bent wrongly in the x-z plane at large displacement: a shear term had the wrong sign | Fixed | [#378](https://github.com/samhughes-fea/1d-fem/issues/378) |
 | [EL-007](#el-007) | elements | `gesdb_kernel = native` is too stiff at small loads and seldom converges | Open | [#379](https://github.com/samhughes-fea/1d-fem/issues/379) |
 | [EL-008](#el-008) | elements | Updated Lagrangian beams forget the forces of earlier load steps | Open | [#381](https://github.com/samhughes-fea/1d-fem/issues/381) |
 | [EL-009](#el-009) | elements | `CorotationalBeamElement3D` is stretched by a rigid rotation | Open | [#382](https://github.com/samhughes-fea/1d-fem/issues/382) |
@@ -243,35 +243,52 @@ With a `chord_direction` per element it does not warn. The test fails before the
 
 ### EL-006
 
-**Status:** Open, found 2026-12-29 by checking `GeometricallyExactShearDeformableBeam3D` against
-large-rotation solutions ([#378](https://github.com/samhughes-fea/1d-fem/issues/378)). A fix is ready and changes results.
+**Status:** Fixed, found 2026-12-29 by checking `GeometricallyExactShearDeformableBeam3D` against
+large-rotation solutions ([#378](https://github.com/samhughes-fea/1d-fem/issues/378)).
 
 **Affected.** `NonlinearTimoshenkoBeamElement3D`, `NonlinearReddyBeamElement3D`,
-`NonlinearLevinsonBeamElement3D` and `GeometricallyExactShearDeformableBeam3D`, which share one
-strain operator, in 0.1.0 to 0.8.0. Nonlinear jobs that bend the beam in its x-z plane, and
-buckling jobs with a nonlinear static prestress on these elements. Linear, Euler-Bernoulli,
-updated Lagrangian and corotational elements are not affected.
+`NonlinearLevinsonBeamElement3D` and `GeometricallyExactShearDeformableBeam3D`, which share one strain
+operator, in 0.1.0 to 0.8.0 (the line is in every tag; measured on main).
+Nonlinear jobs that bend the beam in its x-z plane, and buckling jobs with a nonlinear static
+prestress on these elements. Linear, Euler-Bernoulli and corotational elements are not affected.
 
-**Symptom.** A square section bends differently in its two planes, and Newton converges on it. Under
-a tip force the deflection is 0.4 % too large at a tip rotation of 0.05 rad, 15 % at 0.25 rad and
-156 % at 0.46 rad, against Reissner's shear-deformable beam (the issue gives the case). In the x-y
-plane the element is 4.7 % too stiff at 0.25 rad, the limit of a moderate-rotation element.
+**Symptom.** A square section bends differently in its two planes, and Newton converges on it.
+Clamped beam, L = 1, side 0.1, E = 1e7, G = E/2, 16 elements, tip force P; tip deflection against
+Reissner's shear-deformable beam, integrated separately:
 
-**Cause.** `GreenLagrangeStrainOperator` adds `theta_y u_x'` to `gamma_xz`. The shape functions carry
-`theta_y` as minus the nodal rotation, so the term is `-theta_y u_x'`.
+| P L² / EI | exact tip rotation | x-z plane, before | x-z plane, now, and x-y plane |
+|---|---|---|---|
+| 0.1 | 0.050 rad | +0.4 % | -0.3 % |
+| 0.5 | 0.245 rad | +15 % | -4.7 % |
+| 1 | 0.461 rad | +156 % | -12 % |
 
-**Reproduce.** `tests/test_nonlinear_beams_shared.py`, the symmetric section, where the four elements
-are expected failures. The issue has a script.
+What is left is the limit of a moderate-rotation element ([R9](../r/R9_large_rotation.md)).
 
-**Why the tests missed it.** `tests/test_green_lagrange_timoshenko_nl.py` compares the term with a
-copy of the same formula. The elements' other checks are at small displacement, or compare an element
-with itself.
+**Effect on stored results.** The `GeometricallyExactShearDeformable` column of example 21, stored
+again with the fix. Its tip rotation was 23 to 87 % too small and is now exact.
 
-**Similar code.** The Euler-Bernoulli version has no shear terms, and the corotational elements take
-their strains in the element frame. All of them pass the check below.
+**Cause.** `GreenLagrangeStrainOperator` added `theta_y u_x'` to `gamma_xz`. The shape functions
+carry `theta_y` as minus the nodal rotation, so the term is `-theta_y u_x'`, as `-theta_z u_x'` is in
+the x-y plane. A rigid rotation of 0.25 rad gave a shear strain of 0.0104 about y and 0.0052 about z.
 
-**Check that now catches it.** `tests/test_nonlinear_beams_shared.py`: the same deflection in both
-planes (numerics, symmetry).
+**Reproduce.** `python -m pytest tests/test_nonlinear_timoshenko_shear_strain.py`: both tests fail on
+the old sign. The issue has a script.
+
+**Fix.** The sign, in the strain and in its gradient.
+
+**Why the tests missed it.** `tests/test_green_lagrange_timoshenko_nl.py` compared the term with a copy
+of the same formula, and the gradient with differences of it, so both followed the wrong sign. The
+element's other checks are at small displacement, or compare it with itself. Example 21 did show the
+wrong rotation, and its README put it down to the method.
+
+**Similar code.** The Euler-Bernoulli version has no shear terms and bends alike in both planes
+(checked under a tip moment and a tip force). The `u_x'` terms of the curvatures vanish for these linear shape
+functions. The corotational elements take their strains in the element frame.
+
+**Check that now catches it.** `tests/test_nonlinear_timoshenko_shear_strain.py`: both shear strains
+against `F^T F` of the element's displacement field, for random displacements (equations, 1e-12), and
+the forces of a square section turned by a quarter turn (numerics, 1e-9).
+`tests/test_nonlinear_beams_shared.py`: every nonlinear element bends a square section alike in both planes.
 
 ### EL-007
 
