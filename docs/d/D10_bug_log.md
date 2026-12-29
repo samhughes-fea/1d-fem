@@ -27,6 +27,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-007](#ex-007) | examples | The windIO blade examples lofted a medial trailing edge, not the pinched one the changelog says they ask for | Fixed | [#365](https://github.com/samhughes-fea/1d-fem/issues/365) |
 | [JI-001](#ji-001) | job input | Blade jobs drop the section model's touching skins at the trailing edge | Open | [#363](https://github.com/samhughes-fea/1d-fem/issues/363) |
 | [JI-002](#ji-002) | job input | Layered blade jobs leave out the trailing-edge bond and the pressed skins | Open | [#362](https://github.com/samhughes-fea/1d-fem/issues/362) |
+| [JI-005](#ji-005) | job input | Tapered blade jobs by wall label split their taper by the cut's wall stacks, not by the laminates of `laminate.txt` | Open | [#371](https://github.com/samhughes-fea/1d-fem/issues/371) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
 | [PP-003](#pp-003) | post-processing | Ply-thickness sensitivities of a blade's skins and caps let the outer mould line move | Fixed | [#295](https://github.com/samhughes-fea/1d-fem/issues/295) |
@@ -775,3 +776,53 @@ failure until this is fixed.
 
 **Fix.** Not made yet: it moves the results of new layered jobs on medial trailing edges. Best
 made with JI-001, on the same lines.
+
+### JI-005
+
+**Status:** Open, found 2026-12-29. Affects 0.1.0 to 0.8.0 and main: every release has the same
+path (the job renumbers its laminates by stack and writes the split as the section model
+numbers it); the wrong derivative was measured on main. Only thin-walled blade jobs written by wall label with their taper
+(`blade_beam_job(geometry, laminates, ...)`, `taper=True`, the default), on the cut path and on
+the section-jet path.
+
+**Symptom.** The layup sensitivities of such a job's tapered elements take the taper share of
+the wrong laminates. `[Section_Taper_Laminate]` numbers its rows by the cut's wall stacks
+(`section_taper_from_geometry`, eight on a two-web NACA 0024 wing), while `laminate.txt` merges
+equal stacks and numbers them its own way (three on the same wing), so laminate `l` of a
+`layup_sensitivity.txt` parameter picks the share of another stack, or of none. Made-up wing:
+chord 1.4 m to 0.5 m over 4 m, 3 mm glass skins, carbon caps, two webs, two Timoshenko
+elements, tip loads. The derivative of the tip deflections with respect to the angle of a
++45 degree skin ply, against central differences of jobs built again (h = 0.5 degree):
+
+| Job | UZ at tip | UY at tip |
+|---|---|---|
+| `taper=True` | -4.5 % | -0.4 % |
+| `taper=False` | +1e-4 | +1e-4 |
+
+The displacements, stresses and the `[Section_Taper]` rows themselves are right. A ply at 0
+degrees hides the fault, since the walls' axial stiffness is stationary there. Whether
+`section_force_sensitivity.csv` is affected too is not known yet. Issue
+[#371](https://github.com/samhughes-fea/1d-fem/issues/371).
+
+**Evidence.** `job.tapers[e].parts` has keys 1 to 8 and `laminate.txt` 1 to 3; the job renumbers
+the walls' laminates (`lam_ids` in `blade_beam_job`) but writes the split as the section model
+numbered it.
+
+**Reproduce.** `python -m pytest --runxfail tests/test_blade_beam_job.py -k label_taper_split_names_the_job_laminates`.
+
+**Why the tests missed it.** The blade sensitivity tests run with `taper=False`, and the only
+check of a split's laminate ids is for 2D sections (`_check_split_taper_2d`); nothing compared a
+thin-walled split with `laminate.txt`.
+
+**Similar code.** The layered jobs' taper (#370) is built on the job's own sections, so its split
+uses `laminate.txt`'s ids; `test_layered_taper_split_names_the_job_laminates` and
+`test_layered_taper_angle_sensitivities_match_re_built_blades` check it. 2D blade sections carry
+per-ply rates in the mesh's numbering and are checked by `_check_split_taper_2d`.
+
+**What catches it now.** `test_label_taper_split_names_the_job_laminates`, a strict expected
+failure until this is fixed.
+
+**Fix.** Not made yet: it moves the layup sensitivities of tapered label jobs, so it waits for the
+maintainer. Two ways: build the label taper on the job's sections as the layered one is
+(`_layered_taper`), or refuse layup sensitivities of a tapered thin-walled element whose split
+names a laminate `laminate.txt` does not have.
