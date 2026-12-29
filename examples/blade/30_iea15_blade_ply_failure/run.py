@@ -200,7 +200,7 @@ def build_job(job_dir: str):
     from onedfem.pre_processing.parsing.ply_strength_parser import format_ply_strength_file
 
     doc, geo, extents, book = windio_blade.blade(WINDIO)
-    laminate_for, stand_ins = windio_blade.binder(book)
+    laminate_for = windio_blade.binder(book)
     z0, z1 = geo.stations[0].z, geo.stations[-1].z
     point = rated_point(Path(WINDIO).parent / "reference_results" / "performance.csv")
     load = line_load(point, z0, z1, float(doc["components"]["hub"]["diameter"]) / 2.0)
@@ -212,7 +212,7 @@ def build_job(job_dir: str):
     st, names = strengths(doc, job_dir)
     with open(os.path.join(job_dir, "ply_strength.txt"), "w", encoding="utf-8") as f:
         f.write(format_ply_strength_file(st))
-    return job, point, load, names, stand_ins
+    return job, point, load, names
 
 
 def solve(job_dir: str, work: str) -> str:
@@ -368,7 +368,7 @@ def sampled(gauss: List[dict], load: dict, axis: np.ndarray, k_twist: np.ndarray
 
 def study(work: str) -> dict:
     job_dir = os.path.join(work, "jobs", "rated")
-    job, point, load, names, stand_ins = build_job(job_dir)
+    job, point, load, names = build_job(job_dir)
     res = solve(job_dir, work)
     forces = gauss_forces(res)
     plies = read_ply_failure(res, names)
@@ -392,7 +392,7 @@ def study(work: str) -> dict:
             "section": {"element": w["element_id"], "gauss_point": w["gauss_point"], "x": w["x"],
                         "points": section_points(res, w["element_id"], w["gauss_point"])},
             "materials": {str(k): v for k, v in names.items()}, "strength_stand_ins": STAND_IN_STRENGTH,
-            "stand_ins": stand_ins, "nodes": job.nodes[:, 0].tolist()}
+            "nodes": job.nodes[:, 0].tolist()}
 
 
 # --------------------------------------------------------------------------- figures
@@ -502,5 +502,4 @@ if __name__ == "__main__":
     for c, w in s["worst"].items():
         print(f"{NAMES[c]:>15}: largest exposure {w['exposure']:.3f} at z = {w['x']:.1f} m, {w['material']}, "
               f"wall {w['wall_id']}, ply {w['ply']}")
-    print("stand-in web and skin segments:", s["stand_ins"])
     enforce(s)

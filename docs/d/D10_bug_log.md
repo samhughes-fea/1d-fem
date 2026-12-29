@@ -24,8 +24,12 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-003](#ex-003) | examples | `blade_section_2d` stopped with an `AttributeError` on laminate-constitutive-model 0.7.0's `MaterialCard` | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-004](#ex-004) | examples | The CalculiX prism references ran multithreaded SPOOLES, which is not repeatable | Fixed | [#214](https://github.com/samhughes-fea/1d-fem/issues/214) |
 | [EX-005](#ex-005) | examples | `11_blade_section_2d` and two IEA 15 MW validation tests no longer match their committed numbers | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
+| [EX-006](#ex-006) | examples | The windIO blade binder gave a wall segment no layer reaches one stand-in ply at the kernel's whole wall thickness | Fixed | [#359](https://github.com/samhughes-fea/1d-fem/issues/359) |
+| [JI-001](#ji-001) | job input | Blade jobs drop the section model's touching skins at the trailing edge | Open | [#363](https://github.com/samhughes-fea/1d-fem/issues/363) |
+| [JI-002](#ji-002) | job input | Layered blade jobs leave out the trailing-edge bond and the pressed skins | Open | [#362](https://github.com/samhughes-fea/1d-fem/issues/362) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
+| [PP-004](#pp-004) | post-processing | Skin ply-thickness sensitivities are wrong on kernel-meshed 2D sections where the skins press together at the trailing edge | Open | [#357](https://github.com/samhughes-fea/1d-fem/issues/357) |
 
 Areas: `EL` elements, `SC` sections, `SV` solvers, `PP` post-processing, `JI` job
 input, `EX` examples, `PK` packaging and releases.
@@ -369,6 +373,56 @@ made. PP-001's fallback in the ply checks is no longer needed and is removed.
 section forces of a gently curved cantilever against a straight twin with one element per
 sub-element.
 
+### PP-004
+
+**Status:** Open, a known limit until a fixed geometry kernel is pinned (planned for 0.9.21);
+found 2026-12-29. Affects 0.8.0 and later, in 2D blade jobs on the kernel's mesher
+(`blade_beam_job(kind="2d", section_mesher=section_solid_mesh)`).
+
+**Symptom.** The derivatives with respect to a skin ply's thickness, in `layup_sensitivity.csv`
+and in the section-force checks' sensitivities, are wrong when the skins press together at the trailing
+edge. 0.8.0 gives no warning. Against sections built again with a skin 0.01 mm thicker and
+thinner (chord 1 m, 8 mm caps, 2 mm webs, 10 mm elements; the tip columns are a 2 m cantilever):
+
+| Section, skin | Flapwise shear stiffness | GJ | Tip deflection | Tip twist |
+|---|---|---|---|---|
+| NACA 0024, 3 mm | -0.6 % | -0.9 % | -1.4 % | -2.3 % |
+| NACA 0024, 9 mm | -2.0 % | -2.2 % | not run | not run |
+| NACA 0012, 9 mm | -7.3 % | -5.7 % | +18 % | -18 % |
+
+Thicker skins on thinner sections are worse. Stiffness, stresses and every other analysis
+result are right, and so are ply-angle derivatives. Caps and webs agree with re-built sections.
+Thin-walled jobs and meshes made from walls (`[Section_Mesh_2D]`) do not use these velocities.
+No example or stored result uses such a derivative. Issue [#357](https://github.com/samhughes-fea/1d-fem/issues/357).
+
+**Evidence.** The derivative moves the mesh at its node velocities. Where the skins meet, the
+kernel's mesher squeezes both stacks into the space there is, and its thickness velocities hold
+that squeeze fixed while the ply thickens. With the velocities of the re-built mesh used aft of
+90 % chord only, the errors of the table's stiffnesses fall below 0.1 %. The cause is in
+implicit-geometry-kernel (its bug BG-274).
+
+**Reproduce.** `python -m pytest --runxfail tests/test_blade_beam_job.py -k matches_a_re_built_section`,
+a NACA 0012 section with 9 mm skins, made up and public.
+
+**Workaround.** Build the section again for the changed skin thickness and take the difference
+of the two jobs, instead of using the derivative.
+
+**Why the tests missed it.** The 2D blade tests compared the derivative with meshes moved at the
+same node velocities, so a wrong velocity was on both sides.
+
+**What catches it now.** Both sensitivity writers warn, naming the plies and sections, when a
+thickness is asked for on a ply whose wall is pressed against another
+(`warn_pressed_thickness`); no number changes. `test_pressed_skins_warn_of_their_thickness_derivative`
+checks the warning and `test_kernel_mesh_skin_thickness_matches_a_re_built_section` builds the
+section again. It is a strict expected failure: when a fixed kernel is pinned it passes, which
+fails the run until the mark and the warning are removed and this entry is closed.
+
+**Similar code.** The section model's deprecated `section_mesh_from_cut` presses the skins
+together in the same way. Its derivatives there were not compared with re-built sections, and it
+gives the same warning.
+
+**Fix.** None here: it belongs to the kernel.
+
 ## Packaging (PK)
 
 ### PK-001
@@ -511,3 +565,138 @@ thin-walled caps where they held more, and the bounds on the cap's carbon and st
 sign with that. The bounds with the carbon matched are the old ones, and pass. The interlaminar
 shear agrees with a new CalculiX prism of the same mesh, well inside the example's 12 %. The
 committed numbers are gone since #285.
+
+### EX-006
+
+**Status:** Fixed, found 2026-12-29 in a review of the code.
+
+**Affected.** `examples/_shared/windio_blade.binder`, used by examples 29 and 30, from #225
+(2026-12-12) to now, so 0.8.0 too. The package code (`src/onedfem`) is not affected.
+
+**Symptom.** A wall segment that no windIO layer reaches comes from the section model's
+`segment_laminates` with its wall label (`shear_web_0`, `skin_...`) and the kernel's wall
+thickness. The binder gave a web segment one ply of the web's skin layer (`web0_skinLE`) and a
+skin segment one ply of the outer skin layer (`Shell_skin`), each at that whole thickness. A
+sandwich web became one solid glass laminate. With the kernel's web thickness counting only the
+skins, as it does on 0.9.19, the core is lost; once the kernel counts the core in it (its
+BG-275), the web becomes solid glass the full sandwich thick, far too stiff.
+
+**Effect on results.** None found on the current pins (kernel 0.9.19): on the blade examples
+29 and 30 use, no segment of any cut is outside every layer, so the binder never took a stand-in
+and their `stand_ins` record was empty. On kernels before 0.9.19 the kernel built such walls
+in three short span ranges (implicit-geometry-kernel#281), and there it gave them the wrong
+stiffness. Which results that moved on those older pins: not known yet.
+
+**Reproduce.** Public: `tests/test_windio_blade_binder.py` asks the binder, with a ply book
+made from a made-up windIO blade (a foam-cored web, a glass skin), for a web segment no layer
+reaches (`("shear_web_0",)`, 30 mm, the sandwich's thickness). The old binder returns a 30 mm
+laminate of the web's skin glass, more than ten times as stiff in plane as the sandwich.
+
+**Cause.** The stand-in was a stop-gap for kernel walls that no layer reached
+(implicit-geometry-kernel#281). It took the ply's material from a guess and its thickness from
+the kernel's wall, which describes the outline and not the layup, and nothing compared the
+result with what the blade file says about that wall.
+
+**Fix.** The binder takes every ply from the blade file: a segment's laminate is the windIO
+layers the kernel places on it, at the file's thicknesses (a web its skin, filler and skin
+layers). A segment that no layer reaches is a `ValueError` that names its wall labels and its
+span; any other key the book lacks stays a `KeyError`. The skin stand-in had the same fault
+(one ply of the outer skin at the kernel's skin thickness, losing any core or cap) and is
+removed with it. The examples no longer write a `stand_ins` record. Re-run on the current pins,
+examples 29 and 30 give the same results as before the fix, as no stand-in was taken.
+
+**Why the tests missed it.** No test called the binder: it lives in the examples, and the two
+examples that use it need the private blade database, so they skip in CI. The section model's
+thickness check compares a laminate with the thickness it was asked for, which the stand-in
+matched by construction. The stand-in was documented as intended, so no review looked at its
+stiffness.
+
+**Similar code.** The skin branch of the same binder, fixed here. No other `laminate_for` in the
+package, the examples or the validation gives a guessed ply: the package passes the caller's
+`laminate_for` through, and the tests that bind by wall label (`tests/test_blade_beam_job.py`)
+give each label its own declared laminate on purpose. The strength stand-in of example 30 (the
+carbon's transverse and shear strengths taken from glass) is a stated modelling choice on
+strengths, not a thickness, and is listed in its `summary.json`.
+
+**Check that now catches it.** `tests/test_windio_blade_binder.py` (numerics, a made-up windIO
+blade, runs in CI): a web stacks the file's three layers, and a web, skin or capped skin no
+layer reaches raises. It fails on the old binder.
+
+## Job input (JI)
+
+### JI-001
+
+**Status:** Open, found 2026-12-29. Affects no released combination: it starts when the pinned
+section model has `MidlineGeometry.touching` (its PR 550, not released yet; 0.25.0 has not).
+
+**Symptom.** Where a blade's skins touch at the trailing edge, that section model lets shear flow
+cross between them. A thin-walled job of `blade_beam_job` loses what it needs for that, with no
+warning, so the job's sections are softer than the cut's. Section read back from the job against
+the cut's own, with the head of that PR (NACA 0012, chord 1 m, 8 mm caps, 2 mm webs):
+
+| Trailing edge, skin | Edgewise shear | Flapwise shear | GJ |
+|---|---|---|---|
+| medial, pressed skins, 9 mm | -0.3 % | -1.4 % | -2.7 % |
+| pinched, 3 mm | -0.9 % | -0.1 % | -0.5 % |
+| blunt base, pinched, 3 mm | -0.9 % | -0.1 % | -0.5 % |
+
+EA and both EI move by less than 0.05 %. With section model 0.25.0 the two sections are equal to
+round-off. Issue [#363](https://github.com/samhughes-fea/1d-fem/issues/363).
+
+**Evidence.** `MidlineGeometry.touching` is left out where the job's sections are renumbered
+(`blade_beam_job`), in `_layered_from_cut`, and in `section_geometry.txt`, which has no place for
+it. Rebuilding the section with it gives the cut's stiffness exactly.
+
+**Reproduce.** With such a section model, write a job from a blade with a closed trailing edge and
+compare `job.sections[1].section.touching` with that of the section
+`parse_section_geometry_file` reads: the second is `None`.
+
+**Why the tests missed it.** The pinned section model has nothing to lose yet.
+
+**Similar code.** Scripts that rebuild `MidlineGeometry` from points and walls
+(`examples/_shared/thin_walled_jobs.py`) would lose it too, for a section taken from a cut. Theirs
+are written by hand. JI-002 is in the same function.
+
+**Fix.** Not made yet. Three optional blocks in `section_geometry.txt`, for the edges, the bond
+walls and the thickness pressed out of the skins; without them a job keeps its results. The
+check is a job written from a cut and read back, against the cut's 6x6 to round-off, for a
+pressed, a pinched and a blunt edge. It has to come with the move to that section model.
+
+### JI-002
+
+**Status:** Open, found 2026-12-29. Affects 0.8.0 and later, on blades with a medial trailing
+edge, the geometry kernel's default.
+
+**Symptom.** A blade job with one laminate per wall segment (`layers_for`, `laminate_for`) leaves
+out the trailing-edge bond and keeps the skins ahead of it at full thickness, although they are
+pressed together, with no warning. Against the same blade written by wall label, which has both
+(chord 1 m, 8 mm caps, 2 mm webs, section model 0.25.0):
+
+| Section, skin | EA | EI chordwise | Edgewise shear | Flapwise shear | GJ | Mass |
+|---|---|---|---|---|---|---|
+| NACA 0012, 9 mm | +0.03 % | -0.1 % | -0.2 % | +0.4 % | +0.8 % | +0.04 % |
+| NACA 0012, 3 mm | +0.01 % | +0.2 % | -0.2 % | +0.1 % | +0.2 % | +0.06 % |
+| NACA 0024, 3 mm | +0.01 % | +0.1 % | -0.1 % | +0.04 % | +0.1 % | +0.03 % |
+
+With a pinched trailing edge the two jobs agree to round-off. The layered blade examples, 29 and
+30, name no trailing edge (`examples/_shared/windio_blade.py`), so with geometry kernel 0.9.15 or
+later they get the medial default and have this fault when they are run. How much their results
+move is not measured here; the repository holds none of them. Issue
+[#362](https://github.com/samhughes-fea/1d-fem/issues/362).
+
+**Evidence.** `_layered_from_cut` builds its walls from the cut's mid-surface alone. The section
+model's own `ThinWalledSection.from_layered_cut` adds the bond and presses the skins, as
+`thin_walled_from_cut` does for the label jobs.
+
+**Reproduce.** `python -m pytest --runxfail tests/test_blade_beam_job.py -k layered_job_keeps_the_trailing_edge_bond`,
+a made-up NACA 0012 section.
+
+**Workaround.** Use a pinched trailing edge, where both routes give the same section.
+
+**Why the tests missed it.** Every blade of the tests asks for a pinched trailing edge.
+
+**What catches it now.** `test_layered_job_keeps_the_trailing_edge_bond`, a strict expected
+failure until this is fixed.
+
+**Fix.** Not made yet: it moves the results of new layered jobs on medial trailing edges. Best
+made with JI-001, on the same lines.
