@@ -17,6 +17,7 @@ import numpy as np
 from scipy.sparse import coo_matrix, csr_matrix
 
 from onedfem.processing import (
+    BendingMeshCheck,
     resolve_penalty_fixed_dofs,
     write_primary_artifact_manifest,
     write_transient_primary_summary,
@@ -473,6 +474,9 @@ class TransientSimulationRunner:
         self.nonlinear_result = result
         if not result.converged:
             logger.warning("Nonlinear transient stopped early: %s", "; ".join(result.messages))
+        mesh_check = BendingMeshCheck(self.elements)
+        mesh_check.update(result.U)
+        mesh_check.warn()
         self.U_time_history, self.V_time_history, self.A_time_history = result.U, result.V, result.A
         self.t_grid = result.t_grid
         return result.U, result.V, result.A

@@ -8,6 +8,7 @@ from onedfem.processing.common.global_assembly import (
 )
 from onedfem.processing.common.stage_logging import init_stage_logger
 from .stage_logging import timed_operation
+from .bending_mesh_check import BendingMeshCheck
 from .nonlinear_equilibrium import (
     arc_length_step,
     ArcLengthSystem,
@@ -36,6 +37,7 @@ __all__ = [
     "arc_length_step",
     "ArcLengthSystem",
     "assemble_global_geometric_stiffness",
+    "BendingMeshCheck",
     "build_harmonic_complex_snapshots",
     "compute_local_global_dof_map",
     "ImperfectionConfig",

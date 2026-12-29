@@ -6,6 +6,7 @@ import os
 import numpy as np
 
 from onedfem.processing import (
+    BendingMeshCheck,
     ImperfectionConfig,
     append_continuation_displacements_row,
     append_continuation_history_row,
@@ -124,12 +125,14 @@ class NonlinearBucklingSimulationRunner:
         write_continuation_displacements_header(displacements_path, runner.total_dof)
         append_continuation_displacements_row(displacements_path, 0, 0.0, U_global)
         tip_dof = int(max(0, runner.total_dof - runner.dof_per_node))
+        self._mesh_check = BendingMeshCheck(runner.elements)
         if continuation_method == "arc_length":
             completed, last_load_factor, extra = self._run_arc_length(
                 runner, U_global, F_ext_full, load_factors, history_path, displacements_path, tip_dof)
         else:
             completed, last_load_factor, extra = self._run_load_control(
                 runner, U_global, F_ext_full, load_factors, history_path, displacements_path, tip_dof)
+        self._mesh_check.warn()
 
         summary = {
             "job_name": self.job_name,
@@ -173,6 +176,7 @@ class NonlinearBucklingSimulationRunner:
                 break
             U_global = U_new
             runner._update_ul_reference_configurations(U_global)
+            self._mesh_check.update(U_global)
             append_continuation_displacements_row(displacements_path, inc_i, float(lam), U_global)
             completed, last = inc_i, float(lam)
         return completed, last, {}
@@ -250,6 +254,7 @@ class NonlinearBucklingSimulationRunner:
             previous = (res.U_global - U_global, float(res.load_factor) - lam)
             U_global, lam = res.U_global, float(res.load_factor)
             runner._update_ul_reference_configurations(U_global)
+            self._mesh_check.update(U_global)
             runner.last_load_factor = lam
             append_continuation_displacements_row(displacements_path, inc_i, lam, U_global)
             completed = inc_i

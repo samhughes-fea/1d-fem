@@ -88,6 +88,12 @@ longer period. The difference from the rod oscillates at the higher modes' frequ
 and grows slowly with time: it is the 16 linear elements' frequency error. With 32
 elements (run once, not part of the example) it falls to 0.50 %.
 
+**The mesh warning is expected.** The step jobs log that their mesh may be too coarse (EL-013):
+an element's measure reaches 1.4 on the 16 elements of the two
+step-loaded cantilevers, over the 0.5 of [R9](../../../docs/r/R9_large_rotation.md#mesh-for-slender-beams).
+The mesh is still fine enough: the damped beam settles within 0.2 % of the elastica, and the
+undamped one stays within 1.0 % of the independent rod.
+
 The energy balance error is the numerical dissipation of HHT (`alpha = -0.05`), which damps the
 beam's stiff axial and shear modes; it is largest while the beam moves fastest.
 
