@@ -91,9 +91,9 @@ def _displacements(res: Path, R: np.ndarray) -> np.ndarray:
     return np.hstack([U[:, :3] @ R, U[:, 3:6] @ R, U[:, 6:]])
 
 
-def _same(a: np.ndarray, b: np.ndarray) -> None:
+def _same(a: np.ndarray, b: np.ndarray, tol: float = TOL) -> None:
     assert np.abs(b).max() > 0.0
-    np.testing.assert_allclose(a, b, rtol=0, atol=TOL * np.abs(b).max())
+    np.testing.assert_allclose(a, b, rtol=0, atol=tol * np.abs(b).max())
 
 
 def _rotation(R, shift):
@@ -109,6 +109,11 @@ def _hydrostatic(R, shift):
 
 
 ADDED_MASS = EIGEN + "\n[AddedMass]\nmodel = strip_heave\nmass_per_length = 0.05\nmidchord = 0.01, 0.03\n"
+STEPS = 10
+TRANSIENT = ("[Simulation]\n[Type]\ntransient\n\n" + SOLVER + "\n[Newton]\ntolerance = 1e-9\nrelative_tolerance = 1e-10\n"
+             "max_iterations = 30\n\n[Transient]\nenabled = true\ntime_step = 0.002\n" + f"end_time = {0.002 * STEPS}\n")
+HARMONIC = ("[Simulation]\n[Type]\nharmonic\n\n" + SOLVER + "\n[Harmonic]\nenabled = true\nfrequency_min_hz = 10\n"
+            "frequency_max_hz = 30\nnum_frequency_points = 3\n")
 BUCKLING = "[Simulation]\n[Type]\nbuckling\n\n" + SOLVER + "\n[Buckling]\nnum_modes = 3\n"
 
 
@@ -136,6 +141,38 @@ def test_frequencies(tmp_path, element, settings):
     first, moved = (np.loadtxt(_run(tmp_path / str(m), element, "none", m, settings)[0]
                                / "primary_results" / "modal_results" / "job_frequencies.txt") for m in (False, True))
     _same(first, moved)
+
+
+def _histories(U: np.ndarray, R: np.ndarray, count: int) -> np.ndarray:
+    """Displacements ``(count times or frequencies, nodes, dofs)``; fails if the job stopped early."""
+    U = U.reshape(count, len(NODES), -1)
+    return np.concatenate([U[..., :3] @ R, U[..., 3:6] @ R, U[..., 6:]], axis=-1)
+
+
+@pytest.mark.parametrize("element", BEAMS)
+@pytest.mark.parametrize("twisted", [False, True], ids=["tilted", "twisted"])
+def test_transient(tmp_path, element, twisted):
+    """A load put on at once; nonlinear elements with Newton at every step. The tolerance, 2e-6, is that of
+    the file, which holds 7 digits: 5e-7 for each value, and a turned value is a sum of up to three."""
+    settings = TRANSIENT + "nonlinear = true\nscheme = hht\nhht_alpha = -0.05\n" * (element in NONLINEAR)
+
+    def run(moved):
+        res, R = _run(tmp_path / str(moved), element, "point", moved, settings, twisted=twisted)
+        return _histories(np.loadtxt(next(res.rglob("*_displacements.txt"))), R, STEPS + 1)
+
+    first, moved = run(False), run(True)
+    _same(first, moved, 2e-6)
+
+
+@pytest.mark.parametrize("element", LINEAR)
+@pytest.mark.parametrize("twisted", [False, True], ids=["tilted", "twisted"])
+def test_harmonic(tmp_path, element, twisted):
+    def run(moved):
+        res, R = _run(tmp_path / str(moved), element, "point", moved, HARMONIC, twisted=twisted)
+        return _histories(np.loadtxt(next(res.rglob("*_displacement_real.txt"))).T, R, 3)   # a row per dof
+
+    first, moved = run(False), run(True)
+    _same(first, moved, 1e-7)                      # the file holds 9 digits; the rest is round-off
 
 
 @pytest.mark.parametrize("element", LINEAR)
