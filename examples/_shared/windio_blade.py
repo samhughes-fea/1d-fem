@@ -7,7 +7,7 @@ extent; plybook turns the windIO materials and layers into a ply book; ``binder`
 
 from __future__ import annotations
 
-from typing import Callable, Dict, Tuple
+from typing import Callable
 
 
 def blade(windio):
@@ -45,33 +45,33 @@ def layers_for(geo, extents) -> Callable:
     return layers
 
 
-def binder(book) -> Tuple[Callable, Dict[str, list]]:
-    """``laminate_for(keys, thicknesses, z)`` for ``blade_beam_job``, and a log of the stand-ins.
+def binder(book) -> Callable:
+    """``laminate_for(keys, thicknesses, z)`` for ``blade_beam_job``.
 
-    In three short span ranges of the IEA 15 MW blade the kernel builds walls that no windIO
-    layer reaches (implicit-geometry-kernel#281): the shear webs and the skin bays between
-    them from 11.65 m to 11.94 m (the web layers start at 11.94 m), the suction-side skin bay
-    between the webs from 23.88 m to about 24.7 m, and the webs from 109.84 m (where the web
-    layers end) to 114.2 m. Such a segment keeps its wall label and the kernel's wall
-    thickness, and takes a stand-in ply at that thickness: a web the web's skin ply
-    (``web0_skinLE``), a skin the outer skin ply (``Shell_skin``). Any other key the book
-    lacks is an error.
+    Every segment's plies are the windIO layers the kernel places on it (``layers_for``),
+    each at the file's own thickness: a web takes its skin, filler and skin layers from the
+    file. A segment that no windIO layer reaches arrives with its wall labels
+    (``shear_web_0``, ``skin_suction_surface:...``) and the kernel's wall thicknesses. The
+    file gives no plies for it, so this is an error that names the segment and its span,
+    never a guessed laminate (bug EX-006 in the D10 bug log: such a segment used to take
+    one ply of the web's skin or the outer skin at the whole wall thickness). Any other key
+    the book lacks is an error too.
     """
-    stand_ins: Dict[str, list] = {}
 
     def laminate_for(keys, thicknesses, z):
-        out = []
-        for k in keys:
-            if k in book:
-                out.append(k)
-            elif k.startswith("shear_web_") and k[-1].isdigit():
-                out.append(f"web{k[-1]}_skinLE")
-                stand_ins.setdefault(k, []).append(round(float(z), 3))
-            elif k.startswith("skin_"):
-                out.append("Shell_skin")
-                stand_ins.setdefault(k, []).append(round(float(z), 3))
-            else:
-                raise KeyError(f"segment layer {k!r} at z = {z:g} m is not in the ply book")
-        return book.laminate(out, thicknesses, z)
+        missing = [k for k in keys if k not in book]
+        walls = [k for k in missing if k.startswith(_WALL_LABELS)]
+        if walls:
+            raise ValueError(
+                f"no windIO layer reaches the wall segment {', '.join(map(repr, walls))} at z = {z:g} m: "
+                "the blade file gives no plies for it, so no laminate is guessed; check the layer "
+                "extents' span and arc ranges there")
+        if missing:
+            raise KeyError(f"segment layer {missing[0]!r} at z = {z:g} m is not in the ply book")
+        return book.laminate(list(keys), thicknesses, z)
 
-    return laminate_for, stand_ins
+    return laminate_for
+
+
+#: The geometry kernel's wall labels, which a segment keeps when no layer reaches it.
+_WALL_LABELS = ("shear_web_", "skin_", "spar_cap_")

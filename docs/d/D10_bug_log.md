@@ -23,6 +23,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-003](#ex-003) | examples | `blade_section_2d` stopped with an `AttributeError` on laminate-constitutive-model 0.7.0's `MaterialCard` | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-004](#ex-004) | examples | The CalculiX prism references ran multithreaded SPOOLES, which is not repeatable | Fixed | [#214](https://github.com/samhughes-fea/1d-fem/issues/214) |
 | [EX-005](#ex-005) | examples | `11_blade_section_2d` and two IEA 15 MW validation tests no longer match their committed numbers | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
+| [EX-006](#ex-006) | examples | The windIO blade binder gave a wall segment no layer reaches one stand-in ply at the kernel's whole wall thickness | Fixed | [#359](https://github.com/samhughes-fea/1d-fem/issues/359) |
 | [JI-001](#ji-001) | job input | Blade jobs drop the section model's touching skins at the trailing edge | Open | [#363](https://github.com/samhughes-fea/1d-fem/issues/363) |
 | [JI-002](#ji-002) | job input | Layered blade jobs leave out the trailing-edge bond and the pressed skins | Open | [#362](https://github.com/samhughes-fea/1d-fem/issues/362) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
@@ -525,6 +526,62 @@ thin-walled caps where they held more, and the bounds on the cap's carbon and st
 sign with that. The bounds with the carbon matched are the old ones, and pass. The interlaminar
 shear agrees with a new CalculiX prism of the same mesh, well inside the example's 12 %. The
 committed numbers are gone since #285.
+
+### EX-006
+
+**Status:** Fixed, found 2026-12-29 in a review of the code.
+
+**Affected.** `examples/_shared/windio_blade.binder`, used by examples 29 and 30, from #225
+(2026-12-12) to now, so 0.8.0 too. The package code (`src/onedfem`) is not affected.
+
+**Symptom.** A wall segment that no windIO layer reaches comes from the section model's
+`segment_laminates` with its wall label (`shear_web_0`, `skin_...`) and the kernel's wall
+thickness. The binder gave a web segment one ply of the web's skin layer (`web0_skinLE`) and a
+skin segment one ply of the outer skin layer (`Shell_skin`), each at that whole thickness. A
+sandwich web became one solid glass laminate. With the kernel's web thickness counting only the
+skins, as it does on 0.9.19, the core is lost; once the kernel counts the core in it (its
+BG-275), the web becomes solid glass the full sandwich thick, far too stiff.
+
+**Effect on results.** None found on the current pins (kernel 0.9.19): on the blade examples
+29 and 30 use, no segment of any cut is outside every layer, so the binder never took a stand-in
+and their `stand_ins` record was empty. On kernels before 0.9.19 the kernel built such walls
+in three short span ranges (implicit-geometry-kernel#281), and there it gave them the wrong
+stiffness. Which results that moved on those older pins: not known yet.
+
+**Reproduce.** Public: `tests/test_windio_blade_binder.py` asks the binder, with a ply book
+made from a made-up windIO blade (a foam-cored web, a glass skin), for a web segment no layer
+reaches (`("shear_web_0",)`, 30 mm, the sandwich's thickness). The old binder returns a 30 mm
+laminate of the web's skin glass, more than ten times as stiff in plane as the sandwich.
+
+**Cause.** The stand-in was a stop-gap for kernel walls that no layer reached
+(implicit-geometry-kernel#281). It took the ply's material from a guess and its thickness from
+the kernel's wall, which describes the outline and not the layup, and nothing compared the
+result with what the blade file says about that wall.
+
+**Fix.** The binder takes every ply from the blade file: a segment's laminate is the windIO
+layers the kernel places on it, at the file's thicknesses (a web its skin, filler and skin
+layers). A segment that no layer reaches is a `ValueError` that names its wall labels and its
+span; any other key the book lacks stays a `KeyError`. The skin stand-in had the same fault
+(one ply of the outer skin at the kernel's skin thickness, losing any core or cap) and is
+removed with it. The examples no longer write a `stand_ins` record. Re-run on the current pins,
+examples 29 and 30 give the same results as before the fix, as no stand-in was taken.
+
+**Why the tests missed it.** No test called the binder: it lives in the examples, and the two
+examples that use it need the private blade database, so they skip in CI. The section model's
+thickness check compares a laminate with the thickness it was asked for, which the stand-in
+matched by construction. The stand-in was documented as intended, so no review looked at its
+stiffness.
+
+**Similar code.** The skin branch of the same binder, fixed here. No other `laminate_for` in the
+package, the examples or the validation gives a guessed ply: the package passes the caller's
+`laminate_for` through, and the tests that bind by wall label (`tests/test_blade_beam_job.py`)
+give each label its own declared laminate on purpose. The strength stand-in of example 30 (the
+carbon's transverse and shear strengths taken from glass) is a stated modelling choice on
+strengths, not a thickness, and is listed in its `summary.json`.
+
+**Check that now catches it.** `tests/test_windio_blade_binder.py` (numerics, a made-up windIO
+blade, runs in CI): a web stacks the file's three layers, and a web, skin or capped skin no
+layer reaches raises. It fails on the old binder.
 
 ## Job input (JI)
 
