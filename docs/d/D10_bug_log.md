@@ -14,6 +14,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-004](#el-004) | elements | The matrix added mass cancelled water where the heave direction turned over between neighbouring elements | Fixed | [#355](https://github.com/samhughes-fea/1d-fem/issues/355) |
 | [EL-005](#el-005) | elements | With the twist in the section tables and no chord direction, the matrix model's added mass acted along the element's untwisted axes | Fixed (warns) | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [SC-001](#sc-001) | sections | GBT local and distortional modes are too stiff where a wall's laminate sits off its reference line | Open | [#385](https://github.com/samhughes-fea/1d-fem/issues/385) |
+| [SC-002](#sc-002) | sections | GBT layup derivatives with respect to a 0 degree ply's angle are wrong when its laminate has no extension-shear coupling | Open | [#395](https://github.com/samhughes-fea/1d-fem/issues/395) |
 | [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Fixed | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
@@ -296,6 +297,61 @@ a section model with the fix is pinned.
 The corotational and rotating-frame GBT elements and GBT layup sensitivities use the same
 section matrices and have the same fault; the warning covers them, since it is given when the
 sections are built.
+
+**Fix.** None here: it belongs to the section model.
+
+### SC-002
+
+**Status:** Open, a known limit of the pinned section model (its D6 GB-027, issue 607 there),
+found 2026-12-29. Affects 0.1.0 to 0.8.0 and main: every release has GBT layup sensitivities,
+and the section model has the fault in 0.18.0 and 0.21.0 to 0.25.0 (other releases: not known
+yet). Only `LinearGBTBeamElement3D` jobs with `layup_sensitivity.txt`; Timoshenko and Benscoter
+jobs are right.
+
+**Symptom.** In `layup_sensitivity.csv`, the derivative with respect to the angle of a ply at
+exactly 0 degrees is wrong when that ply's laminate has no extension-shear coupling (`A16 = 0`),
+whatever its `B16` and `D16` and whatever the rest of the section. 0.8.0 gives no warning. Made-up
+checks: a 4 m cantilever of 4 GBT elements with 2 modes under static tip loads, the 0.6 x 0.3 m
+carbon box of `tests/test_layup_sensitivity.py` and the same box without its top wall (a
+channel), against central differences of jobs built again with steps of 1e-2 to 1 degree:
+
+| Section, laminate of the ply | `A16` | `B16` | `D16` | Error |
+|---|---|---|---|---|
+| channel, cap [45,-45,0,0,10,0,-45,45] | ≠ 0 | ≠ 0 | ≠ 0 | below 1e-6 |
+| channel, cap [45,45,0,0,0,0,45,45] | ≠ 0 | 0 | ≠ 0 | below 1e-6 |
+| channel, cap [0,0,0,15,15,0,0,0] | ≠ 0 | 0 | small | below 1e-6 |
+| channel, cap [45,-45,0,0,0,0,-45,45] | 0 | 0 | ≠ 0 | 0.34 to 0.44 % |
+| channel, cap [45,-45,0,0,0,0,45,-45] | 0 | ≠ 0 | 0 | 0.3 to 0.8 % |
+| channel, cap [0,90,0,0,90,0,90,0] | 0 | 0 | 0 | 2.1 to 2.5 % |
+| box, cap [0,90,0,0,90,0,90,0] | 0 | 0 | 0 | 0.13 % |
+| channel, side walls [45,-45,0,0,-45,45], coupled cap | 0 | 0 | ≠ 0 | 18 to 22 % |
+
+The side walls' ply is still 0.14 % off at 0.5 degrees and 0.04 % at 2 degrees; the caps' are
+right there. The 90 degree ply of the cross-ply cap was right (1e-6). Blade caps of 0 degree
+plies and triax skins (0 and ±45 degrees, `A16 = 0`) are of the affected kind. The section
+model's own channel misses 4 to 9 % of the rate. No example, validation case, stored result or
+test is affected. Issue [#395](https://github.com/samhughes-fea/1d-fem/issues/395).
+
+**Evidence.** The derivatives at 0.5 and 2 degrees agree with central differences, and a line
+through them meets the differences at 0 degrees, not the derivative. Frequencies of cross-ply
+sections are stationary at 0 degrees, and their derivatives are right (zero).
+
+**Reproduce.** `tests/test_layup_sensitivity.py::test_gbt_job_sensitivities_match_central_differences`
+with `CAP = [0, 90, 0, 0, 90, 0, 90, 0]`, the top wall removed, the parameter
+`LayupParameter(1, 2, "angle")` and a step of 1e-2 degree.
+
+**Workaround.** Difference two jobs with the ply turned by ±0.1 degree, instead of using the
+derivative.
+
+**Why the tests missed it.** The GBT job test differentiates a 10 degree ply of a coupled
+laminate. Its step, 1e-3 degree, would not have shown the fault either: at exactly 0 degrees a
+difference over ±1e-3 degree agrees with the wrong derivative or scatters, while steps of
+1e-2 degree and more agree with each other.
+
+**What catches it now.** Nothing yet. A warning waits on whether the section model plans one.
+
+**Similar code.** Timoshenko and Benscoter jobs on the cross-ply channel are right to 1e-7. The
+other angle-derivative tests difference over 1e-3 degree on coupled laminates.
 
 **Fix.** None here: it belongs to the section model.
 
