@@ -27,6 +27,7 @@ script that produces it.
 | [V17](V17_transient_multi_dof.md) | Transient multi-DOF reference validation |
 | [V18](V18_transient_rayleigh_cantilever.md) | Transient reference validation: Rayleigh-damped cantilever case |
 | [V19](V19_worked_examples.md) | The worked examples: what each checks, against what |
+| [V20](V20_added_mass_matrix.md) | Added mass as a full matrix over the span: checks, references and tolerances |
 
 ## Validation cases
 
@@ -45,7 +46,7 @@ script that produces it.
 | [Short cantilevers with section modes](/validation/short_cantilever_modes/README.md) | Beams with and without section modes against CalculiX `C3D20` on short box cantilevers: twist near the clamp, warping, shear lag, distortion behind a rib, local frequencies |
 | [Nonlinear solid box](/validation/nonlinear_solid_box/README.md) | The corotational beam against a CalculiX NLGEOM solid composite box |
 | [Shell validation](/validation/abaqus/shell_validation/README.md), [CalculiX report](/validation/abaqus/shell_validation/report_calculix_linear.md) | Second-order and corotational beams against Abaqus and CalculiX shell models |
-| [Blade-like sections against a prism](/verification/blade_section_prism/README.md) | The thin-walled and 2D section models of a tube and a NACA 0024 spar section against closed forms, each other and CalculiX `C3D20R` prisms |
+| [Blade-like sections against a prism](/verification/blade_section_prism/README.md) | The thin-walled and 2D section models of a tube and a NACA 0024 spar section against closed forms, each other and CalculiX prisms: stiffness, cap stress and interlaminar shear |
 | [IEA 15 MW sections](/validation/iea15mw_sections/README.md) | The thin-walled and 2D section models on three stations of the IEA 15 MW blade |
 | [Roark verification](/verification/README_ROARK_VERIFICATION.md), [derivations](/verification/roark/ROARK_DEFLECTION_ROTATION_DERIVATIONS.md) | Deflections and rotations against Roark's closed forms |
 
@@ -73,6 +74,7 @@ V16_transient_sdof
 V17_transient_multi_dof
 V18_transient_rayleigh_cantilever
 V19_worked_examples
+V20_added_mass_matrix
 ```
 
 ```{toctree}

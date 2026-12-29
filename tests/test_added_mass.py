@@ -31,7 +31,7 @@ from onedfem.processing.eigen.added_mass import add_labelled_added_mass
 ELEMENT = "LinearEulerBernoulliBeamElement3D"
 
 
-def _cantilever(n_elem: int = 4, L: float = 2.0, rho: float = 7850.0):
+def _cantilever(n_elem: int = 4, L: float = 2.0, rho: float = 7850.0, section_values=None, reversed_elements=()):
     from onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.linear_euler_bernoulli_3D import (
         LinearEulerBernoulliBeamElement3D,
     )
@@ -40,13 +40,8 @@ def _cantilever(n_elem: int = 4, L: float = 2.0, rho: float = 7850.0):
     dx = L / n_elem
     coordinates = np.array([[i * dx, 0.0, 0.0] for i in range(n_nodes)], dtype=np.float64)
     ids = np.arange(n_nodes, dtype=np.int32)
-    section = {
-        "A": np.full(n_elem, 0.01),
-        "I_x": np.full(n_elem, 1.0e-9),
-        "I_y": np.full(n_elem, 1.0e-6),
-        "I_z": np.full(n_elem, 1.0e-6),
-        "J_t": np.full(n_elem, 1.0e-9),
-    }
+    values = {"A": 0.01, "I_x": 1.0e-9, "I_y": 1.0e-6, "I_z": 1.0e-6, "J_t": 1.0e-9, **(section_values or {})}
+    section = {key: np.full(n_elem, value) for key, value in values.items()}
     material = {
         "E": np.full(n_elem, 210.0e9),
         "G": np.full(n_elem, 210.0e9 / 2.6),
@@ -55,7 +50,8 @@ def _cantilever(n_elem: int = 4, L: float = 2.0, rho: float = 7850.0):
     }
     element_dictionary = {
         "ids": np.arange(n_elem, dtype=np.int32),
-        "connectivity": np.array([[i, i + 1] for i in range(n_elem)], dtype=np.int32),
+        "connectivity": np.array([[i + 1, i] if i in reversed_elements else [i, i + 1] for i in range(n_elem)],
+                                 dtype=np.int32),
         "types": np.array([ELEMENT] * n_elem),
         "integration_orders": {
             name: np.full(n_elem, 4, dtype=np.int64)

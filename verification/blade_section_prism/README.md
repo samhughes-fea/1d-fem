@@ -42,5 +42,28 @@ PYTHONPATH=src python verification/blade_section_prism/make_reference.py
   | 0.5 chord | +0.6 % | +1.1 % | +1.5 % | +10.6 % | +29.0 % | +4.3 % |
   | 2 chords | 0.0 % | 0.0 % | −0.1 % | +0.1 % | −0.9 % | −0.1 % |
 
-`tests/test_blade_section_models.py` holds the bounds. The checks compare models with each other,
+## Stresses
+
+The `spar` section under a flapwise shear of 10 kN five chords outboard and a torque of 5 kN m, on
+a mesh with two rows per ply and 20 mm elements. `make_stress_reference.py` extrudes that mesh into
+fully integrated `C3D20` bricks, six chords long and 72 along (about ten minutes).
+
+| Check | Kind | Reference | Difference | Bound, and why |
+|---|---|---|---|---|
+| Mean axial stress of a cap | code to code | the prism, same mesh | 0.01 % | 0.05 %: the prism's bricks and ends |
+| Mean axial stress of a cap, carbon matched | numerics | the thin-walled section | 0.03 % | 0.3 %, as for EA and EI |
+| Interlaminar shear on the cap-to-skin interfaces | code to code | the prism, at the same points | 1.6 % of the largest | 3 %: the prism's brick length |
+| Mean interlaminar shear on one interface | numerics | elements of 10 mm | 0.8 % | 1.5 %: the mesh |
+
+- **Cap stress.** The 2D section's is 1.2 % above the thin-walled section's, because its caps hold
+  less carbon.
+- **Interlaminar shear.** Compared more than two cap thicknesses (24 mm) from the
+  ends of the caps. At an end a web, the skin and the cap meet, and the elastic shear is singular: its peak grows from 1.3 to 2.6 MPa as
+  the elements go from 40 to 5 mm, while the mean away from the ends stays within 3 %. The peak
+  is therefore not checked and is not a strength result.
+- **The prism's length matters.** The largest shear difference is 22 % with a prism of two chords,
+  12 % with three and 5 % with four: with foam webs the ends reach far. At six chords it is 2.6 %
+  with 36 bricks along and 1.6 % with 72.
+
+`tests/test_blade_section_models.py` and `tests/test_blade_section_stresses.py` hold the bounds. The checks compare models with each other,
 not with measurements.
