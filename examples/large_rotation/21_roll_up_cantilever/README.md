@@ -67,3 +67,8 @@ those two moments, not run by the script). Beyond that its rotation hardly grows
 has turned through 2π. Newton converges at every step, so nothing in the job flags the
 wrong answer. Use the GEBT or corotational elements for finite rotations until the native
 weak form of R12 is in place.
+
+**The mesh warning is expected.** The job logs that its mesh may be too coarse (EL-013):
+an element's measure reaches 0.85 on the 16 corotational elements, and more on 8, over the 0.5 of [R9](../../../docs/r/R9_large_rotation.md#mesh-for-slender-beams).
+The mesh is still fine enough for this comparison: the tip is within 0.2 % of `L` of the exact circle,
+and within 0.0125 % on 32 elements, which stay below the limit.

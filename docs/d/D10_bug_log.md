@@ -20,6 +20,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-010](#el-010) | elements | Corotational beams took a wrong length for elements along X on a mesh with a tilted, twisted or curved element | Open | [#387](https://github.com/samhughes-fea/1d-fem/issues/387) |
 | [EL-011](#el-011) | elements | `GEBTUnshearableBeamElement3D` solves a tilted beam as if it lay along X | Open | [#388](https://github.com/samhughes-fea/1d-fem/issues/388) |
 | [EL-012](#el-012) | elements | Distributed loads were too large on elements along X on a mesh with a tilted, twisted or curved element | Open | [#390](https://github.com/samhughes-fea/1d-fem/issues/390) |
+| [EL-013](#el-013) | elements | Section-based corotational beams lock when a slender element bends too much within itself | Open | [#391](https://github.com/samhughes-fea/1d-fem/issues/391) |
 | [SC-001](#sc-001) | sections | GBT local and distortional modes are too stiff where a wall's laminate sits off its reference line | Open | [#385](https://github.com/samhughes-fea/1d-fem/issues/385) |
 | [SC-002](#sc-002) | sections | GBT ply-angle derivatives miss a warping field where the ply's turn breaks a symmetry of the section | Open | [#395](https://github.com/samhughes-fea/1d-fem/issues/395) |
 | [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
@@ -437,6 +438,38 @@ moves 1.8 to 2.4 times as far. A straight beam whose twist starts partway along 
 **Why the tests missed it.** The tests of distributed loads on tilted beams tilt every element.
 
 **Until it is fixed.** As for EL-010.
+
+### EL-013
+
+**Status:** Open, with a warning since the next release, found 2026-12-29 with the deep arch of
+`tests/test_arc_length.py` ([#391](https://github.com/samhughes-fea/1d-fem/issues/391)).
+
+**Affected.** The section-based corotational beams (`CorotationalEulerBernoulliBeamElement3D`,
+`CorotationalTimoshenkoBeamElement3D`, Benscoter, GBT, generalised-mode, Reddy, Levinson) in 0.1.0 to 0.8.0 (0.1.0 and 0.8.0 run).
+Measured on the first two; the others share the code.
+
+**Symptom.** On a coarse mesh of a slender beam that bends a lot the answer is wrong, too stiff or too
+soft. A cantilever 300 radii of gyration long, rolled by a tip moment to 1 rad, turns 0.27 rad with 4
+elements, 1.10 with 8 and 1.005 with 16. It tends to the right answer as the mesh is refined.
+
+**Cause.** Membrane locking. The local axial strain has terms quadratic in the local rotations over a
+linear axial displacement, so an element that bends carries an axial force that is not there.
+
+**Reproduce.** `tests/test_bending_mesh_check.py`; the table in
+[R9](../r/R9_large_rotation.md#mesh-for-slender-beams).
+
+**Why the tests missed it.** The tests of large bending used enough elements, and the mesh studies of
+worked examples 20, 21 and 22 took the poor coarse meshes for ordinary convergence.
+
+**Similar code.** `GEBTUnshearableBeamElement3D` leaves the quadratic terms out and does not lock. The
+total Lagrangian beams were not measured.
+
+**Until it is fixed.** Static, nonlinear buckling and nonlinear transient jobs warn when an element
+passes the limit of R9: use more elements, and check that the answer stays the same. Our own examples
+and validation cases that pass it are listed there.
+
+**Fix.** Not decided. The usual one takes the mean of the quadratic strain over the element. It would
+move results on coarse meshes.
 
 ## Sections (SC)
 

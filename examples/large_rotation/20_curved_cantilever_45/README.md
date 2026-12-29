@@ -58,3 +58,7 @@ The torsion constant matters at this level. With the square's own `J = 0.1406` i
 `GJ = EI`, the tip at `P = 600` moves by 0.3 % of R, to about (46.90, 15.56, 53.61). That is
 close to some of the published values, so part of the published spread is the choice of
 `J`, not the method.
+
+**The mesh warning is expected.** The job logs that its mesh may be too coarse (EL-013):
+an element's measure reaches 0.7 on the 32 elements, and more on the coarser meshes of the study, over the 0.5 of [R9](../../../docs/r/R9_large_rotation.md#mesh-for-slender-beams).
+The mesh is still fine enough: the tip is within 0.02 % of `R` of the independent rod solution.

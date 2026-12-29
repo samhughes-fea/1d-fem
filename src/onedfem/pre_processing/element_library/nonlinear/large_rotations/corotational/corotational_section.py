@@ -330,6 +330,21 @@ class CorotationalMixin:
         self._cr_setup()
         return self._local_dofs(np.asarray(U_e, dtype=np.float64).ravel())
 
+    def bending_mesh_measure(self, U: np.ndarray) -> np.ndarray:
+        """``(m,)``: the element's own bending rotation times its length over the radius of gyration, for
+        global states ``U`` (m, n). Above about 0.5 the element is too long (EL-013, membrane locking).
+
+        The radii come from the element's stiffness: in pure bending a plane has the rotational
+        stiffness ``2 EI / l`` and the axial one is ``EA / l``.
+        """
+        self._cr_setup()
+        p, K = self._local_dofs_batch(np.asarray(U, dtype=np.float64)), self._K_core
+        q2 = np.zeros(p.shape[0])
+        for i, j in ((4, 10), (5, 11)):
+            r2 = 0.5 * (K[i, i] - K[i, j]) / K[0, 0]
+            q2 += (p[:, j] - p[:, i]) ** 2 * self._l0 ** 2 / r2
+        return np.sqrt(q2)
+
     def element_force_vector(self):
         """The external loads. The initial strain's load ``int B^T D E_0`` turns with the element,
         so it is in ``internal_force_vector`` (``_f_E0``), not here."""
