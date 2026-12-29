@@ -38,9 +38,6 @@ SLOW_STEPS = (4, 10)                             # run with the slow tests: 1 an
 TWIN = {"CorotationalBeamElement3D": "LinearTimoshenkoBeamElement3D",
         "GeometricallyExactShearDeformableBeam3D": "LinearTimoshenkoBeamElement3D",
         "GEBTUnshearableBeamElement3D": "LinearEulerBernoulliBeamElement3D"}
-#: the elements that use the Green-Lagrange strain operator of the total Lagrangian Timoshenko beam
-SHEAR_SIGN = ("NonlinearTimoshenkoBeamElement3D", "NonlinearReddyBeamElement3D", "NonlinearLevinsonBeamElement3D",
-              "GeometricallyExactShearDeformableBeam3D")
 ELEMENTS = sorted(ElementFactory.NONLINEAR_ELEMENT_CLASS_MAP)
 
 
@@ -168,8 +165,6 @@ def _tiny_faults(name, steps):
 
 
 def _plane_faults(name, steps):
-    if name in SHEAR_SIGN:
-        return "EL-006 (#378): a shear term of bending in the x-z plane has the wrong sign"
     if name == "CorotationalBeamElement3D":
         return "EL-009 (#382): does not converge, since a rigid rotation stretches it"
     return None

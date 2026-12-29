@@ -57,9 +57,9 @@ via `GeometricStiffnessOperator` on the same Gauss loop.
 
 The class overrides `_tl_voigt_strain_at_gauss` so **strain sampling** goes through
 `gesdb_director_voigt_strain_timoshenko_12`. For the present shape functions and chord frame, that
-function returns the **same** \(\mathbf{E}\) as the chord-frame Green–Lagrange reduction above — i.e.
-the Simo–Vu-Quoc-style spatial strain vector collapses to this Voigt form for the chosen \(C^0\)
-kinematics (see Simo & Vu-Quoc, CMAME, 1986+; Jelenić & Crisfield, 1999 for general moving-frame
+function returns the **same** \(\mathbf{E}\) as the chord-frame Green–Lagrange reduction above;
+it is not the Simo–Vu-Quoc spatial strain vector, and agrees with it only for small
+rotations: a rigid rotation \(\theta\) of the element leaves a shear strain of \(\theta^3/3\) (see Simo & Vu-Quoc, CMAME, 1986+; Jelenić & Crisfield, 1999 for general moving-frame
 forms). When a distinct director \(\mathbf{B}\) matrix is introduced, replace only the strain map;
 the Gauss structure for \(\mathbf{F}_{\mathrm{int}}\) and \(\mathbf{K}_T\) remains as stated.
 
