@@ -57,7 +57,7 @@ one tensile, compressive and shear strength each.
 | Beam | 20 `LinearTimoshenkoBeamElement3D` on the prebent pitch axis, root clamped; each element's pretwist rate from the twist gradient, so each is a chain of 8 sub-elements; 16 Gauss points per element |
 | Sections | thin-walled, one cut at each element's mid-span, pinched trailing edge, as in example 29 |
 | Analysis | linear static; ply checks at every Gauss point; no wall-stress tables (an empty `[Stress_Station]` block) |
-| Stand-in plies | the webs of the last cut, where no windIO web layer reaches ([implicit-geometry-kernel#281](https://github.com/samhughes-fea/implicit-geometry-kernel/issues/281)) |
+| Plies | the windIO layers the kernel places on each wall segment; a segment no layer reaches is an error, not a stand-in ([EX-006](../../../docs/d/D10_bug_log.md#ex-006)) |
 
 ## References
 
