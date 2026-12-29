@@ -534,6 +534,59 @@ def test_gbt_blade_job_of_sections_that_change_shape(tmp_path):
     assert twist > 1.01 * run(job, tmp_path)[-1, 3]
 
 
+def _box_analysis(offset, angles=(0, 45, -45, -45, 45, 0)):
+    """A 0.4 x 0.2 m box of 3 mm glass walls, their laminate ``offset`` off the walls' lines."""
+    from anisotropic_section_model.thin_walled import MidlineGeometry, MidlineWall, ThinWalledSectionAnalysis
+
+    corners = {1: (-0.2, -0.1), 2: (0.2, -0.1), 3: (0.2, 0.1), 4: (-0.2, 0.1)}
+    skin = lam(GLASS, list(angles))
+    return ThinWalledSectionAnalysis(MidlineGeometry(corners, [MidlineWall(i, i, i % 4 + 1, 1) for i in corners]),
+                                     {1: WallLaminate(list(skin.plies), offset=offset)})
+
+
+@pytest.mark.skipif(__import__("onedfem.pre_processing.off_line_walls", fromlist=["x"]).section_model_warns(),
+                    reason="SC-001: the section model warns of these walls itself")
+def test_gbt_modes_on_walls_off_their_lines_warn():
+    """SC-001: GBT modes of walls whose laminates sit off their lines warn, by section and wall. A
+    uniform wall warns from a tenth of its thickness off the line (equations: its bending about the
+    line is ``D + A e^2 = 1.12 D`` there); walls on their lines and sections without GBT modes stay
+    quiet."""
+    import warnings
+
+    from onedfem.pre_processing.off_line_walls import warn_off_line_gbt
+
+    with pytest.warns(UserWarning, match=r"^section 7: walls 1, 2, 3, 4 have laminates off .*SC-001"):
+        warn_off_line_gbt(_box_analysis(1.5e-3), 7, 2)
+    with pytest.warns(UserWarning, match="SC-001"):
+        warn_off_line_gbt(_box_analysis(0.11 * 3e-3, [0] * 6), 7, 2)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        warn_off_line_gbt(_box_analysis(0.09 * 3e-3, [0] * 6), 7, 2)
+        warn_off_line_gbt(_box_analysis(0.0), 7, 2)
+        warn_off_line_gbt(_box_analysis(1.5e-3), 7, 0)
+
+
+@pytest.mark.skipif(__import__("onedfem.pre_processing.off_line_walls", fromlist=["x"]).section_model_warns(),
+                    reason="SC-001: the section model warns of these walls itself")
+def test_gbt_blade_job_with_caps_on_the_skin_warns(tmp_path):
+    """SC-001: a blade job by wall labels stacks its caps on the skin, off their lines; with GBT modes
+    the job warns once it builds its sections, without them it does not."""
+    import warnings
+
+    from onedfem.workflow_orchestrator.job_model import load_job
+
+    geo = geometry([Station(0.0, 1.0, AF, pitch_axis=0.3), Station(1.0, 1.0, AF, pitch_axis=0.3)])
+    job = blade_beam_job(str(tmp_path / "g"), geo, LAMS, 1, taper=False, element_type="LinearGBTBeamElement3D",
+                         gbt_modes=2, loads={1.0: [0, 0, 0, 1e3, 0, 0]})
+    with pytest.warns(UserWarning, match="SC-001"):
+        load_job(job.job_dir, str(tmp_path / "w"))
+    job = blade_beam_job(str(tmp_path / "t"), geo, LAMS, 1, taper=False, element_type="LinearTimoshenkoBeamElement3D",
+                         loads={1.0: [0, 0, 0, 1e3, 0, 0]})
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        load_job(job.job_dir, str(tmp_path / "w"))
+
+
 @pytest.mark.parametrize("kw", [{"gbt_modes": 0}, {"kind": "2d"}, {"walls_around": 20, "taper": False}, {"taper": "x"},
                                 {"element_type": "LinearTimoshenkoBeamElement3D", "gbt_modes": 0}])
 def test_shape_taper_refusals(tmp_path, kw):
