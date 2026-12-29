@@ -189,3 +189,62 @@ def test_arc_length_job_takes_a_deep_arch_to_its_limit_load(tmp_path: Path) -> N
     k = int(np.argmax(path[:, 0]))
     a, b, c = np.polyfit([-1.0, 0.0, 1.0], path[k - 1:k + 2, 0], 2)
     assert c - b * b / (4.0 * a) == pytest.approx(8.97, rel=1e-3)
+
+
+LEE = dict(L=120.0, E=720.0, A=6.0, I=2.0)       # cm, kN; the load is L/5 from the corner
+
+
+def _lee_rod(u: np.ndarray):
+    """Lee's frame as an extensible Kirchhoff rod, integrated from the lower hinge.
+
+    ``u = (H, V, th, P)``: force on the rod's cut at the hinge, rotation there and the load. Returns the
+    end's distance from its hinge and its moment (all zero in equilibrium), and the loaded point's
+    sideways and downward displacement."""
+    L, EA, EI = LEE["L"], LEE["E"] * LEE["A"], LEE["E"] * LEE["I"]
+    y, point = np.array([0.0, 0.0, u[2], 0.0]), None
+    n = np.array([u[0], u[1]])
+    for length, angle in ((L, np.pi / 2), (L / 5, 0.0), (4 * L / 5, 0.0)):
+        def rates(_, y, angle=angle):
+            c, s = np.cos(angle + y[2]), np.sin(angle + y[2])
+            stretch = 1.0 + (n[0] * c + n[1] * s) / EA
+            return [stretch * c, stretch * s, y[3] / EI, stretch * (n[0] * s - n[1] * c)]
+
+        y = solve_ivp(rates, (0.0, length), y, rtol=1e-9, atol=1e-10, method="DOP853").y[:, -1]
+        if length == L / 5:
+            point, n = (y[0] - L / 5, L - y[1]), n + [0.0, u[3]]
+    return np.array([(y[0] - L) / L, (y[1] - L) / L, y[3] / (EI / L)]), np.array(point) / L
+
+
+@pytest.mark.slow
+@pytest.mark.integration
+def test_arc_length_job_follows_lees_frame_through_snap_back(tmp_path: Path) -> None:
+    """Lee's frame: two hinged members at a right angle, whose loaded point springs back (EL-010).
+
+    Equations: the whole path against the rod solution above, within 1 % of the limit load and 0.2 %
+    of a member's length. The elements' cubic bending field converges at fourth order: the limit load
+    is 2.7 % high with 2 elements in L/5 and 0.11 % with the 4 used here.
+    Published study: the limit load against Shaukat et al. (2023), Table for pinned ends, 0.0185216
+    to 0.0185537 N from four of its five methods (the fifth, OmSh, is 10 % higher), on a frame whose
+    loads are 1/100 of these. Tolerance 0.5 %: the mesh error and the 0.2 % spread of the four."""
+    from onedfem.workflow_orchestrator.run_job import process_job, setup_job_results_directory
+
+    m, L, P = 4, LEE["L"], 4.0
+    s = np.linspace(0.0, L, 5 * m + 1)
+    nodes = np.vstack([np.column_stack([0 * s, s]), np.column_stack([s, 0 * s + L])[1:]])
+    held = [(i, d) for i in range(len(nodes)) for d in ("UY", "RX", "RZ")]
+    held += [(i, d) for i in (0, len(nodes) - 1) for d in ("UX", "UZ")]
+    _frame_job(tmp_path / "lee", nodes, LEE["E"], LEE["A"], LEE["I"], held, 6 * m, P, 15.0, 55)
+    res = Path(setup_job_results_directory("pytest_arc_length_lee"))
+    process_job(str(tmp_path / "lee"), str(res), {}, {}, force_serial=True, max_processes_per_job=1)
+    d = np.loadtxt(res / "primary_results" / "nonlinear_buckling_results" / "continuation_displacements.csv",
+                   delimiter=",", skiprows=1)
+    load, side, down = P * d[:, 1], d[:, 2 + 36 * m], -d[:, 2 + 36 * m + 2]
+    peak = int(np.argmax(np.diff(load) < 0.0))
+    low = peak + int(np.argmax(np.diff(load[peak:]) > 0.0))
+    assert load[low] < 0.0 and load[-1] > load[low]                       # through both limit loads
+    assert down[peak:low].max() > down[low] and np.diff(down[peak:low]).min() < 0.0   # the point springs back
+    assert load[peak] == pytest.approx(1.85, rel=5e-3)
+
+    rod = _rod_path(_lee_rod, np.column_stack([side, down]), L)
+    assert np.abs(load - rod[:, 0]).max() < 0.01 * rod[:, 0].max()
+    assert np.hypot(side - rod[:, 1], down - rod[:, 2]).max() < 0.002 * L
