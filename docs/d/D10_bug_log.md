@@ -15,7 +15,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-005](#el-005) | elements | With the twist in the section tables and no chord direction, the matrix model's added mass acted along the element's untwisted axes | Fixed (warns) | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [EL-006](#el-006) | elements | Total Lagrangian shear-deformable beams bent wrongly in the x-z plane at large displacement: a shear term had the wrong sign | Fixed | [#378](https://github.com/samhughes-fea/1d-fem/issues/378) |
 | [EL-007](#el-007) | elements | `gesdb_kernel = native` is too stiff at small loads and seldom converges | Open | [#379](https://github.com/samhughes-fea/1d-fem/issues/379) |
-| [EL-008](#el-008) | elements | Updated Lagrangian beams forget the forces of earlier load steps | Open | [#381](https://github.com/samhughes-fea/1d-fem/issues/381) |
+| [EL-008](#el-008) | elements | Updated Lagrangian beams forgot the forces of earlier load steps | Fixed | [#381](https://github.com/samhughes-fea/1d-fem/issues/381) |
 | [EL-009](#el-009) | elements | `CorotationalBeamElement3D` is stretched by a rigid rotation | Open | [#382](https://github.com/samhughes-fea/1d-fem/issues/382) |
 | [EL-010](#el-010) | elements | Corotational beams took a wrong length for elements along X on a mesh with a tilted, twisted or curved element | Fixed | [#387](https://github.com/samhughes-fea/1d-fem/issues/387) |
 | [EL-011](#el-011) | elements | `GEBTUnshearableBeamElement3D` solves a tilted beam as if it lay along X | Fixed (refuses) | [#388](https://github.com/samhughes-fea/1d-fem/issues/388) |
@@ -320,7 +320,7 @@ displacements and check that its forces differ at larger ones. None compares a d
 
 ### EL-008
 
-**Status:** Open, found 2026-12-29 while looking for the fault of EL-006 in other elements
+**Status:** Fixed, found 2026-12-29 while looking for the fault of EL-006 in other elements
 ([#381](https://github.com/samhughes-fea/1d-fem/issues/381)).
 
 **Affected.** `UpdatedLagrangianEulerBernoulliBeamElement3D`, `...Timoshenko...`, `...Reddy...` and
@@ -337,11 +337,11 @@ peaked at 16 times the linear answer. Newton converges and nothing is logged.
 forces of the displacements since then only. The forces the reference carries are left out.
 
 **Reproduce.** `tests/test_nonlinear_beams_shared.py`, the tiny load, where these elements are
-expected failures with 2 and 10 steps.
+checked with 2 and 10 steps.
 
-**Why the tests missed it.** They check that the runner updates the reference and that the element's
-force is zero right after an update, which is the fault itself. None compares a displacement
-reached in more than one step.
+**Why the tests missed it.** They checked that the runner updates the reference and that the element's
+force is zero right after an update, which was the fault itself. The one test with two increments saw
+the wrong tip and put it down to a different model, so it asked for the sign only.
 
 **Similar code.** No other element moves its reference. Every other nonlinear element passes the check
 below.
@@ -349,7 +349,10 @@ below.
 **Check that now catches it.** `tests/test_nonlinear_beams_shared.py`: a tiny load in 1, 2 and 10
 steps against the linear element (numerics).
 
-**Until it is fixed.** Use the corotational element of the same theory.
+**Fix.** The element keeps the forces and strains of the state its reference moves to, turned with the
+chord, and adds the increment's. Its geometric stiffness takes the kept forces too. Results of a job
+with one load step do not change. A cantilever at 0.46 rad is now 0.6 % off with 16
+steps, and a compressed column deflects as the beam-column formula says (1 %).
 
 ### EL-009
 
