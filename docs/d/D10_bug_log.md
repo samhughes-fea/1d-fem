@@ -12,6 +12,10 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-002](#el-002) | elements | GBT elements joined the wrong unknowns where a section with two Saint-Venant warping fields (a circle) met one with three | Fixed | [#309](https://github.com/samhughes-fea/1d-fem/issues/309) |
 | [EL-003](#el-003) | elements | Mode-basis beams took the section model's round-off on the translations as an elastic foundation | Fixed | [#342](https://github.com/samhughes-fea/1d-fem/issues/342) |
 | [EL-004](#el-004) | elements | The matrix added mass cancelled water where the heave direction turned over between neighbouring elements | Fixed | [#355](https://github.com/samhughes-fea/1d-fem/issues/355) |
+| [EL-006](#el-006) | elements | Total Lagrangian shear-deformable beams bend wrongly in the x-z plane at large displacement: a shear term has the wrong sign | Open | [#378](https://github.com/samhughes-fea/1d-fem/issues/378) |
+| [EL-007](#el-007) | elements | `gesdb_kernel = native` is too stiff at small loads and seldom converges | Open | [#379](https://github.com/samhughes-fea/1d-fem/issues/379) |
+| [EL-008](#el-008) | elements | Updated Lagrangian beams forget the forces of earlier load steps | Open | [#381](https://github.com/samhughes-fea/1d-fem/issues/381) |
+| [EL-009](#el-009) | elements | `CorotationalBeamElement3D` is stretched by a rigid rotation | Open | [#382](https://github.com/samhughes-fea/1d-fem/issues/382) |
 | [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Fixed | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
@@ -26,6 +30,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-005](#ex-005) | examples | `11_blade_section_2d` and two IEA 15 MW validation tests no longer match their committed numbers | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
 | [EX-006](#ex-006) | examples | The windIO blade binder gave a wall segment no layer reaches one stand-in ply at the kernel's whole wall thickness | Fixed | [#359](https://github.com/samhughes-fea/1d-fem/issues/359) |
 | [EX-007](#ex-007) | examples | The windIO blade examples lofted a medial trailing edge, not the pinched one the changelog says they ask for | Fixed | [#365](https://github.com/samhughes-fea/1d-fem/issues/365) |
+| [EX-008](#ex-008) | examples | The short-cantilever harness could read a GBT warping amplitude with the wrong sign, 95 times too high on the CFRP box | Fixed | [#273](https://github.com/samhughes-fea/1d-fem/issues/273) |
 | [JI-001](#ji-001) | job input | Blade jobs drop the section model's touching skins at the trailing edge | Open | [#363](https://github.com/samhughes-fea/1d-fem/issues/363) |
 | [JI-002](#ji-002) | job input | Layered blade jobs leave out the trailing-edge bond and the pressed skins | Open | [#362](https://github.com/samhughes-fea/1d-fem/issues/362) |
 | [JI-005](#ji-005) | job input | Tapered blade jobs by wall label split their taper by the cut's wall stacks, not by the laminates of `laminate.txt` | Open | [#371](https://github.com/samhughes-fea/1d-fem/issues/371) |
@@ -33,6 +38,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
 | [PP-003](#pp-003) | post-processing | Ply-thickness sensitivities of a blade's skins and caps let the outer mould line move | Fixed | [#295](https://github.com/samhughes-fea/1d-fem/issues/295) |
 | [PP-004](#pp-004) | post-processing | Skin ply-thickness sensitivities are wrong on kernel-meshed 2D sections where the skins press together at the trailing edge | Open | [#357](https://github.com/samhughes-fea/1d-fem/issues/357) |
+| [PP-005](#pp-005) | post-processing | Wall and ply stresses of GBT beams are wrong where the section changes along the beam | Open | [#380](https://github.com/samhughes-fea/1d-fem/issues/380) |
 
 Areas: `EL` elements, `SC` sections, `SV` solvers, `PP` post-processing, `JI` job
 input, `EX` examples, `PK` packaging and releases.
@@ -194,6 +200,127 @@ chord direction flipped the same way everywhere, and backward elements with heav
 and no chordwise offset, are accepted and give the forward mesh's frequencies
 (`::test_el004_backward_elements_give_the_same_matrix_when_accepted`, 1e-9). The tests above
 fail before the fix and pass after it.
+
+### EL-006
+
+**Status:** Open, found 2026-12-29 by checking `GeometricallyExactShearDeformableBeam3D` against
+large-rotation solutions ([#378](https://github.com/samhughes-fea/1d-fem/issues/378)). A fix is ready and changes results.
+
+**Affected.** `NonlinearTimoshenkoBeamElement3D`, `NonlinearReddyBeamElement3D`,
+`NonlinearLevinsonBeamElement3D` and `GeometricallyExactShearDeformableBeam3D`, which share one
+strain operator, in 0.1.0 to 0.8.0. Nonlinear jobs that bend the beam in its x-z plane, and
+buckling jobs with a nonlinear static prestress on these elements. Linear, Euler-Bernoulli,
+updated Lagrangian and corotational elements are not affected.
+
+**Symptom.** A square section bends differently in its two planes, and Newton converges on it. Under
+a tip force the deflection is 0.4 % too large at a tip rotation of 0.05 rad, 15 % at 0.25 rad and
+156 % at 0.46 rad, against Reissner's shear-deformable beam (the issue gives the case). In the x-y
+plane the element is 4.7 % too stiff at 0.25 rad, the limit of a moderate-rotation element.
+
+**Cause.** `GreenLagrangeStrainOperator` adds `theta_y u_x'` to `gamma_xz`. The shape functions carry
+`theta_y` as minus the nodal rotation, so the term is `-theta_y u_x'`.
+
+**Reproduce.** `tests/test_nonlinear_beams_shared.py`, the symmetric section, where the four elements
+are expected failures. The issue has a script.
+
+**Why the tests missed it.** `tests/test_green_lagrange_timoshenko_nl.py` compares the term with a
+copy of the same formula. The elements' other checks are at small displacement, or compare an element
+with itself.
+
+**Similar code.** The Euler-Bernoulli version has no shear terms, and the corotational elements take
+their strains in the element frame. All of them pass the check below.
+
+**Check that now catches it.** `tests/test_nonlinear_beams_shared.py`: the same deflection in both
+planes (numerics, symmetry).
+
+### EL-007
+
+**Status:** Open, found 2026-12-29 ([#379](https://github.com/samhughes-fea/1d-fem/issues/379)).
+
+**Affected.** `GeometricallyExactShearDeformableBeam3D` with `gesdb_kernel = native`, which is off by
+default. The kernel is in 0.2.0 to 0.8.0; measured on main only.
+
+**Symptom.** Clamped beam as in EL-006 with a tip moment for 0.05 rad, where the answer is the linear
+one: 14 % too stiff with 16 elements, 3.9 % with 32, no convergence with 64. From 0.2 rad no
+run with a tip moment converged.
+
+**Cause.** Not fully known yet. The kernel integrates shear with the full rule, where the other
+Timoshenko elements use a reduced one, so its stiffness at rest is not theirs (bending rows 33 %
+stiffer on one test element). Its tangent also differs from the derivative of its internal force, by
+5.5 % at displacements of 0.02 on that element.
+
+**Reproduce.** Example 21's job (`write_job`) with `gesdb_kernel = native` in `[Nonlinear]` and a hundredth
+of the circle's moment.
+
+**Why the tests missed it.** They compare its strains with the default kernel's at round-off
+displacements and check that its forces differ at larger ones. None compares a deflection.
+
+**Similar code.** Not known yet.
+
+**What catches it now.** Nothing yet.
+
+**Fix.** None yet: correct the kernel, or remove the option.
+
+### EL-008
+
+**Status:** Open, found 2026-12-29 while looking for the fault of EL-006 in other elements
+([#381](https://github.com/samhughes-fea/1d-fem/issues/381)).
+
+**Affected.** `UpdatedLagrangianEulerBernoulliBeamElement3D`, `...Timoshenko...`, `...Reddy...` and
+`...Levinson...`, in 0.2.0 to 0.8.0, in nonlinear static, nonlinear buckling and nonlinear transient
+jobs. No example, validation case or stored result uses them, and no default picks them.
+
+**Symptom.** A load applied in `n` equal steps gives (n + 1) / 2 times the right displacement, even
+for a tiny load: 1.5 times with 2 steps, 5.5 times with 10. One step, the default, is right for small
+loads. In a nonlinear transient job every time step counts: a step-loaded cantilever at small load
+peaked at 16 times the linear answer. Newton converges and nothing is logged.
+
+**Cause.** After each converged step the element takes the deformed shape as its reference
+(`update_reference_configuration`), but `UpdatedLagrangianChordMixin.internal_force_vector` gives the
+forces of the displacements since then only. The forces the reference carries are left out.
+
+**Reproduce.** `tests/test_nonlinear_beams_shared.py`, the tiny load, where these elements are
+expected failures with 2 and 10 steps.
+
+**Why the tests missed it.** They check that the runner updates the reference and that the element's
+force is zero right after an update, which is the fault itself. None compares a displacement
+reached in more than one step.
+
+**Similar code.** No other element moves its reference. Every other nonlinear element passes the check
+below.
+
+**Check that now catches it.** `tests/test_nonlinear_beams_shared.py`: a tiny load in 1, 2 and 10
+steps against the linear element (numerics).
+
+**Until it is fixed.** Use the corotational element of the same theory.
+
+### EL-009
+
+**Status:** Open, found 2026-12-29 with EL-008 ([#382](https://github.com/samhughes-fea/1d-fem/issues/382)).
+
+**Affected.** `CorotationalBeamElement3D`, the older 12-DOF beam, in 0.1.0 to 0.8.0. The section-based
+corotational types (`CorotationalTimoshenkoBeamElement3D` and its family) are not affected. No
+example, validation case or stored result uses it.
+
+**Symptom.** Turned as a rigid body it develops an axial force of about `EA theta^2 / 2`, where the
+answer is zero. A cantilever under a tip force is 0.35 % too stiff at 0.05 rad with 16 elements, and
+at 0.25 rad Newton does not converge: the job stops with an error and a result marked partial.
+
+**Cause.** `internal_force_vector` turns the whole displacement into the axes of the current chord,
+`T^T K_local (T U_e)`, and does not take the chord's own motion out of it.
+
+**Reproduce.** `tests/test_nonlinear_beams_shared.py`, the symmetric section, where it is an expected
+failure.
+
+**Why the tests missed it.** They check its tangent at zero and small displacement and that a small
+job converges. None turns the element as a rigid body.
+
+**Similar code.** The updated Lagrangian elements carry the same error within one load step, of the
+size of the step's rotation squared, so it falls as steps are added.
+
+**Check that now catches it.** `tests/test_nonlinear_beams_shared.py`.
+
+**Until it is decided.** Correct it, or remove it in favour of the section-based types.
 
 ## Solvers (SV)
 
@@ -503,6 +630,30 @@ gives the same warning.
 
 **Fix.** None here: it belongs to the kernel.
 
+### PP-005
+
+**Status:** Open, found 2026-12-29 by the section model project ([#380](https://github.com/samhughes-fea/1d-fem/issues/380)). A fix is ready and
+changes results.
+
+**Affected.** `wall_stresses.csv` and `ply_failure.csv` of GBT beams (`LinearGBTBeamElement3D`,
+`CorotationalGBTBeamElement3D`) whose thin-walled section is not the same on every element, in 0.1.0
+to 0.8.0. Displacements, frequencies and buckling loads are right, and so is a beam with one section.
+
+**Symptom.** A uniform box beam whose one cross-section is written twice, the second time with the
+points in the opposite order, is the same beam whichever of the two an element names. Its
+displacements agree to round-off, but the stresses are off by up to 9 % of the largest one, and for a
+channel by 110 %. The issue gives the case.
+
+**Cause.** Neighbouring elements share the amplitudes of fields that `align_gbt_sections` turns to
+continue each other. `element_recovery.element_wall_field` multiplies them by the strains of the
+section's own fields, which are not turned.
+
+**Effect on stored results.** The GBT flange stresses at 81 mm of the two tapered boxes in
+`validation/short_cantilever_modes`. The stored +37 % of `gbt_m8` in `torque_tapered` is chance.
+
+**Why the tests missed it.** The GBT stress tests use one section along the beam, where nothing is
+turned.
+
 ## Packaging (PK)
 
 ### PK-001
@@ -736,6 +887,51 @@ nothing. The validation and the other blade examples build their blades from tha
 
 **Check that now catches it.** `tests/test_windio_blade_edge.py` (numerics, runs in CI) records
 the arguments `blade()` gives the kernel and fails unless the edge is `"pinch"`.
+
+### EX-008
+
+**Status:** Fixed, found 2026-12-26 on a rerun of the harness, cause found 2026-12-29.
+
+**Affected.** `validation/short_cantilever_modes` (`beams.py`, `taper.py`), from #213 (2026-12-11)
+to now, so the 0.8.0 source tree has it. The package code is not affected.
+
+**Symptom.** For the CFRP box under torque (`torque_cfrp`), model `gbt_m8_s8`, a rerun gave a
+warping amplitude at L/4 about 95 times the stored one. Tip twist did not move.
+
+**Effect on results.** Only the harness's warping amplitudes and what it derives from the modes'
+warping shapes. The displacements, stresses and frequencies of the job were right. The stored
+value has the right sign. On the tapered box the tip warping amplitude of `gbt_m8_s8` also
+changed by 0.3 % with the number of threads.
+
+**Reproduce.** `test_warping_amplitude_does_not_depend_on_the_sign_of_a_mode` in
+`tests/test_short_cantilever_modes.py` flips the sign of the torsion warping mode in the
+harness's own solution. The harness before the fix then gives about 100 times the solid's amplitude, with the other sign.
+
+**Cause.** The harness solved the section's modes a second time to turn the job's mode amplitudes
+into displacements, on a section built in memory; the job had read its section from text. A
+mode's sign is arbitrary. The section model makes the largest entry positive, but on a symmetric
+section an antisymmetric mode has two largest entries, equal and opposite, and round-off
+picks one. When the two solutions disagreed on the torsion warping mode, its part was
+subtracted instead of added. It is not a mix of nearly equal eigenvalues, as the issue supposed.
+
+**Fix.** Equal sections share one solution of the modes in the harness (`share_thin_modes`), so
+the job and the displacement map use the same basis. Today's results do not depend on it beyond
+round-off, except the 0.3 % above, which is now the same with 1 and 2 threads.
+
+**Why the tests missed it.** The tests checked the twist, the distortion and the stresses. None
+compared the warping amplitude of a laminated box with the solid, and the sign depends on the machine's linear algebra.
+
+**Similar code.** The harness's 2D-solid modes already shared one solution.
+`validation/nonlinear_solid_box/run.py` and `examples/buckling/06_gbt_buckling` also solve the
+modes apart from their jobs and have modes with such ties. In the first a wrong sign would fail
+its flattening test (slow, runs in full CI). In the second it could change the drawn shape and
+the shares of the mode classes, not the buckling stress; no test covers that. In the package, stress
+recovery builds the modes again from the job's own section object: 60 repeats, with 1 and with 4
+threads, gave the same bits, so no wrong stress is known.
+
+**Check that now catches it.** The test above (code to code, the CalculiX C3D20 solid): the
+amplitude at L/4 within 10 % of the solid's, as the model's own error is 6 %, and the job and the harness must
+share one solution. It fails on the old harness.
 
 ## Job input (JI)
 

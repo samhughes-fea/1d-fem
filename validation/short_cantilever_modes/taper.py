@@ -104,6 +104,7 @@ def write_and_run(case: C.Case, model: B.Model, work: str):
     from onedfem.workflow_orchestrator.run_job import process_job
 
     _capture_alignment()
+    B.share_thin_modes()
     kind, n_el = case.section, B.n_elements(case)
     xn = np.linspace(0.0, case.length, n_el + 1)
     spec = common.CantileverSpec(case.length, n_el, model.element, section_at(kind, C.DEPTH, model.n_sub),

@@ -23,6 +23,14 @@ This project keeps **resultant beam strains** in **Voigt form on the line** (see
 - **Currently** uses the **same TL Timoshenko weak form and tangent** as `NonlinearTimoshenkoBeamElement3D` for a working nonlinear path.
 - **Future:** director-based classical GEBT weak form with consistent tangent; until then, compare against TL for regression in the small-strain limit.
 
+## Known faults
+
+Open faults of these elements are in the [bug log](../d/D10_bug_log.md): the shear-deformable total
+Lagrangian beams in the x-z plane (EL-006), the updated Lagrangian beams with more than one load step
+(EL-008) and `CorotationalBeamElement3D` at more than small rotations (EL-009). The section-based
+corotational elements, such as `CorotationalTimoshenkoBeamElement3D`, have none of them and are the
+ones to use for large rotations.
+
 ## Practical comparison
 
 | Aspect | TL nonlinear beams | Co-rotational |
