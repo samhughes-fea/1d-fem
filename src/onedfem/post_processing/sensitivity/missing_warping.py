@@ -28,7 +28,6 @@ def section_model_counts() -> bool:
 
 def _turned(tw, p, turn: float):
     """Thin-walled section ``tw`` with ply ``p.ply`` of laminate ``p.laminate_id`` turned by ``turn``."""
-    from onedfem.pre_processing.section_job import _junction_option
     from onedfem.sections import section_import
 
     ThinWalledSectionAnalysis, WallLaminate, make_ply = section_import(
@@ -39,8 +38,9 @@ def _turned(tw, p, turn: float):
     plies[p.ply] = make_ply(q.material, q.thickness, q.angle + turn)
     laminates = dict(tw.laminates)
     laminates[p.laminate_id] = WallLaminate(plies, shear_correction=lam.shear_correction, offset=lam.offset)
+    junctions = getattr(tw, "junctions", "points")      # the default is left out, as the job leaves it
     return ThinWalledSectionAnalysis(tw.section, laminates, hoop=tw.hoop, n_sub=tw.n_sub,
-                                     **_junction_option(getattr(tw, "junctions", "points")))
+                                     **({} if junctions == "points" else {"junctions": junctions}))
 
 
 def _gains_a_field(tw, modes, p) -> bool:
