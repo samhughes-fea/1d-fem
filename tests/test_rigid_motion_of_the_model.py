@@ -28,7 +28,8 @@ NODES = np.array([[1.0, 0.0, 0.0], [1.3, 0.0, 0.0], [1.6, 0.0, 0.0], [1.9, 0.0, 
 STRAIGHT = NODES * [1.0, 0.0, 0.0]
 TWIST = "[Precurvature]\n[element_id] [k_x0] [k_y0] [k_z0]\n0 0 0 0\n1 0 0 0\n2 0.5 0 0\n"      # rad/m, last element
 SHIFT, DEGREES, TOL = np.array([3.0, 0.5, -2.0]), 25.0, 1e-8
-BEAMS = sorted(ElementFactory.types_with("supports_element_frame"))
+GEBT = "GEBTUnshearableBeamElement3D"             # refuses tilted elements (EL-011): its own test below
+BEAMS = sorted(set(ElementFactory.types_with("supports_element_frame")) - {GEBT})
 LINEAR = [b for b in BEAMS if b.startswith("Linear")]
 NONLINEAR = [b for b in BEAMS if b not in LINEAR]
 SOLVER = "[Solver]\ntype = direct\ntolerance = 1e-12\n"
@@ -121,9 +122,7 @@ def test_static(tmp_path, element, load, twisted):
 
 
 @pytest.mark.parametrize("load", ["point", "distributed", "follower"])
-@pytest.mark.parametrize("element", [
-    pytest.param(b, marks=pytest.mark.xfail(strict=True, reason="EL-011 (#388): solves a tilted beam as if along X"))
-    if b == "GEBTUnshearableBeamElement3D" else b for b in NONLINEAR])
+@pytest.mark.parametrize("element", NONLINEAR)
 @pytest.mark.parametrize("twisted", [False, True], ids=["tilted", "twisted"])
 def test_nonlinear_static(tmp_path, element, load, twisted):
     first, moved = (_displacements(*_run(tmp_path / str(m), element, load, m, twisted=twisted)) for m in (False, True))
@@ -205,3 +204,15 @@ def test_wall_stresses_at_a_station(tmp_path):
                                   skip_header=1))
     assert set(rows[0][:, 0]) == {1.0} == set(rows[1][:, 0])
     _same(rows[0][:, 6:12], rows[1][:, 6:12])                    # the wall forces and moments
+
+
+def test_unshearable_gebt_refuses_a_tilted_beam_and_bends_a_twisted_one_right(tmp_path):
+    """EL-011: it solved a tilted beam as if it lay along X. Along X, a tiny load gives the linear answer,
+    also on a beam with twist (numerics; the tolerance is that of ``test_nonlinear_beams_shared``)."""
+    with pytest.raises(AssertionError, match="does not lie along global"):       # the job's traceback
+        _run(tmp_path / "tilted", GEBT, "point", False)
+    across = (0.0, 1.0, 1.0)                     # an axial force would stiffen the nonlinear beam by 2e-4
+    got = _displacements(*_run(tmp_path / "twisted", GEBT, "point", False, force=across, twisted=True))
+    linear = _displacements(*_run(tmp_path / "linear", "LinearEulerBernoulliBeamElement3D", "point", False, STATIC,
+                                  force=across, twisted=True))
+    np.testing.assert_allclose(got[-1, [1, 2, 4, 5]], linear[-1, [1, 2, 4, 5]], rtol=1e-4)

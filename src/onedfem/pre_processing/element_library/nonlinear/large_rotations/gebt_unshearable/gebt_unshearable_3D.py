@@ -21,7 +21,10 @@ from onedfem.pre_processing.element_library.nonlinear.large_rotations.gebt_unshe
 
 
 class GEBTUnshearableBeamElement3D(LinearEulerBernoulliBeamElement3D):
-    """Unshearable GEBT: Kirchhoff stretch and curvature, linear EB section law."""
+    """Unshearable GEBT: Kirchhoff stretch and curvature, linear EB section law.
+
+    Along global +X only, twisted or curved if wanted: a tilted element is refused (bug EL-011).
+    """
 
     supports_thermal_load = False
 
@@ -31,12 +34,24 @@ class GEBTUnshearableBeamElement3D(LinearEulerBernoulliBeamElement3D):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+        self._refuse_tilted(kwargs["element_dictionary"], kwargs["grid_dictionary"])
         X = np.asarray(self.node_coords, dtype=np.float64)
         self._X1, self._X2 = X[0].copy(), X[1].copy()
         self._E0 = reference_frame(self._X2 - self._X1)
         self._l0 = float(np.linalg.norm(self._X2 - self._X1))
         self._K_core = None
         self._f_E0 = None
+
+    def _refuse_tilted(self, element_dictionary, grid_dictionary) -> None:
+        """The kinematics take the element's own axes for the global ones, so it must lie along +X."""
+        row = int(np.flatnonzero(np.asarray(element_dictionary["ids"]) == self.element_id)[0])
+        a, b = np.asarray(grid_dictionary["coordinates"], dtype=np.float64)[element_dictionary["connectivity"][row]]
+        chord = (b - a) / np.linalg.norm(b - a)
+        if np.linalg.norm(chord - [1.0, 0.0, 0.0]) > 1e-9:
+            raise NotImplementedError(
+                f"Element {self.element_id} (GEBTUnshearableBeamElement3D) does not lie along global +X, and this "
+                "element does not turn its kinematics into other directions. Use "
+                "CorotationalEulerBernoulliBeamElement3D, which has the same theory.")
 
     def _core(self):
         if self._K_core is None:

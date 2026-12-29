@@ -16,6 +16,7 @@ This project keeps **resultant beam strains** in **Voigt form on the line** (see
 ## Unshearable GEBT (`GEBTUnshearableBeamElement3D`)
 
 - Kirchhoff (no independent shear): Battini chord map ``p(U)`` with the linear Euler–Bernoulli ``K_e``.
+- Along global +X only: it refuses a tilted beam and names `CorotationalEulerBernoulliBeamElement3D`, which has the same theory.
 - Not a Total Lagrangian Euler–Bernoulli alias; large rotation is carried by the live chord, not Green–Lagrange on the fixed mesh.
 
 ## Geometrically exact shear-deformable registration (`GeometricallyExactShearDeformableBeam3D`)
@@ -27,8 +28,7 @@ This project keeps **resultant beam strains** in **Voigt form on the line** (see
 
 Open faults of these elements are in the [bug log](../d/D10_bug_log.md): the shear-deformable total
 Lagrangian beams in the x-z plane (EL-006), the updated Lagrangian beams with more than one load step
-(EL-008), `CorotationalBeamElement3D` at more than small rotations (EL-009) and
-`GEBTUnshearableBeamElement3D` on a beam that is not along global X (EL-011). The section-based
+(EL-008) and `CorotationalBeamElement3D` at more than small rotations (EL-009). The section-based
 corotational elements, such as `CorotationalTimoshenkoBeamElement3D`, have none of them and are the ones
 to use for large rotations. They need enough elements on a slender beam
 ([below](#mesh-for-slender-beams), EL-013).
