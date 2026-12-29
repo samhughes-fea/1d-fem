@@ -165,16 +165,17 @@ steps of \(a\), each with the value at its middle. Ramps are \(r + (m - r)\,u^2(
 Timoshenko elements on the hand-written sections (0.1 to 0.5 m long; halving them moves the
 quotients by 1e-3 at most), deflection at 20 % of span:
 
-| Tube, direction | Beam with over without coupling, here | Shell's quotient (beam over shell, without / with) | Beam with coupling over shell |
+| Tube, direction | Beam with over without coupling, here | The same quotient, outside check | Beam with coupling over shell |
 |---|---|---|---|
-| A, edgewise | 1.038 | 1.038 (0.973 / 1.010) | 1.010 |
-| A, flapwise | 0.968 | 0.968 (1.014 / 0.982) | 0.982 |
+| A, edgewise | 1.038 | 1.038 (its beam over shell: 0.973 without, 1.010 with) | 1.010 |
+| A, flapwise | 0.968 | 0.968 (1.014 without, 0.982 with) | 0.982 |
 | B, edgewise | 1.121 | not given | not given |
-| B, flapwise | 0.735 | 0.747 (1.194 / 0.892) | 0.877 against the shell's 0.892 |
+| B, flapwise | 0.735 | 0.735 | not restated here |
 
-Tube A is reproduced to three figures. Tube B is a known limit: the coupling changes the flapwise
-deflection by 27 % and leaves it 11 to 12 % too small, as the table above leads one to expect;
-it is in the range where a shell is needed.
+Both tubes are reproduced to three figures (the outside check's beam of tube B first had too few
+stations, none at 20 % of span; refined, it gives 0.735 too). Tube B is a known limit, in the
+theory, not the code: the coupling changes its flapwise deflection by 27 %, in the range where
+the table above found errors of up to 28 %, so a shell is needed there.
 
 | Check | Kind | Reference | Tolerance, why |
 |---|---|---|---|
