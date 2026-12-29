@@ -16,6 +16,10 @@ from onedfem.pre_processing.element_library.linear.beam.fosdt.section_field.sect
 
 #: Kinds of member end: held in a rigid section (a clamp, a stiff plate), or free to deform.
 MEMBER_ENDS = ("rigid", "free")
+
+#: Share of the one-point rule's missing energy that is put back while fields are found. None leaves fields that
+#: alternate from node to node; all of it locks thin walls that bend along the member.
+ALTERNATION = 0.1
 _LOST = 1e-7                                             # a field this small beside its set is round-off
 
 
@@ -30,16 +34,19 @@ def _dense(A) -> np.ndarray:
     return np.asarray(A.toarray() if hasattr(A, "toarray") else A, dtype=np.float64)
 
 
-def _element(station: SectionOperators, length: float, P: np.ndarray, line: np.ndarray) -> _Piece:
+def _element(station: SectionOperators, length: float, P0: np.ndarray, P1: np.ndarray, line: np.ndarray) -> _Piece:
     """One element on every nodal unknown. The one-point rule misses fields that alternate from node to node, so
-    ``L/12 Pi^T K_ss Pi`` is added, the part of the exact integral it leaves out, with ``Pi`` removing the rigid
-    motions. It is only for finding fields: the beam element does not have it."""
+    ``ALTERNATION L/12 (Pi1 U1 - Pi0 U0)^T K_ss (Pi1 U1 - Pi0 U0)`` is added, a share of the part of the exact
+    integral it leaves out. ``Pi`` removes the rigid motions of each node on its own section: on a tapering member
+    a rigid turn moves the two sections' nodes by different amounts, and must store nothing. The term is only for
+    finding fields: the beam element does not have it."""
     a, s, c = _dense(station.xx) / length, _dense(station.xs), _dense(station.ss) * length / 4
-    Pi = np.eye(len(a)) - P @ np.linalg.solve(P.T @ P, P.T)
-    z = length / 12 * Pi.T @ _dense(station.ss) @ Pi
+    J = np.hstack([np.eye(len(a)) - P @ np.linalg.solve(P.T @ P, P.T) for P in (P0, P1)])
+    J[:, :len(a)] *= -1
     e, o = (s + s.T) / 2, (s - s.T) / 2
     f = length / 2 * line
-    return _Piece(np.block([[a - e + c + z, -a - o + c - z], [-a + o + c - z, a + e + c + z]]), np.vstack([f, f]))
+    K = np.block([[a - e + c, -a - o + c], [-a + o + c, a + e + c]])
+    return _Piece(K + ALTERNATION * length / 12 * J.T @ (_dense(station.ss) @ J), np.vstack([f, f]))
 
 
 def _join(a: _Piece, b: _Piece) -> _Piece:
@@ -136,7 +143,7 @@ def transfer_fields(stations: Sequence[SectionOperators], rigid: Sequence[np.nda
         if kind == "rigid" and np.any(f):
             raise ValueError("a load on a rigid end acts through its rigid motions: apply it to them")
     P = [np.asarray(p, dtype=np.float64) for p in rigid]
-    pieces = [_element(s, h, (a + b) / 2, f) for s, h, a, b, f in zip(stations, lengths, P, P[1:], line)]
+    pieces = [_element(s, h, a, b, f) for s, h, a, b, f in zip(stations, lengths, P, P[1:], line)]
     x = np.r_[0.0, np.cumsum(lengths)]
     slack = 1e-9 * x[-1]
     out: List[np.ndarray] = []

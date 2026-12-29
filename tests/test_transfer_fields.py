@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import importlib
+
 import numpy as np
 import pytest
 
@@ -9,6 +11,7 @@ from onedfem.pre_processing.element_library.linear.beam.fosdt.section_field impo
 
 from section_field_sections import member, rigid
 
+transfer = importlib.import_module(transfer_fields.__module__)
 N_EL, LENGTH = 24, 2.4
 TIP = np.array([1e4, 1e3, 2e3, 300.0, 150.0, -80.0])
 
@@ -73,6 +76,17 @@ def test_few_fields_carry_a_tapered_coupled_member(beam):
         missed.append(1.0 - w / work)
     assert missed[0] > 0.2 and 0.0 < missed[2] < missed[1] < 1e-3
     assert np.abs(u - U).max() < 2e-3 * np.abs(U).max()
+
+
+def test_a_rigid_turn_of_a_tapering_member_stores_nothing(beam):
+    """The term added while finding fields must not resist one: it did when ``Pi`` was the middle section's."""
+    e, h = N_EL // 2, beam.h[0]
+    a, b = beam.P[e], beam.P[e + 1].copy()
+    b[1::3, 5] += h * b[0::3, 0]                                  # turns about z and y carry the next section along
+    b[2::3, 4] -= h * b[0::3, 0]
+    piece = transfer._element(beam.stations[e], h, beam.P[e], beam.P[e + 1], np.zeros(len(a)))
+    U = np.vstack([a, b])
+    assert np.abs(np.diag(U.T @ piece.K @ U)).max() < 1e-12 * np.abs(np.diag(piece.K)).max()
 
 
 def test_the_fields_fit_the_element(beam):

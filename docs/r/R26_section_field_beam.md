@@ -66,8 +66,10 @@ inside the piece, or on a free end, is not a motion of the ends: `A^{-1} f` is a
 - Loads: the first six amplitudes take point and distributed loads. A line load `f` on the section's nodes gives
   `L m^T f`, an end load `Phi_i^T f`.
 - Fields: dense elimination element by element out from the node. The one-point rule does not see a field that
-  alternates from node to node, so the part it leaves out of the exact integral, `L/12 Pi^T K_ss Pi` with `Pi`
-  removing the rigid motions, is added while finding fields. The element does not have it.
+  alternates from node to node, so a tenth of what it leaves out of the exact integral is added while finding fields:
+  `0.1 L/12 (Pi_2 U_2 - Pi_1 U_1)^T K_ss (Pi_2 U_2 - Pi_1 U_1)`. `Pi_i` removes the rigid motions of node `i` on its
+  own section. With one `Pi` for both, a rigid turn of a tapering member would store energy and the fields come out too
+  stiff. The whole term, instead of a tenth, locks thin walls that bend along the member. The element has none of it.
 - Every node of a mesh has the same number of DOFs. `unused_amplitudes` lists the ones to hold where a node has
   fewer fields, and refuses a node whose elements carry different ones.
 
