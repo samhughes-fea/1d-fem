@@ -31,7 +31,7 @@ from onedfem.processing.eigen.added_mass import add_labelled_added_mass
 ELEMENT = "LinearEulerBernoulliBeamElement3D"
 
 
-def _cantilever(n_elem: int = 4, L: float = 2.0, rho: float = 7850.0, section_values=None):
+def _cantilever(n_elem: int = 4, L: float = 2.0, rho: float = 7850.0, section_values=None, reversed_elements=()):
     from onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.linear_euler_bernoulli_3D import (
         LinearEulerBernoulliBeamElement3D,
     )
@@ -50,7 +50,8 @@ def _cantilever(n_elem: int = 4, L: float = 2.0, rho: float = 7850.0, section_va
     }
     element_dictionary = {
         "ids": np.arange(n_elem, dtype=np.int32),
-        "connectivity": np.array([[i, i + 1] for i in range(n_elem)], dtype=np.int32),
+        "connectivity": np.array([[i + 1, i] if i in reversed_elements else [i, i + 1] for i in range(n_elem)],
+                                 dtype=np.int32),
         "types": np.array([ELEMENT] * n_elem),
         "integration_orders": {
             name: np.full(n_elem, 4, dtype=np.int64)
