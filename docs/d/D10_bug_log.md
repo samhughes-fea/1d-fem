@@ -18,7 +18,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-008](#el-008) | elements | Updated Lagrangian beams forget the forces of earlier load steps | Open | [#381](https://github.com/samhughes-fea/1d-fem/issues/381) |
 | [EL-009](#el-009) | elements | `CorotationalBeamElement3D` is stretched by a rigid rotation | Open | [#382](https://github.com/samhughes-fea/1d-fem/issues/382) |
 | [EL-010](#el-010) | elements | Corotational beams took a wrong length for elements along X on a mesh with a tilted, twisted or curved element | Fixed | [#387](https://github.com/samhughes-fea/1d-fem/issues/387) |
-| [EL-011](#el-011) | elements | `GEBTUnshearableBeamElement3D` solves a tilted beam as if it lay along X | Open | [#388](https://github.com/samhughes-fea/1d-fem/issues/388) |
+| [EL-011](#el-011) | elements | `GEBTUnshearableBeamElement3D` solves a tilted beam as if it lay along X | Fixed (refuses) | [#388](https://github.com/samhughes-fea/1d-fem/issues/388) |
 | [EL-012](#el-012) | elements | Distributed loads were too large on elements along X on a mesh with a tilted, twisted or curved element | Fixed | [#390](https://github.com/samhughes-fea/1d-fem/issues/390) |
 | [EL-013](#el-013) | elements | Section-based corotational beams lock when a slender element bends too much within itself | Open | [#391](https://github.com/samhughes-fea/1d-fem/issues/391) |
 | [SC-001](#sc-001) | sections | GBT local and distortional modes are too stiff where a wall's laminate sits off its reference line | Open | [#385](https://github.com/samhughes-fea/1d-fem/issues/385) |
@@ -400,10 +400,10 @@ checked the same way and were right. Distributed loads (EL-012) and positions (P
 
 ### EL-011
 
-**Status:** Open, found 2026-12-29 with EL-010 ([#388](https://github.com/samhughes-fea/1d-fem/issues/388)).
+**Status:** Fixed (refuses), found 2026-12-29 with EL-010 ([#388](https://github.com/samhughes-fea/1d-fem/issues/388)).
 
-**Affected.** `GEBTUnshearableBeamElement3D` in 0.1.0 to 0.8.0, on any beam that is not along global X or
-is twisted or curved. A beam along X is right. Only example 21 uses it, along X.
+**Affected.** `GEBTUnshearableBeamElement3D` in 0.1.0 to 0.8.0, on any beam that is not along global +X.
+A beam along X is right, twisted or not. Only example 21 uses it, along X.
 
 **Symptom.** A cantilever with a small tip load across it, tilted in the x-z plane, moves too far, with no
 warning: by 0.8 % at 5 degrees, 13 % at 20 degrees and 100 % at 45 degrees (`UZ`, against the linear
@@ -413,13 +413,15 @@ element).
 element's coordinates are written in its own axes. Its kinematics read them as global, and never turn the
 displacements.
 
-**Reproduce.** `tests/test_rigid_motion_of_the_model.py`, where it is an expected failure.
+**Fix.** The element stops with an error on a tilted beam and names the replacement,
+`CorotationalEulerBernoulliBeamElement3D`, which has the same theory.
+
+**Reproduce, and the check that now catches it.** `tests/test_rigid_motion_of_the_model.py`: it refuses a
+tilted beam, and a tiny load on a beam along X with twist gives the linear answer (numerics).
 
 **Why the tests missed it.** They all lay the beam along X.
 
 **Similar code.** The other nonlinear types either refuse tilted elements or pass the check.
-
-**Until it is fixed.** Use `CorotationalEulerBernoulliBeamElement3D`, the same theory.
 
 ### EL-012
 
