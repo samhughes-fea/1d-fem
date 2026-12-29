@@ -54,12 +54,14 @@ describe a later structural design than the report's.
 | Analysis | eigen, 6 modes; no stress stations, so no modal ply stresses are written |
 | Mesh study | 10, 20, 40 and 80 elements, both beams |
 
-In three short span ranges (where the web layers start, where they end near the tip, and on
-one suction-side skin bay between the webs) the kernel builds walls that no windIO layer
-reaches ([implicit-geometry-kernel#281](https://github.com/samhughes-fea/implicit-geometry-kernel/issues/281)).
-Such a segment keeps its wall label at the kernel's wall thickness. The example gives it a
-stand-in ply at that thickness: the web's skin ply on a web and the outer skin ply on a
-skin. The run lists the segments that take one (`stand_ins` in `summary.json`).
+Each wall segment takes the windIO layers the kernel places on it, at the file's own
+thicknesses: a web its skin, filler and skin layers. A segment that no windIO layer reaches
+is an error that names it and its span; no laminate is guessed for it (bug
+[EX-006](../../../docs/d/D10_bug_log.md#ex-006)).
+
+The blade is lofted with a pinched trailing edge (`trailing_edge="pinch"`, in
+`_shared/windio_blade.py`). The geometry kernel's default is a medial edge, which layered
+jobs do not yet bond ([EX-007](../../../docs/d/D10_bug_log.md#ex-007)).
 
 ## Results
 

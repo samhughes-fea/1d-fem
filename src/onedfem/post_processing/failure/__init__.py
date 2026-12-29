@@ -1,4 +1,5 @@
 from .ply_failure import write_ply_failure
+from .pressed_walls import warn_pressed_thickness
 from .section_force_checks import (
     section_strength_checks,
     write_section_force_checks,
@@ -11,6 +12,7 @@ from .ply_failure import gauss_xi
 __all__ = [
     "gauss_xi",
     "section_strength_checks",
+    "warn_pressed_thickness",
     "write_ply_failure",
     "write_section_force_checks",
     "write_section_force_sensitivity",
