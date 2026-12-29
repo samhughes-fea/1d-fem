@@ -77,7 +77,7 @@ def test_shear_nl_algebra_and_B_nl_fd(L: float) -> None:
     theta_z = N[5, 5] * u_e[5] + N[11, 5] * u_e[11]
 
     expected_xy = -theta_z * du_dx + theta_x * dw_dx
-    expected_xz = theta_y * du_dx - theta_x * dv_dx
+    expected_xz = -theta_y * du_dx - theta_x * dv_dx   # theta_y is minus the nodal rotation (EL-006)
 
     e_nl = op.strain_nonlinear_part(dN_dx, d2N_dx2, u_e, N)
     assert e_nl[3] == pytest.approx(expected_xy)
