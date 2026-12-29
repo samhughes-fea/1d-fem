@@ -26,7 +26,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Deprecated
 
-- **`CorotationalBeamElement3D` is deprecated.** It takes part of a rigid rotation for stretch, so it is slightly too stiff (0.35 % at a tip rotation of 0.05 rad) and seldom converges at larger ones (EL-009). A job that uses it now says so and names `CorotationalTimoshenkoBeamElement3D` or `CorotationalEulerBernoulliBeamElement3D`, which take the same input files. It and its setting `corotational_tangent_mode` stay until 0.10.0 at least. No result changes (#384) (#PRNUM).
+- **`CorotationalBeamElement3D` is deprecated.** It takes part of a rigid rotation for stretch, so it is slightly too stiff (0.35 % at a tip rotation of 0.05 rad) and seldom converges at larger ones (EL-009). A job that uses it now says so and names `CorotationalTimoshenkoBeamElement3D` or `CorotationalEulerBernoulliBeamElement3D`, which take the same input files. It and its setting `corotational_tangent_mode` stay until 0.10.0 at least. No result changes (#384) (#405).
 
 ### Fixed
 
