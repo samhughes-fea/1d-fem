@@ -35,7 +35,10 @@ not strictly increasing or not finite; a matrix of the wrong shape, not finite, 
 symmetric or not positive semi-definite beyond round-off
 (`tol = 100 n eps max|lambda|`); a station off the beam (beyond 1e-9 of its length); a
 branched or broken chain of elements, or one whose first node is not an end; the strip
-coefficients given with the matrix, or matrix input without `model = matrix`.
+coefficients given with the matrix, or matrix input without `model = matrix`; a heave
+direction that turns over between neighbouring elements (a flipped `chord_direction`, or an
+element numbered backwards with `heave_local_axis = y`), and a chord that does where a
+mid-chord offset along it is given (bug [EL-004](../d/D10_bug_log.md#el-004)).
 
 ## Limits
 

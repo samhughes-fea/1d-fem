@@ -11,6 +11,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-001](#el-001) | elements | The Euler-Bernoulli element's mass on isotropic sections was not the consistent beam mass | Fixed | [#183](https://github.com/samhughes-fea/1d-fem/issues/183) |
 | [EL-002](#el-002) | elements | GBT elements joined the wrong unknowns where a section with two Saint-Venant warping fields (a circle) met one with three | Fixed | [#309](https://github.com/samhughes-fea/1d-fem/issues/309) |
 | [EL-003](#el-003) | elements | Mode-basis beams took the section model's round-off on the translations as an elastic foundation | Fixed | [#342](https://github.com/samhughes-fea/1d-fem/issues/342) |
+| [EL-004](#el-004) | elements | The matrix added mass cancelled water where the heave direction turned over between neighbouring elements | Fixed | [#355](https://github.com/samhughes-fea/1d-fem/issues/355) |
 | [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Fixed | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
@@ -124,6 +125,44 @@ zero) they are true terms (`gamma = u' + k x u`) and `D` is kept. The rotation r
 derivatives `q'` are kept. The free heated box is now exact to 1e-7 or better
 (`tests/test_mode_basis_translation_stiffness.py`); the stored mode-basis results of
 `validation/short_cantilever_modes` move by 3e-8 at most.
+
+### EL-004
+
+**Status:** Fixed, found 2026-12-29 in review of #356, before any release.
+
+**Affected versions.** None released: only the branch of #356 (`[AddedMass] model = matrix`).
+
+**Symptom.** One matrix couples every station along the span, so heave measured one way in
+one element and the other way in the next cancels water instead of adding it. On the
+5-chord steel plate of V20 (10 Euler-Bernoulli elements, bem's matrix), `chord_direction`
+alternating `(0, 1)` and `(0, -1)` gave a first flap frequency of 2.52 Hz in water against
+1.86 Hz; on the review's box, 8.9 Hz against 6.9 Hz. Elements numbered backwards did the
+same with `heave_local_axis = y`, since a backward element's local `y` turns over (its
+local `z` does not). A backward element also turned over the chordwise mid-chord offset.
+
+**Effect on results.** Frequencies in water too high, by as much as the water's whole share,
+with no error or warning.
+
+**Reproduce.** `tests/test_added_mass_matrix.py::test_el004_flipped_chord_directions_are_refused`
+and `::test_el004_backward_elements_with_heave_along_y_are_refused`: a uniform cantilever
+5 chords long with the matrix of `tests/data/finite_plate_5_chords.npz`, and either the chord
+flipped on every other element or elements 3 to 5 numbered tip to root.
+
+**Why the tests missed it.** Every check used one chord direction and elements numbered
+root to tip. The strip model, element by element, is not affected: `Phi_h^T Phi_h` does not
+change sign.
+
+**Similar code.** The strip model and the hydrostatic and rotating-frame terms act element by
+element and are not affected. The edgewise term (#368) is element by element too; its
+mid-chord offset is checked by the same test.
+
+**Fix.** `added_mass_stations` compares each element's heave direction, and its chord
+direction where a mid-chord offset along the chord is given, with its neighbour's at their
+shared node, and refuses a turn of more than 90 degrees, naming the two elements. A
+chord direction flipped the same way everywhere, and backward elements with heave along `z`
+and no chordwise offset, are accepted and give the forward mesh's frequencies
+(`::test_el004_backward_elements_give_the_same_matrix_when_accepted`, 1e-9). The tests above
+fail before the fix and pass after it.
 
 ## Solvers (SV)
 

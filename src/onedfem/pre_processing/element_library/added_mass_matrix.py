@@ -301,6 +301,46 @@ def beam_span_layout(coordinates: npt.ArrayLike, connectivity: Sequence) -> List
     return layout
 
 
+def _ends_along_span(op: _ElementRows, rev: bool, v_loc: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """``v_loc`` in global axes where the element starts and ends along the span."""
+    first, last = op.Rt(0.0) @ v_loc, op.Rt(1.0) @ v_loc
+    return (last, first) if rev else (first, last)
+
+
+def _refuse_turnover(layout, rows_cache: Dict[int, "_ElementRows"], matrix: "AddedMassMatrix", elements) -> None:
+    """Refuse a heave direction that turns over between neighbours, and a chord that does where a
+    mid-chord offset along it is given (bug EL-004).
+
+    One matrix couples every station, so heave measured one way in one element and the other
+    way in the next cancels water instead of adding it. A flipped ``chord_direction`` or an
+    element numbered backwards (its local ``y`` turns over) with ``heave_local_axis = y`` does it.
+    """
+    n_el = len(elements)
+    prev = None
+    for k, _, _, rev in layout:
+        n_loc, r_loc = matrix.placement(k, n_el)
+        t_loc = np.cross(n_loc, [1.0, 0.0, 0.0])  # the chord: n = e_x x t
+        n_ends = _ends_along_span(rows_cache[k], rev, n_loc)
+        t_ends = _ends_along_span(rows_cache[k], rev, t_loc)
+        along = abs(float(r_loc @ t_loc)) > 0.0
+        if prev is not None:
+            kp, n_prev, t_prev, along_prev = prev
+            a, b = elements[kp].element_id, elements[k].element_id
+            if float(n_prev @ n_ends[0]) < 0.0:
+                raise ValueError(
+                    f"the heave direction turns over between elements {a} and {b} "
+                    f"(n . n' = {float(n_prev @ n_ends[0]):.3g}): a chord_direction flipped between them, or an element "
+                    "numbered backwards with heave_local_axis = y; one matrix needs one heave direction along the span"
+                )
+            if (along or along_prev) and float(t_prev @ t_ends[0]) < 0.0:
+                raise ValueError(
+                    f"the chord direction turns over between elements {a} and {b}, so the mid-chord offset along "
+                    "the chord is measured opposite ways: an element numbered backwards, or a chord_direction "
+                    "flipped; number the elements along the span"
+                )
+        prev = (k, n_ends[1], t_ends[1], along)
+
+
 def added_mass_stations(
     elements: Sequence,
     coordinates: npt.ArrayLike,
@@ -322,8 +362,13 @@ def added_mass_stations(
             f"span_m runs from {span[0]:.9g} to {span[-1]:.9g} m, outside the beam's 0 to {total:.9g} m "
             "(arc length from the first node of the first element)"
         )
-    starts = np.array([row[1] for row in layout])
     rows_cache: Dict[int, _ElementRows] = {}
+    for k, element in enumerate(elements):
+        n0, n1 = conn[k]
+        n_dof = int(np.asarray(element.assemble_global_dof_indices()).size)
+        rows_cache[k] = _ElementRows(element, xyz[n0], xyz[n1], None, None, n_dof, what="the matrix added mass")
+    _refuse_turnover(layout, rows_cache, matrix, elements)
+    starts = np.array([row[1] for row in layout])
     stations: List[AddedMassStation] = []
     for i, s in enumerate(span):
         s = float(min(max(s, 0.0), total))
@@ -337,10 +382,6 @@ def added_mass_stations(
         xi = float(np.clip(2.0 * d / length - 1.0, -1.0, 1.0))
         element = elements[k]
         dofs = np.asarray(element.assemble_global_dof_indices(), dtype=np.int64).ravel()
-        if k not in rows_cache:
-            n0, n1 = conn[k]
-            rows_cache[k] = _ElementRows(element, xyz[n0], xyz[n1], None, None, dofs.size,
-                                         what="the matrix added mass")
         n_loc, r_loc = matrix.placement(k, len(elements))
         direction, offset, Phi_h, Phi_p = rows_cache[k].rows(xi, n_loc, r_loc)
         stations.append(

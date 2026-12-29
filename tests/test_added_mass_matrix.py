@@ -398,3 +398,57 @@ def test_strip_model_is_unchanged_by_the_shared_rows():
         assert heave @ obj.M_a @ heave == pytest.approx(2.5 * 1.5, rel=1e-13)
     finally:
         shutil.rmtree(built["temp"], ignore_errors=True)
+
+
+# --- EL-004: a heave direction that turns over between neighbours is refused ------------------
+
+
+def _plate_settings(**extra):
+    plate = _plate()
+    return {"added_mass": {"model": "matrix", "span_m": plate["span_m"], "heave_kg": plate["heave_kg"], **extra}}
+
+
+def test_el004_flipped_chord_directions_are_refused():
+    """EL-004. ``chord_direction`` flipped between neighbouring elements turned the heave over,
+    so one matrix cancelled water instead of adding it (5-chord plate, 10 elements: first flap
+    2.52 Hz in water against 1.86 Hz). Refused now."""
+    built = _cantilever(n_elem=10, L=LENGTH, rho=STEEL, section_values=PLATE)
+    try:
+        _, M, _ = _assembled(built)
+        flipped = [(0.0, 1.0) if k % 2 == 0 else (0.0, -1.0) for k in range(10)]
+        with pytest.raises(ValueError, match="heave direction turns over between elements 0 and 1"):
+            _add(built, _plate_settings(chord_direction=flipped), M)
+        _add(built, _plate_settings(chord_direction=(0.0, -1.0)), M)  # the same way everywhere: fine
+    finally:
+        shutil.rmtree(built["temp"], ignore_errors=True)
+
+
+def test_el004_backward_elements_with_heave_along_y_are_refused():
+    """EL-004. An element numbered backwards has its local ``y`` turned over, so with
+    ``heave_local_axis = y`` its heave pointed the other way. Refused now; with heave along ``z``
+    (unchanged by the reversal) and no offset along the chord it is fine."""
+    built = _cantilever(n_elem=10, L=LENGTH, rho=STEEL, section_values=PLATE, reversed_elements=(3, 4, 5))
+    try:
+        _, M, _ = _assembled(built)
+        with pytest.raises(ValueError, match="heave direction turns over between elements 2 and 3"):
+            _add(built, _plate_settings(heave_local_axis="y"), M)
+        with pytest.raises(ValueError, match="chord direction turns over between elements 2 and 3"):
+            _add(built, _plate_settings(midchord=(0.0, 0.02)), M)
+        _add(built, _plate_settings(), M)
+    finally:
+        shutil.rmtree(built["temp"], ignore_errors=True)
+
+
+def test_el004_backward_elements_give_the_same_matrix_when_accepted():
+    """The accepted case (heave along ``z``, mid-chord offset flapwise only) gives the forward
+    mesh's flap frequencies. Tolerance 1e-9: the same matrix in another element order."""
+    freqs = []
+    for rev in ((), (3, 4, 5)):
+        built = _cantilever(n_elem=10, L=LENGTH, rho=STEEL, section_values=PLATE, reversed_elements=rev)
+        try:
+            K, M, ndof = _assembled(built)
+            M_w, _ = _add(built, _plate_settings(midchord=(0.01, 0.0)), M)
+            freqs.append(_flap_frequencies(K, M_w.toarray(), ndof))
+        finally:
+            shutil.rmtree(built["temp"], ignore_errors=True)
+    np.testing.assert_allclose(freqs[1], freqs[0], rtol=1e-9)
