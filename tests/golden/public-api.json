@@ -433,6 +433,10 @@
    "kind": "function",
    "signature": "(job_dir: 'str', element_ids: 'Sequence[int]', thin_walled: 'Optional[Sequence]', solid: 'Optional[Sequence]', strengths: 'Mapping[int, object]', points_per_wall: 'Optional[int]' = None) -> 'Dict[int, tuple]'"
   },
+  "onedfem.post_processing.failure.warn_pressed_thickness": {
+   "kind": "function",
+   "signature": "(sections: 'Sequence', params: 'Sequence[Any]') -> 'None'"
+  },
   "onedfem.post_processing.failure.write_ply_failure": {
    "same as": "onedfem.post_processing.write_ply_failure"
   },
