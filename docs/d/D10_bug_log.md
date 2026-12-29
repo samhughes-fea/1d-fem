@@ -586,7 +586,7 @@ other angle-derivative tests difference over 1e-3 degree on coupled laminates.
 ### SC-003
 
 **Status:** Open, a known limit of the pinned section model (its D6 GB-029, issue 612 there),
-found 2026-12-29. Affects 0.1.0 to 0.8.0 and main as far as known: the section model has it in
+found 2026-12-29. Warned of since this entry. Affects 0.1.0 to 0.8.0 and main as far as known: the section model has it in
 0.18.0 to 0.25.0, and its other releases were not run. Only thin-walled sections with GBT
 (`LinearGBTBeamElement3D`, `CorotationalGBTBeamElement3D`) and `[shear_modes]` below the
 section's `n_shear_modes` (0, the default), on open sections whose caps have angled plies only.
@@ -603,12 +603,16 @@ all of the section's shear modes:
 | I-section, flanges [30]₄ | 0.538 |
 | channel, caps [0]₄ | 0.960 |
 | channel, caps [0,0,0,0.01] | 0.967 |
+| channel, caps [15]₄, [45]₄, [60]₄ | 0.724, 0.913, 0.990 |
+| channel, caps [30,30,30,0], [30,30,0,0] | 0.952, 0.971 |
+| channel, caps [30,-30,-30,30], [45,-45,-45,45] | 0.981, 0.995 |
 | I-section, all walls [45,-45,-45,45] | 0.999 |
 | aluminium channel, I-section | 0.994, 0.995 |
 
 The section model's report gives 0.76 (channel) and 0.53 (I-section) against a laminated
 folded-plate model, with all shear modes within 1 % of the plates, and other cap layups within
-3 %. Its 6 x 6 stiffness is right. Blade jobs build closed cells and do not reach it. No
+3 %. With both ends held, one 0 degree side-wall ply turned 0.01 degrees moves its 1.5 m channel
+by 29 %. Its 6 x 6 stiffness is right. Blade jobs build closed cells and do not reach it. No
 example, validation case, stored result, golden value or documented figure is affected: every
 open GBT section among them, and in the tests, is isotropic or 0/90 (checked by recording every
 GBT section the GBT tests build). Issue [#400](https://github.com/samhughes-fea/1d-fem/issues/400).
@@ -627,8 +631,15 @@ with the section's `n_shear_modes` in `element_section.txt`.
 0/90, where the shear modes move the twist by
 0.5 % or less.
 
-**What catches it now.** Nothing yet. The section model is building a warning; it would reach
-1d-fem users when the job builds its sections, as its GB-025 one does.
+**What catches it now.** A job warns when it builds such a section
+(`onedfem/pre_processing/open_section_torsion.py`, `tests/test_open_section_torsion.py`): an
+open thin-walled GBT section with fewer than all its shear-lag modes, on a wall whose laminate has
+`|A16| / A66` above 0.75. That catches the uniform 15, 30 and 45 degree caps above (0.72 to 0.91)
+and lets through balanced walls and 60 degree walls (0.98 to 0.99). The section model's own
+warning (`CrossSectionModes.clamp_excess`, a beam number with one more warping solve) is to come;
+this one stays quiet once it does. Being simpler, ours can warn on sections the section model's
+passes, such as caps with half their plies at 30 degrees (0.97), and works only from the walls'
+laminates.
 
 **Similar code.** Closed sections (boxes) and L-sections are within 1 % in the section model's
 report.
