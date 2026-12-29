@@ -80,12 +80,18 @@ def run(work_dir: str, n_along: int = N_ALONG, length_chords: float = LENGTH_CHO
     import iea15mw_stations as S
 
     _, mesh, _, _, _ = example.build()
-    m = S.station_model(example.INDEX)
-    length = length_chords * m.chord
+    length = length_chords * S.station_model(example.INDEX).chord
+    return {"index": example.INDEX, "length_chords": length_chords,
+            **slice_stresses(mesh, length, n_along, example.section_forces(), work_dir)}
+
+
+def slice_stresses(mesh, length: float, n_along: int, forces, work_dir: str) -> dict:
+    """The stresses of the slice of bricks at mid-length of ``mesh``'s prism, which carries the
+    section forces ``forces`` (FORCES order), at the in-plane Gauss points of each brick."""
     j = n_along // 2
     dx = length / n_along
     x_c = (j + 0.5) * dx
-    N, Vy, Vz, T, My, Mz = slice_forces_tip(length, x_c, example.section_forces())
+    N, Vy, Vz, T, My, Mz = slice_forces_tip(length, x_c, forces)
     os.makedirs(work_dir, exist_ok=True)
     n2d = len(mesh.elements)
     slice_ids = [1 + e * n_along + j for e in range(n2d)]
@@ -113,8 +119,8 @@ def run(work_dir: str, n_along: int = N_ALONG, length_chords: float = LENGTH_CHO
         if brick[e]:
             s = a[a[:, 0] == i][9:18, 2:]                   # the middle layer: the slice's centre
             out[e] = s[:, [0, 1, 2, 5, 4, 3]]               # -> [xx, yy, zz, yz, xz, xy]
-    return {"index": example.INDEX, "length": length, "n_along": n_along, "length_chords": length_chords, "slice": j, "x_c": x_c,
-            "section_forces": list(map(float, example.section_forces())), "ip_xi_eta": IP_XI_ETA,
+    return {"length": length, "n_along": n_along, "slice": j, "x_c": x_c,
+            "section_forces": list(map(float, forces)), "ip_xi_eta": IP_XI_ETA,
             "ip_scale": float(np.sqrt(0.6)), "element": ELEMENT,
             "gauss_stress": [[[float(f"{v:.5g}") for v in pt] for pt in el] if el is not None else None for el in out], "n_elements_2d": n2d, "time": time.time() - t0}
 
