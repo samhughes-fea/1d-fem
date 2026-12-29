@@ -39,8 +39,11 @@ def _laminates(spec):
     return an, lams
 
 
-def test_corners_of_walls_at_different_offsets_are_found():
-    an, lams = _laminates(_box())
+@pytest.mark.parametrize("offset", [0.3e-3, 1e-3, 2e-3], ids=["part of a ply", "one ply", "two plies"])
+def test_corners_of_walls_at_different_offsets_are_found(offset):
+    """Whole-ply differences too: their torsional stiffness looks right (GJ within 1 %), but the
+    section model's own report has their twist under pressure several times wrong."""
+    an, lams = _laminates(_box(offset=offset))
     assert open_corners(an.section, lams) == [(1, 4, 1), (2, 1, 2), (3, 2, 3), (4, 3, 4)]
 
 

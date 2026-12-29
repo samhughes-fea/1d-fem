@@ -648,7 +648,10 @@ offset. 2D GJ over the thin-walled GJ:
 | 6 mm | 0.005 |
 
 The section model's example is 31 to 51 % low, and thousands of times low where the rows share
-no node. Offsets that differ by whole plies lose less, so they are harder to notice. `"tie"`
+no node. Offsets that differ by whole plies lose less torsional stiffness, so they are harder to
+notice, but they are no safer: there the section model finds the twist under a pressure load
+several times wrong, sometimes of the wrong sign. The error below refuses every difference,
+whole plies included. `"tie"`
 junctions are not affected, nor are `"butt"` corners that turn by more than 17 degrees. Any
 result of such a section is affected: stiffness, frequencies, buckling loads, stresses and
 sensitivities.
