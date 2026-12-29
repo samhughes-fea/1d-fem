@@ -25,6 +25,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-005](#ex-005) | examples | `11_blade_section_2d` and two IEA 15 MW validation tests no longer match their committed numbers | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
 | [EX-006](#ex-006) | examples | The windIO blade binder gave a wall segment no layer reaches one stand-in ply at the kernel's whole wall thickness | Fixed | [#359](https://github.com/samhughes-fea/1d-fem/issues/359) |
 | [EX-007](#ex-007) | examples | The windIO blade examples lofted a medial trailing edge, not the pinched one the changelog says they ask for | Fixed | [#365](https://github.com/samhughes-fea/1d-fem/issues/365) |
+| [EX-008](#ex-008) | examples | The short-cantilever harness could read a GBT warping amplitude with the wrong sign, 95 times too high on the CFRP box | Fixed | [#273](https://github.com/samhughes-fea/1d-fem/issues/273) |
 | [JI-001](#ji-001) | job input | Blade jobs drop the section model's touching skins at the trailing edge | Open | [#363](https://github.com/samhughes-fea/1d-fem/issues/363) |
 | [JI-002](#ji-002) | job input | Layered blade jobs leave out the trailing-edge bond and the pressed skins | Open | [#362](https://github.com/samhughes-fea/1d-fem/issues/362) |
 | [JI-005](#ji-005) | job input | Tapered blade jobs by wall label split their taper by the cut's wall stacks, not by the laminates of `laminate.txt` | Open | [#371](https://github.com/samhughes-fea/1d-fem/issues/371) |
@@ -697,6 +698,51 @@ nothing. The validation and the other blade examples build their blades from tha
 
 **Check that now catches it.** `tests/test_windio_blade_edge.py` (numerics, runs in CI) records
 the arguments `blade()` gives the kernel and fails unless the edge is `"pinch"`.
+
+### EX-008
+
+**Status:** Fixed, found 2026-12-26 on a rerun of the harness, cause found 2026-12-29.
+
+**Affected.** `validation/short_cantilever_modes` (`beams.py`, `taper.py`), from #213 (2026-12-11)
+to now, so the 0.8.0 source tree has it. The package code is not affected.
+
+**Symptom.** For the CFRP box under torque (`torque_cfrp`), model `gbt_m8_s8`, a rerun gave a
+warping amplitude at L/4 about 95 times the stored one. Tip twist did not move.
+
+**Effect on results.** Only the harness's warping amplitudes and what it derives from the modes'
+warping shapes. The displacements, stresses and frequencies of the job were right. The stored
+value has the right sign. On the tapered box the tip warping amplitude of `gbt_m8_s8` also
+changed by 0.3 % with the number of threads.
+
+**Reproduce.** `test_warping_amplitude_does_not_depend_on_the_sign_of_a_mode` in
+`tests/test_short_cantilever_modes.py` flips the sign of the torsion warping mode in the
+harness's own solution. The harness before the fix then gives about 100 times the solid's amplitude, with the other sign.
+
+**Cause.** The harness solved the section's modes a second time to turn the job's mode amplitudes
+into displacements, on a section built in memory; the job had read its section from text. A
+mode's sign is arbitrary. The section model makes the largest entry positive, but on a symmetric
+section an antisymmetric mode has two largest entries, equal and opposite, and round-off
+picks one. When the two solutions disagreed on the torsion warping mode, its part was
+subtracted instead of added. It is not a mix of nearly equal eigenvalues, as the issue supposed.
+
+**Fix.** Equal sections share one solution of the modes in the harness (`share_thin_modes`), so
+the job and the displacement map use the same basis. Today's results do not depend on it beyond
+round-off, except the 0.3 % above, which is now the same with 1 and 2 threads.
+
+**Why the tests missed it.** The tests checked the twist, the distortion and the stresses. None
+compared the warping amplitude of a laminated box with the solid, and the sign depends on the machine's linear algebra.
+
+**Similar code.** The harness's 2D-solid modes already shared one solution.
+`validation/nonlinear_solid_box/run.py` and `examples/buckling/06_gbt_buckling` also solve the
+modes apart from their jobs and have modes with such ties. In the first a wrong sign would fail
+its flattening test (slow, runs in full CI). In the second it could change the drawn shape and
+the shares of the mode classes, not the buckling stress; no test covers that. In the package, stress
+recovery builds the modes again from the job's own section object: 60 repeats, with 1 and with 4
+threads, gave the same bits, so no wrong stress is known.
+
+**Check that now catches it.** The test above (code to code, the CalculiX C3D20 solid): the
+amplitude at L/4 within 10 % of the solid's, as the model's own error is 6 %, and the job and the harness must
+share one solution. It fails on the old harness.
 
 ## Job input (JI)
 
