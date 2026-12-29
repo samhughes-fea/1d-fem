@@ -42,6 +42,6 @@ the pull request where the changelog records one.
 | FD-033 | Thermal and moisture loads on beams with 2D sections (`thermal_load.txt`), residual stresses in the ply stresses and ply failure | [R24](../r/R24_thermal_moisture_loads.md) | `tests/test_thermal_load.py` | #291 | Unreleased |
 | FD-034 | Loads on the section's mesh of mode-basis beams (`section_load.txt`): force on part of the section, pressure, self-weight, end loads as Saint-Venant tractions | [R25](../r/R25_section_loads.md) | `tests/test_section_load.py` | #294 | Unreleased |
 | FD-035 | Added mass in water as a full matrix over stations along the span (`[AddedMass] model = matrix`), from the caller's finite-plate matrices | [U4](../u/U4_analysis_settings.md) | [V20](../v/V20_added_mass_matrix.md), `tests/test_added_mass_matrix.py` | #356 | Unreleased |
-| FD-036 | Edgewise added mass with the matrix model (`edgewise_mass_per_length`), element by element along the chord | [U4](../u/U4_analysis_settings.md) | [V20](../v/V20_added_mass_matrix.md), `tests/test_added_mass_matrix.py` | #PRNUM | Unreleased |
+| FD-036 | Edgewise added mass with the matrix model (`edgewise_mass_per_length`), element by element along the chord | [U4](../u/U4_analysis_settings.md) | [V20](../v/V20_added_mass_matrix.md), `tests/test_added_mass_matrix.py` | #368 | Unreleased |
 
 Earlier features, in 0.1.0 and 0.2.0, are in the [changelog](../../CHANGELOG.md).
