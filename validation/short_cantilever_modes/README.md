@@ -188,6 +188,8 @@ measuring points.
   twists) GBT's tip deflection is within 0.4 %. Near the root, its flange stress is 11 to 13 %
   high at the flange centre and 18 to 26 % low at the edge; at mid-span it is within 1 %.
   The 2D GBT channel is 3 to 5 % stiff throughout.
+  The distortion beside the clamp is a known limit of GBT here:
+  [R4](/docs/r/R4_gbt_modes.md#known-limit-distortion-at-a-clamp).
 - **Tapered box: taper turns torque into distortion, and only sections that change shape carry
   it.** Under the tip torque the tapered solid twists 9.2 mrad at the tip. Bredt's integral,
   `int T / (4 A^2 G) (closed perimeter / t) dx` with the section at each `x`, gives 3.3 mrad,

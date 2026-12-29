@@ -78,6 +78,45 @@ def test_gbt_with_distortion_follows_the_solid_in_torsion(tmp_path):
     assert r0["nodes"]["psi"][-1] > 10 * tip["psi"]
 
 
+def test_warping_amplitude_does_not_depend_on_the_sign_of_a_mode(tmp_path, monkeypatch):
+    """After the job the section's torsion warping mode comes back with the other sign, as round-off
+    can do on a symmetric section (EX-008): the harness still reads the amplitude in the job's
+    basis. The old harness read it with the wrong sign, 95 times too large at L/4."""
+    from functools import cached_property
+
+    from anisotropic_section_model.thin_walled.cross_section_modes import CrossSectionModes
+
+    import beams as B
+    import cases as C
+
+    prop = CrossSectionModes.__dict__["_warping_basis"].func
+    solve, sign = getattr(prop, "_original", prop), [1.0]
+
+    def other_sign(self):
+        Om, n_sv, mu = solve(self)
+        return Om * np.where(np.arange(Om.shape[1]) == 0, sign[0], 1.0), n_sv, mu
+
+    prop = cached_property(other_sign)
+    prop.__set_name__(CrossSectionModes, "_warping_basis")
+    monkeypatch.setattr(CrossSectionModes, "_warping_basis", prop)
+    monkeypatch.setattr(B, "_THIN_MEMO", [])
+
+    case = C.CASES["torque_cfrp"]
+    mesh = C.box_mesh(case.section)
+    pts = C.midline_points(mesh, C.box_section(case.section))
+    om = C.torsional_warping(mesh, pts)
+    gbt = next(m for m in B.MODELS if m.key == "gbt_m8_s8")
+    U, _ = B.write_and_run(case, gbt, str(tmp_path))
+    assert [key[0] for key, _, _ in B._THIN_MEMO].count("_warping_basis") == 1   # the job's is the harness's
+    sign[0] = -1.0
+    span = B.span_quantities(C.Functionals(pts, om), B.SectionMap(gbt, pts, om, case.section), U,
+                             np.linspace(0.0, case.length, U.shape[0]))
+    i = int(np.nanargmin(np.abs(np.array(span["x"]) - case.length / 4)))
+    layers = _ref("torque_cfrp")["layers"]
+    solid = min(layers, key=lambda lay: abs(lay["x"] - case.length / 4))["psi"]
+    assert span["psi"][i] == pytest.approx(solid, rel=0.1)
+
+
 def test_prism_runs_hand_calculix_one_thread(monkeypatch, tmp_path):
     """Multithreaded SPOOLES is not repeatable (EX-004): every prism run pins ccx to one thread."""
     sys.path.insert(0, os.path.join(HERE, "..", "validation", "iea15mw_sections"))
