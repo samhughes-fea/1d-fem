@@ -222,8 +222,8 @@ On the made-up NACA 0024 test wing of `tests/test_blade_beam_job.py` (chord 1 m,
 job whose 8 mm caps sit 4 mm off the skin's line), a 1 m pinned column of 20
 `LinearGBTBeamElement3D` elements with 12 modes buckles at 840 kN; with the offsets set to zero,
 which moves the caps 4 mm but puts every laminate on its line, at 605 kN, so 1.39 times. Four
-shear modes (`[shear_modes]` 4) bring it to 758 kN against 586 kN, still 1.29 times: they
-lessen the error but do not remove it, so they are no workaround.
+shear modes (`[shear_modes]` 4) give 758 kN against 586 kN, still 1.29 times, so they are not
+a workaround.
 
 No example, validation case or stored result has an offset laminate on a GBT section. One test
 does, `test_gbt_blade_job_of_sections_that_change_shape` (caps 4 mm off the skin's line, a
@@ -254,9 +254,10 @@ against the same section drawn on its mid-planes.
 section and walls (`warn_off_line_gbt`). The mark is the section model's: a wall whose bending
 about its line is more than 1.12 times its own, which a uniform wall reaches a tenth of its
 thickness off the line. `test_gbt_modes_on_walls_off_their_lines_warn` and
-`test_gbt_blade_job_with_caps_on_the_skin_warns` check it. They are skipped once the pinned
-section model warns itself, and the warning and the tests go when a section model that fixes
-the modes is pinned.
+`test_gbt_blade_job_with_caps_on_the_skin_warns` check it. The warning is silent, and the tests are
+skipped, once the pinned section model has its own warning (`CrossSectionModes._slid_walls`) or
+its fix (`free_planes` in `thin_walled.cross_section_modes`). The warning and the tests go when
+a section model with the fix is pinned.
 
 **Similar code.** 2D (solid) sections are meshed on the walls as they are and have no offsets.
 The corotational and rotating-frame GBT elements and GBT layup sensitivities use the same

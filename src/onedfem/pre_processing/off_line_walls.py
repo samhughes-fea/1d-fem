@@ -4,7 +4,7 @@ reference lines.
 
 The pinned section model (0.25.0) bends such a wall too stiffly in its distortional and local
 modes and says nothing. Its later releases warn themselves, so this warning stays quiet when the
-installed section model has its own. To be removed when a section model that fixes the modes is
+installed section model has its own, or has the fix. To be removed when a section model that fixes the modes is
 pinned (D10 SC-001)."""
 
 from __future__ import annotations
@@ -30,10 +30,13 @@ def _off_line_walls(analysis) -> List[int]:
 
 
 def section_model_warns() -> bool:
-    """Whether the installed section model warns of these walls itself."""
-    from onedfem.sections import section_import
+    """Whether the installed section model warns of these walls itself or has fixed them: its
+    warning (``CrossSectionModes._slid_walls``) or its fix (``free_planes`` in
+    ``thin_walled.cross_section_modes``)."""
+    from onedfem.sections import section_import, section_module
 
-    return hasattr(section_import("thin_walled", "CrossSectionModes"), "_slid_walls")
+    return (hasattr(section_import("thin_walled", "CrossSectionModes"), "_slid_walls")
+            or hasattr(section_module("thin_walled.cross_section_modes"), "free_planes"))
 
 
 def warn_off_line_gbt(analysis, section_id: int, n_modes: int) -> None:
