@@ -280,6 +280,8 @@ def layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter],
     ``{element_id: SectionStrength}`` and the Gauss points of each element
     (``strength_sensitivity``).
     """
+    from onedfem.post_processing.failure import warn_pressed_thickness
+
     section_analysis_derivative = section_import("thin_walled", "section_analysis_derivative")
     import scipy.sparse as sp
     import scipy.sparse.linalg as spla
@@ -291,6 +293,7 @@ def layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter],
     tapers = tuple(tapers) if tapers is not None else (None,) * len(elements)
     for p in params:
         _check_thickness_velocities(thin_walled, p, tapers)
+    warn_pressed_thickness(thin_walled, params)
     for el, taper in zip(elements, tapers):
         _check_element(el, taper)
     for el, tw, taper in zip(elements, thin_walled, tapers):
