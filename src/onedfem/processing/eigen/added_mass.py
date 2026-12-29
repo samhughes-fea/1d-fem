@@ -210,7 +210,7 @@ def write_added_mass_stations(matrix: AddedMassMatrix, stations: Sequence[AddedM
             handle.write(f"pitch_note = {matrix.pitch_note}\n")
         if matrix.has_edgewise:
             m_e = matrix.edgewise_mass_per_length
-            value = f"{float(m_e)!r}" if m_e.ndim == 0 else "per element"
+            value = f"{float(m_e)!r}" if m_e.ndim == 0 else f"{m_e.size} stations, linear between them"
             handle.write(f"edgewise_mass_per_length = {value}\n")
         else:
             handle.write("edgewise = none\n")

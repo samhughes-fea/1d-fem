@@ -179,7 +179,8 @@ def _get_defaults():
             "matrix_source": None,      # the caller's label of where the matrices came from
             "span_m": None,             # Python only: (n,) m, arc length from the first node
             "heave_kg": None,           # Python only: (n, n) kg
-            "edgewise_mass_per_length": None,  # kg/m along the chord, with model = matrix only
+            "edgewise_mass_per_length": None,  # kg/m along the chord, model = matrix only; one value, or in matrix_file
+            "edgewise_span_m": None,    # Python or matrix_file: stations (m) of per-station edgewise values
             "pitch_kg_m2": None,        # Python only: (n, n) kg m^2; only from bem with thickness_ratio (bem issue 42)
         },
         # Weight and buoyancy as a static prestress for eigen jobs. Off while gravity

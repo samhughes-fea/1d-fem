@@ -557,23 +557,21 @@ def test_equations_a_round_section_vibrates_alike_in_every_direction():
         shutil.rmtree(built["temp"], ignore_errors=True)
 
 
-def test_numerics_edgewise_per_element_is_symmetric_semi_definite_and_element_by_element():
-    """Numerics. Values per element go on element by element: the sum of single-element runs is
-    the whole (1e-12 of the largest entry), and the result is exactly symmetric and positive
-    semi-definite (smallest eigenvalue >= -1e-12 of the largest)."""
+def test_numerics_edgewise_at_stations_is_linear_along_the_span_and_semi_definite():
+    """Numerics. Values at stations are linear between them along the arc length: a rigid edge
+    translation carries ``int m_e'(s) ds`` (exact with 4 Gauss points where ``m_e'`` is linear in
+    each element, here with the stations on nodes, 1e-12). The result is exactly symmetric and positive semi-definite,
+    and zero is the same as none."""
     built = _cantilever(n_elem=4, L=2.0)
     try:
         _, M, ndof = _assembled(built)
-        values = np.array([0.5, 1.0, 2.0, 0.0])
-        M_all = _add(built, _one_station(edgewise_mass_per_length=values), M)[0].toarray() - M
-        parts = np.zeros_like(M_all)
-        for k in range(4):
-            one = np.zeros(4)
-            one[k] = values[k]
-            parts += _add(built, _one_station(edgewise_mass_per_length=one), M)[0].toarray() - M
-        np.testing.assert_allclose(M_all, parts, rtol=0.0, atol=1e-12 * np.abs(M_all).max())
-        assert np.abs(M_all - M_all.T).max() == 0.0
-        lam = np.linalg.eigvalsh(M_all)
+        at, values = np.array([0.0, 1.0, 2.0]), np.array([2.0, 1.0, 0.2])
+        M_a = _add(built, _one_station(edgewise_span_m=at, edgewise_mass_per_length=values), M)[0].toarray() - M
+        edge = np.zeros(ndof)
+        edge[1::6] = 1.0
+        assert edge @ M_a @ edge == pytest.approx(np.trapezoid(values, at), rel=1e-12)
+        assert np.abs(M_a - M_a.T).max() == 0.0
+        lam = np.linalg.eigvalsh(M_a)
         assert lam[0] >= -1e-12 * lam[-1]
         assert np.array_equal(_add(built, _one_station(edgewise_mass_per_length=0.0), M)[0].toarray(),
                               _add(built, _one_station(), M)[0].toarray())
@@ -585,6 +583,11 @@ def test_numerics_edgewise_per_element_is_symmetric_semi_definite_and_element_by
     ({"edgewise_mass_per_length": -1.0}, "edgewise_mass_per_length must be"),
     ({"edgewise_mass_per_length": np.nan}, "edgewise_mass_per_length must be"),
     ({"edgewise_mass_per_length": [[1.0]]}, "edgewise_mass_per_length must be"),
+    ({"edgewise_mass_per_length": [1.0, 2.0, 1.0]}, "no edgewise_span_m"),
+    ({"edgewise_mass_per_length": [1.0, 2.0], "edgewise_span_m": [0.0, 1.0, 2.0]}, "one station per value"),
+    ({"edgewise_mass_per_length": [1.0, 2.0], "edgewise_span_m": [2.0, 0.0]}, "strictly increasing"),
+    ({"edgewise_mass_per_length": 1.0, "edgewise_span_m": [0.0, 2.0]}, "one value covers the whole beam"),
+    ({"edgewise_span_m": [0.0, 2.0]}, "goes with edgewise_mass_per_length"),
 ])
 def test_bad_edgewise_input_is_refused(change, match):
     with pytest.raises(ValueError, match=match):
@@ -602,12 +605,12 @@ def test_edgewise_with_strips_is_refused(cfg):
         added_mass_per_element({"added_mass": cfg}, 4)
 
 
-def test_edgewise_values_per_element_must_match_the_mesh():
+def test_edgewise_stations_must_cover_the_beam():
     built = _cantilever(n_elem=4, L=2.0)
     try:
         _, M, _ = _assembled(built)
-        with pytest.raises(ValueError, match="3 values for 4 elements"):
-            _add(built, _one_station(edgewise_mass_per_length=[1.0, 1.0, 1.0]), M)
+        with pytest.raises(ValueError, match="must cover the beam"):
+            _add(built, _one_station(edgewise_span_m=[0.0, 1.5], edgewise_mass_per_length=[1.0, 1.0]), M)
     finally:
         shutil.rmtree(built["temp"], ignore_errors=True)
 
@@ -629,3 +632,124 @@ def test_eigen_job_reads_edgewise_with_the_matrix(tmp_path):
     assert np.any(f_both < f_flap - 1e-9)
     text = (res / "primary_results" / "added_mass" / "added_mass_model.txt").read_text(encoding="utf-8")
     assert "edgewise_mass_per_length = 1.5" in text and "edgewise:" in text
+
+
+# --- JI-001, JI-002, EL-005: edgewise input that was taken silently ------------------------------
+
+
+def _write_npz(path, **arrays):
+    np.savez(path, span_m=[1.0], heave_kg=[[0.0]], **arrays)
+
+
+def test_ji001_edgewise_values_in_matrix_file_are_read(tmp_path):
+    """JI-001. ``edgewise_mass_per_length`` in ``matrix_file`` was ignored without a warning,
+    and the settings file took one number only, so a tapered blade could not be described.
+    Both now come from the file, with their stations, and give the Python input's matrix
+    (tolerance 0: the same arrays)."""
+    built = _cantilever(n_elem=4, L=2.0)
+    try:
+        _, M, _ = _assembled(built)
+        at, values = np.array([0.0, 2.0]), np.array([2.0, 0.5])
+        _write_npz(tmp_path / "plate.npz", edgewise_span_m=at, edgewise_mass_per_length=values)
+        from_file = _add(built, {"added_mass": {"model": "matrix", "matrix_file": str(tmp_path / "plate.npz")}}, M)
+        from_python = _add(built, _one_station(edgewise_span_m=at, edgewise_mass_per_length=values), M)
+        assert np.array_equal(from_file[0].toarray(), from_python[0].toarray())
+        assert not np.array_equal(from_file[0].toarray(), M)
+    finally:
+        shutil.rmtree(built["temp"], ignore_errors=True)
+
+
+@pytest.mark.parametrize("arrays, match", [
+    ({"edgewise_kg_per_m": [1.0, 1.0]}, "which 1d-fem does not read"),
+    ({"edgewise_mass_per_length": [1.0, 1.0, 1.0, 1.0]}, "no edgewise_span_m"),
+])
+def test_ji001_a_matrix_file_with_arrays_that_are_not_read_is_refused(tmp_path, arrays, match):
+    _write_npz(tmp_path / "plate.npz", **arrays)
+    with pytest.raises(ValueError, match=match):
+        added_mass_matrix_from_settings({"added_mass": {"model": "matrix", "matrix_file": str(tmp_path / "plate.npz")}})
+
+
+def test_ji001_edgewise_in_the_file_and_the_settings_is_refused(tmp_path):
+    _write_npz(tmp_path / "plate.npz", edgewise_mass_per_length=1.0)
+    with pytest.raises(ValueError, match="give it once"):
+        added_mass_matrix_from_settings({"added_mass": {"model": "matrix", "matrix_file": str(tmp_path / "plate.npz"),
+                                                        "edgewise_mass_per_length": 1.0}})
+
+
+def test_ji002_values_per_station_are_not_taken_per_element():
+    """JI-002. bem gives values per station; with as many stations as elements they were taken
+    for one value per element, unnoticed. Values without their stations are refused now (4
+    elements, 4 values). With their stations at 0, 2/3, 4/3 and 2 m they sit there: on 6
+    elements, whose nodes hold the stations, a rigid edge translation carries their trapezoidal
+    integral, 3.0 kg, exactly (1e-12); taken one per 0.5 m element they gave 3.5 kg."""
+    values = np.array([4.0, 1.0, 1.0, 1.0])
+    built = _cantilever(n_elem=4, L=2.0)
+    try:
+        _, M, _ = _assembled(built)
+        with pytest.raises(ValueError, match="no edgewise_span_m"):
+            _add(built, _one_station(edgewise_mass_per_length=values), M)
+    finally:
+        shutil.rmtree(built["temp"], ignore_errors=True)
+    built = _cantilever(n_elem=6, L=2.0)
+    try:
+        _, M, ndof = _assembled(built)
+        at = np.linspace(0.0, 2.0, 4)
+        M_a = _add(built, _one_station(edgewise_span_m=at, edgewise_mass_per_length=values), M)[0].toarray() - M
+        edge = np.zeros(ndof)
+        edge[1::6] = 1.0
+        assert edge @ M_a @ edge == pytest.approx(3.0, rel=1e-12)
+    finally:
+        shutil.rmtree(built["temp"], ignore_errors=True)
+
+
+def test_el005_sections_turned_in_their_elements_warn_without_a_chord_direction(monkeypatch):
+    """EL-005. With the twist in the section tables and none in the element frames, the
+    elements' own axes are not the chord's, and the added mass went along them silently. A
+    section whose mass principal axes are turned by more than 5 degrees in its element now
+    warns when no chord_direction is given; with one, it does not."""
+    built = _cantilever(n_elem=4, L=2.0)
+    try:
+        _, M, _ = _assembled(built)
+        turn = np.radians(40.0)
+        i_y, i_z = 1.0e-4, 1.0e-2  # a plate: little inertia about the chord
+        c, s = np.cos(turn), np.sin(turn)
+        Ms = np.diag([1.0, 1.0, 1.0, i_y + i_z, 0.0, 0.0])
+        Ms[4, 4], Ms[5, 5] = c * c * i_y + s * s * i_z, s * s * i_y + c * c * i_z
+        Ms[4, 5] = Ms[5, 4] = (i_z - i_y) * s * c
+        class Turned:  # the section tables of a twisted section, in untwisted element axes
+            def mass_matrix(self):
+                return Ms
+
+        monkeypatch.setattr(type(built["elements"][0]), "section_analysis", property(lambda self: Turned()))
+        with pytest.warns(UserWarning, match="turned in them by up to 40.0 degrees"):
+            _add(built, _one_station(edgewise_mass_per_length=1.0), M)
+        with warnings_as_errors():
+            _add(built, _one_station(edgewise_mass_per_length=1.0, chord_direction=(np.sin(turn), np.cos(turn))), M)
+    finally:
+        shutil.rmtree(built["temp"], ignore_errors=True)
+
+
+def test_el005_untwisted_plate_sections_do_not_warn():
+    built = _steel_plate(4)
+    try:
+        _, M, _ = _assembled(built)
+        with warnings_as_errors():
+            _add(built, _one_station(edgewise_mass_per_length=1.0), M)
+    finally:
+        shutil.rmtree(built["temp"], ignore_errors=True)
+
+
+def warnings_as_errors():
+    import warnings
+
+    ctx = warnings.catch_warnings()
+
+    class _Ctx:
+        def __enter__(self):
+            ctx.__enter__()
+            warnings.simplefilter("error", UserWarning)
+
+        def __exit__(self, *exc):
+            return ctx.__exit__(*exc)
+
+    return _Ctx()

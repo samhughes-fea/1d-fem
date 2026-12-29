@@ -494,7 +494,8 @@ def _settings(simulation_settings: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     mass = cfg.get("mass_per_length")
     inertia = cfg.get("inertia_per_length")
     label = STRIP_HEAVE_MODEL if model is None else str(model).strip().lower()
-    if cfg.get("edgewise_mass_per_length") is not None and label != MATRIX_MODEL:
+    edgewise = (cfg.get("edgewise_mass_per_length"), cfg.get("edgewise_span_m"))
+    if any(v is not None for v in edgewise) and label != MATRIX_MODEL:
         raise ValueError(
             f"[AddedMass] edgewise_mass_per_length goes with model = {MATRIX_MODEL}, not with strips; "
             f"got model = {model!r}"

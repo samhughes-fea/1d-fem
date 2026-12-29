@@ -45,14 +45,19 @@ Checks of the input (an error, never a silent wrong number)
     ``tol = 100 n eps max|lambda|``. The stored matrices are ``(A + A^T)/2``.
 
 Edgewise (optional, off by default)
-    ``edgewise_mass_per_length`` ``m_e'`` (kg/m), one value or one per element, is
-    the added mass per unit span of the section moving along its chord, as the
-    fluid-load tool's ``edgewise_added_mass_per_length`` gives it from the
-    section's outline (bem 62ba7bb, its R7.7 and R7.8; an ellipse of thickness
-    ``tau c`` has ``rho pi (tau c / 2)**2``). It is two-dimensional, so it goes on
-    element by element: the motion of the mid-chord point along the chord ``t``
-    is ``e = t . (u + theta x r)``, ``Phi_e = t^T N_u + (r x t)^T N_theta``, and
-    ``M_a += Phi_e^T Phi_e m_e' w_g detJ`` at Gauss points. ``t`` is
+    ``edgewise_mass_per_length`` ``m_e'`` (kg/m) is the added mass per unit span of
+    the section moving along its chord, as the fluid-load tool's
+    ``edgewise_added_mass_per_length`` gives it from the section's outline (bem
+    62ba7bb, its R7.7 and R7.8; an ellipse of thickness ``tau c`` has
+    ``rho pi (tau c / 2)**2``). It is one value for the whole beam, or values at
+    the stations ``edgewise_span_m`` (arc length, as ``span_m``), which must be
+    given with them and cover the beam; ``m_e'`` is linear between them. Values
+    without their stations are refused, so values per station are never taken
+    for values per element (bug JI-002). Both may come in ``matrix_file``. It is
+    two-dimensional, so it goes on element by element: the motion of the
+    mid-chord point along the chord ``t`` is ``e = t . (u + theta x r)``,
+    ``Phi_e = t^T N_u + (r x t)^T N_theta``, and
+    ``M_a += Phi_e^T Phi_e m_e'(s_g) w_g detJ`` at Gauss points. ``t`` is
     ``chord_direction``, or with none the section axis normal to the heave axis.
     It goes with ``model = matrix`` only; with strips it is refused. Heave and
     edgewise do not couple (a cambered section's cross term is left out; the
@@ -68,7 +73,10 @@ Not counted twice
 Limits
     Edgewise added mass is zero unless ``edgewise_mass_per_length`` is given; it
     is a little too heavy, since the water that escapes round the tip is left
-    out. Bending is
+    out. With no ``chord_direction`` the water acts along the elements' own axes;
+    where the twist is in the section tables and not the element frames, give
+    ``chord_direction`` per element (a section turned by more than 5 degrees in its
+    element warns, bug EL-005). Bending is
     checked on a uniform thin plate (``docs/v/V20_added_mass_matrix.md``). Give
     ``pitch_kg_m2`` only from bem 7af7159f (its PR 44) or later with the sections'
     ``thickness_ratio``: without it bem's pitch inertia is a thin plate's, too heavy
@@ -133,6 +141,10 @@ PITCH_MATRIX_WARNING = (
 
 MATRIX_KEYS = ("span_m", "heave_kg", "pitch_kg_m2", "matrix_file")
 
+EDGEWISE_KEYS = ("edgewise_span_m", "edgewise_mass_per_length")
+
+FILE_KEYS = ("span_m", "heave_kg", "pitch_kg_m2") + EDGEWISE_KEYS
+
 STRIP_KEYS = ("mass_per_length", "inertia_per_length", "rho_fluid", "chord")
 
 SPAN_TOLERANCE = 1e-9
@@ -180,6 +192,7 @@ class AddedMassMatrix:
     matrix_source: str = ""
     model: str = MATRIX_MODEL
     edgewise_mass_per_length: Any = None
+    edgewise_span_m: Any = None
 
     def __post_init__(self):
         if str(self.model).strip().lower() != MATRIX_MODEL:
@@ -213,14 +226,36 @@ class AddedMassMatrix:
             t.setflags(write=False)
             object.__setattr__(self, "chord_direction", t)
         object.__setattr__(self, "matrix_source", str(self.matrix_source or ""))
-        if self.edgewise_mass_per_length is not None:
-            m_e = np.array(self.edgewise_mass_per_length, dtype=np.float64)
-            if m_e.ndim > 1 or not np.all(np.isfinite(m_e)) or np.any(m_e < 0.0):
+        self._check_edgewise()
+
+    def _check_edgewise(self) -> None:
+        m_e, at = self.edgewise_mass_per_length, self.edgewise_span_m
+        if m_e is None:
+            if at is not None:
+                raise ValueError("edgewise_span_m goes with edgewise_mass_per_length")
+            return
+        values = np.array(m_e, dtype=np.float64)
+        if values.ndim > 1 or not np.all(np.isfinite(values)) or np.any(values < 0.0):
+            raise ValueError("edgewise_mass_per_length must be finite and >= 0 (kg/m), one value or one per "
+                             "station of edgewise_span_m")
+        if values.ndim == 1:
+            if at is None:
                 raise ValueError(
-                    "edgewise_mass_per_length must be one value or one per element (n_elem,), finite and >= 0 (kg/m)"
+                    "edgewise_mass_per_length has several values but no edgewise_span_m: give the arc lengths "
+                    "of the stations they belong to (values per element are not taken)"
                 )
-            m_e.setflags(write=False)
-            object.__setattr__(self, "edgewise_mass_per_length", m_e)
+            span = np.array(at, dtype=np.float64)
+            if span.shape != values.shape or span.size < 2:
+                raise ValueError(f"edgewise_span_m must hold one station per value, at least two; got "
+                                 f"{span.shape} for {values.shape}")
+            if not np.all(np.isfinite(span)) or np.any(np.diff(span) <= 0.0):
+                raise ValueError("edgewise_span_m must be finite and strictly increasing")
+            span.setflags(write=False)
+            object.__setattr__(self, "edgewise_span_m", span)
+        elif at is not None:
+            raise ValueError("edgewise_span_m goes with values per station; one value covers the whole beam")
+        values.setflags(write=False)
+        object.__setattr__(self, "edgewise_mass_per_length", values)
 
     @property
     def n_stations(self) -> int:
@@ -234,16 +269,15 @@ class AddedMassMatrix:
     def has_edgewise(self) -> bool:
         return self.edgewise_mass_per_length is not None and bool(np.any(self.edgewise_mass_per_length))
 
-    def edgewise(self, index: int, n_elements: int) -> float:
-        """Edgewise added mass per length (kg/m) of element ``index``; 0 when not given."""
-        if self.edgewise_mass_per_length is None:
-            return 0.0
+    def edgewise_at(self, s: npt.ArrayLike) -> np.ndarray:
+        """``m_e'`` (kg/m) at arc lengths ``s``: the one value, or linear between ``edgewise_span_m``."""
+        s = np.asarray(s, dtype=np.float64)
         m_e = self.edgewise_mass_per_length
+        if m_e is None:
+            return np.zeros_like(s)
         if m_e.ndim == 0:
-            return float(m_e)
-        if m_e.shape[0] != n_elements:
-            raise ValueError(f"edgewise_mass_per_length has {m_e.shape[0]} values for {n_elements} elements")
-        return float(m_e[index])
+            return np.full_like(s, float(m_e))
+        return np.interp(s, self.edgewise_span_m, m_e)
 
     def edge_direction(self, index: int, n_elements: int) -> np.ndarray:
         """The chord direction ``t`` of element ``index`` in its section axes."""
@@ -351,6 +385,51 @@ def beam_span_layout(coordinates: npt.ArrayLike, connectivity: Sequence) -> List
     return layout
 
 
+TURNED_SECTION_DEG = 5.0
+
+
+def _section_turn_deg(element) -> Optional[float]:
+    """How far the section's mass principal axes are turned from the element's ``y`` and ``z``
+    (degrees), or None where it can't be told (no section mass, or a round section)."""
+    for name in ("section_analysis", "isotropic_section_analysis"):
+        sa = getattr(element, name, None)
+        mass_matrix = getattr(sa, "mass_matrix", None)
+        if callable(mass_matrix):
+            try:
+                Ms = np.asarray(mass_matrix(), dtype=np.float64)
+            except Exception:  # a section without a mass table
+                continue
+            if Ms.shape[0] < 6:
+                continue
+            i_yy, i_zz, i_yz = Ms[4, 4], Ms[5, 5], Ms[4, 5]
+            if max(abs(i_yy - i_zz), 2.0 * abs(i_yz)) <= 1e-9 * max(abs(i_yy) + abs(i_zz), 1e-300):
+                return None
+            angle = 0.5 * np.degrees(np.arctan2(2.0 * abs(i_yz), abs(i_zz - i_yy)))
+            return float(angle)
+    return None
+
+
+def _warn_turned_sections(elements, matrix: "AddedMassMatrix") -> None:
+    """Warn where no chord_direction is given but the sections are turned in the element (bug EL-005).
+
+    With the twist in the section tables and none in the element frames, the element's own
+    axes are not the chord's, so heave and edgewise water act in the wrong directions. 1d-fem
+    can't tell a twist from a section whose principal axes sit off its chord (camber, an
+    offset spar), so it warns, above ``TURNED_SECTION_DEG``, rather than refuse.
+    """
+    if matrix.chord_direction is not None:
+        return
+    turned = [(e.element_id, a) for e in elements
+              if (a := _section_turn_deg(e)) is not None and a > TURNED_SECTION_DEG]
+    if turned:
+        worst = max(turned, key=lambda p: p[1])
+        warnings.warn(
+            f"no chord_direction is given, so the added mass acts along the elements' own axes, but the "
+            f"sections of {len(turned)} element(s) are turned in them by up to {worst[1]:.1f} degrees "
+            f"(element {worst[0]}): if the twist is in the section tables, give chord_direction per element",
+            UserWarning, stacklevel=4)
+
+
 def _ends_along_span(op: _ElementRows, rev: bool, v_loc: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
     """``v_loc`` in global axes where the element starts and ends along the span."""
     first, last = op.Rt(0.0) @ v_loc, op.Rt(1.0) @ v_loc
@@ -418,6 +497,7 @@ def added_mass_stations(
         n_dof = int(np.asarray(element.assemble_global_dof_indices()).size)
         rows_cache[k] = _ElementRows(element, xyz[n0], xyz[n1], None, None, n_dof, what="the matrix added mass")
     _refuse_turnover(layout, rows_cache, matrix, elements)
+    _warn_turned_sections(elements, matrix)
     starts = np.array([row[1] for row in layout])
     stations: List[AddedMassStation] = []
     for i, s in enumerate(span):
@@ -468,11 +548,24 @@ def edgewise_added_mass(
     elements = list(elements)
     xyz = np.asarray(coordinates, dtype=np.float64)
     conn = [tuple(int(v) for v in tuple(c)[:2]) for c in connectivity]
+    layout = beam_span_layout(xyz, conn)
+    total = layout[-1][2]
+    if matrix.edgewise_span_m is not None:
+        tol = SPAN_TOLERANCE * max(total, 1.0)
+        at = matrix.edgewise_span_m
+        if at[0] > tol or at[-1] < total - tol:
+            raise ValueError(
+                f"edgewise_span_m runs from {at[0]:.9g} to {at[-1]:.9g} m and must cover the beam, 0 to {total:.9g} m"
+            )
     xg, wg = np.polynomial.legendre.leggauss(n_gauss)
     out = []
-    for k, element in enumerate(elements):
-        m_e = matrix.edgewise(k, len(elements))
-        if m_e == 0.0:
+    for k, s0, s1, rev in layout:
+        element = elements[k]
+        length = s1 - s0
+        along = 0.5 * (1.0 + xg) * length
+        s_g = s1 - along if rev else s0 + along
+        m_g = matrix.edgewise_at(s_g)
+        if not np.any(m_g):
             continue
         dofs = np.asarray(element.assemble_global_dof_indices(), dtype=np.int64).ravel()
         n0, n1 = conn[k]
@@ -480,7 +573,7 @@ def edgewise_added_mass(
         t_loc = matrix.edge_direction(k, len(elements))
         _, r_loc = matrix.placement(k, len(elements))
         M_e = np.zeros((dofs.size, dofs.size))
-        for xi, w in zip(xg, wg):
+        for xi, w, m_e in zip(xg, wg, m_g):
             _, _, Phi_e, _ = op.rows(xi, t_loc, r_loc)
             M_e += w * 0.5 * op.L * m_e * np.outer(Phi_e, Phi_e)
         out.append((dofs, 0.5 * (M_e + M_e.T)))
@@ -504,7 +597,7 @@ def added_mass_matrix_from_settings(simulation_settings: Dict[str, Any]) -> Opti
     label = None if model is None else str(model).strip().lower()
     has_matrix = any(_given(cfg.get(key)) for key in MATRIX_KEYS)
     if label != MATRIX_MODEL:
-        if _given(cfg.get("edgewise_mass_per_length")):
+        if any(_given(cfg.get(key)) for key in EDGEWISE_KEYS):
             raise ValueError(
                 f"[AddedMass] edgewise_mass_per_length goes with model = {MATRIX_MODEL}, not with strips; "
                 f"got model = {model!r}"
@@ -524,6 +617,7 @@ def added_mass_matrix_from_settings(simulation_settings: Dict[str, Any]) -> Opti
             f"remove {', '.join(strip)} so it is not counted twice"
         )
     arrays = {key: cfg.get(key) for key in ("span_m", "heave_kg", "pitch_kg_m2")}
+    edge = {key: cfg.get(key) for key in EDGEWISE_KEYS}
     path = cfg.get("matrix_file")
     if path is not None:
         if any(v is not None for v in arrays.values()):
@@ -532,11 +626,22 @@ def added_mass_matrix_from_settings(simulation_settings: Dict[str, Any]) -> Opti
         if not os.path.isfile(path):
             raise FileNotFoundError(f"[AddedMass] matrix_file {path!r} not found")
         with np.load(path, allow_pickle=False) as data:
+            unknown = sorted(set(data.files) - set(FILE_KEYS))
+            if unknown:
+                raise ValueError(
+                    f"[AddedMass] matrix_file {path!r} holds {', '.join(unknown)}, which 1d-fem does not read; "
+                    f"it reads {', '.join(FILE_KEYS)}"
+                )
             missing = [key for key in ("span_m", "heave_kg") if key not in data.files]
             if missing:
                 raise ValueError(f"[AddedMass] matrix_file {path!r} lacks {', '.join(missing)}")
             arrays = {key: (np.array(data[key]) if key in data.files else None)
                       for key in ("span_m", "heave_kg", "pitch_kg_m2")}
+            in_file = {key: np.array(data[key]) for key in EDGEWISE_KEYS if key in data.files}
+        if in_file:
+            if any(v is not None for v in edge.values()):
+                raise ValueError("[AddedMass] the edgewise added mass is in matrix_file and in the settings; give it once")
+            edge = {key: in_file.get(key) for key in EDGEWISE_KEYS}
     if arrays["span_m"] is None or arrays["heave_kg"] is None:
         raise ValueError(f"[AddedMass] model = {MATRIX_MODEL} needs span_m and heave_kg, or matrix_file")
     return AddedMassMatrix(
@@ -547,5 +652,6 @@ def added_mass_matrix_from_settings(simulation_settings: Dict[str, Any]) -> Opti
         chord_direction=cfg.get("chord_direction"),
         heave_local_axis=str(cfg.get("heave_local_axis") or "z"),
         matrix_source=str(cfg.get("matrix_source") or (path or "")),
-        edgewise_mass_per_length=cfg.get("edgewise_mass_per_length"),
+        edgewise_span_m=edge["edgewise_span_m"],
+        edgewise_mass_per_length=edge["edgewise_mass_per_length"],
     )

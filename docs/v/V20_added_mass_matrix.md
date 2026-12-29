@@ -34,13 +34,30 @@ All checks are in `tests/test_added_mass_matrix.py` and run in CI.
 | Equations | A rigid edgewise translation carries `m_e' L`; with the mid-chord `X` off the axis a rigid twist carries `m_e' L X²`; flap and edge do not couple | the kinetic energy | 1e-12 relative | round-off only |
 | Equations | A uniform cantilever's edgewise frequencies fall by `√(m / (m + m_e'))` in every mode, and its flap frequencies do not move | closed form for a beam whose mass is all in its translation | 1e-5 relative | the section's own rotary inertia `ρ I_z` takes no water; with `I_z / A = 1e-6 m²` it moves the ratios by at most 3.6e-6, and a hundred times that at `1e-4 m²` |
 | Equations | A round section (`I_y = I_z`) with the same water normal to and along the chord has the same flap and edge frequencies | symmetry | 1e-9 relative | round-off of two eigen solves |
-| Numerics | Values per element go on element by element, and the result is exactly symmetric and positive semi-definite; zero is the same as none | the sum of one-element runs; eigenvalues | 1e-12 | round-off |
+| Numerics | Values at stations are linear between them along the span: a rigid edge translation carries their trapezoidal integral; the result is exactly symmetric and positive semi-definite; zero is the same as none | the integral; eigenvalues | 1e-12 | exact quadrature where `m_e'` is linear in each element |
 | End to end | An eigen job reads `edgewise_mass_per_length` with `model = matrix`, writes it with the model, and no frequency rises | `M_a` is positive semi-definite | 1e-12 | round-off |
 
-No code-to-code or measurement check of the edgewise term is made here. bem checks its
-coefficient against exact potential flow round ellipses, Joukowski aerofoils and a square
-(bem V6), but compares it with no measurement. We know of no published measurement of
-edgewise frequencies in water, and no other beam code here takes the same input.
+**Code to code (not in CI).** In review of #368 the same made-up box was run with heave
+and edgewise water by 1d-fem and by the shell model of
+[shell-fem PR 245](https://github.com/samhughes-fea/shell-fem/pull/245). Frequencies in Hz,
+1d-fem first:
+
+| Box | Mode 1 | Mode 2 | Mode 3, 1d-fem against the shell |
+|---|---|---|---|
+| Straight | 6.682, 6.685 | 14.962, 14.988 | +7.3 % |
+| 40 degrees of twist | 6.912, 6.913 | 14.305, 14.203 | +6.7 % |
+| Twist and 50 % taper | 8.935, 8.995 | 18.220, 18.241 | +0.5 % |
+
+Modes 1 and 2 agree within 0.7 %. The cause of the mode 3 gap is **not known**. It is not the
+edgewise term: the gap is already about 3 % in air, and as large with the flap water alone.
+That the box's walls bend in that mode is a guess that has not been tested. Against the
+equations, in the same review, the total added mass equals bem's to round-off, and with 40
+degrees of twist, 50 % taper and an offset the added energy is within about 0.1 % at 40
+elements and 1.7 % at 10.
+
+No measurement check of the edgewise term is made. bem checks its coefficient against exact
+potential flow round ellipses, Joukowski aerofoils and a square (bem V6), but compares it with
+no measurement, and we know of no published measurement of edgewise frequencies in water.
 
 The code-to-code and measurement checks of the bending need bem's matrix. It is stored as test input in
 [`tests/data/finite_plate_5_chords.npz`](../../tests/data/README.md), with the bem commit
@@ -69,7 +86,12 @@ mid-chord offset along it is given (bug [EL-004](../d/D10_bug_log.md#el-004)).
   `UserWarning` that says so. Leaving pitch out makes twist frequencies read high, since no
   water then resists twist. No twist frequency is checked here.
 - **Edgewise.** It is off unless `edgewise_mass_per_length` is given, and goes with
-  `model = matrix` only. bem's coefficient (62ba7bb, its R7.7 and R7.8) is that of an
+  `model = matrix` only. Several values come with their stations, `edgewise_span_m`
+  (bugs [JI-001](../d/D10_bug_log.md#ji-001) and [JI-002](../d/D10_bug_log.md#ji-002)).
+- **Twist in the section tables.** With no `chord_direction` the water acts along the
+  elements' own axes. Where the twist is in the section tables and not in the element
+  frames, give `chord_direction` per element; a section turned by more than 5 degrees in its
+  element warns (bug [EL-005](../d/D10_bug_log.md#el-005)). bem's coefficient (62ba7bb, its R7.7 and R7.8) is that of an
   endless blade, so it is a little too heavy where water escapes round the tip. bem's own
   comparison with a boundary-element solution of a whole blade reads edgewise frequencies a
   few per cent low. The heave-edgewise cross term of a cambered section is left out; bem puts

@@ -589,10 +589,10 @@
   },
   "onedfem.pre_processing.AddedMassMatrix": {
    "kind": "class",
-   "signature": "(span_m: 'Any', heave_kg: 'Any', pitch_kg_m2: 'Any' = None, midchord: 'Any' = (0.0, 0.0), chord_direction: 'Any' = None, heave_local_axis: 'str' = 'z', matrix_source: 'str' = '', model: 'str' = 'matrix', edgewise_mass_per_length: 'Any' = None) -> None",
+   "signature": "(span_m: 'Any', heave_kg: 'Any', pitch_kg_m2: 'Any' = None, midchord: 'Any' = (0.0, 0.0), chord_direction: 'Any' = None, heave_local_axis: 'str' = 'z', matrix_source: 'str' = '', model: 'str' = 'matrix', edgewise_mass_per_length: 'Any' = None, edgewise_span_m: 'Any' = None) -> None",
    "members": {
     "edge_direction": "(self, index: 'int', n_elements: 'int') -> 'np.ndarray'",
-    "edgewise": "(self, index: 'int', n_elements: 'int') -> 'float'",
+    "edgewise_at": "(self, s: 'npt.ArrayLike') -> 'np.ndarray'",
     "formula": "property -> str",
     "has_edgewise": "property -> bool",
     "has_pitch": "property -> bool",
@@ -604,6 +604,7 @@
    "attributes": [
     "chord_direction",
     "edgewise_mass_per_length",
+    "edgewise_span_m",
     "heave_kg",
     "heave_local_axis",
     "matrix_source",
