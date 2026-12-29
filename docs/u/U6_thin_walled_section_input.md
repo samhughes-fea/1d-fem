@@ -274,7 +274,7 @@ too: each element's rows are the section model's `section_taper` of the layered 
 side of its middle, with the axial stiffness of the element's own stacks, so the split names
 the laminates of `laminate.txt` (until 0.8.0 such a job had to pass `taper=False`). A job by
 wall label still splits its rows by the cut's wall stacks, which `laminate.txt` numbers
-otherwise, so the layup sensitivities of its tapered elements are wrong (bug JI-003, #371).
+otherwise, so the layup sensitivities of its tapered elements are wrong (bug JI-005, #371).
 The coupling is first order in the walls' slope; [R15](../r/R15_thin_walled_sections.md#taper-coupling)
 gives the range it has been checked over, and a job whose elements change chord by more than
 0.75 m per metre of span warns.

@@ -890,7 +890,7 @@ def test_layered_taper_split_names_the_job_laminates(tmp_path):
     _split_ok(job)
 
 
-@pytest.mark.xfail(strict=True, reason="JI-003: a label job's taper split names the cut's wall stacks, not laminate.txt")
+@pytest.mark.xfail(strict=True, reason="JI-005: a label job's taper split names the cut's wall stacks, not laminate.txt")
 def test_label_taper_split_names_the_job_laminates(tmp_path):
     """The same check on a label job (``section_taper_from_geometry``), which numbers the split by
     the cut's wall stacks (eight on this loft) while ``laminate.txt`` merges equal stacks (three)."""
