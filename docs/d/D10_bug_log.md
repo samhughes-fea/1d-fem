@@ -23,6 +23,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-003](#ex-003) | examples | `blade_section_2d` stopped with an `AttributeError` on laminate-constitutive-model 0.7.0's `MaterialCard` | Fixed | [#167](https://github.com/samhughes-fea/1d-fem/issues/167) |
 | [EX-004](#ex-004) | examples | The CalculiX prism references ran multithreaded SPOOLES, which is not repeatable | Fixed | [#214](https://github.com/samhughes-fea/1d-fem/issues/214) |
 | [EX-005](#ex-005) | examples | `11_blade_section_2d` and two IEA 15 MW validation tests no longer match their committed numbers | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
+| [EX-007](#ex-007) | examples | The windIO blade examples lofted a medial trailing edge, not the pinched one the changelog says they ask for | Open | [#365](https://github.com/samhughes-fea/1d-fem/issues/365) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
 | [PP-004](#pp-004) | post-processing | Skin ply-thickness sensitivities are wrong on kernel-meshed 2D sections where the skins press together at the trailing edge | Open | [#357](https://github.com/samhughes-fea/1d-fem/issues/357) |
@@ -523,3 +524,30 @@ thin-walled caps where they held more, and the bounds on the cap's carbon and st
 sign with that. The bounds with the carbon matched are the old ones, and pass. The interlaminar
 shear agrees with a new CalculiX prism of the same mesh, well inside the example's 12 %. The
 committed numbers are gone since #285.
+
+### EX-007
+
+**Status:** Open, found 2026-12-29 in a review of the code.
+
+**Affected.** `examples/_shared/windio_blade.blade`, used by examples 29 and 30, from #259
+(2026-12-18, geometry kernel 0.9.15) to now, so 0.8.0 too. The package code is not affected.
+
+**Symptom.** `blade()` calls `blade_from_windio(doc)` with no trailing edge, so since the
+kernel's 0.9.15 it lofts the default medial edge. The changelog of #259 says the tests and
+examples pass `trailing_edge="pinch"`; #259 named it in `_shared/iea15mw_stations.py` only.
+On a medial edge a layered job (`layers_for`, `laminate_for`) leaves out the trailing-edge
+bond and keeps the pressed skins at full thickness ([#362](https://github.com/samhughes-fea/1d-fem/issues/362)).
+
+**Effect on results.** Examples 29 and 30 rerun with the pinched edge on the current pins:
+the section stiffness and mass move only at the few stations where the edge closes, most near
+the root transition and at the tip, by up to some percent in torsion there; the blade mass and
+frequencies move by less than 0.05 %, and example 30's worst plies and section forces do not
+change. Their results are not stored in this repository (#285).
+
+**Reproduce.** `blade_from_windio(doc).trailing_edge` is `"medial"`
+for any windIO document on kernel 0.9.15 or later.
+`tests/test_windio_blade_edge.py`
+checks what `blade()` asks for.
+
+**Fix.** Not known yet.
+
