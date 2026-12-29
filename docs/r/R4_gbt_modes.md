@@ -375,6 +375,19 @@ than 0.1 %, and on a coarse mesh it loses convergence near 2.75 P. It is left ou
 The element's geometric stiffness takes the wall stresses of the GBT strains, so the
 distortional and local modes buckle: see [gbt_buckling.md](R5_gbt_buckling.md).
 
+## Known limit: distortion at a clamp
+
+On an open channel clamped at both ends' warping (tip torque or flap shear through a rigid plate,
+[short cantilevers](/validation/short_cantilever_modes/README.md)), thin-walled GBT distorts too much
+beside the clamp. A few centimetres from it the solid's flanges turn against the web the other way
+from GBT's. The gap starts at the clamp, is largest one twelfth of the span from it and is gone at
+mid-span; at a quarter of the span GBT is 20 % (torque) and 58 % (flap shear) above the CalculiX
+solid (code to code). The closed box with a rigid tip shows a smaller gap of the same shape (15 % at a
+quarter of the span); with a free tip it is within 0.7 % there. The channel's tip twist and deflection
+stay within 0.6 %. The likely cause, not proven, is the clamp itself: holding a mode's amplitude and its
+rate at zero does not hold the walls' tilt from the shear strain
+([#377](https://github.com/samhughes-fea/1d-fem/issues/377)).
+
 ## Not yet included
 
 Transverse-extension modes on thin-walled sections (in-plane wall stretching,
