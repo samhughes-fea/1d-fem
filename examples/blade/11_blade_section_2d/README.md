@@ -51,8 +51,8 @@ committed ([G-0026](https://github.com/samhughes-fea/repository-guidelines/blob/
 at the pressure-side cap and of the sharp trailing edge.
 
 **Axial stress** (`figures/axial_stress.png`). The carbon caps carry the bending. The mean
-cap stress is a few per cent higher in the 2D section than in the thin-walled model, mostly
-from the geometry: the 2D mesh is the section's true material, whose caps end on the inner
+cap stress of the 2D section is compared with the thin-walled model's. They differ mostly
+because of the geometry: the 2D mesh is the section's true material, whose caps end on the inner
 faces of the webs and curve below the skin, so they hold less carbon than the thin-walled
 caps, which run between the web mid-lines along the skin's.
 

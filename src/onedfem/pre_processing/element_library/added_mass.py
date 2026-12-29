@@ -68,6 +68,17 @@ Rotary added inertia (``inertia_per_length``, zero by default)
     ``Phi_a = e_x^T N_theta``. The pitch is the same at every point of a rigid
     section, so ``I_a'`` sits on the torsion DOFs whatever the plate's offset.
 
+Limit: thick sections
+    The plate formulas leave the thickness ``t`` out. An elliptic section of the
+    same chord has the same heave added mass, but its pitch added inertia is the
+    plate's times ``(1 - (t / chord)**2)**2`` (Newman 1977, as above). The plate's
+    ``I_a'`` is therefore 13 % too high at 24 % thickness and 42 % too high at
+    40 %, and a round section has none. The computed twist frequencies in water
+    are then too low. The edgewise added mass left out here is
+    ``rho_fluid * pi * (t / 2)**2`` for the ellipse, ``(t / chord)**2`` of its
+    heave added mass. ``inertia_per_length`` is used as given, without a
+    correction for thickness.
+
 The default is off: no ``[AddedMass]`` block, or ``model`` unset, leaves the
 structural mass unchanged.
 

@@ -28,6 +28,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-007](#ex-007) | examples | The windIO blade examples lofted a medial trailing edge, not the pinched one the changelog says they ask for | Fixed | [#365](https://github.com/samhughes-fea/1d-fem/issues/365) |
 | [JI-001](#ji-001) | job input | Blade jobs drop the section model's touching skins at the trailing edge | Open | [#363](https://github.com/samhughes-fea/1d-fem/issues/363) |
 | [JI-002](#ji-002) | job input | Layered blade jobs leave out the trailing-edge bond and the pressed skins | Open | [#362](https://github.com/samhughes-fea/1d-fem/issues/362) |
+| [JI-005](#ji-005) | job input | Tapered blade jobs by wall label split their taper by the cut's wall stacks, not by the laminates of `laminate.txt` | Open | [#371](https://github.com/samhughes-fea/1d-fem/issues/371) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
 | [PP-003](#pp-003) | post-processing | Ply-thickness sensitivities of a blade's skins and caps let the outer mould line move | Fixed | [#295](https://github.com/samhughes-fea/1d-fem/issues/295) |
@@ -109,6 +110,13 @@ padded field out; layup sensitivities refuse a padded element.
 
 **Status:** Fixed, found 2026-12-28.
 
+**Affected versions.** 0.8.0, the only release with the mode-basis elements
+(`LinearGeneralisedModeBeamElement3D` and its corotational version).
+
+**Effect on results.** Displacements of long, slender mode-basis beams are wrong, by an
+amount that grows with `L^4 / EI`: about 1e-5 on the 8 m box below, several per cent on a
+laminated box of 100 m. The size depends on the linear algebra library.
+
 **Symptom.** `test_a_free_isotropic_beam_expands_without_stress` on the mode-basis element
 (basis `("beam", 0)` and `("solid_gbt", 2)`) failed with numpy 1.26.4 built without OpenBLAS:
 the tip deflection `w` of the free, heated 8 m box was off by 1.3e-5 relative, against 1e-5.
@@ -131,6 +139,23 @@ zero) they are true terms (`gamma = u' + k x u`) and `D` is kept. The rotation r
 derivatives `q'` are kept. The free heated box is now exact to 1e-7 or better
 (`tests/test_mode_basis_translation_stiffness.py`); the stored mode-basis results of
 `validation/short_cantilever_modes` move by 3e-8 at most.
+
+**Reproduce.** On 0.8.0, copy `tests/test_mode_basis_translation_stiffness.py` from the fix and
+run its `test_a_free_heated_mode_basis_beam_bends_exactly` with the guard's import and unit
+tests taken out: the tip is off by 6e-6 to 1.3e-5 against the closed form. All its inputs are
+in the tests.
+
+**Why the tests missed it.** The mode-basis tests used short beams, where the lever
+`k L^4 / EI` is small, and the one that saw it allowed 1e-5, just above the error with the
+usual numpy wheels.
+
+**Similar code.** The corotational mode-basis element had the same fault and takes the guarded
+stiffness from the linear element. The other beam elements work from strains (6 x 6, Benscoter,
+third-order and GBT stiffness), which hold no translation amplitude, so they cannot have it.
+
+**Check that catches it now.** `test_a_free_heated_mode_basis_beam_bends_exactly` holds the free
+heated box to 1e-7, and `translation_free_stiffness` refuses a stiffness whose translation
+entries are more than round-off.
 
 ### EL-004
 
@@ -565,10 +590,9 @@ constants on `MaterialCard.elastic`. The example went unrun because of
 
 **Fix.** The cap check reads `material.elastic.E1`, as `examples/_shared/thin_walled_jobs.py`
 does. Verified by running the example against the blade database: it completes, and
-`tests/test_blade_examples.py`'s cap check holds (−4.0 %, inside −8 % to −2 %). Its numbers
-have drifted from the committed ones (cap stress difference −4.0 % against −5.2 %); that is
-left to [#168](https://github.com/samhughes-fea/1d-fem/issues/168) with the other stale
-examples.
+`tests/test_blade_examples.py`'s cap check holds. Its numbers had drifted a little from the
+ones then committed, the cap stress difference among them; that is left to
+[#168](https://github.com/samhughes-fea/1d-fem/issues/168) with the other stale examples.
 
 ### EX-004
 
@@ -587,23 +611,22 @@ multithreaded runs, while one thread agreed with `SOLVER=ITERATIVE CHOLESKY` wit
 **Fix.** `prism.ccx_env()` sets `OMP_NUM_THREADS` and `CCX_NPROC_EQUATION_SOLVER` to 1, and
 every prism run in `validation/iea15mw_sections` and `validation/short_cantilever_modes` uses
 it. `tests/test_short_cantilever_modes.py` checks that `section_stiffness` hands ccx one thread.
-The committed IEA 15 MW prism references were made multithreaded. The root station matches
-the 2D section within 2e-5. The 70 % span two-chord prism's +19.5 % GJ and +22.7 % edge
-shear are put down to end restraint (the four-chord prism converges), and still need a
-single-threaded rerun to confirm, which needs the blade database.
+The IEA 15 MW prism references were made multithreaded, and still need a single-threaded rerun
+with the blade database. Their root station matches the 2D section. The two-chord outboard
+prism's higher torsion and edge shear stiffness is put down to end restraint, an effect
+`verification/blade_section_prism` shows on a public section, run on one thread.
 
 ### EX-005
 
 **Status:** Fixed, found 2026-12-09.
 
-**Symptom.** Run against the blade database, `11_blade_section_2d` gives a cap stress
-difference of −4.0 % against its README's −5.2 %, a largest interlaminar shear of 2.28 MPa
-against 2.32 MPa, and a sandwich core's largest τxn of 18.7 against 41.2 (`summary.json`
-units). Two tests in `tests/test_iea15mw_validation.py` fail with the database found:
-`test_seventy_percent_span_2d_carbon` (2D to thin-walled carbon ratio 4.8 %, the test wants
-more than 5 %) and `test_max_chord_2d_section_meshes_and_matches_thin_walled` (GJ off by
-1.04 %, the test wants less than 1 %). Both fail the same way on `main` with the data at the
-old path, so the lookup fix of [EX-002](#ex-002) did not cause them.
+**Symptom.** Run against the blade database, `11_blade_section_2d` no longer gave the numbers
+its README quoted: the cap stress difference and the largest interlaminar shear moved a
+little, and a sandwich core's largest τxn a lot. Two tests in
+`tests/test_iea15mw_validation.py` failed with the database found, each past its bound:
+`test_seventy_percent_span_2d_carbon` (the ratio of the 2D to the thin-walled carbon) and
+`test_max_chord_2d_section_meshes_and_matches_thin_walled` (GJ). Both failed the same way on
+`main` with the data at the old path, so the lookup fix of [EX-002](#ex-002) did not cause them.
 
 **Evidence.** Reported in [#168](https://github.com/samhughes-fea/1d-fem/issues/168) on
 2026-12-09 alongside [EX-001](#ex-001). These cases skip in CI without the private blade
@@ -618,8 +641,9 @@ traced; that mesher is deprecated and these cases no longer use it.
 material (#286). Its caps end on the webs' inner faces, so they hold less carbon than the
 thin-walled caps where they held more, and the bounds on the cap's carbon and stress changed
 sign with that. The bounds with the carbon matched are the old ones, and pass. The interlaminar
-shear agrees with a new CalculiX prism of the same mesh, well inside the example's 12 %. The
-committed numbers are gone since #285.
+shear agrees with a new CalculiX prism of the same mesh, inside the example's bound. The
+committed numbers are gone since #285. The two tests' checks now run on public sections in
+`tests/test_blade_section_models.py`, in CI, so they can no longer go stale unseen.
 
 ### EX-006
 
@@ -692,9 +716,8 @@ bond and keeps the pressed skins at full thickness ([JI-002](#ji-002), [#362](ht
 
 **Effect on results.** Examples 29 and 30 rerun with the pinched edge on the current pins:
 the section stiffness and mass move only at the few stations where the edge closes, most near
-the root transition and at the tip, by up to some percent in torsion there; the blade mass and
-frequencies move by less than 0.05 %, and example 30's worst plies and section forces do not
-change. Their results are not stored in this repository (#285).
+the root transition and at the tip, and most in torsion; the blade mass and frequencies barely
+move, and example 30's worst plies and section forces do not change. Their results are not stored in this repository (#285).
 
 **Reproduce.** `blade_from_windio(doc).trailing_edge` is `"medial"`
 for any windIO document on kernel 0.9.15 or later.
@@ -792,3 +815,53 @@ failure until this is fixed.
 
 **Fix.** Not made yet: it moves the results of new layered jobs on medial trailing edges. Best
 made with JI-001, on the same lines.
+
+### JI-005
+
+**Status:** Open, found 2026-12-29. Affects 0.1.0 to 0.8.0 and main: every release has the same
+path (the job renumbers its laminates by stack and writes the split as the section model
+numbers it); the wrong derivative was measured on main. Only thin-walled blade jobs written by wall label with their taper
+(`blade_beam_job(geometry, laminates, ...)`, `taper=True`, the default), on the cut path and on
+the section-jet path.
+
+**Symptom.** The layup sensitivities of such a job's tapered elements take the taper share of
+the wrong laminates. `[Section_Taper_Laminate]` numbers its rows by the cut's wall stacks
+(`section_taper_from_geometry`, eight on a two-web NACA 0024 wing), while `laminate.txt` merges
+equal stacks and numbers them its own way (three on the same wing), so laminate `l` of a
+`layup_sensitivity.txt` parameter picks the share of another stack, or of none. Made-up wing:
+chord 1.4 m to 0.5 m over 4 m, 3 mm glass skins, carbon caps, two webs, two Timoshenko
+elements, tip loads. The derivative of the tip deflections with respect to the angle of a
++45 degree skin ply, against central differences of jobs built again (h = 0.5 degree):
+
+| Job | UZ at tip | UY at tip |
+|---|---|---|
+| `taper=True` | -4.5 % | -0.4 % |
+| `taper=False` | +1e-4 | +1e-4 |
+
+The displacements, stresses and the `[Section_Taper]` rows themselves are right. A ply at 0
+degrees hides the fault, since the walls' axial stiffness is stationary there. Whether
+`section_force_sensitivity.csv` is affected too is not known yet. Issue
+[#371](https://github.com/samhughes-fea/1d-fem/issues/371).
+
+**Evidence.** `job.tapers[e].parts` has keys 1 to 8 and `laminate.txt` 1 to 3; the job renumbers
+the walls' laminates (`lam_ids` in `blade_beam_job`) but writes the split as the section model
+numbered it.
+
+**Reproduce.** `python -m pytest --runxfail tests/test_blade_beam_job.py -k label_taper_split_names_the_job_laminates`.
+
+**Why the tests missed it.** The blade sensitivity tests run with `taper=False`, and the only
+check of a split's laminate ids is for 2D sections (`_check_split_taper_2d`); nothing compared a
+thin-walled split with `laminate.txt`.
+
+**Similar code.** The layered jobs' taper (#370) is built on the job's own sections, so its split
+uses `laminate.txt`'s ids; `test_layered_taper_split_names_the_job_laminates` and
+`test_layered_taper_angle_sensitivities_match_re_built_blades` check it. 2D blade sections carry
+per-ply rates in the mesh's numbering and are checked by `_check_split_taper_2d`.
+
+**What catches it now.** `test_label_taper_split_names_the_job_laminates`, a strict expected
+failure until this is fixed.
+
+**Fix.** Not made yet: it moves the layup sensitivities of tapered label jobs, so it waits for the
+maintainer. Two ways: build the label taper on the job's sections as the layered one is
+(`_layered_taper`), or refuse layup sensitivities of a tapered thin-walled element whose split
+names a laminate `laminate.txt` does not have.

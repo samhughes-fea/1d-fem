@@ -77,6 +77,7 @@ include_patterns = [
     "validation/abaqus/shell_validation/*.md",
     "verification/README_ROARK_VERIFICATION.md",
     "verification/roark/*.md",
+    "verification/blade_section_prism/README.md",
 ]
 # Internal working documents (plans, reviews, investigation reports) stay in the
 # repository under docs/d/internal/ but are not pages of the site.

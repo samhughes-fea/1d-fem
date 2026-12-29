@@ -62,6 +62,14 @@ Each element is a prismatic beam of its mid-span section plus the taper (Resal) 
 carry part of the shear and the beam is stiffer in shear than a prismatic one. It is written to
 ``section_taper.txt`` (``taper=False`` leaves it out).
 
+With ``laminate_for`` (one laminate per wall segment) the coupling is the section model's
+``section_taper`` of two layered cuts either side of the element's middle, with the walls'
+axial stiffness ``A`` of the element's own stacks, so the coupling's split by laminate
+(``[Section_Taper_Laminate]``) names the laminates of ``laminate.txt``. The coupling is first
+order in the walls' slope: against shells of tapered tubes whose sections are held in shape it
+is good to about 2 % up to a chord rate of about 0.7 m per metre of span, and the error grows
+beyond (T manual, taper of thin-walled sections).
+
 Cuts lie in planes of constant ``z``, not normal to a prebent or swept axis; the
 difference is second order in the axis slope.
 
@@ -459,7 +467,7 @@ def _layered_from_cut(cut, layers_for, laminate_for, thickness_tol, section_id):
     WallLaminate = section_import("thin_walled", "WallLaminate")
     mid = cut.mid_surface()
     # a jet's segments are its builder cut's, in the same order, so the cut's layers bind
-    layers = layers_for(cut.jet.cut if isinstance(cut, _JetCut) else cut)
+    layers = layers_for(_builder_cut(cut))
     stacks = segment_laminates(cut, layers, laminate_for, thickness_tol)
     o = np.asarray(cut.offset, float)
     ids: Dict[Tuple[int, str], int] = {}
@@ -485,6 +493,45 @@ def _layered_from_cut(cut, layers_for, laminate_for, thickness_tol, section_id):
     section = MidlineGeometry(points, walls, lams.keys(), section_id=section_id)
     return GeometrySection(section, lams, names, layers, stack_names, (float(o[0]), float(o[1])), float(cut.z),
                            held)
+
+
+def _builder_cut(cut):
+    """The builder cut whose layers ``layers_for`` reads: a jet's own cut, also under a
+    ``_RateCut`` (the same segments, carried along the span)."""
+    while isinstance(cut, _RateCut):
+        cut = cut._cut
+    return cut.jet.cut if isinstance(cut, _JetCut) else cut
+
+
+def _layered_taper(source, at, step, element, laminates, section_of):
+    """Taper coupling of an element whose wall segments each have their own laminate (``laminate_for``).
+
+    The section model's ``section_taper`` of the layered cuts at ``at -+ h`` (``source.section_at``,
+    ``h = step``), on the element's own section ``element`` (the job's ``MidlineGeometry``, its
+    walls numbered with the ids of ``laminate.txt``): each wall's inclination comes from the two
+    cuts and its axial stiffness from the element's middle stack, so the split by laminate
+    (``parts``, ``[Section_Taper_Laminate]``) names the job's laminates. If the cuts differ from
+    the element's section in topology (points and walls) the step is halved, up to four times,
+    as ``section_taper_from_geometry`` does.
+    """
+    section_taper = section_import("thin_walled.taper", "section_taper")
+    MidlineGeometry, MidlineWall = section_import("thin_walled", "MidlineGeometry", "MidlineWall")
+    h = float(step)
+    for _ in range(5):
+        a = section_of(source.section_at(at - h)).section
+        b = section_of(source.section_at(at + h)).section
+        if len(a.walls) == len(element.walls) and all((wa.start, wa.end) == (we.start, we.end)
+                                                      for wa, we in zip(a.walls, element.walls)):
+            start = MidlineGeometry(dict(a.points), [MidlineWall(wa.wall_id, wa.start, wa.end, we.laminate_id)
+                                                     for wa, we in zip(a.walls, element.walls)],
+                                    sorted({w.laminate_id for w in element.walls}), section_id=element.section_id)
+            try:
+                return section_taper(start, b, laminates, 2.0 * h)
+            except ValueError:
+                pass
+        h *= 0.5
+    raise ValueError(f"layered cuts either side of {at:g} differ in topology from the element's section; "
+                     "no taper coupling (pass taper=False)")
 
 
 def _shape_sections(geometry, z, z_cut, L, cuts, section_of, walls_around):
@@ -516,6 +563,12 @@ def _shape_sections(geometry, z, z_cut, L, cuts, section_of, walls_around):
         built.update(zip(ids, same[:2] + same[3:]))
         rows[e] = (ids, 0.5 * float(L[e]))
     return built, rows
+
+
+#: chord rate (m per metre of span) above which a job warns of its taper coupling: the coupling of
+#: ``section_taper.txt`` has been checked against shells of made-up tapered tubes whose sections
+#: are held in shape up to about 0.7 m per metre (0.71 at the steepest point of the checked tube)
+TAPER_CHORD_RATE = 0.75
 
 
 def _laminate_key(lam):
@@ -622,8 +675,10 @@ def blade_beam_job(
         layers the geometry kernel places on it (``layers_for``), through the section model's ``segment_laminates``, instead of one
         laminate per wall label. A segment no extent reaches keeps its wall labels as
         keys, so ``laminate_for`` must also answer those. Thin-walled sections only;
-        ``laminates`` may be empty and ``taper`` must be off (the taper coupling reads
-        per-wall laminates) or ``"shape"``.
+        ``laminates`` may be empty. With ``taper`` on, each element's taper coupling is the
+        section model's ``section_taper`` of the layered cuts either side of its middle, on
+        its own section's laminates (``_layered_taper``); up to 0.8.0 it was refused. Tested
+        on tapered tubes up to a chord rate of about 0.7 m per metre of span (R15).
     layers_for : callable, optional
         ``layers_for(cut)``, the layer keys and thicknesses of each mid-surface segment of
         a cut, with ``laminate_for``: the geometry kernel's section jet at the cut's arc
@@ -678,8 +733,6 @@ def blade_beam_job(
     if laminate_for is not None:
         if kind != "thin_walled":
             raise ValueError("laminate_for (one laminate per wall segment) needs kind='thin_walled'")
-        if taper and taper != "shape":
-            raise ValueError("taper reads one laminate per wall label; pass taper=False or 'shape' with laminate_for")
     from onedfem.pre_processing import ElementFactory
 
     types = framed_types()
@@ -849,6 +902,14 @@ def blade_beam_job(
         from onedfem.pre_processing import format_section_taper_file
         section_taper_from_geometry = section_import("thin_walled", "section_taper_from_geometry")
 
+        chord_rate = np.abs(np.diff([float(s[0]) for s in stations])) / L
+        steep = np.flatnonzero(chord_rate > TAPER_CHORD_RATE)
+        if steep.size:
+            warnings.warn(f"elements {steep.tolist()} change chord by up to {float(chord_rate.max()):.2f} m per metre of "
+                          f"span, more than {TAPER_CHORD_RATE} m per metre; the taper coupling has been checked up to about 0.7 "
+                          "m per metre (it is first order in the walls' slope, so its error grows beyond)",
+                          stacklevel=2)
+
         for e, zc in enumerate(z_cut):
             # a 2D section's taper also carries its rates in the mesh's ply numbering (contract 3.2)
             plies = {"ply_laminates": sections[e + 1].laminates} if kind == "2d" else {}
@@ -859,8 +920,12 @@ def blade_beam_job(
                 source = _RateGeometry(jets[e], at) if _has_rates(jets[e]) else _JetGeometry(probe, plane)
             else:
                 source, at = geometry, float(zc)
-            tapers[e] = section_taper_from_geometry(source, at, laminates, 1e-3 * float(L[e]), library,
-                                                    thickness_tol=thickness_tol, **plies)
+            if laminate_for is not None:
+                tapers[e] = _layered_taper(source, at, 1e-3 * float(L[e]), renumbered[e + 1], lam_by_id,
+                                           functools.partial(lambda cut, sid: section_of(cut, sid), sid=e + 1))
+            else:
+                tapers[e] = section_taper_from_geometry(source, at, laminates, 1e-3 * float(L[e]), library,
+                                                        thickness_tol=thickness_tol, **plies)
         write("section_taper.txt", format_section_taper_file(tapers))
     job = BladeBeamJob(job_dir, kind, z, nodes, z_cut, twist, k_x0, sections, element_type, tapers=tapers,
                        s=s_nodes, curvature=curvature, section_twist=section_twist, jets=jets)
