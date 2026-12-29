@@ -126,6 +126,11 @@ ply angles only, and a thickness parameter on one of them is refused with a poin
 `[Section_Mesh_2D]`. The `value` column of a 2D thickness row is the ply thickness from
 `laminate.txt`.
 
+**Known limit (bug PP-004).** Where a blade's skins press together at the trailing edge, the
+node velocities of the 2D mesh do not follow them, so a skin's thickness derivative is wrong
+there. The job warns and names the plies. Build the section again with the changed thickness
+and take the difference instead.
+
 The derivative is that of the moved mesh. Re-meshing a thicker ply gives the same mesh
 where the corners are mitred, but at butt joints it re-places the ties, so differences of
 re-meshed jobs there differ from the derivative by the change of mesh (about 0.15 % on the

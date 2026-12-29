@@ -25,6 +25,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-005](#ex-005) | examples | `11_blade_section_2d` and two IEA 15 MW validation tests no longer match their committed numbers | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
+| [PP-004](#pp-004) | post-processing | Skin ply-thickness sensitivities are wrong on kernel-meshed 2D sections where the skins press together at the trailing edge | Open | [#357](https://github.com/samhughes-fea/1d-fem/issues/357) |
 
 Areas: `EL` elements, `SC` sections, `SV` solvers, `PP` post-processing, `JI` job
 input, `EX` examples, `PK` packaging and releases.
@@ -329,6 +330,56 @@ made. PP-001's fallback in the ply checks is no longer needed and is removed.
 `test_curved_gauss_point_section_forces_match_a_straight_twin` checks the Gauss-point
 section forces of a gently curved cantilever against a straight twin with one element per
 sub-element.
+
+### PP-004
+
+**Status:** Open, a known limit until a fixed geometry kernel is pinned (planned for 0.9.21);
+found 2026-12-29. Affects 0.8.0 and later, in 2D blade jobs on the kernel's mesher
+(`blade_beam_job(kind="2d", section_mesher=section_solid_mesh)`).
+
+**Symptom.** The derivatives with respect to a skin ply's thickness, in `layup_sensitivity.csv`
+and in the section-force checks' sensitivities, are wrong when the skins press together at the trailing
+edge. 0.8.0 gives no warning. Against sections built again with a skin 0.01 mm thicker and
+thinner (chord 1 m, 8 mm caps, 2 mm webs, 10 mm elements; the tip columns are a 2 m cantilever):
+
+| Section, skin | Flapwise shear stiffness | GJ | Tip deflection | Tip twist |
+|---|---|---|---|---|
+| NACA 0024, 3 mm | -0.6 % | -0.9 % | -1.4 % | -2.3 % |
+| NACA 0024, 9 mm | -2.0 % | -2.2 % | not run | not run |
+| NACA 0012, 9 mm | -7.3 % | -5.7 % | +18 % | -18 % |
+
+Thicker skins on thinner sections are worse. Stiffness, stresses and every other analysis
+result are right, and so are ply-angle derivatives. Caps and webs agree with re-built sections.
+Thin-walled jobs and meshes made from walls (`[Section_Mesh_2D]`) do not use these velocities.
+No example or stored result uses such a derivative. Issue [#357](https://github.com/samhughes-fea/1d-fem/issues/357).
+
+**Evidence.** The derivative moves the mesh at its node velocities. Where the skins meet, the
+kernel's mesher squeezes both stacks into the space there is, and its thickness velocities hold
+that squeeze fixed while the ply thickens. With the velocities of the re-built mesh used aft of
+90 % chord only, the errors of the table's stiffnesses fall below 0.1 %. The cause is in
+implicit-geometry-kernel (its bug BG-274).
+
+**Reproduce.** `python -m pytest --runxfail tests/test_blade_beam_job.py -k matches_a_re_built_section`,
+a NACA 0012 section with 9 mm skins, made up and public.
+
+**Workaround.** Build the section again for the changed skin thickness and take the difference
+of the two jobs, instead of using the derivative.
+
+**Why the tests missed it.** The 2D blade tests compared the derivative with meshes moved at the
+same node velocities, so a wrong velocity was on both sides.
+
+**What catches it now.** Both sensitivity writers warn, naming the plies and sections, when a
+thickness is asked for on a ply whose wall is pressed against another
+(`warn_pressed_thickness`); no number changes. `test_pressed_skins_warn_of_their_thickness_derivative`
+checks the warning and `test_kernel_mesh_skin_thickness_matches_a_re_built_section` builds the
+section again. It is a strict expected failure: when a fixed kernel is pinned it passes, which
+fails the run until the mark and the warning are removed and this entry is closed.
+
+**Similar code.** The section model's deprecated `section_mesh_from_cut` presses the skins
+together in the same way. Its derivatives there were not compared with re-built sections, and it
+gives the same warning.
+
+**Fix.** None here: it belongs to the kernel.
 
 ## Packaging (PK)
 

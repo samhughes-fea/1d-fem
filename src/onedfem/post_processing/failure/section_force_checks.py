@@ -196,6 +196,7 @@ def write_section_force_sensitivity(job_dir: str, job_results_dir: str, elements
     """Write ``section_force_sensitivity.csv`` and ``section_force_envelope_sensitivity.csv`` for the
     ``[Layup_Parameter]`` rows of ``layup_sensitivity.txt``; the first path, or ``None`` when the job
     has no ``section_forces.txt`` or no parameter."""
+    from onedfem.post_processing.sensitivity import warn_pressed_thickness
     from onedfem.pre_processing import (
         LAYUP_SENSITIVITY_FILE,
         parse_layup_sensitivity_file,
@@ -215,6 +216,7 @@ def write_section_force_sensitivity(job_dir: str, job_results_dir: str, elements
         strengths = parse_ply_strength_file(os.path.join(job_dir, PLY_STRENGTH_FILE))
     ids = [int(el.element_id) for el in elements]
     checks = section_strength_checks(job_dir, ids, thin_walled, solid, strengths, points_per_wall)
+    warn_pressed_thickness([so for so, i in zip(solid or (), ids) if i in checks], params)
     ply_failure = section_module("ply_failure")
     # the smooth criteria (maximum stress, Tsai-Wu): providers from 0.11 also differentiate
     # Hashin and Puck but keep these as the default, so the files do not change

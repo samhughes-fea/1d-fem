@@ -308,7 +308,8 @@ def test_two_d_blade_cut_takes_ply_thickness_sensitivities(tmp_path):
     params = [LayupParameter(1, 2, "thickness"), LayupParameter(2, 1, "thickness"), LayupParameter(3, 0, "thickness")]
     with open(os.path.join(job.job_dir, "layup_sensitivity.txt"), "w", encoding="utf-8") as f:
         f.write(format_layup_sensitivity_file(params, [Response("compliance")]))
-    base = _sensitivities(job.job_dir, tmp_path, "base")
+    with pytest.warns(UserWarning, match=r"^L1\.p3\.thickness: .*PP-004"):            # the skin only
+        base = _sensitivities(job.job_dir, tmp_path, "base")
     assert {label for label, _ in base} == {p.label for p in params}
     assert all(float(row["derivative"]) < 0.0 for row in base.values())   # thicker plies, stiffer blade
 
@@ -325,6 +326,89 @@ def test_two_d_blade_cut_takes_ply_thickness_sensitivities(tmp_path):
         values.append(float(_sensitivities(d, tmp_path, f"moved_{sign}")[prm.label, "compliance"]["response_value"]))
     fd = (values[0] - values[1]) / (2 * h)
     assert float(base[prm.label, "compliance"]["derivative"]) == pytest.approx(fd, rel=1e-4)
+
+
+def test_pressed_skins_warn_of_their_thickness_derivative():
+    """PP-004: only the skin's plies lie face to face at the trailing edge; caps, webs, angles and a
+    box meshed from its walls give no warning."""
+    import warnings
+
+    from anisotropic_section_model.solid import SectionMesh
+    from anisotropic_section_model.thin_walled import LayupParameter, MidlineGeometry, MidlineWall
+    from onedfem.interfaces.blade.solid_sections import section_mesh
+    from onedfem.post_processing.sensitivity import warn_pressed_thickness
+
+    geo = geometry([Station(z, 1.0, AF, pitch_axis=0.3) for z in (0.0, 2.0)])
+    mesh = section_mesh(geo.section_at(1.0), region_laminates({"skin": 1, "web": 2, "cap": 3}), section_solid_mesh,
+                        library={1: LAMS["skin"], 2: LAMS["web"], 3: LAMS["cap"]}, element_size=0.04, section_id=7)
+
+    class Section:
+        def __init__(self, mesh):
+            self.mesh = mesh
+
+    with pytest.warns(UserWarning, match=r"^L1\.p1\.thickness, L1\.p6\.thickness: .*section\(s\) 7,.*PP-004"):
+        warn_pressed_thickness([Section(mesh), None], [LayupParameter(1, 0, "thickness"), LayupParameter(1, 5, "thickness"),
+                                                       LayupParameter(2, 0, "thickness")])
+    corners = {1: (-0.2, -0.1), 2: (0.2, -0.1), 3: (0.2, 0.1), 4: (-0.2, 0.1)}
+    box = SectionMesh.from_thin_walled(MidlineGeometry(corners, [MidlineWall(i, i, i % 4 + 1, 1) for i in corners]),
+                                       {1: LAMS["skin"]}, elements_along=3)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        warn_pressed_thickness([Section(mesh)], [LayupParameter(1, 0, "angle"), LayupParameter(2, 0, "thickness"),
+                                                 LayupParameter(3, 0, "thickness")])
+        warn_pressed_thickness([Section(box)], [LayupParameter(1, 0, "thickness")])
+
+
+def test_section_force_sensitivities_warn_of_pressed_skins(tmp_path):
+    """PP-004: ``section_force_sensitivity.csv`` moves the same mesh, so it gives the same warning."""
+    from types import SimpleNamespace
+
+    from anisotropic_section_model.ply_failure import material_strength
+    from anisotropic_section_model.solid import SolidSectionAnalysis
+    from anisotropic_section_model.thin_walled import LayupParameter
+    from onedfem.interfaces.blade.solid_sections import section_mesh
+    from onedfem.post_processing.failure import write_section_force_sensitivity
+    from onedfem.pre_processing.parsing.layup_sensitivity_parser import Response, format_layup_sensitivity_file
+    from onedfem.pre_processing.parsing.section_forces_parser import format_section_forces_file
+
+    geo = geometry([Station(z, 1.0, AF, pitch_axis=0.3) for z in (0.0, 2.0)])
+    library = {1: lam(GLASS, [45], 0.003), 2: lam(GLASS, [-45], 0.002), 3: lam(CARBON, [0], 0.008)}
+    mesh = section_mesh(geo.section_at(1.0), region_laminates({"skin": 1, "web": 2, "cap": 3}), section_solid_mesh,
+                        library=library, element_size=0.04, section_id=1)
+    (tmp_path / "layup_sensitivity.txt").write_text(format_layup_sensitivity_file(
+        [LayupParameter(1, 0, "thickness"), LayupParameter(3, 0, "thickness")], [Response("compliance")]), encoding="utf-8")
+    (tmp_path / "section_forces.txt").write_text(format_section_forces_file(
+        [("a", 0, 0.5, "engine", np.array([0.0, 1e3, 0.0, 0.0, 1e3, 0.0]))]), encoding="utf-8")
+    strength = material_strength(Xt=1e9, Xc=6e8, Yt=4e7, Yc=1.4e8, S12=7e7)
+    with pytest.warns(UserWarning, match=r"^L1\.p1\.thickness: .*PP-004"):
+        path = write_section_force_sensitivity(str(tmp_path), str(tmp_path / "out"), [SimpleNamespace(element_id=0)], None,
+                                               [SolidSectionAnalysis(mesh)], {k: strength for k in mesh.materials})
+    assert path is not None and os.path.exists(path)
+
+
+@pytest.mark.slow
+@pytest.mark.xfail(strict=True, raises=AssertionError,
+                   reason="PP-004: the kernel's thickness velocities hold the skins' squeeze at the trailing edge")
+def test_kernel_mesh_skin_thickness_matches_a_re_built_section():
+    """GJ's derivative to the skin thickness of a kernel-meshed NACA 0012 section with 9 mm skins,
+    against the section built again with the skin thicker and thinner."""
+    from anisotropic_section_model.solid import SolidSectionAnalysis, solid_section_derivative
+    from anisotropic_section_model.thin_walled import LayupParameter
+    from onedfem.interfaces.blade.solid_sections import section_mesh
+
+    naca = Airfoil.naca4("0012")
+
+    def analysis(skin):
+        geo = BladeGeometry([Station(z, 1.0, naca, pitch_axis=0.3) for z in (0.0, 2.0)], "2D-F-LC-0R", skin, 0.008, 0.002,
+                            web_positions=(0.18, 0.48), pitch_axis=0.3, trailing_edge="pinch")
+        library = {1: lam(GLASS, [45], skin), 2: lam(GLASS, [-45], 0.002), 3: lam(CARBON, [0], 0.008)}
+        return SolidSectionAnalysis(section_mesh(geo.section_at(1.0), region_laminates({"skin": 1, "web": 2, "cap": 3}),
+                                                 section_solid_mesh, library=library, element_size=0.02))
+
+    h = 1e-5
+    exact = (analysis(0.009 + h).stiffness[5, 5] - analysis(0.009 - h).stiffness[5, 5]) / (2.0 * h)
+    derivative = solid_section_derivative(analysis(0.009), LayupParameter(1, 0, "thickness")).stiffness[5, 5]
+    assert derivative == pytest.approx(exact, rel=1e-2)
 
 
 @pytest.mark.slow
