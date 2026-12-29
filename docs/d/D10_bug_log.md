@@ -22,6 +22,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-012](#el-012) | elements | Distributed loads were too large on elements along X on a mesh with a tilted, twisted or curved element | Open | [#390](https://github.com/samhughes-fea/1d-fem/issues/390) |
 | [SC-001](#sc-001) | sections | GBT local and distortional modes are too stiff where a wall's laminate sits off its reference line | Open | [#385](https://github.com/samhughes-fea/1d-fem/issues/385) |
 | [SC-002](#sc-002) | sections | GBT ply-angle derivatives miss a warping field where the ply's turn breaks a symmetry of the section | Open | [#395](https://github.com/samhughes-fea/1d-fem/issues/395) |
+| [SC-003](#sc-003) | sections | Thin-walled GBT without shear modes is too stiff in torsion near a clamp on open sections with angled caps | Open | [#400](https://github.com/samhughes-fea/1d-fem/issues/400) |
 | [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Fixed | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
@@ -581,6 +582,58 @@ until the mark and the warning are removed and this entry is closed.
 other angle-derivative tests difference over 1e-3 degree on coupled laminates.
 
 **Fix.** None here: it belongs to the section model.
+
+### SC-003
+
+**Status:** Open, a known limit of the pinned section model (its D6 GB-029, issue 612 there),
+found 2026-12-29. Affects 0.1.0 to 0.8.0 and main as far as known: the section model has it in
+0.18.0 to 0.25.0, and its other releases were not run. Only thin-walled sections with GBT
+(`LinearGBTBeamElement3D`, `CorotationalGBTBeamElement3D`) and `[shear_modes]` below the
+section's `n_shear_modes` (0, the default), on open sections whose caps have angled plies only.
+
+**Symptom.** Near a clamp (warping held), such a beam is too stiff in torsion. 0.8.0 gives no
+warning. Made-up checks: a `LinearGBTBeamElement3D` cantilever 1.5 m long, 12 elements, all
+warping held at the root, under a tip torque. The sections are 0.3 x 0.3 m carbon, with four
+0.5 mm plies in each wall and 0 degree webs. Tip twist with no shear modes over the twist with
+all of the section's shear modes:
+
+| Section, caps | Twist ratio |
+|---|---|
+| channel, caps [30]₄ | 0.718 (the same with 2 distortional modes) |
+| I-section, flanges [30]₄ | 0.538 |
+| channel, caps [0]₄ | 0.960 |
+| channel, caps [0,0,0,0.01] | 0.967 |
+| I-section, all walls [45,-45,-45,45] | 0.999 |
+| aluminium channel, I-section | 0.994, 0.995 |
+
+The section model's report gives 0.76 (channel) and 0.53 (I-section) against a laminated
+folded-plate model, with all shear modes within 1 % of the plates, and other cap layups within
+3 %. Its 6 x 6 stiffness is right. Blade jobs build closed cells and do not reach it. No
+example, validation case, stored result, golden value or documented figure is affected: every
+open GBT section among them, and in the tests, is isotropic or 0/90 (checked by recording every
+GBT section the GBT tests build). Issue [#400](https://github.com/samhughes-fea/1d-fem/issues/400).
+
+**Evidence.** All shear modes bring the twist to the section model's plate reference; the
+isotropic channel and I-section move by 0.5 %, the ordinary shear lag.
+
+**Reproduce.** A GBT cantilever on a channel with `[30]` caps, with `[shear_modes]` 0 and then
+with the section's `n_shear_modes` in `element_section.txt`.
+
+**Workaround.** Set `[shear_modes]` to the section's `n_shear_modes`
+(`CrossSectionModes(analysis).n_shear_modes`), at that many more warping DOFs per node: 30 to
+55 on the sections above.
+
+**Why the tests missed it.** The open GBT sections of the tests and examples are isotropic or
+0/90, where the shear modes move the twist by
+0.5 % or less.
+
+**What catches it now.** Nothing yet. The section model is building a warning; it would reach
+1d-fem users when the job builds its sections, as its GB-025 one does.
+
+**Similar code.** Closed sections (boxes) and L-sections are within 1 % in the section model's
+report.
+
+**Fix.** None here: it belongs to the section model, and it moves results.
 
 ## Solvers (SV)
 
