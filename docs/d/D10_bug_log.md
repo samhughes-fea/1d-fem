@@ -582,8 +582,11 @@ pressed together, with no warning. Against the same blade written by wall label,
 | NACA 0012, 3 mm | +0.01 % | +0.2 % | -0.2 % | +0.1 % | +0.2 % | +0.06 % |
 | NACA 0024, 3 mm | +0.01 % | +0.1 % | -0.1 % | +0.04 % | +0.1 % | +0.03 % |
 
-With a pinched trailing edge the two jobs agree to round-off. Examples 29 and 30 use layered jobs
-with pinched edges, so no stored result is affected. Issue [#362](https://github.com/samhughes-fea/1d-fem/issues/362).
+With a pinched trailing edge the two jobs agree to round-off. The layered blade examples, 29 and
+30, name no trailing edge (`examples/_shared/windio_blade.py`), so with geometry kernel 0.9.15 or
+later they get the medial default and have this fault when they are run. How much their results
+move is not measured here; the repository holds none of them. Issue
+[#362](https://github.com/samhughes-fea/1d-fem/issues/362).
 
 **Evidence.** `_layered_from_cut` builds its walls from the cut's mid-surface alone. The section
 model's own `ThinWalledSection.from_layered_cut` adds the bond and presses the skins, as
