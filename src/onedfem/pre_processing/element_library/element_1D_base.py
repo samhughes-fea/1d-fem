@@ -59,6 +59,8 @@ class Element1DBase(ABC):
     #: Element types that may be rotated off the global axes but stay straight, such as bars.
     #: Their kernels run in the element's own axes like the framed types; no curvature.
     supports_rotated_frame: bool = False
+    #: some element of the mesh is tilted, twisted or curved, so all work in their own axes (set by ``setup_frame``)
+    _frame_mesh: bool
     #: Extra nodal DOFs the type always carries (``dof_layout``), e.g. the slopes of third-order beams.
     extra_dofs: int = 0
     #: How the type's transverse fields are interpolated: ``"hermite"`` (cubic, slopes from
