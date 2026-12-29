@@ -336,7 +336,7 @@ def test_pressed_skins_warn_of_their_thickness_derivative():
     from anisotropic_section_model.solid import SectionMesh
     from anisotropic_section_model.thin_walled import LayupParameter, MidlineGeometry, MidlineWall
     from onedfem.interfaces.blade.solid_sections import section_mesh
-    from onedfem.post_processing.sensitivity import warn_pressed_thickness
+    from onedfem.post_processing.sensitivity.layup_sensitivity import _warn_pressed_thickness
 
     geo = geometry([Station(z, 1.0, AF, pitch_axis=0.3) for z in (0.0, 2.0)])
     mesh = section_mesh(geo.section_at(1.0), region_laminates({"skin": 1, "web": 2, "cap": 3}), section_solid_mesh,
@@ -347,16 +347,16 @@ def test_pressed_skins_warn_of_their_thickness_derivative():
             self.mesh = mesh
 
     with pytest.warns(UserWarning, match=r"^L1\.p1\.thickness, L1\.p6\.thickness: .*section\(s\) 7,.*PP-004"):
-        warn_pressed_thickness([Section(mesh), None], [LayupParameter(1, 0, "thickness"), LayupParameter(1, 5, "thickness"),
+        _warn_pressed_thickness([Section(mesh), None], [LayupParameter(1, 0, "thickness"), LayupParameter(1, 5, "thickness"),
                                                        LayupParameter(2, 0, "thickness")])
     corners = {1: (-0.2, -0.1), 2: (0.2, -0.1), 3: (0.2, 0.1), 4: (-0.2, 0.1)}
     box = SectionMesh.from_thin_walled(MidlineGeometry(corners, [MidlineWall(i, i, i % 4 + 1, 1) for i in corners]),
                                        {1: LAMS["skin"]}, elements_along=3)
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        warn_pressed_thickness([Section(mesh)], [LayupParameter(1, 0, "angle"), LayupParameter(2, 0, "thickness"),
+        _warn_pressed_thickness([Section(mesh)], [LayupParameter(1, 0, "angle"), LayupParameter(2, 0, "thickness"),
                                                  LayupParameter(3, 0, "thickness")])
-        warn_pressed_thickness([Section(box)], [LayupParameter(1, 0, "thickness")])
+        _warn_pressed_thickness([Section(box)], [LayupParameter(1, 0, "thickness")])
 
 
 def test_section_force_sensitivities_warn_of_pressed_skins(tmp_path):

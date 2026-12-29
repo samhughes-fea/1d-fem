@@ -292,7 +292,7 @@ def layup_sensitivities(elements, thin_walled, params: Sequence[LayupParameter],
     tapers = tuple(tapers) if tapers is not None else (None,) * len(elements)
     for p in params:
         _check_thickness_velocities(thin_walled, p, tapers)
-    warn_pressed_thickness(thin_walled, params)
+    _warn_pressed_thickness(thin_walled, params)
     for el, taper in zip(elements, tapers):
         _check_element(el, taper)
     for el, tw, taper in zip(elements, thin_walled, tapers):
@@ -542,7 +542,7 @@ def _pressed_plies(mesh) -> Set[Tuple[int, int]]:
     return {(int(t[0]), int(t[1])) for t, s in zip(mesh.plies, mesh.stations) if t is not None and s in pressed}
 
 
-def warn_pressed_thickness(sections: Sequence, params: Sequence[LayupParameter]) -> None:
+def _warn_pressed_thickness(sections: Sequence, params: Sequence[LayupParameter]) -> None:
     """Warn of each thickness in ``params`` whose ply is pressed against another wall on a 2D
     section (bug PP-004). To be removed when the pinned geometry kernel's thickness velocities
     follow the pressed walls."""
