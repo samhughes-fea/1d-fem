@@ -66,9 +66,9 @@ With ``laminate_for`` (one laminate per wall segment) the coupling is the sectio
 ``section_taper`` of two layered cuts either side of the element's middle, with the walls'
 axial stiffness ``A`` of the element's own stacks, so the coupling's split by laminate
 (``[Section_Taper_Laminate]``) names the laminates of ``laminate.txt``. The coupling is first
-order in the walls' slope: against shells of tapered tubes whose sections are held in shape it
-is good to about 2 % up to a chord rate of about 0.7 m per metre of span, and the error grows
-beyond (T manual, taper of thin-walled sections).
+order in the walls' slope, and the slope does not say how large its error is: how much the
+coupling changes the result does. Run the beam with and without it (``taper=False``) and use a
+shell model where the two differ by more than a tenth (R15, taper coupling).
 
 Cuts lie in planes of constant ``z``, not normal to a prebent or swept axis; the
 difference is second order in the axis slope.
@@ -565,9 +565,8 @@ def _shape_sections(geometry, z, z_cut, L, cuts, section_of, walls_around):
     return built, rows
 
 
-#: chord rate (m per metre of span) above which a job warns of its taper coupling: the coupling of
-#: ``section_taper.txt`` has been checked against shells of made-up tapered tubes whose sections
-#: are held in shape up to about 0.7 m per metre (0.71 at the steepest point of the checked tube)
+#: chord rate (m per metre of span) above which a job warns of its taper coupling. It is only a
+#: trigger: below it the coupling is not known to be good (R15, taper coupling)
 TAPER_CHORD_RATE = 0.75
 
 
@@ -677,8 +676,8 @@ def blade_beam_job(
         keys, so ``laminate_for`` must also answer those. Thin-walled sections only;
         ``laminates`` may be empty. With ``taper`` on, each element's taper coupling is the
         section model's ``section_taper`` of the layered cuts either side of its middle, on
-        its own section's laminates (``_layered_taper``); up to 0.8.0 it was refused. Tested
-        on tapered tubes up to a chord rate of about 0.7 m per metre of span (R15).
+        its own section's laminates (``_layered_taper``); up to 0.8.0 it was refused. See R15
+        (taper coupling) for its error.
     layers_for : callable, optional
         ``layers_for(cut)``, the layer keys and thicknesses of each mid-surface segment of
         a cut, with ``laminate_for``: the geometry kernel's section jet at the cut's arc
@@ -906,8 +905,9 @@ def blade_beam_job(
         steep = np.flatnonzero(chord_rate > TAPER_CHORD_RATE)
         if steep.size:
             warnings.warn(f"elements {steep.tolist()} change chord by up to {float(chord_rate.max()):.2f} m per metre of "
-                          f"span, more than {TAPER_CHORD_RATE} m per metre; the taper coupling has been checked up to about 0.7 "
-                          "m per metre (it is first order in the walls' slope, so its error grows beyond)",
+                          f"span, more than {TAPER_CHORD_RATE} m per metre. The taper coupling is first order in the walls' "
+                          "slope: run the job with and without it (taper=False) and use a shell model where the "
+                          "deflections differ by more than a tenth (R15)",
                           stacklevel=2)
 
         for e, zc in enumerate(z_cut):
