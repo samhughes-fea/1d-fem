@@ -41,7 +41,7 @@ corotational elements, such as `CorotationalTimoshenkoBeamElement3D`, do not hav
 to use for large rotations. They need enough elements on a slender beam
 ([below](#mesh-for-slender-beams), EL-013). Two open faults of the section model reach them too: the terms of
 large twist, pretwist and curvature on `section.txt` sections that are not rectangles (SC-006), and the
-extension-twist coupling of a pretwist (SC-007).
+extension-twist coupling and torsion stiffness of a pretwist (SC-007).
 
 ## Mesh for slender beams
 
