@@ -185,3 +185,33 @@ def test_the_interfaces_door_offers_the_front_doors_blade_names():
         assert getattr(interfaces, name) is getattr(onedfem, name)
     with pytest.raises(AttributeError):
         interfaces.no_such_name
+
+
+def test_the_load_plot_draws_when_called_not_when_imported(monkeypatch, tmp_path):
+    """``load_library`` offers the tidal benchmark's plot; its module used to draw on import."""
+    pytest.importorskip("matplotlib").use("Agg")
+    import sys
+    import types
+
+    import matplotlib.pyplot as plt
+
+    from onedfem.pre_processing.load_library import plot_load_profiles
+
+    labels = types.ModuleType("labellines")  # labels the lines only; no extra brings it
+    labels.labelLines = lambda lines, **kwargs: None
+    monkeypatch.setitem(sys.modules, "labellines", labels)
+    drawn = []
+    monkeypatch.setattr(plt, "show", lambda: drawn.append([len(ax.lines) for ax in plt.gcf().axes]))
+    profiles = SRC / "pre_processing" / "load_library" / "load_profiles" / "tidal_benchmark"
+    plot_load_profiles(str(profiles))
+    plt.close("all")
+    assert drawn == [[len(list(profiles.glob("load_profile_TSR*_*.txt")))] * 6]
+    with pytest.raises(FileNotFoundError):
+        plot_load_profiles(str(tmp_path))
+
+
+def test_the_modal_door_names_packages_that_exist():
+    from onedfem.processing.modal import REPLACED_BY
+
+    for package in REPLACED_BY.values():
+        importlib.import_module(package)
