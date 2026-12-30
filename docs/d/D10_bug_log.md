@@ -924,6 +924,11 @@ place of the strip.
 `tests/test_solved_section_curvature.py` says that a thick section's warping lowers the coupling, but
 nobody followed it up.
 
+**What catches it now.** `tests/test_pretwisted_axial_load.py` ([V23](../v/V23_pretwisted_axial_load.md)) checks a
+solid 2:1 rectangle and a closed 2:1 box under tip tension and centrifugal tension against the closed form `k E (I_p -
+J_t)`. `[winkler] 2` agrees within 0.25 %; the `[winkler] 1` and `with_pretwist` checks are strict expected failures
+(2.2 and 2.6 times too much), so the run fails when a fixed section model is pinned (#428).
+
 **Workaround.** `[winkler] 2` in `precurvature.txt` solves a 2D section with its twist, and is right for both
 terms. Use it for compact sections and laminates.
 
