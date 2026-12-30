@@ -4,6 +4,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+- **Fixed: a corotational element with a pretwist rate alone takes `[winkler]` (EL-014).** It builds no chain of sub-elements, and it kept the first-order modifiers whatever `precurvature.txt` asked, so `[winkler] 2` was ignored and `[winkler] 3` refused. It now reads the column itself. Corotational jobs that ask for `[winkler] 2` or 3 on such elements change: a pulled pretwisted rectangle untwists as the closed form says, where it untwisted 2.2 times too much. Nothing stored moves (#433).
 - **`SCOPE.md` says who checks buckling.** The maintainer decided that the section model may hold an optional check of local wall buckling of one section, with the half-wavelength scanned as a number. 1d-fem keeps buckling of the blade as a beam and GBT buckling along a member, and shell-fem keeps panels and whole blades. Wording only: no result changes (#446) (#447).
 
 - **The corotational beams are checked on the 45° bend cantilever.** `tests/test_bend45_cantilever.py` loads a cantilever bent in plan to a 45° arc normal to its plane (Bathe and Bolourchi 1979) and compares the tip with a published geometrically exact solution. On 32 elements both corotational beams are within 0.02, and on 64 elements the Timoshenko beam gives the reference to its last digit. V25 has the results. No result changes (#443) (#444).

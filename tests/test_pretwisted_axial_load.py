@@ -81,8 +81,8 @@ def _box():
 SECTIONS = {"rectangle": _rectangle, "box": _box}
 
 
-def _write(job, section, rate, winkler, tip_load, line_load=0.0):
-    spec = common.CantileverSpec(LENGTH, N_EL, "LinearTimoshenkoBeamElement3D", section, tip_load)
+def _write(job, section, rate, winkler, tip_load, line_load=0.0, element="LinearTimoshenkoBeamElement3D"):
+    spec = common.CantileverSpec(LENGTH, N_EL, element, section, tip_load)
     common.write_job(job, spec)
     common.write_supports(job, spec)
     with open(os.path.join(job, "section_geometry.txt"), "a", encoding="utf-8") as f:
@@ -98,11 +98,11 @@ def _write(job, section, rate, winkler, tip_load, line_load=0.0):
     return spec
 
 
-def _tip(tmp_path, name, section, rate, winkler, tip_load, line_load=0.0):
+def _tip(tmp_path, name, section, rate, winkler, tip_load, line_load=0.0, element="LinearTimoshenkoBeamElement3D"):
     from onedfem.workflow_orchestrator.run_job import process_job
 
     job = str(tmp_path / "jobs" / name)
-    _write(job, section, rate, winkler, tip_load, line_load)
+    _write(job, section, rate, winkler, tip_load, line_load, element)
     res = common.results_dir(str(tmp_path / "results" / name))
     logging.disable(logging.WARNING)
     try:
@@ -189,3 +189,13 @@ def test_a_pretwisted_beam_untwists_under_centrifugal_tension_as_the_closed_form
     tip = _tip(tmp_path, f"{name}_spin_{winkler}", SECTIONS[name](), RATE, winkler, [0.0] * 6, line_load=w)
     assert tip[0] == pytest.approx(w * LENGTH ** 3 / (3.0 * straight[name][1]), rel=1e-3)
     assert tip[3] == pytest.approx(_untwist(straight, name, w * LENGTH ** 3 / 3.0), rel=5e-3)
+
+
+@pytest.mark.slow
+def test_a_corotational_element_with_a_pretwist_alone_takes_winkler_2(tmp_path, straight):
+    """A straight pretwisted corotational element builds no chain of sub-elements, so it reads
+    ``[winkler]`` itself (EL-014): pulled at its tip, the rectangle untwists as the closed form
+    says, to 0.5 %, as the linear element does."""
+    tip = _tip(tmp_path, "corotational", SECTIONS["rectangle"](), RATE, 2, [TENSION, 0, 0, 0, 0, 0],
+               element="CorotationalTimoshenkoBeamElement3D")
+    assert tip[3] == pytest.approx(_untwist(straight, "rectangle", TENSION * LENGTH), rel=5e-3)
