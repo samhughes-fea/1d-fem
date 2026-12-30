@@ -219,6 +219,7 @@ class TransientSimulationRunner:
             results_root=self.results_root,
             secondary_results_dir=sec_dir,
             tertiary_results_dir=ter_dir,
+            large_displacement=self.nonlinear_result is not None,
         )
 
     def _dof_per_node(self) -> int:

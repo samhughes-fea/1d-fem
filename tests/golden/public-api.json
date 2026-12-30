@@ -6183,7 +6183,7 @@
   },
   "onedfem.processing.compute_secondary_result_set": {
    "kind": "function",
-   "signature": "(*, elements: 'List[Any]', grid_dictionary: 'dict', element_dictionary: 'dict', material_dictionary: 'dict', section_dictionary: 'dict', U_global: \"'np.ndarray'\", formulation_cache: \"'FormulationResultSet'\", job_results_dir: 'Path | str | None') -> \"'SecondaryResultSet'\""
+   "signature": "(*, elements: 'List[Any]', grid_dictionary: 'dict', element_dictionary: 'dict', material_dictionary: 'dict', section_dictionary: 'dict', U_global: \"'np.ndarray'\", formulation_cache: \"'FormulationResultSet'\", job_results_dir: 'Path | str | None', large_displacement: 'bool' = False) -> \"'SecondaryResultSet'\""
   },
   "onedfem.processing.compute_tertiary_result_set": {
    "kind": "function",
@@ -6397,7 +6397,7 @@
   },
   "onedfem.processing.run_secondary_tertiary_from_formulation_cache": {
    "kind": "function",
-   "signature": "(*, elements: 'List[Any]', grid_dictionary: 'dict', element_dictionary: 'dict', material_dictionary: 'dict', section_dictionary: 'dict', U_global: \"'np.ndarray'\", formulation_cache: \"'FormulationResultSet'\", results_root: 'Path | str', secondary_results_dir: 'Path | str', tertiary_results_dir: 'Path | str') -> \"Tuple['SecondaryResultSet', 'TertiaryResults']\""
+   "signature": "(*, elements: 'List[Any]', grid_dictionary: 'dict', element_dictionary: 'dict', material_dictionary: 'dict', section_dictionary: 'dict', U_global: \"'np.ndarray'\", formulation_cache: \"'FormulationResultSet'\", results_root: 'Path | str', secondary_results_dir: 'Path | str', tertiary_results_dir: 'Path | str', large_displacement: 'bool' = False) -> \"Tuple['SecondaryResultSet', 'TertiaryResults']\""
   },
   "onedfem.processing.save_secondary_outputs": {
    "kind": "function",
