@@ -4,6 +4,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+- **Bug log: a 2D section meshed from walls counts material twice at a sharp edge drawn in short walls (SC-011).** The pinned section model (0.22.0 to 0.25.0, its SM-033) does this where skins meet at about 18 to 37 degrees; a made-up 20 degree edge has 3.1 % too much area. It reaches only `[Section_Mesh_2D]` sections, and no example, validation case, stored result or test has such an edge. No result changes. (#448) (#449)
 - **Bug log: the total Lagrangian Euler-Bernoulli beam is far too stiff with three or more integration points (EL-016), and why it is too soft with two (EL-015).** In 0.1.0 to 0.8.0 a slender cantilever of `NonlinearEulerBernoulliBeamElement3D` with an integration order above 2 bends 72 % too little at a tip rotation of 0.05 rad, and the job says converged. Until it is fixed, give the element orders of 2 or use the corotational elements. R9 says so. Documents only. (#438, #442) (#445)
 - **`SCOPE.md` says who checks buckling.** The maintainer decided that the section model may hold an optional check of local wall buckling of one section, with the half-wavelength scanned as a number. 1d-fem keeps buckling of the blade as a beam and GBT buckling along a member, and shell-fem keeps panels and whole blades. Wording only: no result changes (#446) (#447).
 
