@@ -29,7 +29,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [SC-002](#sc-002) | sections | GBT ply-angle derivatives miss a warping field where the ply's turn breaks a symmetry of the section | Open | [#395](https://github.com/samhughes-fea/1d-fem/issues/395) |
 | [SC-003](#sc-003) | sections | Thin-walled GBT without shear modes is too stiff in torsion near a clamp on open sections with angled caps | Open | [#400](https://github.com/samhughes-fea/1d-fem/issues/400) |
 | [SC-004](#sc-004) | sections | A 2D section meshed from walls can leave a corner almost open where the laminates' offsets differ | Open | [#409](https://github.com/samhughes-fea/1d-fem/issues/409) |
-| [SC-005](#sc-005) | sections | A 2D section solved on a twisted beam counts its taper's turning twice | Open | [#423](https://github.com/samhughes-fea/1d-fem/issues/423) |
+| [SC-005](#sc-005) | sections | A 2D section solved on a twisted beam counted its taper's turning twice | Fixed | [#423](https://github.com/samhughes-fea/1d-fem/issues/423) |
 | [SC-006](#sc-006) | sections | Sections given by area and inertias had wrong fourth-order and pretwist terms unless they were rectangles | Open | [#415](https://github.com/samhughes-fea/1d-fem/issues/415) |
 | [SC-007](#sc-007) | sections | A pretwist's extension-twist coupling and its twist-squared torsion stiffness are too large on closed and compact sections | Open | [#416](https://github.com/samhughes-fea/1d-fem/issues/416) |
 | [SC-008](#sc-008) | sections | 2D sections meshed from walls count material twice where two walls nearly touch | Open | [#424](https://github.com/samhughes-fea/1d-fem/issues/424) |
@@ -950,8 +950,8 @@ section model that refuses or fixes them is pinned: remove the error then.
 
 ### SC-005
 
-**Status:** Open, found 2026-12-30 from a reading of the code by the section
-model's maintainers (their SA-005, public issue 628 there). Affects 0.8.0 and main: every release
+**Status:** Fixed, found 2026-12-30 from a reading of the code by the section
+model's maintainers (their SA-005, public issue 628 there). Affects 0.8.0 to the fix: every release
 with `[winkler] 2`. Only elements with a pretwist rate in `precurvature.txt`, `[winkler] 2`, a 2D
 section, and a taper in `section_taper.txt`.
 
@@ -985,15 +985,14 @@ no double count, but a first-order model of the same physics (the section model'
 that path). A blade job's 2D taper (`section_taper_from_geometry` with `ply_laminates`) is in fixed
 axes too, but carries no meshes; the fix refuses it on a twisted `[winkler] 2` element.
 
-**What catches it now.** Nothing yet. The fix brings `tests/test_twisted_taper.py`: the
-prismatic twisted box's taper adds nothing (1e-12 of the largest entry), a tapering twisted box
-gets exactly its untwisted taper, and a taper without meshes is refused on a twisted element.
-All three fail before the fix.
+**What catches it now.** `tests/test_twisted_taper.py`: the prismatic twisted box's taper adds
+nothing (1e-12 of the largest entry), a tapering twisted box gets exactly its untwisted taper,
+and a taper without meshes is refused on a twisted element. All three fail before the fix.
 
-**Fix.** Prepared, not merged: `element_solved_section` makes the taper again from its two meshes
-turned back by half the twist between them each, so only the taper itself is added, and refuses
+**Fix.** `element_solved_section` makes the taper again from its two meshes turned back by half
+the twist between them each (`_untwisted_taper`), so only the taper itself is added, and refuses
 a taper with no meshes when the element twists. **It moves the results of `[winkler] 2` jobs with
-twisted, tapered 2D elements**, so it waits for the maintainer. Issue
+twisted, tapered 2D elements.** Issue
 [#423](https://github.com/samhughes-fea/1d-fem/issues/423).
 
 ### SC-006
