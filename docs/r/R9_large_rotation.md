@@ -40,8 +40,8 @@ more than small rotations (EL-009), which is [deprecated](../u/U8_deprecated_ele
 corotational elements, such as `CorotationalTimoshenkoBeamElement3D`, do not have it and are the ones
 to use for large rotations. They need enough elements on a slender beam
 ([below](#mesh-for-slender-beams), EL-013). Two open faults of the section model reach them too: the terms of
-large twist, pretwist and curvature on `section.txt` sections that are not rectangles (SC-005), and the
-extension-twist coupling of a pretwist (SC-006).
+large twist, pretwist and curvature on `section.txt` sections that are not rectangles (SC-006), and the
+extension-twist coupling of a pretwist (SC-007).
 
 ## Mesh for slender beams
 
@@ -72,7 +72,7 @@ The limit comes from a straight cantilever rolled by a tip moment to 1 rad, agai
 
 These are for a rectangular section. $q$ is that of the exact answer; a job reports its own, which is lower
 where it locks. A section given by `section.txt` that is not a rectangle has a second fault
-(SC-005) and can be off either way: with $I = A^2 / 9$ at 30 radii of gyration and 4 elements 0.984, with
+(SC-006) and can be off either way: with $I = A^2 / 9$ at 30 radii of gyration and 4 elements 0.984, with
 $I = A^2 / 900$ at 300 and 8 elements 1.10. Past the limit, always repeat the job on a finer mesh.
 
 These worked examples pass 0.5 on their main mesh. Each is within its tolerance of an independent

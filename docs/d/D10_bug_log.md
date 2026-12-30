@@ -24,8 +24,8 @@ design change, such as a breaking section-contract release, is not a bug.
 | [SC-001](#sc-001) | sections | GBT local and distortional modes are too stiff where a wall's laminate sits off its reference line | Open | [#385](https://github.com/samhughes-fea/1d-fem/issues/385) |
 | [SC-002](#sc-002) | sections | GBT ply-angle derivatives miss a warping field where the ply's turn breaks a symmetry of the section | Open | [#395](https://github.com/samhughes-fea/1d-fem/issues/395) |
 | [SC-004](#sc-004) | sections | A 2D section meshed from walls can leave a corner almost open where the laminates' offsets differ | Open | [#409](https://github.com/samhughes-fea/1d-fem/issues/409) |
-| [SC-005](#sc-005) | sections | Sections given by area and inertias had wrong fourth-order and pretwist terms unless they were rectangles | Open | [#415](https://github.com/samhughes-fea/1d-fem/issues/415) |
-| [SC-006](#sc-006) | sections | A pretwist's extension-twist coupling is too large on closed and compact sections | Open | [#416](https://github.com/samhughes-fea/1d-fem/issues/416) |
+| [SC-006](#sc-006) | sections | Sections given by area and inertias had wrong fourth-order and pretwist terms unless they were rectangles | Open | [#415](https://github.com/samhughes-fea/1d-fem/issues/415) |
+| [SC-007](#sc-007) | sections | A pretwist's extension-twist coupling is too large on closed and compact sections | Open | [#416](https://github.com/samhughes-fea/1d-fem/issues/416) |
 | [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Fixed | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
@@ -482,8 +482,8 @@ Measured on the first two; the others share the code.
 **Symptom.** On a coarse mesh of a slender beam that bends a lot the answer is too stiff. A cantilever of
 rectangular section, 300 radii of gyration long, rolled by a tip moment to 1 rad, turns 0.69 rad with 4
 elements, 0.95 with 8 and 0.996 with 16. It tends to the right answer as the mesh is refined. This entry
-first gave 0.27, 1.10 and 1.005: those runs had a section that is no rectangle, so SC-005 was in them
-too, and "too soft" was SC-005 alone.
+first gave 0.27, 1.10 and 1.005: those runs had a section that is no rectangle, so SC-006 was in them
+too, and "too soft" was SC-006 alone.
 
 **Cause.** Membrane locking. The local axial strain has terms quadratic in the local rotations over a
 linear axial displacement, so an element that bends carries an axial force that is not there.
@@ -502,8 +502,8 @@ passes the limit of R9: use more elements, and check that the answer stays the s
 and validation cases that pass it are listed there.
 
 **Fix.** Not decided. The usual one takes the mean of the quadratic strain over the element. Tried on a
-branch: with SC-005 fixed too, the cantilever turns 1 rad to 1e-6 with 2 elements, at 30, 300 and 1000
-radii of gyration. Without SC-005's fix it does not help on such sections. It would move results on coarse meshes.
+branch: with SC-006 fixed too, the cantilever turns 1 rad to 1e-6 with 2 elements, at 30, 300 and 1000
+radii of gyration. Without SC-006's fix it does not help on such sections. It would move results on coarse meshes.
 
 ## Sections (SC)
 
@@ -703,7 +703,7 @@ job, test or example here.
 
 **Fix.** None here: it belongs to the section model.
 
-### SC-005
+### SC-006
 
 **Status:** Open, found 2026-12-29 while looking for the cure of EL-013. It is a fault of the section
 model (its D6 SA-004, [issue 625 there](https://github.com/samhughes-fea/anisotropic-section-model/issues/625), 0.2.0 to 0.25.0). Affects 0.1.0, which had the
@@ -751,7 +751,7 @@ on a thin round tube (the section model's figures). With right weights alone Lee
 `tests/test_arc_length.py` is 0.95 % off on its mesh, over its 0.5 % tolerance: the low weight hid part of the locking of
 EL-013. So the two fixes belong together.
 
-### SC-006
+### SC-007
 
 **Status:** Open, found 2026-12-29. It is a fault of the section model (its D6 SA-005,
 [issue 628 there](https://github.com/samhughes-fea/anisotropic-section-model/issues/628), 0.2.0 to 0.25.0). Affects 0.1.0 to 0.8.0 and main: 0.1.0 had the same
@@ -1463,11 +1463,11 @@ share one solution. It fails on the old harness.
 
 ### EX-009
 
-**Status:** Open, found 2026-12-29 with SC-006 ([#416](https://github.com/samhughes-fea/1d-fem/issues/416)). In every release with the example.
+**Status:** Open, found 2026-12-29 with SC-007 ([#416](https://github.com/samhughes-fea/1d-fem/issues/416)). In every release with the example.
 
 **Symptom.** Example 17 compares the untwist of a pretwisted 1.1 x 0.32 strip under tension with
 `rosen_untwist`, whose coupling `E k I_p` is the formula of `with_pretwist` itself. Both are wrong on
-this section (SC-006), so the check passes at -0.01455 rad. With `E k (I_p - J_t)` the same two
+this section (SC-007), so the check passes at -0.01455 rad. With `E k (I_p - J_t)` the same two
 equations give -0.01076 rad: the stored value is 35 % too large.
 
 **Why the check missed it.** It compared the code with its own formula, as the example's README said,
