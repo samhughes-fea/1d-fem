@@ -551,6 +551,7 @@ there. Nothing checks mode 2 yet.
 **Fix.** Not made yet: read `[winkler]` on elements that build no chain. It moves the results of
 corotational jobs that ask for `[winkler] 2`, so it waits for the maintainer. Issue
 [#433](https://github.com/samhughes-fea/1d-fem/issues/433).
+
 ### EL-015
 
 **Status:** Open, found 2026-12-30 by the elastica check (V24,
