@@ -10,9 +10,5 @@ no-door post_processing/graphical_visualisers/tertiary_visualisers/mohrs_circle_
 no-door post_processing/graphical_visualisers/tertiary_visualisers/principal_stress
 no-door post_processing/graphical_visualisers/tertiary_visualisers/section_forces
 no-door post_processing/graphical_visualisers/tertiary_visualisers/total_strain_energy
-no-door pre_processing/containers
 no-door pre_processing/element_library/utilities/shape_function_library
-no-door pre_processing/load_library
 no-door pre_processing/load_library/schemes
-no-door processing/boundary_supports
-no-door processing/modal

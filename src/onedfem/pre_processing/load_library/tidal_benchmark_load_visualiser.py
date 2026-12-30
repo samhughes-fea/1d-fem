@@ -1,69 +1,63 @@
-# pre_processing\load_library\tidal_benchmark_load_visualiser.py
+# pre_processing/load_library/tidal_benchmark_load_visualiser.py
+"""Plot the tidal benchmark's load profiles. Run it as a script from the repository root, or call the function.
 
-import sys
-import os
-import numpy as np
-from onedfem._extras import require_plot
+The plots label their lines with the ``matplotlib-label-lines`` package, which no extra of onedfem brings.
+"""
 
-require_plot()
-import matplotlib.pyplot as plt
-from labellines import labelLines
-import pandas as pd
 import glob
 import logging
+import os
+import sys
 
-# -----------------------------------------
-# ✅ Import custom parser
-# -----------------------------------------
+import numpy as np
+import pandas as pd
+
+from onedfem._extras import require_plot
 from onedfem.pre_processing.parsing import parse_distributed_load
 
-# -----------------------------------------
-# ✅ Logging Setup
-# -----------------------------------------
 logger = logging.getLogger(__name__)
 
-# -----------------------------------------
-# ✅ File Discovery
-# -----------------------------------------
-data_directory = os.path.abspath("src/onedfem/pre_processing/load_library/load_profiles/tidal_benchmark/")
-file_pattern = os.path.join(data_directory, "load_profile_TSR*_*.txt")
-files = glob.glob(file_pattern)
+#: Where the profiles are, from the repository root.
+DATA_DIRECTORY = "src/onedfem/pre_processing/load_library/load_profiles/tidal_benchmark/"
 
-if not files:
-    logger.error("No files found. Check the directory path: %s", data_directory)
-    sys.exit(1)
 
-# -----------------------------------------
-# ✅ TSR Extraction Function
-# -----------------------------------------
-def extract_tsr(filename):
+def extract_tsr(filename: str) -> int | None:
+    """Tip speed ratio in a load profile's file name, or None (with a warning) without one."""
     try:
         return int(filename.split("TSR")[-1].split("_")[0])
     except Exception as e:
         logger.warning(f"Could not extract TSR from filename {filename}: {e}")
         return None
 
-# -----------------------------------------
-# ✅ Load and Parse All Files
-# -----------------------------------------
-data_dict = {}
-for file in files:
-    tsr = extract_tsr(file)
-    if tsr is None:
-        continue
-    try:
-        data = parse_distributed_load(file)
-        df = pd.DataFrame(data, columns=["x", "y", "z", "F_x", "F_y", "F_z", "M_x", "M_y", "M_z"])
-        data_dict[tsr] = df
-    except Exception as e:
-        logger.error(f"Failed to parse data from file {file}: {e}")
 
-sorted_tsrs = sorted(data_dict.keys())
+def plot_load_profiles(data_directory: str = DATA_DIRECTORY) -> None:
+    """Show forces and moments along the blade, one line per ``load_profile_TSR*_*.txt`` in ``data_directory``.
 
-# -----------------------------------------
-# ✅ Plotting Function
-# -----------------------------------------
-def plot_load_profiles():
+    Raises ``FileNotFoundError`` when the directory has no such file.
+    """
+    require_plot()
+    import matplotlib.pyplot as plt
+    from labellines import labelLines
+
+    data_directory = os.path.abspath(data_directory)
+    files = glob.glob(os.path.join(data_directory, "load_profile_TSR*_*.txt"))
+    if not files:
+        raise FileNotFoundError(f"No files found. Check the directory path: {data_directory}")
+
+    data_dict = {}
+    for file in files:
+        tsr = extract_tsr(file)
+        if tsr is None:
+            continue
+        try:
+            data = parse_distributed_load(file)
+            df = pd.DataFrame(data, columns=["x", "y", "z", "F_x", "F_y", "F_z", "M_x", "M_y", "M_z"])
+            data_dict[tsr] = df
+        except Exception as e:
+            logger.error(f"Failed to parse data from file {file}: {e}")
+
+    sorted_tsrs = sorted(data_dict.keys())
+
     fig, axes = plt.subplots(3, 2, figsize=(14, 12), sharex=True)
 
     force_components = ['F_x', 'F_y', 'F_z']
@@ -106,7 +100,10 @@ def plot_load_profiles():
     plt.tight_layout()
     plt.show()
 
-# -----------------------------------------
-# ✅ Run Plot
-# -----------------------------------------
-plot_load_profiles()
+
+if __name__ == "__main__":
+    try:
+        plot_load_profiles()
+    except FileNotFoundError as error:
+        logger.error("%s", error)
+        sys.exit(1)

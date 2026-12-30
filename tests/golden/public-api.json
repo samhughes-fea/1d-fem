@@ -902,6 +902,47 @@
    "kind": "function",
    "signature": "(elements: List[Any], num_processes: Optional[int] = None, threshold: int = 50) -> numpy.ndarray"
   },
+  "onedfem.pre_processing.containers.ElementContainer": {
+   "kind": "class",
+   "signature": "(element: Any, stiffness_data: onedfem.ElementStiffnessMatrixContainer, force_data: onedfem.ElementForceVectorContainer) -> None",
+   "attributes": [
+    "element",
+    "force_data",
+    "stiffness_data"
+   ]
+  },
+  "onedfem.pre_processing.containers.ElementForceVectorContainer": {
+   "kind": "class",
+   "signature": "(F_e: Any, xi: List[float], shape_operators: List[Any], strain_operators: List[Any], material_operators: List[Any]) -> None",
+   "attributes": [
+    "F_e",
+    "material_operators",
+    "shape_operators",
+    "strain_operators",
+    "xi"
+   ]
+  },
+  "onedfem.pre_processing.containers.ElementStiffnessMatrixContainer": {
+   "kind": "class",
+   "signature": "(K_e: Any, xi: List[float], shape_operators: List[Any], strain_operators: List[Any], material_operators: List[Any]) -> None",
+   "attributes": [
+    "K_e",
+    "material_operators",
+    "shape_operators",
+    "strain_operators",
+    "xi"
+   ]
+  },
+  "onedfem.pre_processing.containers.MeshContainer": {
+   "kind": "class",
+   "signature": "(element_containers: List[onedfem.ElementContainer]) -> None",
+   "members": {
+    "get": "(self, element_id: int) -> onedfem.ElementContainer"
+   },
+   "attributes": [
+    "element_containers"
+   ]
+  },
   "onedfem.pre_processing.dof_names": {
    "kind": "function",
    "signature": "(dof_per_node: 'int') -> 'List[str]'"
@@ -4703,6 +4744,10 @@
    "kind": "function",
    "signature": "(simulation_settings: 'Dict[str, Any]', n_elements: 'int') -> 'Optional[List[Hydrostatic]]'"
   },
+  "onedfem.pre_processing.load_library.plot_load_profiles": {
+   "kind": "function",
+   "signature": "(data_directory: str = 'src/onedfem/pre_processing/load_library/load_profiles/tidal_benchmark/') -> None"
+  },
   "onedfem.pre_processing.local_state": {
    "kind": "function",
    "signature": "(element, U_e, xi: 'float')"
@@ -5857,6 +5902,13 @@
    "kind": "function",
    "signature": "(elements: 'Sequence', coordinates: 'npt.ArrayLike', connectivity: 'Sequence', rotation: 'Rotation', total_dof: 'int')"
   },
+  "onedfem.processing.boundary_supports.global_dofs_for_clamped_node": {
+   "kind": "function",
+   "signature": "(node_id: 'int', dof_per_node: 'int') -> 'np.ndarray'"
+  },
+  "onedfem.processing.boundary_supports.resolve_penalty_fixed_dofs": {
+   "same as": "onedfem.processing.resolve_penalty_fixed_dofs"
+  },
   "onedfem.processing.buckling.apply_buckling_boundary_conditions": {
    "kind": "function",
    "signature": "(K_global: 'csr_matrix', Kg_global: 'csr_matrix', prescribed_displacements: 'Optional[dict]' = None, fixed_dofs: 'Optional[Sequence[int]]' = None) -> 'Tuple[csr_matrix, csr_matrix, np.ndarray]'"
@@ -6155,6 +6207,10 @@
   "onedfem.processing.mesh_arrays": {
    "kind": "function",
    "signature": "(settings: 'Dict[str, Any]')"
+  },
+  "onedfem.processing.modal.REPLACED_BY": {
+   "kind": "constant",
+   "value": "{'onedfem.processing.modal.assembly': 'onedfem.processing.eigen', 'onedfem.processing.modal.boundary_conditions': 'onedfem.processing.eigen', 'onedfem.processing.modal.buckling': 'onedfem.processing.buckling'}"
   },
   "onedfem.processing.modal_effective_mass_fraction_z": {
    "kind": "function",
