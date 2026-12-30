@@ -130,8 +130,7 @@ opt-in too. It refuses a taper from `section_taper.txt`, since a taper of cuts i
 already carries the twisted member's turning and the solve would add it again (the fault
 SC-005 is on 2D sections); GBT sections, sections with `hoop="restrained"` and layup
 sensitivities; as the provider gives no Benscoter data for such a section, Benscoter
-elements; and corotational elements with a pretwist rate alone, which keep the modifiers
-whatever `[winkler]` asks (bug EL-014). Wall stresses and ply checks use the straight thin-walled analysis. The provider
+elements. Wall stresses and ply checks use the straight thin-walled analysis. The provider
 solves to first order in the rates times the section size: on thin walls the second-order
 part grows with `k b^2 / t`, 1.3 % of the untwist at `k b^2 / t = 0.5`
 (`tests/test_winkler_thin_walled.py`).

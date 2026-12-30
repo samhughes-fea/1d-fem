@@ -162,7 +162,7 @@ class CorotationalMixin:
         the arc, so the unloaded element carries no force (``_cr_setup``).
 
         A pretwist rate ``k_x0`` alone keeps a straight core with the section frame at
-        mid-length and the pretwist coupling in its section.
+        mid-length and the pretwist coupling in its section, made as ``[winkler]`` asks.
         """
         E = np.array(self._E_0_voigt, dtype=np.float64, copy=True)
         if E.size < 6:
@@ -182,11 +182,8 @@ class CorotationalMixin:
                 S = _align(c / np.linalg.norm(c), np.array([1.0, 0.0, 0.0]))
                 self._cr_chord_R = np.asarray(arc.R_mid, dtype=np.float64) @ S.T
             else:
-                if getattr(self, "_winkler_asked", 1) == 3:
-                    # this path keeps the modifiers whatever [winkler] asks (bug EL-014): refuse the new mode
-                    raise ValueError(
-                        f"Element {self.element_id}: precurvature.txt [winkler] 3 is not available on a "
-                        f"corotational element with a pretwist rate alone (EL-014); use [winkler] 1")
+                # no chain passes [winkler] on here, so take it as precurvature.txt gives it (EL-014)
+                self._section_curvature_mode = getattr(self, "_winkler_asked", 1)
                 self._frame_arc = None
                 self._frame_ctor = None
                 self._frame_R0 = self._frame_R1 = arc.R_mid

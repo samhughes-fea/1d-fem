@@ -148,10 +148,11 @@ def test_a_taper_of_cuts_in_fixed_axes_already_carries_the_turning():
 
 
 # ------------------------------------------------------------------ jobs
-def _run(tmp_path, name, spec, winkler, rate=RATE, tip_load=(TENSION, 0, 0, 0, 0, 0), extra=None):
+def _run(tmp_path, name, spec, winkler, rate=RATE, tip_load=(TENSION, 0, 0, 0, 0, 0), extra=None,
+         element="LinearTimoshenkoBeamElement3D"):
     from onedfem.workflow_orchestrator.run_job import process_job
 
-    cantilever = common.CantileverSpec(LENGTH, N_EL, "LinearTimoshenkoBeamElement3D", spec, list(tip_load))
+    cantilever = common.CantileverSpec(LENGTH, N_EL, element, spec, list(tip_load))
     job = str(tmp_path / "jobs" / name)
     common.write_job(job, cantilever)
     common.write_supports(job, cantilever)
@@ -235,13 +236,18 @@ def test_layup_sensitivities_refuse_winkler_3(tmp_path):
         _run(tmp_path, "layup", _box(), 3, extra={"layup_sensitivity.txt": text})
 
 
+def test_a_corotational_element_with_a_pretwist_alone_takes_winkler_3(tmp_path):
+    """It builds no chain of sub-elements, so it reads ``[winkler]`` itself (EL-014): the box
+    untwists as the closed form says, as the linear element does."""
+    tip = _run(tmp_path, "corotational", _box(), 3, element="CorotationalTimoshenkoBeamElement3D")
+    assert tip[3] == pytest.approx(_untwist(), rel=1e-2)
+
+
 @pytest.mark.parametrize("etype, words", [("LinearBenscoterBeamElement3D", "Benscoter"),
-                                          ("CorotationalBenscoterBeamElement3D", "EL-014"),
-                                          ("CorotationalTimoshenkoBeamElement3D", "EL-014")])
+                                          ("CorotationalBenscoterBeamElement3D", "Benscoter")])
 def test_elements_that_cannot_take_winkler_3_refuse_it(tmp_path, etype, words):
     """A section solved on the curved beam has no Benscoter data, so a Benscoter element refuses
-    it rather than keep its straight warping stiffness. A corotational element with a pretwist rate
-    alone keeps the modifiers whatever ``[winkler]`` asks (bug EL-014), so it refuses mode 3."""
+    it rather than keep its straight warping stiffness, linear or corotational."""
     from onedfem.workflow_orchestrator.run_job import process_job
 
     cantilever = common.CantileverSpec(LENGTH, N_EL, etype, _box(), [TENSION, 0, 0, 0, 0, 0],

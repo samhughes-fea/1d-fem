@@ -21,7 +21,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-011](#el-011) | elements | `GEBTUnshearableBeamElement3D` solves a tilted beam as if it lay along X | Fixed (refuses) | [#388](https://github.com/samhughes-fea/1d-fem/issues/388) |
 | [EL-012](#el-012) | elements | Distributed loads were too large on elements along X on a mesh with a tilted, twisted or curved element | Fixed | [#390](https://github.com/samhughes-fea/1d-fem/issues/390) |
 | [EL-013](#el-013) | elements | Section-based corotational beams lock when a slender element bends too much within itself | Open | [#391](https://github.com/samhughes-fea/1d-fem/issues/391) |
-| [EL-014](#el-014) | elements | Corotational elements with a pretwist rate alone ignore `[winkler] 2` | Open | [#433](https://github.com/samhughes-fea/1d-fem/issues/433) |
+| [EL-014](#el-014) | elements | Corotational elements with a pretwist rate alone ignored `[winkler] 2` | Fixed | [#433](https://github.com/samhughes-fea/1d-fem/issues/433) |
 | [EL-015](#el-015) | elements | The total Lagrangian Euler–Bernoulli beam is too soft, and its tangent is not its force's derivative | Fixed | [#438](https://github.com/samhughes-fea/1d-fem/issues/438) |
 | [EL-016](#el-016) | elements | The total Lagrangian Euler–Bernoulli beam is far too stiff with three or more integration points | Fixed | [#442](https://github.com/samhughes-fea/1d-fem/issues/442) |
 | [EL-017](#el-017) | elements | The corotational mode-basis beam reads its section forces in the wrong order, so its twist is off when it bends in two planes | Fixed | [#456](https://github.com/samhughes-fea/1d-fem/issues/456) |
@@ -29,7 +29,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [SC-002](#sc-002) | sections | GBT ply-angle derivatives miss a warping field where the ply's turn breaks a symmetry of the section | Open | [#395](https://github.com/samhughes-fea/1d-fem/issues/395) |
 | [SC-003](#sc-003) | sections | Thin-walled GBT without shear modes is too stiff in torsion near a clamp on open sections with angled caps | Open | [#400](https://github.com/samhughes-fea/1d-fem/issues/400) |
 | [SC-004](#sc-004) | sections | A 2D section meshed from walls can leave a corner almost open where the laminates' offsets differ | Open | [#409](https://github.com/samhughes-fea/1d-fem/issues/409) |
-| [SC-005](#sc-005) | sections | A 2D section solved on a twisted beam counts its taper's turning twice | Open | [#423](https://github.com/samhughes-fea/1d-fem/issues/423) |
+| [SC-005](#sc-005) | sections | A 2D section solved on a twisted beam counted its taper's turning twice | Fixed | [#423](https://github.com/samhughes-fea/1d-fem/issues/423) |
 | [SC-006](#sc-006) | sections | Sections given by area and inertias had wrong fourth-order and pretwist terms unless they were rectangles | Open | [#415](https://github.com/samhughes-fea/1d-fem/issues/415) |
 | [SC-007](#sc-007) | sections | A pretwist's extension-twist coupling and its twist-squared torsion stiffness are too large on closed and compact sections | Open | [#416](https://github.com/samhughes-fea/1d-fem/issues/416) |
 | [SC-008](#sc-008) | sections | 2D sections meshed from walls count material twice where two walls nearly touch | Open | [#424](https://github.com/samhughes-fea/1d-fem/issues/424) |
@@ -54,10 +54,10 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-009](#ex-009) | examples | Example 17 checks the untwist of a strip under tension against a formula with the fault it should find | Open | [#416](https://github.com/samhughes-fea/1d-fem/issues/416) |
 | [EX-010](#ex-010) | examples | Example 30 sets the shear of two sub-elements' frames beside statics in one of them | Open | [#457](https://github.com/samhughes-fea/1d-fem/issues/457) |
 | [JI-001](#ji-001) | job input | Blade jobs drop the section model's touching skins at the trailing edge | Open | [#363](https://github.com/samhughes-fea/1d-fem/issues/363) |
-| [JI-002](#ji-002) | job input | Layered blade jobs leave out the trailing-edge bond and the pressed skins | Open | [#362](https://github.com/samhughes-fea/1d-fem/issues/362) |
+| [JI-002](#ji-002) | job input | Layered blade jobs leave out the trailing-edge bond and the pressed skins | Fixed | [#362](https://github.com/samhughes-fea/1d-fem/issues/362) |
 | [JI-003](#ji-003) | job input | Edgewise values in `matrix_file` were ignored, and the settings took one value only | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [JI-004](#ji-004) | job input | Edgewise values per station were taken as values per element when the counts matched | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
-| [JI-005](#ji-005) | job input | Tapered blade jobs by wall label split their taper by the cut's wall stacks, not by the laminates of `laminate.txt` | Open | [#371](https://github.com/samhughes-fea/1d-fem/issues/371) |
+| [JI-005](#ji-005) | job input | Tapered blade jobs by wall label split their taper by the cut's wall stacks, not by the laminates of `laminate.txt` | Fixed | [#371](https://github.com/samhughes-fea/1d-fem/issues/371) |
 | [JI-006](#ji-006) | job input | `load_vis.py` cannot plot the tidal benchmark's load profiles | Fixed | [#419](https://github.com/samhughes-fea/1d-fem/issues/419) |
 | [JI-007](#ji-007) | job input | Blade jobs from nose-down geometries take their pretwist with the wrong sign | Fixed | [#420](https://github.com/samhughes-fea/1d-fem/issues/420) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
@@ -521,11 +521,11 @@ radii of gyration. Without SC-006's fix it does not help on such sections. It wo
 
 ### EL-014
 
-**Status:** Open, found 2026-12-30. Affects 0.8.0 and main (`[winkler] 2` came in #152). Only
+**Status:** Fixed, found 2026-12-30. Affects 0.8.0 to the fix (`[winkler] 2` came in #152). Only
 corotational elements whose precurvature is a pretwist rate alone (`k_x0` in `precurvature.txt`,
 no `k_y0` or `k_z0`) with `[winkler] 2`.
 
-**Symptom.** Such an element ignores `[winkler] 2` without a word and keeps the first-order
+**Symptom.** Such an element ignored `[winkler] 2` without a word and keeps the first-order
 modifiers (`with_pretwist`), as `[winkler] 1` does. A curved corotational element and every
 linear element take mode 2. Made-up check: a 2 m cantilever of a solid 2:1 aluminium rectangle,
 0.1 x 0.05 m, meshed in 2D, four elements, pretwist 0.05 rad/m, 100 kN tension at the tip. Tip
@@ -552,11 +552,16 @@ and a pretwist rate alone, so nothing stored moves with the fix.
 **Similar code.** Curved corotational elements build the chain and take the mode. The new
 `[winkler] 3` (#430) is refused on such elements until this is fixed.
 
-**What catches it now.** `tests/test_winkler_thin_walled.py` checks that `[winkler] 3` is refused
-there. Nothing checks mode 2 yet.
+**What catches it now.** `test_a_corotational_element_with_a_pretwist_alone_takes_winkler_2`
+(`tests/test_pretwisted_axial_load.py`) pulls the rectangle above with
+`CorotationalTimoshenkoBeamElement3D` and `[winkler] 2` and checks the closed form to 0.5 %, and
+`test_a_corotational_element_with_a_pretwist_alone_takes_winkler_3` (`tests/test_winkler_thin_walled.py`)
+does the same for a thin-walled box with `[winkler] 3`. Both fail before the fix.
 
-**Fix.** Not made yet: read `[winkler]` on elements that build no chain. It moves the results of
-corotational jobs that ask for `[winkler] 2`, so it waits for the maintainer. Issue
+**Fix.** The element reads `[winkler]` itself when it builds no chain
+(`corotational_section._apply_cr_reference_curvature`), so `[winkler] 3` is no longer refused there
+either. Corotational jobs that ask for `[winkler] 2` or 3 with a pretwist rate alone change: the
+rectangle above now untwists by -6.105e-5, the closed form. Nothing stored moves. Issue
 [#433](https://github.com/samhughes-fea/1d-fem/issues/433).
 
 ### EL-015
@@ -950,8 +955,8 @@ section model that refuses or fixes them is pinned: remove the error then.
 
 ### SC-005
 
-**Status:** Open, found 2026-12-30 from a reading of the code by the section
-model's maintainers (their SA-005, public issue 628 there). Affects 0.8.0 and main: every release
+**Status:** Fixed, found 2026-12-30 from a reading of the code by the section
+model's maintainers (their SA-005, public issue 628 there). Affects 0.8.0 to the fix: every release
 with `[winkler] 2`. Only elements with a pretwist rate in `precurvature.txt`, `[winkler] 2`, a 2D
 section, and a taper in `section_taper.txt`.
 
@@ -985,15 +990,14 @@ no double count, but a first-order model of the same physics (the section model'
 that path). A blade job's 2D taper (`section_taper_from_geometry` with `ply_laminates`) is in fixed
 axes too, but carries no meshes; the fix refuses it on a twisted `[winkler] 2` element.
 
-**What catches it now.** Nothing yet. The fix brings `tests/test_twisted_taper.py`: the
-prismatic twisted box's taper adds nothing (1e-12 of the largest entry), a tapering twisted box
-gets exactly its untwisted taper, and a taper without meshes is refused on a twisted element.
-All three fail before the fix.
+**What catches it now.** `tests/test_twisted_taper.py`: the prismatic twisted box's taper adds
+nothing (1e-12 of the largest entry), a tapering twisted box gets exactly its untwisted taper,
+and a taper without meshes is refused on a twisted element. All three fail before the fix.
 
-**Fix.** Prepared, not merged: `element_solved_section` makes the taper again from its two meshes
-turned back by half the twist between them each, so only the taper itself is added, and refuses
+**Fix.** `element_solved_section` makes the taper again from its two meshes turned back by half
+the twist between them each (`_untwisted_taper`), so only the taper itself is added, and refuses
 a taper with no meshes when the element twists. **It moves the results of `[winkler] 2` jobs with
-twisted, tapered 2D elements**, so it waits for the maintainer. Issue
+twisted, tapered 2D elements.** Issue
 [#423](https://github.com/samhughes-fea/1d-fem/issues/423).
 
 ### SC-006
@@ -2113,7 +2117,7 @@ pressed, a pinched and a blunt edge. It has to come with the move to that sectio
 
 ### JI-002
 
-**Status:** Open, found 2026-12-29. Affects 0.8.0 and later, on blades with a medial trailing
+**Status:** Fixed (this entry's fix), found 2026-12-29. Affects 0.8.0 and later, on blades with a medial trailing
 edge, the geometry kernel's default.
 
 **Symptom.** A blade job with one laminate per wall segment (`layers_for`, `laminate_for`) leaves
@@ -2128,9 +2132,9 @@ pressed together, with no warning. Against the same blade written by wall label,
 | NACA 0024, 3 mm | +0.01 % | +0.1 % | -0.1 % | +0.04 % | +0.1 % | +0.03 % |
 
 With a pinched trailing edge the two jobs agree to round-off. The layered blade examples, 29 and
-30, name no trailing edge (`examples/_shared/windio_blade.py`), so with geometry kernel 0.9.15 or
-later they get the medial default and have this fault when they are run. How much their results
-move is not measured here; the repository holds none of them. Issue
+30, loft their blades with a pinched trailing edge (`examples/_shared/windio_blade.py`, since
+#366), so they do not have it; before #366 they named none, got the medial default with geometry
+kernel 0.9.15 or later, and had it when run. Issue
 [#362](https://github.com/samhughes-fea/1d-fem/issues/362).
 
 **Evidence.** `_layered_from_cut` builds its walls from the cut's mid-surface alone. The section
@@ -2144,11 +2148,26 @@ a made-up NACA 0012 section.
 
 **Why the tests missed it.** Every blade of the tests asks for a pinched trailing edge.
 
-**What catches it now.** `test_layered_job_keeps_the_trailing_edge_bond`, a strict expected
-failure until this is fixed.
+**What catches it now.** `test_layered_job_keeps_the_trailing_edge_bond`: the layered job's
+section matches the label job's on a medial trailing edge (1e-6 relative on the stiffness
+diagonal; it now agrees to 1e-10).
 
-**Fix.** Not made yet: it moves the results of new layered jobs on medial trailing edges. Best
-made with JI-001, on the same lines.
+**Fix.** `_layered_from_cut` adds the bond walls and presses the skins ahead of them as the
+section model's `thin_walled_from_cut` does for the label jobs (its
+`thin_walled.trailing_edge_bond.medial_trailing_edge`, the `"pressed"` rule). Pinched trailing
+edges are unchanged. **It moves the sections of new layered jobs on medial trailing edges**; a
+job written before keeps its sections: write it again. The layered job's stiffness, new over old,
+on the made-up sections above:
+
+| Section, skin | EA | EI flapwise | EI chordwise | Edgewise shear | Flapwise shear | GJ |
+|---|---|---|---|---|---|---|
+| NACA 0012, 9 mm | -0.02 % | 0.00 % | +0.13 % | +0.23 % | -0.42 % | -0.79 % |
+| NACA 0012, 3 mm | -0.01 % | 0.00 % | -0.21 % | +0.16 % | -0.05 % | -0.23 % |
+| NACA 0024, 3 mm | 0.00 % | 0.00 % | -0.09 % | +0.15 % | -0.04 % | -0.14 % |
+
+Mass falls by 0.03 to 0.06 % (the first table's mass column, the other way round). JI-001 (the touching skins) is still
+open and comes with the section model release that brings them.
+
 
 ### JI-003
 
@@ -2202,7 +2221,7 @@ taken. The test fails before the fix.
 
 ### JI-005
 
-**Status:** Open, found 2026-12-29. Affects 0.1.0 to 0.8.0 and main: every release has the same
+**Status:** Fixed, found 2026-12-29. Affects 0.1.0 to 0.8.0 and main: every release has the same
 path (the job renumbers its laminates by stack and writes the split as the section model
 numbers it); the wrong derivative was measured on main. Only thin-walled blade jobs written by wall label with their taper
 (`blade_beam_job(geometry, laminates, ...)`, `taper=True`, the default), on the cut path and on
@@ -2242,13 +2261,25 @@ uses `laminate.txt`'s ids; `test_layered_taper_split_names_the_job_laminates` an
 `test_layered_taper_angle_sensitivities_match_re_built_blades` check it. 2D blade sections carry
 per-ply rates in the mesh's numbering and are checked by `_check_split_taper_2d`.
 
-**What catches it now.** `test_label_taper_split_names_the_job_laminates`, a strict expected
-failure until this is fixed.
+**What catches it now.** `test_label_taper_split_names_the_job_laminates` (an equations check:
+every laminate of the split is one of `laminate.txt`'s, and the split rebuilds the rows to
+1e-12) and `test_label_taper_angle_sensitivities_match_re_built_blades` (a numerics check: the
++45 degree skin-ply derivatives of the tip deflections and twist against central differences of
+jobs built again, h = 1e-2 degree, 1e-5 relative; before the fix UY was 1.1 % off and UZ 2.1 %).
 
-**Fix.** Not made yet: it moves the layup sensitivities of tapered label jobs, so it waits for the
-maintainer. Two ways: build the label taper on the job's sections as the layered one is
-(`_layered_taper`), or refuse layup sensitivities of a tapered thin-walled element whose split
-names a laminate `laminate.txt` does not have.
+**Fix.** The label job renames the split to `laminate.txt`'s ids (`_job_split` in
+`blade_beam_job`), adding the shares of stacks it merges into one laminate: merged stacks have
+the same axial wall stiffness, so `C, Q = sum_l A_l parts[l]` holds on the job's ids as on the
+stacks'. The `[Section_Taper]` rows do not change, only `[Section_Taper_Laminate]`, and so only
+the layup sensitivities of tapered label jobs written from now on. A job written before keeps
+the wrong split: write it again. What moves, on the test's made-up wing (+45 degree skin plies,
+tip deflections and twist, derivative over a central difference of jobs built again):
+
+| Response | Before | After |
+|---|---|---|
+| UY at tip | +1.1 % | +4e-8 |
+| UZ at tip | -2.1 % | +9e-9 |
+| RX at tip | +2e-4 | +1e-7 |
 
 ### JI-006
 
