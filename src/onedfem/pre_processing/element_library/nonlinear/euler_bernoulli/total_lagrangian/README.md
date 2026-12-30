@@ -32,7 +32,8 @@ The following summarises the **tensor overview** for the Euler–Bernoulli nonli
 For **nonlinear Euler–Bernoulli**:
 
 - **Axial (Green–Lagrange)**: \(\varepsilon_x = \frac{\partial u_x}{\partial x} + \frac{1}{2}\bigl(\frac{\partial u_x}{\partial x}\bigr)^2 + \frac{1}{2}\bigl(\frac{\partial u_y}{\partial x}\bigr)^2 + \frac{1}{2}\bigl(\frac{\partial u_z}{\partial x}\bigr)^2\).
-- **Bending** \(\kappa_y\), \(\kappa_z\): linear part as in the linear beam; nonlinear corrections (axial–curvature coupling) as in the strain operator.
+  The element takes its **mean** over the element, with the slopes of the whole Hermite interpolation: pointwise it would lock, because \(u_x\) is linear.
+- **Bending** \(\kappa_y\), \(\kappa_z\): linear, as in the linear beam (von Kármán). The error is of the rotation squared; jobs warn above 0.1 rad.
 - **Shear**: \(\gamma_{xy} = \gamma_{xz} = 0\) (Euler–Bernoulli).
 - **Torsion**: \(\phi_x = \frac{\partial\theta_x}{\partial x}\) (linear).
 
@@ -47,11 +48,11 @@ Full set **N**, **M_y**, **M_z**, **V_y**, **V_z**, **T**. Second Piola–Kirchh
 ## Tangent stiffness
 
 \[
-\mathbf{K}_T = \mathbf{K}_0 + \mathbf{K}_\sigma \quad \text{both shape } (12, 12).
+\mathbf{K}_T = \mathbf{K}_\mathrm{mat} + \mathbf{K}_\sigma \quad \text{both shape } (12, 12).
 \]
 
-- **K_0 (material stiffness)**: From linearization of \(\mathbf{S} = \mathbf{D}\,\mathbf{E}\) w.r.t. \(\mathbf{u}\) using the **linear** strain–displacement operator (same as the linear Euler–Bernoulli element stiffness).
-- **K_σ (geometric stiffness)**: Depends on current section forces **N**, **M_y**, **M_z** and shape-function derivatives; assembled at Gauss points.
+- **Material part**: \(\sum_g \mathbf{B}^\top \mathbf{D}\,\mathbf{B}\, w_g \det J\) with the current \(\mathbf{B}\).
+- **K_σ (stress stiffness)**: the axial force times the second derivative of the mean axial strain. The sum is the exact derivative of the internal force.
 
 ---
 
@@ -63,6 +64,6 @@ Full set **N**, **M_y**, **M_z**, **V_y**, **V_z**, **T**. Second Piola–Kirchh
 | Linear / nonlinear strain | `strain_linear_part`, `strain_nonlinear_part` |
 | Strain–displacement (linearized) | `linearized_strain_displacement` |
 | Section forces from strain | `StressResultantOperator.section_forces_from_strain`, [utilities/stress_resultant.py](utilities/stress_resultant.py) |
-| Geometric stiffness **K_σ** | `GeometricStiffnessOperator.assemble_K_sigma(N_gp, M_y_gp, M_z_gp, weights, dN_dx, jacobian)`, [utilities/geometric_stiffness.py](utilities/geometric_stiffness.py) |
+| Mean axial strain with its first and second derivatives | `NonlinearEulerBernoulliBeamElement3D._membrane` |
 
 For residual, Newton–Raphson, and logging details, see the [Total Lagrangian document](../../../../../../docs/r/R8_total_lagrangian.md).
