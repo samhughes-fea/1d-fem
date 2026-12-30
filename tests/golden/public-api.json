@@ -493,6 +493,81 @@
    "kind": "function",
    "signature": "(element_type: 'str') -> 'str'"
   },
+  "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.VisualiseIntegratedSectionForces": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir",
+    "results_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.VisualiseMohrsCircle3D": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir",
+    "results_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.VisualisePrincipalStress": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir",
+    "results_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.VisualiseSectionForces": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir",
+    "results_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.VisualiseTotalStrainEnergy": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir",
+    "results_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.integrated_section_forces.VisualiseIntegratedSectionForces": {
+   "same as": "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.VisualiseIntegratedSectionForces"
+  },
+  "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.mohrs_circle_3d.VisualiseMohrsCircle3D": {
+   "same as": "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.VisualiseMohrsCircle3D"
+  },
+  "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.principal_stress.VisualisePrincipalStress": {
+   "same as": "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.VisualisePrincipalStress"
+  },
+  "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.section_forces.VisualiseSectionForces": {
+   "same as": "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.VisualiseSectionForces"
+  },
+  "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.total_strain_energy.VisualiseTotalStrainEnergy": {
+   "same as": "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.VisualiseTotalStrainEnergy"
+  },
   "onedfem.post_processing.graphical_visualisers.unrolled_field": {
    "kind": "function",
    "signature": "(ax, analysis, value_at: 'ValueAt', wall_order: 'Sequence[int]', color: 'str' = '#1b1f24', label: 'Optional[str]' = None, per_element: 'int' = 9, mark_gauss: 'bool' = True, wall_labels: 'Optional[Dict[int, str]]' = None, shade: 'bool' = True, groups: 'Optional[Dict[str, Sequence[int]]]' = None) -> 'Array'"
@@ -4747,6 +4822,24 @@
   "onedfem.pre_processing.load_library.plot_load_profiles": {
    "kind": "function",
    "signature": "(data_directory: str = 'src/onedfem/pre_processing/load_library/load_profiles/tidal_benchmark/') -> None"
+  },
+  "onedfem.pre_processing.load_library.schemes.RigidLoadTransformer": {
+   "kind": "class",
+   "signature": "(cop_path: numpy.ndarray, cop_line_load: numpy.ndarray, centroid_path: numpy.ndarray)",
+   "attributes": [
+    "centroid_path",
+    "cop_line_load",
+    "cop_path",
+    "transformed_loads"
+   ]
+  },
+  "onedfem.pre_processing.load_library.schemes.roark_load_intensity": {
+   "kind": "function",
+   "signature": "(x: numpy.ndarray, L: float, w: float, load_type: str) -> tuple[numpy.ndarray, str]"
+  },
+  "onedfem.pre_processing.load_library.schemes.write_distributed_load_files": {
+   "kind": "function",
+   "signature": "(output_dir: str = 'src/onedfem/pre_processing/load_library/load_profiles/deflection_tables/distributed_loads', L: float = 2.0, w_max: float = 500, num_points: int = 30) -> None"
   },
   "onedfem.pre_processing.local_state": {
    "kind": "function",
