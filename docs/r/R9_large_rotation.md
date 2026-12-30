@@ -39,7 +39,9 @@ The [bug log](../d/D10_bug_log.md) has one open fault of these elements: `Corota
 more than small rotations (EL-009), which is [deprecated](../u/U8_deprecated_element_types.md). The section-based
 corotational elements, such as `CorotationalTimoshenkoBeamElement3D`, do not have it and are the ones
 to use for large rotations. They need enough elements on a slender beam
-([below](#mesh-for-slender-beams), EL-013).
+([below](#mesh-for-slender-beams), EL-013). Two open faults of the section model reach them too: the terms of
+large twist, pretwist and curvature on `section.txt` sections that are not rectangles (SC-006), and the
+extension-twist coupling of a pretwist (SC-007).
 
 ## Mesh for slender beams
 
@@ -58,17 +60,20 @@ The limit comes from a straight cantilever rolled by a tip moment to 1 rad, agai
 
 | L / r | Elements | q | Tip rotation / exact |
 |---:|---:|---:|---:|
-| 30 | 16 | 0.12 | 0.9999 |
-| 100 | 16 | 0.39 | 1.0004 |
-| 30 | 8 | 0.47 | 0.9989 |
-| 300 | 16 | 1.2 | 1.005 |
-| 100 | 8 | 1.6 | 1.007 |
-| 30 | 4 | 1.8 | 0.984 |
-| 300 | 8 | 5.2 | 1.10 |
-| 100 | 4 | 7.3 | 1.17 |
+| 30 | 16 | 0.12 | 1.0000 |
+| 100 | 16 | 0.39 | 0.9996 |
+| 30 | 8 | 0.47 | 0.9994 |
+| 300 | 16 | 1.2 | 0.996 |
+| 100 | 8 | 1.6 | 0.993 |
+| 30 | 4 | 1.9 | 0.991 |
+| 300 | 8 | 4.7 | 0.95 |
+| 100 | 4 | 6.3 | 0.92 |
+| 300 | 4 | 19 | 0.69 |
 
-Far past the limit $q$ is no guide to the error: with 4 elements at $L / r = 300$ it is 5.2 too, and the
-tip turns 0.27 of the exact rotation. Past the limit, always repeat the job on a finer mesh.
+These are for a rectangular section. $q$ is that of the exact answer; a job reports its own, which is lower
+where it locks. A section given by `section.txt` that is not a rectangle has a second fault
+(SC-006) and can be off either way: with $I = A^2 / 9$ at 30 radii of gyration and 4 elements 0.984, with
+$I = A^2 / 900$ at 300 and 8 elements 1.10. Past the limit, always repeat the job on a finer mesh.
 
 These worked examples pass 0.5 on their main mesh. Each is within its tolerance of an independent
 reference: 08 (0.69, follower load), 10 (1.4, the step-loaded cantilever), 20 (0.69) and 21 (0.85, 16 elements).
