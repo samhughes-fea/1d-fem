@@ -169,3 +169,19 @@ def test_blade_adapters_live_in_interfaces():
     core = [p for p in SRC.rglob("*.py") if "interfaces" not in p.relative_to(SRC).parts and p != SRC / "__init__.py"]
     users = [str(p.relative_to(SRC)) for p in core if "onedfem.interfaces" in p.read_text(encoding="utf-8-sig")]
     assert not users, f"core modules import the interfaces: {users}"
+
+
+def test_the_interfaces_door_offers_the_front_doors_blade_names():
+    """``onedfem.interfaces`` and the package root hand out the same objects, and the function
+    ``blade_beam_job`` does not hide its module."""
+    import onedfem
+    import onedfem.interfaces as interfaces
+    from onedfem.interfaces import blade
+
+    module = importlib.import_module("onedfem.interfaces.blade.blade_beam_job")
+    assert blade.blade_beam_job is module
+    assert interfaces.blade_beam_job is onedfem.blade_beam_job is module.blade_beam_job
+    for name in interfaces.__all__:
+        assert getattr(interfaces, name) is getattr(onedfem, name)
+    with pytest.raises(AttributeError):
+        interfaces.no_such_name
