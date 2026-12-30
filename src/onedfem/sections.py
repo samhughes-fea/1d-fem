@@ -487,6 +487,37 @@ def element_solved_section(solid, rate: float, k_y: float, k_z: float, taper=Non
     return out
 
 
+def element_solved_thin_walled(thin, rate: float, k_y: float, k_z: float, section_id=None):
+    """A thin-walled section solved again on the element's curved, twisted beam, in the element frame.
+
+    As ``element_solved_section``, for the provider's ``ThinWalledSectionAnalysis`` ``thin`` of the
+    straight section: it is built again with ``initial_curvature`` in B,
+    ``(k_X, k_Y, k_Z) = (-k_z, k_y, -rate)``, with the same walls, laminates and options. The
+    provider gives the stiffness, centres and mass of the curved and twisted beam, with the
+    warping solved for the rates, to first order in the rates times the section size; its wall
+    strains, Benscoter and third-order data and layup derivatives are not available for such a
+    section, and a section with ``hoop="restrained"`` is refused. Sections are shared between
+    elements with the same section and rates.
+    """
+    if thin.hoop == "restrained":
+        raise ValueError("a thin-walled section with hoop='restrained' cannot be solved on the curved beam")
+    rates = (-float(k_z), float(k_y), -float(rate))
+    key = (id(thin), rates, section_id)
+    hit = _solved.get(key)
+    if hit is not None and hit[0] is thin:
+        return hit[1]
+    ThinWalledSectionAnalysis = section_import("thin_walled", "ThinWalledSectionAnalysis")
+    SectionAnalysis = section_import("section_analysis", "SectionAnalysis")
+    junctions = getattr(thin, "junctions", "points")
+    curved = ThinWalledSectionAnalysis(thin.section, thin.laminates, hoop=thin.hoop, n_sub=thin.n_sub,
+                                       initial_curvature=rates,
+                                       **({} if junctions == "points" else {"junctions": junctions}))
+    kw = {} if section_id is None else {"section_id": section_id}
+    out = to_element_section(SectionAnalysis.from_thin_walled(curved, **kw))
+    _solved[key] = (thin, out)
+    return out
+
+
 # The package's second public door. The other names here serve 1d-fem's own modules, and
 # PROVIDER_MODULES follows what they take from the provider.
 __all__ = [
