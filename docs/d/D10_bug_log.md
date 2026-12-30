@@ -22,8 +22,8 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-012](#el-012) | elements | Distributed loads were too large on elements along X on a mesh with a tilted, twisted or curved element | Fixed | [#390](https://github.com/samhughes-fea/1d-fem/issues/390) |
 | [EL-013](#el-013) | elements | Section-based corotational beams lock when a slender element bends too much within itself | Open | [#391](https://github.com/samhughes-fea/1d-fem/issues/391) |
 | [EL-014](#el-014) | elements | Corotational elements with a pretwist rate alone ignore `[winkler] 2` | Open | [#433](https://github.com/samhughes-fea/1d-fem/issues/433) |
-| [EL-015](#el-015) | elements | The total Lagrangian Euler–Bernoulli beam is too soft, and its tangent is not its force's derivative | Open | [#438](https://github.com/samhughes-fea/1d-fem/issues/438) |
-| [EL-016](#el-016) | elements | The total Lagrangian Euler–Bernoulli beam is far too stiff with three or more integration points | Open | [#442](https://github.com/samhughes-fea/1d-fem/issues/442) |
+| [EL-015](#el-015) | elements | The total Lagrangian Euler–Bernoulli beam is too soft, and its tangent is not its force's derivative | Fixed | [#438](https://github.com/samhughes-fea/1d-fem/issues/438) |
+| [EL-016](#el-016) | elements | The total Lagrangian Euler–Bernoulli beam is far too stiff with three or more integration points | Fixed | [#442](https://github.com/samhughes-fea/1d-fem/issues/442) |
 | [SC-001](#sc-001) | sections | GBT local and distortional modes are too stiff where a wall's laminate sits off its reference line | Open | [#385](https://github.com/samhughes-fea/1d-fem/issues/385) |
 | [SC-002](#sc-002) | sections | GBT ply-angle derivatives miss a warping field where the ply's turn breaks a symmetry of the section | Open | [#395](https://github.com/samhughes-fea/1d-fem/issues/395) |
 | [SC-003](#sc-003) | sections | Thin-walled GBT without shear modes is too stiff in torsion near a clamp on open sections with angled caps | Open | [#400](https://github.com/samhughes-fea/1d-fem/issues/400) |
@@ -557,7 +557,7 @@ corotational jobs that ask for `[winkler] 2`, so it waits for the maintainer. Is
 
 ### EL-015
 
-**Status:** Open, found 2026-12-30 by the elastica check (V24,
+**Status:** Fixed on `main`, found 2026-12-30 by the elastica check (V24,
 [#438](https://github.com/samhughes-fea/1d-fem/issues/438)).
 
 **Affected.** `NonlinearEulerBernoulliBeamElement3D` (total Lagrangian Euler–Bernoulli), in static,
@@ -605,19 +605,16 @@ their forces. The total Lagrangian Timoshenko, Reddy and Levinson beams have a l
 second derivative of the rotation, which is zero for their linear rotation. They are too stiff instead, as
 R9 says.
 
-**What catches it now.** The two strict expected failures in `tests/test_elastica_cantilever.py`. A job
-past about 0.4 rad stops with a partial result and an error.
+**What catches it now.** `tests/test_total_lagrangian_euler_bernoulli.py`: the deflection and pull-in of the
+element's own theory, and the tangent against central differences. Jobs of total Lagrangian beams warn above 0.1 rad.
 
-**Fix.** Not decided. One is built, together with EL-016's: a linear curvature, the mean axial strain and a
-tangent that is the exact derivative of the force. It is 2.8 % too soft at 0.24 rad instead of 6.1 %, and
-total Lagrangian beams then warn above 0.1 rad. It moves results. The exact tangent must not go in alone:
-a job would then reach the full load with the 39 % error and no word, and with three integration points
-the tangent would take on EL-016 (a pushed column unstable at 0.84 of its Euler load in both planes). Use
-the corotational elements for large rotations.
+**Fix.** A linear curvature, and a tangent that is the exact derivative of the force. The error left is the
+theory's, 2.8 % at 0.24 rad. A cubic curvature term would follow this load better but a tip moment worse,
+because the nodal rotation is a slope. Use the corotational elements for large rotations.
 
 ### EL-016
 
-**Status:** Open, found 2026-12-30 while checking the cause of EL-015
+**Status:** Fixed on `main`, found 2026-12-30 while checking the cause of EL-015
 ([#442](https://github.com/samhughes-fea/1d-fem/issues/442)).
 
 **Affected.** `NonlinearEulerBernoulliBeamElement3D` with any integration order above 2, in static, nonlinear
@@ -645,12 +642,10 @@ symmetry and that a job runs.
 **Similar code.** The other 14 nonlinear beams that take a plain section give the same tip with two and
 three points, on the same cantilever (`CorotationalBeamElement3D` at a tenth of the load, where it converges).
 
-**What catches it now.** Nothing in the released code. The tests of the fix below run 2, 3 and 4 points.
+**What catches it now.** The same file runs 2, 3 and 4 points, a rigid rotation and an axially loaded column.
 
-**Until it is fixed.** Set all the element's orders to 2, or use `CorotationalEulerBernoulliBeamElement3D`.
-
-**Fix.** Not decided: it moves results. Built with EL-015's: the whole Hermite slope, and the mean of the axial
-strain over the element. The answer is then the same with 2, 3 or 4 points.
+**Fix.** The whole Hermite slope, and the mean of the axial strain over the element. The answer is the same with 2,
+3 or 4 points.
 
 ## Sections (SC)
 

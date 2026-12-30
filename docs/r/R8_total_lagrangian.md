@@ -13,7 +13,7 @@ Implementations are **1D beam elements in 3D space** (the library’s line mesh)
 | Item | Euler–Bernoulli NL | Timoshenko NL |
 |------|---------------------|----------------|
 | Linear strain \(\mathbf{E}_{\mathrm{lin}}\) | Hermite-based \(\varepsilon_x\), curvature from transverse \(u_y,u_z\) / rotations | \(\kappa_y=\partial\theta_y/\partial x\), \(\kappa_z=\partial\theta_z/\partial x\), shear \(\gamma_{xy},\gamma_{xz}\), \(\phi_x\) — same **linear** `B` as linear Timoshenko |
-| \(\mathbf{E}_{\mathrm{nl}}\) | Axial Green–Lagrange quadratics; \(\kappa\) axial–curvature coupling (`GreenLagrangeStrainOperator`, EB utility) | Same axial row; **rotation-based** \(\kappa\) coupling \(\kappa_{y,\mathrm{nl}} \approx u_x'\,\partial^2\theta_y/\partial x^2\) (and \(\theta_z\) analogue); centroid nonlinear shear remainders when shear NL is on |
+| \(\mathbf{E}_{\mathrm{nl}}\) | Axial Green–Lagrange quadratics, taken as their mean over the element; \(\kappa\) linear (von Kármán) | Same axial row; **rotation-based** \(\kappa\) coupling \(\kappa_{y,\mathrm{nl}} \approx u_x'\,\partial^2\theta_y/\partial x^2\) (and \(\theta_z\) analogue); centroid nonlinear shear remainders when shear NL is on |
 | Equilibrium \(\mathbf{F}_{\mathrm{int}}\) | \(\sum_g \mathbf{B}_{\mathrm{tot}}^\top \mathbf{S}\, w_g \det J\), \(\mathbf{B}_{\mathrm{tot}}=\mathbf{B}_{\mathrm{lin}}+\mathbf{B}_{\mathrm{nl}}\) | Same structure using Timoshenko \(\mathbf{B}_{\mathrm{lin}}\) from `StrainDisplacementOperator` |
 
 ## Reference configuration
@@ -48,7 +48,9 @@ So \(\mathbf{E} = \mathbf{E}_{\mathrm{lin}}(\mathbf{u}) + \mathbf{E}_{\mathrm{nl
 ### Euler–Bernoulli NL
 
 - **Internal force**: \(\mathbf{F}_{\mathrm{int}} = \sum_g \mathbf{B}_{\mathrm{tot}}^\top \mathbf{S}\, w_g \det J\) with \(\mathbf{S}=\mathbf{D}\mathbf{E}\), \(\mathbf{B}_{\mathrm{tot}}=\mathbf{B}_{\mathrm{lin}}+\mathbf{B}_{\mathrm{nl}}\) from `GreenLagrangeStrainOperator`.
-- **Tangent**: \(\mathbf{K}_T = \mathbf{K}_{\mathrm{mat}} + \mathbf{K}_\sigma\) with \(\mathbf{K}_{\mathrm{mat}} = \sum_g \mathbf{B}_{\mathrm{tot}}^\top \mathbf{D}\,\mathbf{B}_{\mathrm{tot}}\, w_g \det J\) and \(\mathbf{K}_\sigma\) from `GeometricStiffnessOperator`.
+- **Axial strain**: its mean over the element, with the slopes of the whole Hermite interpolation. A linear \(u_x\) cannot follow the square of the slope from point to point, so a pointwise strain locks.
+- **Curvature**: linear. The exact one of a beam that does not stretch is \(v''(1 + \tfrac12 v'^2 + \dots)\); the Green–Lagrange term \(u_x' v''\) alone has the wrong sign, because its partner \(-u_x'' v'\) is zero for a linear \(u_x\).
+- **Tangent**: \(\mathbf{K}_T = \mathbf{K}_{\mathrm{mat}} + \mathbf{K}_\sigma\) with \(\mathbf{K}_{\mathrm{mat}} = \sum_g \mathbf{B}_{\mathrm{tot}}^\top \mathbf{D}\,\mathbf{B}_{\mathrm{tot}}\, w_g \det J\) and \(\mathbf{K}_\sigma\) the axial force times the second derivative of the mean strain: the exact derivative of the force.
 
 ### Timoshenko NL
 
