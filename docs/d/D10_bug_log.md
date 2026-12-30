@@ -57,7 +57,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [JI-002](#ji-002) | job input | Layered blade jobs leave out the trailing-edge bond and the pressed skins | Fixed | [#362](https://github.com/samhughes-fea/1d-fem/issues/362) |
 | [JI-003](#ji-003) | job input | Edgewise values in `matrix_file` were ignored, and the settings took one value only | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [JI-004](#ji-004) | job input | Edgewise values per station were taken as values per element when the counts matched | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
-| [JI-005](#ji-005) | job input | Tapered blade jobs by wall label split their taper by the cut's wall stacks, not by the laminates of `laminate.txt` | Open | [#371](https://github.com/samhughes-fea/1d-fem/issues/371) |
+| [JI-005](#ji-005) | job input | Tapered blade jobs by wall label split their taper by the cut's wall stacks, not by the laminates of `laminate.txt` | Fixed | [#371](https://github.com/samhughes-fea/1d-fem/issues/371) |
 | [JI-006](#ji-006) | job input | `load_vis.py` cannot plot the tidal benchmark's load profiles | Fixed | [#419](https://github.com/samhughes-fea/1d-fem/issues/419) |
 | [JI-007](#ji-007) | job input | Blade jobs from nose-down geometries take their pretwist with the wrong sign | Fixed | [#420](https://github.com/samhughes-fea/1d-fem/issues/420) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
@@ -2203,7 +2203,7 @@ taken. The test fails before the fix.
 
 ### JI-005
 
-**Status:** Open, found 2026-12-29. Affects 0.1.0 to 0.8.0 and main: every release has the same
+**Status:** Fixed, found 2026-12-29. Affects 0.1.0 to 0.8.0 and main: every release has the same
 path (the job renumbers its laminates by stack and writes the split as the section model
 numbers it); the wrong derivative was measured on main. Only thin-walled blade jobs written by wall label with their taper
 (`blade_beam_job(geometry, laminates, ...)`, `taper=True`, the default), on the cut path and on
@@ -2243,13 +2243,25 @@ uses `laminate.txt`'s ids; `test_layered_taper_split_names_the_job_laminates` an
 `test_layered_taper_angle_sensitivities_match_re_built_blades` check it. 2D blade sections carry
 per-ply rates in the mesh's numbering and are checked by `_check_split_taper_2d`.
 
-**What catches it now.** `test_label_taper_split_names_the_job_laminates`, a strict expected
-failure until this is fixed.
+**What catches it now.** `test_label_taper_split_names_the_job_laminates` (an equations check:
+every laminate of the split is one of `laminate.txt`'s, and the split rebuilds the rows to
+1e-12) and `test_label_taper_angle_sensitivities_match_re_built_blades` (a numerics check: the
++45 degree skin-ply derivatives of the tip deflections and twist against central differences of
+jobs built again, h = 1e-2 degree, 1e-5 relative; before the fix UY was 1.1 % off and UZ 2.1 %).
 
-**Fix.** Not made yet: it moves the layup sensitivities of tapered label jobs, so it waits for the
-maintainer. Two ways: build the label taper on the job's sections as the layered one is
-(`_layered_taper`), or refuse layup sensitivities of a tapered thin-walled element whose split
-names a laminate `laminate.txt` does not have.
+**Fix.** The label job renames the split to `laminate.txt`'s ids (`_job_split` in
+`blade_beam_job`), adding the shares of stacks it merges into one laminate: merged stacks have
+the same axial wall stiffness, so `C, Q = sum_l A_l parts[l]` holds on the job's ids as on the
+stacks'. The `[Section_Taper]` rows do not change, only `[Section_Taper_Laminate]`, and so only
+the layup sensitivities of tapered label jobs written from now on. A job written before keeps
+the wrong split: write it again. What moves, on the test's made-up wing (+45 degree skin plies,
+tip deflections and twist, derivative over a central difference of jobs built again):
+
+| Response | Before | After |
+|---|---|---|
+| UY at tip | +1.1 % | +4e-8 |
+| UZ at tip | -2.1 % | +9e-9 |
+| RX at tip | +2e-4 | +1e-7 |
 
 ### JI-006
 
