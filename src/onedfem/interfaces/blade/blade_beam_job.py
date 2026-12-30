@@ -129,7 +129,7 @@ import functools
 import os
 import shutil
 import warnings
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Callable, Dict, Mapping, Optional, Sequence, Tuple, Union
 
 import numpy as np
@@ -502,7 +502,29 @@ def _layered_from_cut(cut, layers_for, laminate_for, thickness_tol, section_id):
         names[k] = seg.name
         layers[k] = tuple(keys)
         used.update((seg.start + 1, seg.end + 1))
-    points = {k + 1: tuple(p - o) for k, p in enumerate(np.asarray(mid.points, float)) if k + 1 in used}
+    # a medial trailing edge: its bond walls, and the skins ahead of it pressed into their depth,
+    # as the section model's thin_walled_from_cut builds them for the label jobs (bug JI-002)
+    medial_trailing_edge = section_import("thin_walled.trailing_edge_bond", "medial_trailing_edge")
+    seg_lam = [lams[w.laminate_id] for w in walls]
+    te = medial_trailing_edge(cut, mid.points, mid.segments, lambda k: seg_lam[k], "pressed")
+    for k, lam in te.pressed.items():
+        lid = len(lams) + 1
+        lams[lid] = WallLaminate(list(lam.plies), shear_correction=seg_lam[k].shear_correction, offset=float(lam.offset))
+        stack_names[lid] = stack_names[walls[k].laminate_id] + " pressed"
+        held[lid] = held[walls[k].laminate_id]
+        walls[k] = MidlineWall(walls[k].wall_id, walls[k].start, walls[k].end, lid)
+    for b in te.bond:
+        lid = len(lams) + 1
+        lams[lid] = WallLaminate(list(b.laminate.plies))
+        stack_names[lid] = b.name
+        held[lid] = "mid-plane"
+        k = len(walls) + 1
+        walls.append(MidlineWall(k, b.start + 1, b.end + 1, lid))
+        names[k] = b.name
+        layers[k] = (b.name,)
+        used.update((b.start + 1, b.end + 1))
+    P = np.asarray(te.points, float)
+    points = {k + 1: tuple(p - o) for k, p in enumerate(P) if k + 1 in used}
     section = MidlineGeometry(points, walls, lams.keys(), section_id=section_id)
     return GeometrySection(section, lams, names, layers, stack_names, (float(o[0]), float(o[1])), float(cut.z),
                            held)
@@ -514,6 +536,26 @@ def _builder_cut(cut):
     while isinstance(cut, _RateCut):
         cut = cut._cut
     return cut.jet.cut if isinstance(cut, _JetCut) else cut
+
+
+def _job_split(taper, ids, element):
+    """``taper`` with its split by laminate (``parts``) named by ``laminate.txt``'s ids (bug JI-005).
+
+    ``section_taper_from_geometry`` numbers the split by the cut's wall stacks, as
+    ``thin_walled_from_cut`` numbers the section's laminates; the job merges equal stacks into one
+    laminate (``ids``: stack id to job id). Merged stacks have the same axial wall stiffness, so
+    their shares add: ``C, Q = sum_l A_l parts[l]`` holds on the job's ids as on the stacks'.
+    """
+    if not taper.parts:
+        return taper
+    unknown = sorted(set(taper.parts) - set(ids))
+    if unknown:
+        raise ValueError(f"element {element}: the taper's split names wall stacks {unknown} that its section has not")
+    parts: Dict[int, np.ndarray] = {}
+    for lid, row in taper.parts.items():
+        j = ids[lid]
+        parts[j] = parts[j] + np.asarray(row, dtype=np.float64) if j in parts else np.asarray(row, dtype=np.float64)
+    return replace(taper, parts=parts)
 
 
 def _layered_taper(source, at, step, element, laminates, section_of):
@@ -824,6 +866,7 @@ def blade_beam_job(
         lam_by_id: Dict[int, object] = {}
         held: Dict[int, str] = {}         # the surface each laminate keeps when a ply thickens
         renumbered: Dict[int, MidlineGeometry] = {}
+        job_ids: Dict[int, Dict[int, int]] = {}   # each section's cut laminate ids to laminate.txt's
 
         def section_of(cut, sid):
             if laminate_for is not None:
@@ -844,6 +887,7 @@ def blade_beam_job(
                     lam_by_id[lam_ids[key]] = lam
                     held[lam_ids[key]] = surface
                 local[lid] = lam_ids[key]
+            job_ids[sid] = local
             sec = g.section
             walls = [MidlineWall(w.wall_id, w.start, w.end, local[w.laminate_id]) for w in sec.walls]
             renumbered[sid] = MidlineGeometry(dict(sec.points), walls, sorted(set(local.values())), section_id=sid)
@@ -940,6 +984,8 @@ def blade_beam_job(
             else:
                 tapers[e] = section_taper_from_geometry(source, at, laminates, 1e-3 * float(L[e]), library,
                                                         thickness_tol=thickness_tol, **plies)
+                if kind == "thin_walled":
+                    tapers[e] = _job_split(tapers[e], job_ids[e + 1], e)
         write("section_taper.txt", format_section_taper_file(tapers))
     job = BladeBeamJob(job_dir, kind, z, nodes, z_cut, twist, k_x0, sections, element_type, tapers=tapers,
                        s=s_nodes, curvature=curvature, section_twist=section_twist, jets=jets)

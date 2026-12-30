@@ -81,7 +81,7 @@ So \(\mathbf{E} = \mathbf{E}_{\mathrm{lin}}(\mathbf{u}) + \mathbf{E}_{\mathrm{nl
 
 ## Nonlinear static results (secondary/tertiary)
 
-For **nonlinear static** runs, the formulation cache may hold the **initial** (U = 0) element evaluation. Secondary and tertiary results use the **converged** \(\mathbf{U}_{\mathrm{global}}\) with this cache: strain and stress are sometimes computed as \(\boldsymbol{\varepsilon} = \mathbf{B}_{\mathrm{lin}}\,\mathbf{U}_e\) and \(\boldsymbol{\sigma} = \mathbf{D}\,\boldsymbol{\varepsilon}\). Thus they may reflect a **linearized** strain/stress at the converged displacement unless the cache is updated from the last converged element evaluation with full \(\mathbf{E}\).
+Secondary and tertiary results take the strain as \(\boldsymbol{\varepsilon} = \mathbf{B}_{\mathrm{lin}}\,\mathbf{U}_e\) at the converged \(\mathbf{U}_{\mathrm{global}}\), with the undeformed \(\mathbf{B}_{\mathrm{lin}}\), for every nonlinear beam (nonlinear static and nonlinear transient jobs). **They are wrong once the beam turns** ([PP-007](../d/D10_bug_log.md#pp-007)): a rotation \(\theta\) shortens the beam along its old axis by about \(\theta^2/2\) of its length, and the linear strain reports that as compression. The job warns. Use the displacements, and for corotational beams on thin-walled or 2D sections the wall stresses, section stresses and ply failure, which use each element's own deformation.
 
 ## Element formulation logging
 
