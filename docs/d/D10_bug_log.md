@@ -22,6 +22,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-012](#el-012) | elements | Distributed loads were too large on elements along X on a mesh with a tilted, twisted or curved element | Fixed | [#390](https://github.com/samhughes-fea/1d-fem/issues/390) |
 | [EL-013](#el-013) | elements | Section-based corotational beams lock when a slender element bends too much within itself | Open | [#391](https://github.com/samhughes-fea/1d-fem/issues/391) |
 | [EL-014](#el-014) | elements | Corotational elements with a pretwist rate alone ignore `[winkler] 2` | Open | [#433](https://github.com/samhughes-fea/1d-fem/issues/433) |
+| [EL-015](#el-015) | elements | The total Lagrangian Euler–Bernoulli beam is too soft, and its tangent is not its force's derivative | Open | [#438](https://github.com/samhughes-fea/1d-fem/issues/438) |
 | [SC-001](#sc-001) | sections | GBT local and distortional modes are too stiff where a wall's laminate sits off its reference line | Open | [#385](https://github.com/samhughes-fea/1d-fem/issues/385) |
 | [SC-002](#sc-002) | sections | GBT ply-angle derivatives miss a warping field where the ply's turn breaks a symmetry of the section | Open | [#395](https://github.com/samhughes-fea/1d-fem/issues/395) |
 | [SC-003](#sc-003) | sections | Thin-walled GBT without shear modes is too stiff in torsion near a clamp on open sections with angled caps | Open | [#400](https://github.com/samhughes-fea/1d-fem/issues/400) |
@@ -552,6 +553,52 @@ there. Nothing checks mode 2 yet.
 **Fix.** Not made yet: read `[winkler]` on elements that build no chain. It moves the results of
 corotational jobs that ask for `[winkler] 2`, so it waits for the maintainer. Issue
 [#433](https://github.com/samhughes-fea/1d-fem/issues/433).
+
+### EL-015
+
+**Status:** Open, found 2026-12-30 by the elastica check (V24,
+[#438](https://github.com/samhughes-fea/1d-fem/issues/438)).
+
+**Affected.** `NonlinearEulerBernoulliBeamElement3D` (total Lagrangian Euler–Bernoulli), in static,
+nonlinear buckling and nonlinear transient jobs. The code is the same since its module first appears,
+in 0.2.0, but no release tag was run.
+
+**Symptom.** There are two faults.
+- *Too soft, whatever the mesh.* A made-up cantilever of square section (side/length 0.01, 16 elements)
+  under a dead tip force has tip deflection too large by 0.23 % at `P L^2/EI = 0.1` (tip rotation 0.05
+  rad), 1.4 % at 0.25 (0.12 rad), 6.1 % at 0.5 (0.24 rad), 15 % at 0.75 (0.36 rad) and 39 % at 1 (0.46
+  rad). It is the same within 0.1 % on 4 and 64 elements. On the same beam the total Lagrangian
+  Timoshenko element is too stiff (1.4 % at 0.12 rad, 4.7 % at 0.24 rad), as R9 says.
+- *The tangent is not the derivative of the internal force.* Against central differences of
+  `internal_force_vector`, it is off by 7e-5 of the tangent at a tip rotation of 0.01 rad, 7e-4 at 0.1 rad
+  and 2e-3 at 0.3 rad. The geometric part (`GeometricStiffnessOperator.assemble_K_sigma`) does not match
+  the strain the force uses: its bending blocks take `(N + M/L)` on the slopes of the Hermite shapes,
+  where the strain takes the slope from the end displacements alone and has the term `u' v''`. Newton
+  converges only linearly, so its iterations grow with the load (9 to 60 per step, against 5 to 6 for
+  the Timoshenko twin). Above about 0.4 rad it stops after 60 iterations, and the job ends with
+  `PARTIAL RESULT`. At `P L^2/EI = 1` that happens at load factor 0.8.
+
+**Cause.** Of the softness, not known yet. With the curvature's nonlinear term `u' v''` taken out the
+errors halve (0.7 %, 2.8 % and 10.5 % at 0.12, 0.24 and 0.46 rad), so that term is part of it. Of the
+tangent, the mismatch above.
+
+**Reproduce.** `tests/test_elastica_cantilever.py`: a cantilever under a dead tip force with
+`P L^2/EI = 0.5`, and the tangent against central differences at 0.3 rad.
+
+**Why the tests missed it.** Its tests check the internal force at zero, the tangent's symmetry, the
+linear answer under a tiny load and the same bending in both planes. None compared it with a large
+deflection solution, and the stop at 0.4 rad is reported as a partial result, which no test reached.
+
+**Similar code.** The same `GeometricStiffnessOperator` serves the total Lagrangian third-order beams,
+which were not measured. `NonlinearTimoshenkoBeamElement3D` has its own tangent, exact to round-off.
+
+**What catches it now.** The two strict expected failures in `tests/test_elastica_cantilever.py`. A job
+past about 0.4 rad stops with a partial result and an error.
+
+**Fix.** Not decided. A tangent that is the exact derivative of the force is ready: it converges
+quadratically and changes no converged result (the five cases above agree to the digits given). But on
+its own it lets a job reach the full load with the 39 % error and no word, where it now stops with an
+error, so it waits until the softness is understood. Use the corotational elements for large rotations.
 
 ## Sections (SC)
 
