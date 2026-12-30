@@ -15,8 +15,8 @@ def L() -> float:
     return 1.0
 
 
-def test_timoshenko_E_nl_axial_matches_euler_bernoulli(L: float) -> None:
-    """Row 0 (axial) of E_nl matches EB utility; κ rows differ (rotation-based Timoshenko)."""
+def test_axial_strain_takes_the_whole_slope_of_each_interpolation(L: float) -> None:
+    """Linear shapes take the slope from the displacements, Hermite ones from the nodal rotations too (EL-016)."""
     from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.total_lagrangian.utilities.green_lagrange_strain import (
         GreenLagrangeStrainOperator as EBOperator,
     )
@@ -35,7 +35,13 @@ def test_timoshenko_E_nl_axial_matches_euler_bernoulli(L: float) -> None:
     e_eb = eb.strain_nonlinear_part(dN_dx, d2N_dx2, u_e)
     e_timo = timo.strain_nonlinear_part(dN_dx, d2N_dx2, u_e, N=None)
 
-    np.testing.assert_allclose(e_timo[0], e_eb[0], rtol=1e-15, atol=1e-15)
+    slope = {c: sum(dN_dx[i, i % 6] * u_e[i] for i in dofs) for c, dofs in
+             {"u": (0, 6), "v": (1, 7), "w": (2, 8), "v_rot": (5, 11), "w_rot": (4, 10)}.items()}
+    timo_axial = 0.5 * (slope["u"] ** 2 + slope["v"] ** 2 + slope["w"] ** 2)
+    eb_axial = 0.5 * (slope["u"] ** 2 + (slope["v"] + slope["v_rot"]) ** 2 + (slope["w"] + slope["w_rot"]) ** 2)
+    np.testing.assert_allclose(e_timo[0], timo_axial, rtol=1e-14)
+    np.testing.assert_allclose(e_eb[0], eb_axial, rtol=1e-14)
+    np.testing.assert_array_equal(e_eb[1:], 0.0)
 
 
 def test_shear_nl_algebra_and_B_nl_fd(L: float) -> None:

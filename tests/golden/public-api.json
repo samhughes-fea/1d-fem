@@ -3650,6 +3650,7 @@
     "material_array",
     "material_stiffness_operator",
     "mesh_dof_per_node",
+    "moderate_rotation",
     "node_coords",
     "nonlinear_counterpart",
     "point_load_array",
@@ -3732,6 +3733,7 @@
     "material_array",
     "material_stiffness_operator",
     "mesh_dof_per_node",
+    "moderate_rotation",
     "node_coords",
     "nonlinear_counterpart",
     "point_load_array",
@@ -3821,6 +3823,7 @@
     "material_array",
     "material_stiffness_operator",
     "mesh_dof_per_node",
+    "moderate_rotation",
     "node_coords",
     "nonlinear_counterpart",
     "point_load_array",
@@ -3912,6 +3915,7 @@
     "material_array",
     "material_stiffness_operator",
     "mesh_dof_per_node",
+    "moderate_rotation",
     "node_coords",
     "nonlinear_counterpart",
     "point_load_array",
@@ -4003,6 +4007,7 @@
     "material_array",
     "material_stiffness_operator",
     "mesh_dof_per_node",
+    "moderate_rotation",
     "node_coords",
     "nonlinear_counterpart",
     "point_load_array",
@@ -4453,6 +4458,7 @@
    "members": {
     "linearized_strain_displacement": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, N: numpy.ndarray | None = None) -> numpy.ndarray",
     "nonlinear_strain_displacement_gradient": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, u_e: numpy.ndarray) -> numpy.ndarray",
+    "slope_rows": "staticmethod (dN_dx: numpy.ndarray) -> numpy.ndarray",
     "strain_linear_part": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, u_e: numpy.ndarray) -> numpy.ndarray",
     "strain_nonlinear_part": "(self, dN_dx: numpy.ndarray, d2N_dx2: numpy.ndarray, u_e: numpy.ndarray) -> numpy.ndarray"
    },
@@ -5452,7 +5458,8 @@
    },
    "attributes": [
     "element_id",
-    "largest"
+    "largest",
+    "largest_rotation"
    ]
   },
   "onedfem.processing.BuildHarmonicDampingMatrix": {

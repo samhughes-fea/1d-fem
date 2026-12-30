@@ -6,7 +6,7 @@ This project keeps **resultant beam strains** in **Voigt form on the line** (see
 
 - Geometry and strain are referred to the **fixed mesh** (reference chord).
 - Rotations appear through **Green–Lagrange** strain and stress resultants built from that fixed reference.
-- The section's rotation is **linear** in the nodal rotations, so these are moderate-rotation elements. Under a tip force, a clamped Timoshenko beam (side/length 0.1) is 0.3 % too stiff at a tip rotation of 0.05 rad, 5 % at 0.25 rad and 12 % at 0.46 rad, whatever the mesh. Use the corotational elements for larger rotations.
+- The section's rotation is **linear** in the nodal rotations, so these are moderate-rotation elements. Under a tip force, a clamped Timoshenko beam (side/length 0.1) is 0.3 % too stiff at a tip rotation of 0.05 rad, 5 % at 0.25 rad and 12 % at 0.46 rad, whatever the mesh. The Euler–Bernoulli element errs the other way: on a slender beam its deflection is the linear beam's, 0.1 % too large at 0.05 rad, 0.7 % at 0.12 rad, 2.8 % at 0.24 rad and 10 % at 0.46 rad. Jobs of these elements warn when a node turns past 0.1 rad. Use the corotational elements for larger rotations.
 
 ## Updated Lagrangian (`UpdatedLagrangianTimoshenkoBeamElement3D` and its Euler–Bernoulli, Reddy and Levinson twins)
 
@@ -35,11 +35,9 @@ This project keeps **resultant beam strains** in **Voigt form on the line** (see
 
 ## Known faults
 
-The [bug log](../d/D10_bug_log.md) has three open faults of these elements. `CorotationalBeamElement3D` fails at
-more than small rotations (EL-009), and it is [deprecated](../u/U8_deprecated_element_types.md). `NonlinearEulerBernoulliBeamElement3D`
-is too soft (6 % at 0.24 rad), and its Newton stops near 0.4 rad (EL-015, checked against the elastica in V24).
-With an integration order above 2 it is far too stiff on slender beams (EL-016): give it orders of 2. The section-based
-corotational elements, such as `CorotationalTimoshenkoBeamElement3D`, have neither and are the ones
+The [bug log](../d/D10_bug_log.md) has one open fault of these elements. `CorotationalBeamElement3D` fails at
+more than small rotations (EL-009), and it is [deprecated](../u/U8_deprecated_element_types.md). The section-based
+corotational elements, such as `CorotationalTimoshenkoBeamElement3D`, do not have it and are the ones
 to use for large rotations. They need enough elements on a slender beam
 ([below](#mesh-for-slender-beams), EL-013). Two open faults of the section model reach them too: the terms of
 large twist, pretwist and curvature on `section.txt` sections that are not rectangles (SC-006), and the
