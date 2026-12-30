@@ -4,6 +4,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+- **Bug log: the total Lagrangian Euler-Bernoulli beam is far too stiff with three or more integration points (EL-016), and why it is too soft with two (EL-015).** In 0.1.0 to 0.8.0 a slender cantilever of `NonlinearEulerBernoulliBeamElement3D` with an integration order above 2 bends 72 % too little at a tip rotation of 0.05 rad, and the job says converged. Until it is fixed, give the element orders of 2 or use the corotational elements. R9 says so. Documents only. (#438, #442) (#445)
 - **`SCOPE.md` says who checks buckling.** The maintainer decided that the section model may hold an optional check of local wall buckling of one section, with the half-wavelength scanned as a number. 1d-fem keeps buckling of the blade as a beam and GBT buckling along a member, and shell-fem keeps panels and whole blades. Wording only: no result changes (#446) (#447).
 
 - **The corotational beams are checked on the 45° bend cantilever.** `tests/test_bend45_cantilever.py` loads a cantilever bent in plan to a 45° arc normal to its plane (Bathe and Bolourchi 1979) and compares the tip with a published geometrically exact solution. On 32 elements both corotational beams are within 0.02, and on 64 elements the Timoshenko beam gives the reference to its last digit. V25 has the results. No result changes (#443) (#444).
