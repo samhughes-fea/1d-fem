@@ -48,7 +48,7 @@ from onedfem.post_processing.graphical_visualisers.resolution_plotting_utils imp
 #  Visualiser
 # ---------------------------------------------------------------------------#
 class VisualiseDeformation:
-    """Produce translation / rotation profiles from *_U_global.csv files."""
+    """Produce translation / rotation profiles from ``*_U_global.csv`` files."""
 
     _BLUE: Final[str] = "#4F81BD"
 
