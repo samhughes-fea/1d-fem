@@ -64,7 +64,7 @@ def _cg_with_compat(A, b, **kw):
 
 # Warn when the relative equilibrium residual exceeds this value.
 # An absolute Newton residual of a few micronewtons on a kilonewton load
-# (5.96e-6 N against 4.19e3 N, relative 1.42e-9) is a solved system.
+# (say 5e-6 N against 5e3 N, relative 1e-9) is a solved system.
 _RELATIVE_RESIDUAL_WARN = 1e-6
 
 
