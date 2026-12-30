@@ -30,6 +30,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [SC-007](#sc-007) | sections | A pretwist's extension-twist coupling and its twist-squared torsion stiffness are too large on closed and compact sections | Open | [#416](https://github.com/samhughes-fea/1d-fem/issues/416) |
 | [SC-008](#sc-008) | sections | 2D sections meshed from walls count material twice where two walls nearly touch | Open | [#424](https://github.com/samhughes-fea/1d-fem/issues/424) |
 | [SC-009](#sc-009) | sections | Tapered sections have no coupling of bending with twist | Open | [#436](https://github.com/samhughes-fea/1d-fem/issues/436) |
+| [SC-010](#sc-010) | sections | GBT sections built from their neighbours twist wrongly under bending where the width changes | Open | [#441](https://github.com/samhughes-fea/1d-fem/issues/441) |
 | [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Fixed | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
@@ -993,11 +994,7 @@ instead of 0.77 mrad when the depth and width halve.
 
 No 1d-fem route solves a section with `taper_rates`. `[Section_Taper_GBT]` rows build GBT
 sections from their neighbours rather than through `with_taper`, and the section model says they
-do not have this fault. They are not right everywhere either, but this is not confirmed. Its
-reference is a 2D section solved on the tapered beam, on the section model's three made-up boxes
-at 2 % per metre. Against it, the twist per unit bending moment is good where the depth falls. It
-is 40 % or more off where only the width falls, and on one box it has the wrong sign when no
-modes are kept. The section model is checking the width case against a shell.
+do not have this fault. They have another one where the width changes: [SC-010](#sc-010).
 
 **Reproduce.** A made-up isotropic box, 0.3 m wide and 0.2 m deep with 4 mm walls
 (`E = 70 GPa`, `nu = 0.3`), meshed with `SectionMesh.from_thin_walled` (16 elements along each
@@ -1028,6 +1025,46 @@ warning.
 
 **Fix.** In the section model. To be closed when a fixed section model is pinned. Issue
 [#436](https://github.com/samhughes-fea/1d-fem/issues/436).
+
+### SC-010
+
+**Status:** Open, found 2026-12-30 by the section model's maintainers (their GB-030, public issue
+653 there), and confirmed by them against a shell. Inherited: seen on the section model's main. The
+option came in its 0.22.0, and its releases were not run. In 1d-fem it reaches `[Section_Taper_GBT]`
+rows and blade jobs with `taper="shape"`, both since 0.8.0.
+
+**Symptom.** A GBT section built from its neighbouring sections twists wrongly under bending where
+its width changes along the beam. On the section model's three made-up boxes, with the width falling
+2 % per metre, the twist per unit bending moment (in 1e-10) is:
+
+| | box 1 | box 2 | box 3 |
+|---|---:|---:|---:|
+| shell, ribs every 1 m | -3.5 | -4.6 | -1.8 |
+| shell, no ribs | -3.1 | -3.6 | -3.3 |
+| section solved on the tapered beam | -3.6 | -4.8 | -2.4 |
+| GBT, no distortional modes | -1.7 | -2.6 | +1.0 |
+| GBT, one mode | -2.2 | -2.9 | 0.0 |
+
+A taper of depth alone agrees. The third box is less certain, since its shell value moves with the
+rib spacing. The effect on deflections and frequencies has not been measured.
+
+**Reproduce.** The section model's issue 653 gives the three made-up boxes.
+
+**Why the tests missed it.** Every 1d-fem check of a GBT beam with neighbouring sections tapers the
+depth alone: the short-cantilever validation's `gbt_m8_shape` model and
+`test_gbt_sections_that_change_shape_follow_the_tapered_solid` (tip twist under a torque against a
+solid), and the two GBT tests of `tests/test_section_taper.py`. The one test whose width changes,
+`test_gbt_blade_job_of_sections_that_change_shape` (a made-up wing whose chord halves), applies a tip
+torque, not bending, and checks only that the tapered blade twists more than the prisms. No example
+uses this route, and no stored result reads a twist under bending from it.
+
+**Similar code.** 1d-fem builds no GBT taper terms of its own. The thin-walled and 2D taper
+couplings have their own fault (SC-009).
+
+**What catches it now.** Nothing. The section model has no fix yet, and 1d-fem gives no warning.
+
+**Fix.** In the section model. To be closed when a fixed section model is pinned. Issue
+[#441](https://github.com/samhughes-fea/1d-fem/issues/441).
 
 ## Solvers (SV)
 
