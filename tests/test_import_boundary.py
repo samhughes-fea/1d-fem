@@ -169,3 +169,88 @@ def test_blade_adapters_live_in_interfaces():
     core = [p for p in SRC.rglob("*.py") if "interfaces" not in p.relative_to(SRC).parts and p != SRC / "__init__.py"]
     users = [str(p.relative_to(SRC)) for p in core if "onedfem.interfaces" in p.read_text(encoding="utf-8-sig")]
     assert not users, f"core modules import the interfaces: {users}"
+
+
+def test_the_interfaces_door_offers_the_front_doors_blade_names():
+    """``onedfem.interfaces`` and the package root hand out the same objects, and the function
+    ``blade_beam_job`` does not hide its module."""
+    import onedfem
+    import onedfem.interfaces as interfaces
+
+    blade = importlib.import_module("onedfem.interfaces.blade")
+    module = importlib.import_module("onedfem.interfaces.blade.blade_beam_job")
+    assert blade.blade_beam_job is module
+    assert interfaces.blade_beam_job is onedfem.blade_beam_job is module.blade_beam_job
+    for name in interfaces.__all__:
+        assert getattr(interfaces, name) is getattr(onedfem, name)
+    with pytest.raises(AttributeError):
+        interfaces.no_such_name
+
+
+@pytest.fixture
+def lines_drawn(monkeypatch):
+    """Lines per axes of each figure shown. The label package is replaced: no extra brings it."""
+    pytest.importorskip("matplotlib").use("Agg")
+    import sys
+    import types
+
+    import matplotlib.pyplot as plt
+
+    labels = types.ModuleType("labellines")
+    labels.labelLines = lambda lines, **kwargs: None
+    monkeypatch.setitem(sys.modules, "labellines", labels)
+    drawn = []
+    monkeypatch.setattr(plt, "show", lambda: drawn.append([len(ax.lines) for ax in plt.gcf().axes]))
+    yield drawn
+    plt.close("all")
+
+
+def test_the_load_plot_draws_when_called_not_when_imported(lines_drawn, tmp_path):
+    """``load_library`` offers the tidal benchmark's plot; its module used to draw on import."""
+    from onedfem.pre_processing.load_library import plot_load_profiles
+
+    profiles = SRC / "pre_processing" / "load_library" / "load_profiles" / "tidal_benchmark"
+    plot_load_profiles(str(profiles))
+    assert lines_drawn == [[len(list(profiles.glob("load_profile_TSR*_*.txt")))] * 6]
+    with pytest.raises(FileNotFoundError):
+        plot_load_profiles(str(tmp_path))
+
+
+def test_the_load_plot_can_start_at_the_hub(lines_drawn):
+    """The radius is the position from the blade's root plus the hub's (bug JI-006)."""
+    import matplotlib.pyplot as plt
+
+    from onedfem.pre_processing.load_library import plot_load_profiles
+
+    profiles = str(SRC / "pre_processing" / "load_library" / "load_profiles" / "tidal_benchmark")
+    starts = []
+    for hub in (0.0, 0.1):
+        plot_load_profiles(profiles, hub_radius=hub)
+        starts.append(plt.gcf().axes[0].lines[0].get_xdata()[0])
+    assert starts[1] - starts[0] == pytest.approx(0.1)
+
+
+def test_the_shape_function_plot_draws(lines_drawn):
+    from onedfem.pre_processing.element_library.utilities.shape_function_library import plot_shape_functions
+
+    plot_shape_functions()
+    assert lines_drawn and all(all(axes) for axes in lines_drawn)
+
+
+def test_the_modal_door_names_packages_that_exist():
+    from onedfem.processing.modal import REPLACED_BY
+
+    for package in REPLACED_BY.values():
+        importlib.import_module(package)
+
+
+def test_the_deflection_table_loads_are_written_when_asked(tmp_path):
+    """``load_library.schemes`` writes the stored load files again, byte for byte."""
+    from onedfem.pre_processing.load_library.schemes import write_distributed_load_files
+
+    write_distributed_load_files(str(tmp_path))
+    stored = SRC / "pre_processing" / "load_library" / "load_profiles" / "deflection_tables" / "distributed_loads"
+    names = sorted(p.name for p in stored.glob("*.txt"))
+    assert names == sorted(p.name for p in tmp_path.iterdir())
+    for name in names:
+        assert (tmp_path / name).read_text() == (stored / name).read_text()

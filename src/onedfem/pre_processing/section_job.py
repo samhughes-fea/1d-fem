@@ -24,6 +24,7 @@ from onedfem.pre_processing.parsing import (
 )
 from onedfem.pre_processing.off_line_walls import warn_off_line_gbt
 from onedfem.pre_processing.open_corners import refuse_open_corners
+from onedfem.pre_processing.open_section_torsion import warn_open_section_torsion
 from onedfem.pre_processing.section_loads import SECTION_LOAD_KEY, section_loads_per_element
 from onedfem.pre_processing.thermal_loads import (
     THERMAL_KEY,
@@ -175,6 +176,7 @@ def gbt_taper_sections(rows, assignment, modes_of, shear_of, analyses) -> Dict[i
         key = (sid, near, step)
         if key not in made:
             warn_off_line_gbt(at[sid], sid, modes_of[sid])
+            warn_open_section_torsion(at[sid], sid, shear_of[sid])
             try:
                 made[key] = SectionAnalysis.from_thin_walled(
                     at[sid], sid, gbt_modes=modes_of[sid], gbt_shear_modes=shear_of[sid], gbt=True,
@@ -671,6 +673,7 @@ def attach_section_analyses(job_dir: str, element_dictionary: dict, hoop: str = 
         max_shear[sid] = max(max_shear[sid], shear_of[e])
     for sid in gbt_sections & set(analyses):
         warn_off_line_gbt(analyses[sid], sid, max_modes[sid])
+        warn_open_section_torsion(analyses[sid], sid, max_shear[sid])
     per_section = {
         sid: SectionAnalysis.from_thin_walled(
             a, sid, **({"gbt": True, "gbt_modes": max_modes[sid], "gbt_shear_modes": max_shear[sid]}

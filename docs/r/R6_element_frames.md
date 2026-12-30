@@ -16,9 +16,9 @@ carry a section twist about their axis, and be curved and pretwisted. Code:
 - **`precurvature.txt`** (`[element_id] [k_x0] [k_y0] [k_z0]`) gives an element a constant
   reference twist rate `k_x0` and bending curvatures `k_y0`, `k_z0`, in its own axes. The
   element is then the arc of that curvature between its nodes, stress free. An optional
-  fifth column `[winkler]` (0, 1 or 2, default 1) chooses the curvature correction of the
-  element's section: off, the first-order modifiers, or a 2D section solved again on the
-  curved and twisted beam (see below).
+  fifth column `[winkler]` (0, 1, 2 or 3, default 1) chooses the curvature correction of the
+  element's section: off, the first-order modifiers, a 2D section solved again on the
+  curved and twisted beam, or that and a thin-walled section solved again too (see below).
 
 ### Blade terms
 
@@ -81,9 +81,13 @@ gets the coupling terms (`SectionAnalysis.with_pretwist`):
     D[ε, φ'] += k ∫ E r² dA,   D[κ_y, φ'] −= k ∫ E z r² dA,   D[κ_z, φ'] −= k ∫ E y r² dA
     D[φ', φ'] += k² ∫ E r⁴ dA
 
-These are the extension-twist coupling of a pretwisted strip (Rosen 1980; Hodges 2006).
+These are the extension-twist coupling of a pretwisted thin strip (Rosen 1980; Hodges 2006).
+On closed and compact sections the first and the last are too large: for an isotropic section they should be
+`k E (I_p − J_t)` and about `k² E W`, with `W` the integral of the squared warping rate
+([bug log](../d/D10_bug_log.md#sc-007), SC-007). `[winkler] 2` below is right there, and for laminates.
 The integrals use the section's `axial_points`: the wall quadrature of a thin-walled
-section, or for `section.txt` inputs the rectangle with the same `A`, `I_y` and `I_z`.
+section, or for `section.txt` inputs the rectangle with the same `A`, `I_y` and `I_z`. The
+points of a `section.txt` section that is not a rectangle have wrong weights ([SC-006](../d/D10_bug_log.md#sc-006)).
 
 The curvature also acts on the section itself: fibres on the inside of the bend are
 shorter than those outside. A fibre at `(y, z)` has length `g = 1 − z k_y − y k_z` per length
@@ -117,6 +121,20 @@ is not in the modifiers, so mode 2 can be much softer than mode 1 on thin-walled
 Mode 2 is opt-in. Thin-walled and `section.txt` sections keep mode 1, and GBT sections
 and layup sensitivities refuse it. Stresses and ply checks still use the straight 2D
 analysis.
+
+`[winkler] 3` is mode 2, and it also solves a thin-walled section again with the element's
+rates (`ThinWalledSectionAnalysis(initial_curvature=)`, same rates in B). It takes the place of
+`with_pretwist`, whose extension-twist coupling is too large on closed and compact sections
+(SC-007: 2.46 times on a 2:1 box of 4 mm walls), so the rate is given once, by the solve. It is
+opt-in too. It refuses a taper from `section_taper.txt`, since a taper of cuts in fixed axes
+already carries the twisted member's turning and the solve would add it again (the fault
+SC-005 is on 2D sections); GBT sections, sections with `hoop="restrained"` and layup
+sensitivities; as the provider gives no Benscoter data for such a section, Benscoter
+elements; and corotational elements with a pretwist rate alone, which keep the modifiers
+whatever `[winkler]` asks (bug EL-014). Wall stresses and ply checks use the straight thin-walled analysis. The provider
+solves to first order in the rates times the section size: on thin walls the second-order
+part grows with `k b^2 / t`, 1.3 % of the untwist at `k b^2 / t = 0.5`
+(`tests/test_winkler_thin_walled.py`).
 
 ## Loads and limits
 

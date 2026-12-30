@@ -7,3 +7,12 @@ Use [`onedfem.processing.spectral`](../spectral/__init__.py) for the shared eige
 The term *modal* remains valid for results concepts such as mode shapes or modal superposition,
 but it is no longer the canonical processing package name.
 """
+
+__all__ = ["REPLACED_BY"]
+
+#: Where the contents of the removed modules live now: old module name to new package.
+REPLACED_BY: dict[str, str] = {
+    "onedfem.processing.modal.assembly": "onedfem.processing.eigen",
+    "onedfem.processing.modal.boundary_conditions": "onedfem.processing.eigen",
+    "onedfem.processing.modal.buckling": "onedfem.processing.buckling",
+}

@@ -35,7 +35,7 @@ The repository search for `simulation_runner.modal` is **complete for this tree*
 ## Parser and `processing.modal`
 
 - **`[Modal]`** / **`[Type] modal`** remain supported here with deprecation warnings; **removal** is a **semver-major** follow-up after job migration (see taxonomy **Legacy parsing timeline**).
-- **`processing.modal`** remains a **doc-only placeholder**; keep until all external imports are confirmed gone, then remove in a dedicated change set.
+- **`processing.modal`** remains a **placeholder** with one name, `REPLACED_BY`, which maps each removed module to the package that has its contents; keep until all external imports are confirmed gone, then remove in a dedicated change set.
 
 ## `primary_results/modal_results/`
 

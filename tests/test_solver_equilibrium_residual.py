@@ -96,30 +96,29 @@ def test_solve_condensed_system_scaled_system_reports_equilibrium_residual(
 def test_relative_residual_is_high_mixed_residual_fails_equilibrium_passes() -> None:
     """The warning gate rejects the mixed residual and accepts the equilibrium one.
 
-    On the RM1 1.2 at U_out beam the mixed residual is 0.216. The equilibrium
-    residual is 5.96e-6 N, relative 1.42e-9 against a 4.19e3 N force, so an
-    absolute check at 1e-6 still warns and the relative check does not. A
-    textbook cantilever trips the same absolute check at 3.12; its equilibrium
-    residual is 1.3e-12.
+    A made-up beam under a 5 kN force has a mixed residual of 0.2 and an equilibrium
+    residual of 5e-6 N, relative 1e-9, so an absolute check at 1e-6 still warns and
+    the relative check does not. A textbook cantilever trips the same absolute check
+    at 3.12; its equilibrium residual is 1.3e-12.
     """
     # Given the residuals of a solved beam and of the mixed-scale check
-    mixed_rm1 = 0.216
+    mixed_beam = 0.2
     mixed_cantilever = 3.12
-    equilibrium_rm1 = 5.96e-6
-    force_rm1 = 4.19e3
-    relative_rm1 = equilibrium_rm1 / force_rm1
+    equilibrium_beam = 5.0e-6
+    force_beam = 5.0e3
+    relative_beam = equilibrium_beam / force_beam
     equilibrium_cantilever = 1.3e-12
 
     # When the warning gate classifies them
-    mixed_rm1_is_high = _relative_residual_is_high(mixed_rm1)
+    mixed_beam_is_high = _relative_residual_is_high(mixed_beam)
     mixed_cantilever_is_high = _relative_residual_is_high(mixed_cantilever)
-    equilibrium_rm1_is_high = _relative_residual_is_high(relative_rm1)
+    equilibrium_beam_is_high = _relative_residual_is_high(relative_beam)
     equilibrium_cantilever_is_high = _relative_residual_is_high(equilibrium_cantilever)
 
     # Then the mixed residuals fail and the equilibrium residuals pass
-    assert equilibrium_rm1 > _RELATIVE_RESIDUAL_WARN
-    assert relative_rm1 == pytest.approx(1.42e-9, rel=1e-2)
-    assert mixed_rm1_is_high
+    assert equilibrium_beam > _RELATIVE_RESIDUAL_WARN
+    assert relative_beam == pytest.approx(1.0e-9)
+    assert mixed_beam_is_high
     assert mixed_cantilever_is_high
-    assert not equilibrium_rm1_is_high
+    assert not equilibrium_beam_is_high
     assert not equilibrium_cantilever_is_high

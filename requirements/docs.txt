@@ -5,3 +5,5 @@ furo>=2025.12.19
 sphinxcontrib-mermaid>=1.0
 sphinx-design>=0.6
 interrogate>=1.7
+# the reference pages of the plot classes import them
+matplotlib>=3.7
