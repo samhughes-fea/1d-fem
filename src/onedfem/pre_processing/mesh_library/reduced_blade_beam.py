@@ -61,7 +61,9 @@ def reduced_blade_beam_job(
     """Write a cantilever whose sections are reduced beam properties.
 
     ``stations`` is a sequence, or an object with ``.stations``, of spanwise
-    stations (``z``, ``twist`` in degrees, ``offset`` ``(x, y)``). ``sections``
+    stations (``z``, ``twist`` in degrees, ``offset`` ``(x, y)``). The twist is nose up, unless
+    the object has ``twist_sense="nose_down"`` (a ``BladeGeometry`` from windIO), whose twist is
+    turned to nose up. ``sections``
     is one reduced section per element, or a callable of the element mid-span
     ``z`` returning one. Twist and offset are interpolated on the station
     table.
@@ -72,7 +74,11 @@ def reduced_blade_beam_job(
     table = _table(stations)
     z = _nodes(table, n_elements, z_nodes)
     n = z.size - 1
-    twist = np.array([_interp(table, "twist", float(zi)) for zi in z])
+    # a geometry's station twist is in its own twist_sense; the job takes it nose up (bug JI-007)
+    sense = getattr(stations, "twist_sense", "nose_up")
+    if sense not in ("nose_up", "nose_down"):
+        raise ValueError(f"twist_sense must be 'nose_up' or 'nose_down', got {sense!r}")
+    twist = (-1.0 if sense == "nose_down" else 1.0) * np.array([_interp(table, "twist", float(zi)) for zi in z])
     offset = np.array([_offset(table, float(zi)) for zi in z])
     nodes = np.column_stack([z, offset])
     length = np.linalg.norm(np.diff(nodes, axis=0), axis=1)

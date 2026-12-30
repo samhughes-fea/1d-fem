@@ -23,6 +23,7 @@ from onedfem.pre_processing.parsing import (
     parse_thermal_load_file,
 )
 from onedfem.pre_processing.off_line_walls import warn_off_line_gbt
+from onedfem.pre_processing.open_corners import refuse_open_corners
 from onedfem.pre_processing.open_section_torsion import warn_open_section_torsion
 from onedfem.pre_processing.section_loads import SECTION_LOAD_KEY, section_loads_per_element
 from onedfem.pre_processing.thermal_loads import (
@@ -109,6 +110,7 @@ def solid_analyses_from_geometry(laminate_path: str, geometry_path: str, expansi
     for sid, (along, rows_per_ply) in two_d.items():
         mesh = SectionMesh.from_thin_walled(sections[sid], laminates, elements_along=along,
                                             rows_per_ply=rows_per_ply, **kw)
+        refuse_open_corners(sections[sid], laminates, sid)      # after the provider's own check (SC-004)
         mesh.section_id = sid
         out[sid] = SolidSectionAnalysis(mesh)
     return out
