@@ -52,6 +52,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-007](#ex-007) | examples | The windIO blade examples lofted a medial trailing edge, not the pinched one the changelog says they ask for | Fixed | [#365](https://github.com/samhughes-fea/1d-fem/issues/365) |
 | [EX-008](#ex-008) | examples | The short-cantilever harness could read a GBT warping amplitude with the wrong sign, 95 times too high on the CFRP box | Fixed | [#273](https://github.com/samhughes-fea/1d-fem/issues/273) |
 | [EX-009](#ex-009) | examples | Example 17 checks the untwist of a strip under tension against a formula with the fault it should find | Open | [#416](https://github.com/samhughes-fea/1d-fem/issues/416) |
+| [EX-010](#ex-010) | examples | Example 30 sets the shear of two sub-elements' frames beside statics in one of them | Open | [#457](https://github.com/samhughes-fea/1d-fem/issues/457) |
 | [JI-001](#ji-001) | job input | Blade jobs drop the section model's touching skins at the trailing edge | Open | [#363](https://github.com/samhughes-fea/1d-fem/issues/363) |
 | [JI-002](#ji-002) | job input | Layered blade jobs leave out the trailing-edge bond and the pressed skins | Open | [#362](https://github.com/samhughes-fea/1d-fem/issues/362) |
 | [JI-003](#ji-003) | job input | Edgewise values in `matrix_file` were ignored, and the settings took one value only | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
@@ -2015,6 +2016,46 @@ the paper was not at hand, so it is no source for `E k I_p` on a thick section.
 
 **Fix.** Not done. A reference of the example's own, from a 2D section solved with its twist, when the
 section model's fix is pinned. The stored value moves.
+
+### EX-010
+
+**Status:** Open, found 2026-12-30 when example 30 was run again after the JI-007 fix. It affects
+every release with example 30. It is a fault of the example's check, not of the solver.
+
+**Symptom.** Example 30 checks the flap and edge shear at an element's centre with the mean of the
+two Gauss points either side of mid-span, and sets that beside the statics resolved in one frame:
+the sub-element just before the centre. The two Gauss points lie in two sub-elements whose frames
+the element's pretwist turns apart, and in the section frame the edge shear steps from one
+sub-element to the next as part of the flap shear turns into it. So the check differs from the
+statics by about half a sub-element's pretwist turn times the flap shear, and the difference
+changes sign with the pretwist. The beam's shear at each Gauss point is right. Made-up check: a box
+cantilever 2 m long, four Timoshenko elements, a pretwist of 0.2 rad/m, and a tip load of 1 kN edge
+and 10 kN flap in fixed axes. At the first element's centre:
+
+| | edge shear |
+|---|---:|
+| beam, mean of the two Gauss points | 999.98 N |
+| statics at the same two points, each in its own frame | 999.98 N |
+| statics in one frame (the example's check), pretwist +0.2 rad/m | 937.48 N |
+| the same, pretwist -0.2 rad/m | 1062.48 N |
+
+**Reproduce.** The made-up cantilever above, with `examples/blade/30_iea15_blade_ply_failure/run.py`'s
+`statics` and `sampled` applied to its Gauss-point section forces.
+
+**Why the check missed it.** The README says a linear Timoshenko element's shear is constant along
+it. That holds in fixed axes, not in the frames of a pretwisted element's sub-elements. On the blade
+the check passed before JI-007 (#420) turned the pretwist of nose-down blades, and failed after,
+since the error changes sign with the pretwist. The moment checks use two Gauss points of one
+sub-element, in one frame, and are right.
+
+**Similar code.** No other example or validation case compares Gauss-point forces with statics on a
+pretwisted beam. `tests/test_bar_rotated.py` has statics of its own on untwisted bars.
+
+**What catches it now.** Nothing yet.
+
+**Fix.** Compare the shear with the mean of the statics at the same two Gauss points, each in its own
+sub-element's frame, and correct the README. Only the example's check values change; no solver
+result moves. Issue [#457](https://github.com/samhughes-fea/1d-fem/issues/457).
 
 ## Job input (JI)
 
