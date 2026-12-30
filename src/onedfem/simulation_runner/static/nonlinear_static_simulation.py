@@ -717,6 +717,7 @@ class NonlinearStaticSimulationRunner(NonlinearStaticNewtonSteps):
             U_global=self.U_global,
             formulation_cache=self.formulation_cache,
             job_results_dir=self.secondary_results_dir,
+            large_displacement=True,
         )
         save_secondary_outputs(self.secondary_results_set, self.secondary_results_dir)
 

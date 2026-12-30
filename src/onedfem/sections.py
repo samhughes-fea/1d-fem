@@ -98,6 +98,7 @@ PROVIDER_MODULES: Dict[str, Tuple[str, ...]] = {
     "thin_walled.from_geometry": ("GeometrySection", "laminate_lookup", "segment_laminates"),
     "thin_walled.cross_section_modes": (),
     "thin_walled.taper": ("section_taper",),
+    "thin_walled.trailing_edge_bond": ("medial_trailing_edge",),
     "solid": ("kernel_layer_split", "parse_section_mesh_2d", "SectionLoad", "SectionMesh",
               "solid_section_derivative", "solid_section_taper", "SolidMaterial", "SolidSectionAnalysis",
               "write_section_mesh_2d"),
