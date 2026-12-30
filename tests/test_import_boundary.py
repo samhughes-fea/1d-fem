@@ -176,8 +176,8 @@ def test_the_interfaces_door_offers_the_front_doors_blade_names():
     ``blade_beam_job`` does not hide its module."""
     import onedfem
     import onedfem.interfaces as interfaces
-    from onedfem.interfaces import blade
 
+    blade = importlib.import_module("onedfem.interfaces.blade")
     module = importlib.import_module("onedfem.interfaces.blade.blade_beam_job")
     assert blade.blade_beam_job is module
     assert interfaces.blade_beam_job is onedfem.blade_beam_job is module.blade_beam_job
