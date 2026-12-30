@@ -30,9 +30,10 @@ def extract_tsr(filename: str) -> int | None:
         return None
 
 
-def plot_load_profiles(data_directory: str = DATA_DIRECTORY) -> None:
+def plot_load_profiles(data_directory: str = DATA_DIRECTORY, hub_radius: float = 0.0) -> None:
     """Show forces and moments along the blade, one line per ``load_profile_TSR*_*.txt`` in ``data_directory``.
 
+    ``hub_radius`` (m) is added to the positions along the blade, which start at its root.
     Raises ``FileNotFoundError`` when the directory has no such file.
     """
     require_plot()
@@ -52,6 +53,7 @@ def plot_load_profiles(data_directory: str = DATA_DIRECTORY) -> None:
         try:
             data = parse_distributed_load(file)
             df = pd.DataFrame(data, columns=["x", "y", "z", "F_x", "F_y", "F_z", "M_x", "M_y", "M_z"])
+            df["x"] += hub_radius
             data_dict[tsr] = df
         except Exception as e:
             logger.error(f"Failed to parse data from file {file}: {e}")

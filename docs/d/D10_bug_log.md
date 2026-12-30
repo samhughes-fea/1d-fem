@@ -50,7 +50,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [JI-003](#ji-003) | job input | Edgewise values in `matrix_file` were ignored, and the settings took one value only | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [JI-004](#ji-004) | job input | Edgewise values per station were taken as values per element when the counts matched | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [JI-005](#ji-005) | job input | Tapered blade jobs by wall label split their taper by the cut's wall stacks, not by the laminates of `laminate.txt` | Open | [#371](https://github.com/samhughes-fea/1d-fem/issues/371) |
-| [JI-006](#ji-006) | job input | `load_vis.py` cannot plot the tidal benchmark's load profiles | Open | [#419](https://github.com/samhughes-fea/1d-fem/issues/419) |
+| [JI-006](#ji-006) | job input | `load_vis.py` cannot plot the tidal benchmark's load profiles | Fixed | [#419](https://github.com/samhughes-fea/1d-fem/issues/419) |
 | [JI-007](#ji-007) | job input | Blade jobs from nose-down geometries take their pretwist with the wrong sign | Open | [#420](https://github.com/samhughes-fea/1d-fem/issues/420) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
@@ -1835,12 +1835,13 @@ names a laminate `laminate.txt` does not have.
 
 ### JI-006
 
-**Status:** Open, found 2026-12-30 ([#419](https://github.com/samhughes-fea/1d-fem/issues/419)).
+**Status:** Fixed, found 2026-12-30 ([#419](https://github.com/samhughes-fea/1d-fem/issues/419)).
 
-**Affected.** The script `pre_processing/load_library/load_vis.py` in 0.1.0 to 0.8.0. No result: nothing
-imports it.
+**Affected.** The scripts `pre_processing/load_library/load_vis.py` and
+`shape_function_library/shape_function_visualiser.py` in 0.1.0 to 0.8.0. No result: nothing
+imports them.
 
-**Symptom.** It stops before it plots. `pandas.read_csv` no longer takes `delim_whitespace` (pandas 3).
+**Symptom.** `load_vis.py` stops before it plots. `pandas.read_csv` no longer takes `delim_whitespace` (pandas 3).
 Without it, the script skips one of the profile files' four header lines, so the columns are text and
 adding the hub radius to `x` fails. It also needs the `labellines` package, which no extra brings.
 
@@ -1852,10 +1853,12 @@ adding the hub radius to `x` fails. It also needs the `labellines` package, whic
 hub, and works. `shape_function_library/shape_function_visualiser.py` cannot run either: it imports two
 modules that no longer exist (`eb_6DOF`, `timoshenko_sf`); `visualiser_new.py` beside it works.
 
-**What catches it now.** Nothing yet; the door of `load_library` offers only the plot that works, and
-`tests/test_import_boundary.py` runs that one.
+**What catches it now.** `tests/test_import_boundary.py` draws both plots through the doors, the loads with
+and without the hub's shift.
 
-**Fix.** None yet: correct the script, or remove it as a duplicate.
+**Fix.** `load_vis.py` calls the plot that works, which takes the hub radius (`plot_load_profiles(hub_radius=)`).
+`shape_function_visualiser.py` is removed: nothing could run it, and `visualiser_new.py` draws the shape
+functions.
 
 ### JI-007
 
