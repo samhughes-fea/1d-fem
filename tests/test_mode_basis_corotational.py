@@ -90,7 +90,6 @@ def test_tangent_rigid_motion_and_linear_limit(monkeypatch, basis, modes):
         job_dir.__exit__()
 
 
-@pytest.mark.xfail(strict=True, reason="EL-017 (#456): the section forces are read in the basis' order")
 def test_each_section_force_lands_in_its_second_order_term(monkeypatch):
     """Shears of the plane section are the terms ``V_y``, ``V_z``, and moments are ``S_z = M_y``, ``S_y = -M_z`` (R7).
 
@@ -110,6 +109,29 @@ def test_each_section_force_lands_in_its_second_order_term(monkeypatch):
                 f = np.sign(force) * F[abs(force)] if term in (1, 2) else F[strain[0] - 6]
                 assert abs(f) > 0.0
                 assert c[term] == pytest.approx(f, abs=1e-6 * np.abs(F).max())
+    finally:
+        job_dir.__exit__()
+
+
+@pytest.mark.parametrize("basis, modes", [("beam", 0), ("solid_gbt", 2)])
+def test_gauss_point_energy_is_the_local_energy(monkeypatch, basis, modes):
+    """The energy at the Gauss point (PP-007), Brazier terms included, against the work of the local force
+    from rest (numerics: the energy has degree four, so four points along a straight path are exact).
+    Tolerance 1e-3: the quadratic strains are averaged over the element."""
+    sa = SectionAnalysis.from_solid(core._solid(30.0), mode_basis=basis, mode_basis_modes=modes,
+                                    mode_basis_brazier=True)
+    el, job_dir = _element(monkeypatch, sa)
+    try:
+        rng = np.random.default_rng(2)
+        U = np.zeros(el._n_dof)
+        U[6:12] = [1e-4, 0.0, 0.0, 0.05, 0.02, 0.03]
+        U[12:] = rng.normal(size=el._n_dof - 12) * 1e-3
+        p = el.local_deformation(U)
+        gauss = el.element_stiffness_matrix().gauss_data
+        got = sum(w * gp.weight * gp.jacobian for gp, (_, _, w) in zip(gauss, el.gauss_point_states(U, gauss)))
+        x, w = np.polynomial.legendre.leggauss(4)
+        work = sum(0.5 * b * p @ el._local_force_and_tangent(0.5 * (1 + a) * p)[0] for a, b in zip(x, w))
+        assert got == pytest.approx(work, rel=1e-3)
     finally:
         job_dir.__exit__()
 

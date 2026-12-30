@@ -49,7 +49,7 @@ CorotationalGeneralisedModeBeamElement3D, CorotationalReddyBeamElement3D, Corota
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Tuple
+from typing import TYPE_CHECKING, Any, List, Optional, Tuple
 
 import numpy as np
 import numpy.typing as npt
@@ -69,6 +69,7 @@ from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotation
     reference_frame as _reference_frame,
     cubic_quartic_force_and_tangent,
     battini_p_batch,
+    gauss_states,
 )
 # re-exported: tests and the API reference import them from here
 from onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities import (  # noqa: F401
@@ -87,6 +88,12 @@ class CorotationalMixin:
     supports_element_frame = True
 
     supports_section_analysis = True
+
+    #: rows of the shear forces (``None``: not the whole shear force) and of the torque, and ``R`` with ``R F`` those forces as
+    #: ``[N, M_y, M_z, V_y, V_z, T]`` in element signs (the columns of ``geometric_terms``)
+    _shear_rows: Optional[List[int]] = [3, 4]
+    _torque_row = 5
+    _element_force_order: npt.NDArray[np.float64] = np.eye(6)
 
     if TYPE_CHECKING:  # provided by the linear element core the mixin is combined with
         element_id: int
@@ -339,6 +346,20 @@ class CorotationalMixin:
         self._cr_setup()
         return self._local_dofs(np.asarray(U_e, dtype=np.float64).ravel())
 
+    def gauss_point_states(self, U_e: np.ndarray, gauss_data: List[Any]) -> List[Tuple[np.ndarray, np.ndarray, float]]:
+        """``(strain, section forces, energy per length)`` at the cached Gauss points of the element's
+        stiffness, for the global state ``U_e``, in the section's own turned axes
+        (``utilities/gauss_states.py``)."""
+        return gauss_states(self, U_e, gauss_data)
+
+    def _warping_geometric_terms(self) -> Optional[np.ndarray]:
+        """Second-order section terms (7, k) per unit of the core's strains from row 6 on, or ``None``."""
+        return None
+
+    def _extra_section_state(self, xi: float, p: np.ndarray, n: int) -> Tuple[Any, float]:
+        """Section forces (n,) and energy at ``xi`` of energy terms the other elements do not have."""
+        return 0.0, 0.0
+
     def bending_mesh_measure(self, U: np.ndarray) -> np.ndarray:
         """``(m,)``: the element's own bending rotation times its length over the radius of gyration, for
         global states ``U`` (m, n). Above about 0.5 the element is too long (EL-013, membrane locking).
@@ -400,6 +421,10 @@ class CorotationalBenscoterBeamElement3D(CorotationalMixin, LinearBenscoterBeamE
 
     element_type_name = "Corotational-Benscoter-3D"
 
+    def _warping_geometric_terms(self) -> Optional[np.ndarray]:
+        X: Optional[np.ndarray] = self.section_analysis.benscoter_geometric_terms
+        return X
+
 
 class CorotationalGBTBeamElement3D(CorotationalMixin, LinearGBTBeamElement3D):
     """Corotational GBT beam: large rotations of the section, with its warping and
@@ -432,15 +457,20 @@ class CorotationalGBTBeamElement3D(CorotationalMixin, LinearGBTBeamElement3D):
         bz = self.section_analysis.gbt_brazier_terms(self.n_modes, self.n_shear) if self.n_modes else None
         self._brazier = None
         if bz is not None:
-            m, p = self.n_modes, self.n_warping
-            r = self._reduced_rows
-            rows = []
-            for x in _GAUSS_X:
-                B = self._B_at(float(x))[0].copy()
-                B[r] = self._B_at(0.0)[0][r]
-                Na = self._field_interpolation(float(x))[6 + p:6 + p + m]
-                rows.append(np.vstack([Na, B[1:3], B]))
-            self._brazier = (bz[0], bz[1], rows)
+            self._brazier = (bz[0], bz[1], [self._brazier_rows(float(x)) for x in _GAUSS_X])
+
+    def _brazier_rows(self, xi: float) -> np.ndarray:
+        """``z = [a, kappa, E]`` at ``xi`` from the local DOFs."""
+        m, p, r = self.n_modes, self.n_warping, self._reduced_rows
+        B = self._B_at(xi)[0].copy()
+        B[r] = self._B_at(0.0)[0][r]
+        return np.vstack([self._field_interpolation(xi)[6 + p:6 + p + m], B[1:3], B])
+
+    def _extra_section_state(self, xi: float, p: np.ndarray, n: int) -> Tuple[Any, float]:
+        if self._brazier is None:
+            return 0.0, 0.0
+        T, Q, _ = self._brazier
+        return _brazier_section_state(T, Q, self._brazier_rows(xi) @ p, slice(1, 3))
 
     def _local_force_and_tangent(self, p: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
         f, H = super()._local_force_and_tangent(p)
@@ -507,6 +537,11 @@ class CorotationalGeneralisedModeBeamElement3D(CorotationalMixin, LinearGenerali
     supports_section_load = False        # a load on the section would have to turn with it
     needs_mode_basis_brazier = True      # the job builds mode_basis.brazier for it
 
+    #: the basis' forces are ``[N, V_y, V_z, T, M_y, M_z]``, right-handed
+    _shear_rows, _torque_row = [1, 2], 3
+    _element_force_order = np.array([[1.0, 0, 0, 0, 0, 0], [0, 0, 0, 0, -1.0, 0], [0, 0, 0, 0, 0, 1.0],
+                                     [0, 1.0, 0, 0, 0, 0], [0, 0, 1.0, 0, 0, 0], [0, 0, 0, 1.0, 0, 0]])
+
     linear_geometric_stiffness_matrix = GeometricStiffnessMixin.linear_geometric_stiffness_matrix
 
     def __init__(self, **kwargs):
@@ -523,7 +558,7 @@ class CorotationalGeneralisedModeBeamElement3D(CorotationalMixin, LinearGenerali
         resultants that work on the plane-section rates, with every field's part.
         """
         U_e = np.asarray(U_e, dtype=np.float64).ravel()
-        F = self._D_q[:6] @ (self.strain_operator(0.0) @ U_e - self._E_0_voigt)
+        F = self._element_force_order @ self._D_q[:6] @ (self.strain_operator(0.0) @ U_e - self._E_0_voigt)
         return linear_rows(self.L, float(xi), self._n_dof), self._geometric_terms_matrix() @ F
 
     def _cr_setup(self) -> None:
@@ -542,10 +577,33 @@ class CorotationalGeneralisedModeBeamElement3D(CorotationalMixin, LinearGenerali
         if self._brazier is None:
             return f, H
         T, Q, Z = self._brazier
-        z = Z @ p
-        z[-self._E_0_voigt.size:] -= self._E_0_voigt     # the axial stress is that of the elastic state
+        z = self._brazier_state(Z, p)
         g, Hz = brazier_energy_derivatives(T, Q, z)
         return f + self._l0 * Z.T @ g, H + self._l0 * Z.T @ Hz @ Z
+
+    def _brazier_state(self, Z: np.ndarray, p: np.ndarray) -> np.ndarray:
+        """``z = [a, kappa, E]`` at the centre, with ``E`` the elastic state, whose axial stress it is."""
+        z: np.ndarray = Z @ p
+        z[-self._E_0_voigt.size:] -= self._E_0_voigt
+        return z
+
+    def _extra_section_state(self, xi: float, p: np.ndarray, n: int) -> Tuple[Any, float]:
+        if self._brazier is None:
+            return 0.0, 0.0
+        T, Q, Z = self._brazier
+        return _brazier_section_state(T, Q, self._brazier_state(Z, p), slice(4, 6))
+
+
+def _brazier_section_state(T: np.ndarray, Q: np.ndarray, z: np.ndarray, curvatures: slice) -> Tuple[np.ndarray, float]:
+    """Section forces on ``E`` and energy of the Brazier terms at ``z = [a, kappa, E]``. ``kappa`` are the rows
+    ``curvatures`` of ``E`` and ``a`` its last ones."""
+    m = T.shape[0]
+    g, _ = brazier_energy_derivatives(T, Q, z)
+    a, k, E = z[:m], z[m:m + 2], z[m + 2:]
+    F = g[m + 2:].copy()
+    F[curvatures] += g[m:m + 2]
+    F[-m:] += g[:m]
+    return F, float(a @ ((T @ E) @ k) + 0.5 * np.einsum("klcd,k,l,c,d->", Q, a, a, k, k))
 
 
 def brazier_energy_derivatives(T: np.ndarray, Q: np.ndarray, z: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
@@ -581,6 +639,8 @@ def brazier_energy_derivatives(T: np.ndarray, Q: np.ndarray, z: np.ndarray) -> T
 
 class _CorotationalThirdOrder(CorotationalMixin):
     """Third-order beams: nodal shear strains in the node's own frame give the local slopes."""
+
+    _shear_rows = None
 
     def _cr_setup(self) -> None:
         if getattr(self, "_cr_ready", False):
