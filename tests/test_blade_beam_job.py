@@ -596,8 +596,6 @@ def test_shape_taper_refusals(tmp_path, kw):
         blade_beam_job(str(tmp_path / "x"), geo, LAMS, 1, **{**base, **kw})
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError,
-                   reason="JI-002: a layered job leaves out the trailing-edge bond and the pressed skins")
 def test_layered_job_keeps_the_trailing_edge_bond(tmp_path):
     """On a medial trailing edge a job from layer extents has the section of the job from wall labels."""
     from anisotropic_section_model.thin_walled.section_analysis import ThinWalledSectionAnalysis
