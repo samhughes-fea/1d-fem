@@ -32,6 +32,7 @@ script that produces it.
 | [V22](V22_beam_partly_in_water.md) | A beam with its tip in water: frequencies against measurements |
 | [V23](V23_pretwisted_axial_load.md) | Tension and centrifugal load on pretwisted thick sections: untwist against a closed form |
 | [V24](V24_elastica_cantilever.md) | The large-deflection beams against the elastica of a cantilever with a dead tip force |
+| [V25](V25_bend45_cantilever.md) | The corotational beams on the 45° bend cantilever: large rotation out of plane on a curved mesh |
 
 ## Validation cases
 
@@ -83,6 +84,7 @@ V21_princeton_beam
 V22_beam_partly_in_water
 V23_pretwisted_axial_load
 V24_elastica_cantilever
+V25_bend45_cantilever
 ```
 
 ```{toctree}
