@@ -4884,7 +4884,7 @@
   },
   "onedfem.pre_processing.load_library.plot_load_profiles": {
    "kind": "function",
-   "signature": "(data_directory: str = 'src/onedfem/pre_processing/load_library/load_profiles/tidal_benchmark/') -> None"
+   "signature": "(data_directory: str = 'src/onedfem/pre_processing/load_library/load_profiles/tidal_benchmark/', hub_radius: float = 0.0) -> None"
   },
   "onedfem.pre_processing.load_library.schemes.RigidLoadTransformer": {
    "kind": "class",
