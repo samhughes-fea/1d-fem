@@ -9,7 +9,8 @@ import os
 from onedfem.pre_processing.element_library.base_logger_operator import BaseLoggerOperator
 from onedfem.pre_processing.element_library.gauss_point_data import ElementObject, ForceObject
 from onedfem.pre_processing.parsing import element_reference_strain_voigt
-from onedfem.sections import element_curvature, element_pretwist, element_solved_section, to_element_section
+from onedfem.sections import (element_curvature, element_pretwist, element_solved_section, element_solved_thin_walled,
+                              to_element_section)
 
 # Configure module-level logger
 logger = logging.getLogger(__name__)
@@ -232,9 +233,15 @@ class Element1DBase(ABC):
             tuple(float(v) for v in np.asarray(curv, dtype=np.float64)[idx])
         mode = element_dictionary.get("section_curvature_mode")
         self._section_curvature_mode = 1 if mode is None else int(np.asarray(mode)[idx])
-        # a 2D section's solver and taper, to solve it again on the curved, twisted beam (mode 2)
+        # the [winkler] column as precurvature.txt gives it, for elements that build no chain
+        asked = element_dictionary.get("winkler_curvature")
+        self._winkler_asked = 1 if asked is None else int(np.asarray(asked)[idx])
+        # a 2D section's solver and taper, to solve it again on the curved, twisted beam (modes 2 and 3)
         solid = element_dictionary.get("solid_analysis_per_element")
         self._solid_analysis = None if solid is None else solid[idx]
+        # a thin-walled section's analysis, to solve it again on the curved, twisted beam (mode 3)
+        thin = element_dictionary.get("thin_walled_analysis_per_element")
+        self._thin_walled_analysis = None if thin is None else thin[idx]
         tapers = element_dictionary.get("section_taper_per_element")
         self._section_taper = None if tapers is None else tapers[idx]
         # a GBT section that changes shape along the element ([Section_Taper_GBT])
@@ -290,14 +297,28 @@ class Element1DBase(ABC):
         cached = self.__dict__.get("_pretwisted_section_analysis")
         if cached is None:
             solid = getattr(self, "_solid_analysis", None)
-            if getattr(self, "_section_curvature_mode", 1) == 2 and solid is not None \
-                    and getattr(base, "source", None) == "solid":
+            thin = getattr(self, "_thin_walled_analysis", None)
+            mode = getattr(self, "_section_curvature_mode", 1)
+            source = getattr(base, "source", None)
+            if mode in (2, 3) and solid is not None and source == "solid":
                 if getattr(base, "gbt_stiffness", None) is not None:
                     raise ValueError(
-                        f"element {self.element_id}: precurvature.txt [winkler] 2 solves a 2D section again "
+                        f"element {self.element_id}: precurvature.txt [winkler] {mode} solves a 2D section again "
                         "on the curved beam, which the provider does not do for GBT sections yet; use 1")
                 cached = element_solved_section(solid, k, ky, kz, taper=getattr(self, "_section_taper", None),
                                                 section_id=getattr(base, "section_id", None))
+            elif mode == 3 and thin is not None and source == "thin_walled":
+                # the section is solved once with its rates: it never also gets with_pretwist (#430)
+                if getattr(base, "gbt_stiffness", None) is not None:
+                    raise ValueError(
+                        f"element {self.element_id}: precurvature.txt [winkler] 3 solves a thin-walled section "
+                        "again on the curved beam, which the provider does not do for GBT sections; use 1")
+                if getattr(self, "_section_taper", None) is not None:
+                    raise ValueError(
+                        f"element {self.element_id}: precurvature.txt [winkler] 3 with a taper in "
+                        "section_taper.txt: a taper of cuts in fixed axes already carries the turning of a "
+                        "twisted member, which the solved section would count again (#430); use 1")
+                cached = element_solved_thin_walled(thin, k, ky, kz, section_id=getattr(base, "section_id", None))
             else:
                 cached = element_curvature(element_pretwist(base, k), ky, kz)
             self._pretwisted_section_analysis = cached

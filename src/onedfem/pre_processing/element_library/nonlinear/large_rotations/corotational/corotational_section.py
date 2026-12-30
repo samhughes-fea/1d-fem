@@ -118,14 +118,18 @@ class CorotationalMixin:
         """
         sa = self.section_analysis
         if getattr(self, "benscoter_material_stiffness_operator", None) is not None:
-            if sa.benscoter_stiffness is not None:
-                from onedfem.pre_processing.element_library.linear import (
-                    BenscoterMaterialStiffnessOperator as BenscoterD,
-                )
+            if sa.benscoter_stiffness is None:
+                # keeping the straight section's warping stiffness would be a silent wrong number
+                raise ValueError(
+                    f"Element {self.element_id}: its pretwisted section has no Benscoter stiffness (a section "
+                    "solved on the curved beam, precurvature.txt [winkler] 3); use [winkler] 1")
+            from onedfem.pre_processing.element_library.linear import (
+                BenscoterMaterialStiffnessOperator as BenscoterD,
+            )
 
-                self.benscoter_material_stiffness_operator = BenscoterD(
-                    D=np.array(sa.benscoter_stiffness, dtype=np.float64)
-                )
+            self.benscoter_material_stiffness_operator = BenscoterD(
+                D=np.array(sa.benscoter_stiffness, dtype=np.float64)
+            )
         if getattr(self, "gbt_material_stiffness_operator", None) is not None:
             from onedfem.pre_processing.element_library.linear import GBTMaterialStiffnessOperator as GBTD
 
@@ -171,6 +175,11 @@ class CorotationalMixin:
                 S = _align(c / np.linalg.norm(c), np.array([1.0, 0.0, 0.0]))
                 self._cr_chord_R = np.asarray(arc.R_mid, dtype=np.float64) @ S.T
             else:
+                if getattr(self, "_winkler_asked", 1) == 3:
+                    # this path keeps the modifiers whatever [winkler] asks (bug EL-014): refuse the new mode
+                    raise ValueError(
+                        f"Element {self.element_id}: precurvature.txt [winkler] 3 is not available on a "
+                        f"corotational element with a pretwist rate alone (EL-014); use [winkler] 1")
                 self._frame_arc = None
                 self._frame_ctor = None
                 self._frame_R0 = self._frame_R1 = arc.R_mid
