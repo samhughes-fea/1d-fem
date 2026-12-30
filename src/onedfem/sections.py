@@ -459,6 +459,37 @@ def element_curvature(sa, k_y: float, k_z: float):
 _solved: dict = {}
 
 
+def _untwisted_taper(taper, rate: float, section_id=None):
+    """``taper`` without the rigid turning of its cuts at the pretwist rate ``rate`` (bug SC-005).
+
+    A ``[Section_Taper_2D]`` taper comes from two meshes in fixed axes, so the node rates of a
+    twisted member carry the section's turning, ``rate x (-z, y)``. The section solved on the
+    twisted beam already holds that turning, so it is taken out of the cuts before the taper is
+    made again: the start mesh turned back by ``rate d / 2`` and the end mesh forward by it. A
+    taper without its meshes cannot be split, and is refused when the rate is not zero.
+    """
+    if not rate:
+        return taper
+    source = getattr(taper, "source", None)
+    if not source or len(source) != 3:
+        raise ValueError(
+            f"section {section_id}: [winkler] 2 solves the section on the twisted beam, which already turns it, but "
+            "its taper coupling has no meshes to take that turning out of, so it would count twice (D10 SC-005). "
+            "Give the taper as [Section_Taper_2D] rows of two meshes, or use [winkler] 1")
+    import copy
+
+    start, end, d = source
+
+    def turned(mesh, angle):
+        c, s_ = np.cos(angle), np.sin(angle)
+        out = copy.deepcopy(mesh)
+        out.nodes = np.asarray(mesh.nodes, dtype=np.float64) @ np.array([[c, s_], [-s_, c]])
+        return out
+
+    solid_section_taper = section_import("solid", "solid_section_taper")
+    return solid_section_taper(turned(start, 0.5 * rate * d), turned(end, -0.5 * rate * d), d)
+
+
 def element_solved_section(solid, rate: float, k_y: float, k_z: float, taper=None, section_id=None):
     """A 2D section solved again on the element's curved, twisted beam, in the element frame.
 
@@ -481,7 +512,7 @@ def element_solved_section(solid, rate: float, k_y: float, k_z: float, taper=Non
     SectionAnalysis = section_import("section_analysis", "SectionAnalysis")
     sa = SectionAnalysis.from_solid(SolidSectionAnalysis(solid.mesh, initial_curvature=rates), section_id)
     if taper is not None:
-        sa = sa.with_taper(taper)
+        sa = sa.with_taper(_untwisted_taper(taper, float(rate), section_id))
     out = to_element_section(sa)
     _solved[key] = (solid.mesh, out)
     return out
