@@ -66,7 +66,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [PP-004](#pp-004) | post-processing | Skin ply-thickness sensitivities are wrong on kernel-meshed 2D sections where the skins press together at the trailing edge | Open | [#357](https://github.com/samhughes-fea/1d-fem/issues/357) |
 | [PP-005](#pp-005) | post-processing | Wall and ply stresses of GBT beams were wrong where the section changes along the beam | Fixed | [#380](https://github.com/samhughes-fea/1d-fem/issues/380) |
 | [PP-006](#pp-006) | post-processing | Positions along elements on X were wrong on a mesh with a tilted, twisted or curved element | Fixed | [#389](https://github.com/samhughes-fea/1d-fem/issues/389) |
-| [PP-007](#pp-007) | post-processing | Nonlinear jobs report axial forces, stresses and energies of the linear strain, wrong once the beam turns | Fixed for corotational beams, others warn | [#451](https://github.com/samhughes-fea/1d-fem/issues/451) |
+| [PP-007](#pp-007) | post-processing | Nonlinear jobs report axial forces, stresses and energies of the linear strain, wrong once the beam turns | Fixed | [#451](https://github.com/samhughes-fea/1d-fem/issues/451) |
 
 Areas: `EL` elements, `SC` sections, `SV` solvers, `PP` post-processing, `JI` job
 input, `EX` examples, `PK` packaging and releases.
@@ -1687,7 +1687,7 @@ tilted or curved.
 
 ### PP-007
 
-**Status:** Fixed on `main` for the corotational beams, open with a warning for the others, found 2026-12-30 while comparing stored jobs for EL-016
+**Status:** Fixed (this entry's fix; the corotational beams' part in [#460](https://github.com/samhughes-fea/1d-fem/pull/460)), found 2026-12-30 while comparing stored jobs for EL-016
 ([#451](https://github.com/samhughes-fea/1d-fem/issues/451)).
 
 **Affected.** Nonlinear static jobs in 0.1.0 to 0.8.0 (0.1.0 and 0.8.0 run with two elements), and nonlinear
@@ -1722,7 +1722,8 @@ the square of the element length.
 
 **What catches it now.** `tests/test_corotational_section_forces.py` compares every section force of the corotational
 beams with equilibrium of the deformed beam (straight, turned and curved), and their energy with the work of the load.
-The other nonlinear beams warn, and a strict expected failure compares their axial force with equilibrium. Linear,
+`tests/test_nonlinear_section_forces.py` compares the axial force, moment, shear force and energy of the ten other
+nonlinear beams with equilibrium and the work of the load. Linear,
 modal and harmonic jobs of the same elements are right and stay as they were.
 
 **Fix.** The corotational beams give their own strains at the converged state ([R10](../r/R10_corotational.md), section
@@ -1734,8 +1735,29 @@ modal and harmonic jobs of the same elements are right and stay as they were.
 | Corotational Timoshenko, 0.235 rad | -6847 | 0.232 | 0.232 | -171 | 0.973 |
 | Corotational Euler–Bernoulli, 0.235 rad | -6855 | 0.233 | 0.233 | none reported | none reported |
 
-The strain energy at 0.235 rad was 500 times too large. Displacements and linear jobs do not move. The total and
-updated Lagrangian and the GEBT beams are not fixed yet.
+The strain energy at 0.235 rad was 500 times too large. Displacements and linear jobs do not move.
+
+The other nonlinear beams give the strain their own internal force works with ([R8](../r/R8_total_lagrangian.md),
+section "Nonlinear static results"): the total Lagrangian beams the cached linear strain plus the nonlinear part of their
+Green–Lagrange strain (the Timoshenko shear on its reduced rule), the updated Lagrangian beams the strains of all their
+steps, each on its own step's chord, and the GEBT beam `B` on its deformational displacements. On the test's cantilever
+(8 elements, 2 steps, tip rotation 0.01 rad), the largest axial force as a multiple of `P`; equilibrium allows 0.0100:
+
+| Beam | Before | After |
+|---|---|---|
+| Total Lagrangian Euler–Bernoulli | 297 | 0 (the force along the old axis, von Kármán) |
+| Total Lagrangian Timoshenko, and the geometrically exact shear-deformable beam | 295 | 0.00992 |
+| Total Lagrangian Reddy, Levinson | 295 | 0.00997 |
+| Updated Lagrangian Euler–Bernoulli, Timoshenko, Reddy, Levinson | 148 | 0.00496 |
+| Unshearable GEBT | 297 | 0.00995 |
+
+The updated Lagrangian beams lag by the turn of their last step, as their carried forces do: `P sin(0.01) (1 - 1/n)` after
+`n` steps (0.0087 after 8). With `B` of the chord after the last step, not of each step's own, their shear came out 35 %
+low; that version was not merged. The total Lagrangian Reddy and Levinson beams' shear at a point is the difference of
+two strains of the size of the rotation squared: 6 % off at 0.01 rad on this beam and several times the force at 0.1 rad.
+That is their theory's limit, not this step's; jobs with them now warn of their shear. A state other than an updated
+Lagrangian beam's last reference (a snapshot of a transient job before its last step) and `CorotationalBeamElement3D` still
+get `B U`, and the job warns naming the elements.
 
 ## Packaging (PK)
 

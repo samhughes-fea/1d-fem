@@ -9,7 +9,7 @@ Hessian ``K_sigma``, and ``F_int``.
 **See Also:** ``docs/r/R8_total_lagrangian.md``.
 """
 
-from typing import List, Tuple
+from typing import Any, List, Tuple
 
 import numpy as np
 
@@ -20,6 +20,7 @@ from onedfem.pre_processing.element_library.nonlinear.timoshenko.total_lagrangia
     StressResultantOperator,
     chord_frame_green_lagrange_voigt_timoshenko_12,
 )
+from onedfem.pre_processing.element_library.nonlinear.own_states import states_from_strains
 
 _NL_TS_W_STD = 12
 _NL_TS_W_STRAIN = 7
@@ -211,3 +212,33 @@ class NonlinearTimoshenkoBeamElement3D(LinearTimoshenkoBeamElement3D):
             _, _, _, _, E, _ = self._gp_tl_kinematics(U_e, xi_g)
             result.append(np.asarray(E, dtype=np.float64))
         return result
+
+    def gauss_point_states(self, U_e: np.ndarray, gauss_data: List[Any]) -> List[Tuple[np.ndarray, np.ndarray, float]]:
+        """``(strain, section forces, energy per length)`` at the cached Gauss points for the state ``U_e``:
+        the cached linear strains plus the nonlinear part of the element's own strain
+        (``_tl_voigt_strain_at_gauss``) at each point, as its internal force has them (PP-007)."""
+        U = np.asarray(U_e, dtype=np.float64).ravel()
+        U12 = U[:_NL_TS_W_STD]
+
+        def nonlinear_part(x: float) -> np.ndarray:
+            _N, _dN, _d2N, B_lin, E, _dN_dx = self._gp_tl_kinematics(U12, x)
+            return np.asarray(E - B_lin @ U12, dtype=np.float64)
+
+        # the transverse shear works on the reduced shear rule only: interpolate its points, as the cached
+        # rows do (``reduced_rows_projection``), not the pointwise values the element never sees
+        xi_s = np.polynomial.legendre.leggauss(self._timoshenko_orders.shear_block)[0]
+        shear = [nonlinear_part(float(x))[3:5] for x in xi_s]
+        strains = []
+        for gp in gauss_data:
+            x = float(gp.xi)
+            extra = nonlinear_part(x)
+            extra[3:5] = sum(_lagrange(xi_s, j, x) * shear[j] for j in range(len(xi_s)))
+            strain = gp.B_matrix @ U
+            strain[:6] += extra
+            strains.append(strain)
+        return states_from_strains(self, gauss_data, strains)
+
+
+def _lagrange(points: np.ndarray, j: int, x: float) -> float:
+    """The ``j``-th Lagrange polynomial through ``points`` at ``x``."""
+    return float(np.prod([(x - p) / (points[j] - p) for k, p in enumerate(points) if k != j]))

@@ -8,6 +8,8 @@ fixed mesh, no CR cubic/quartic wall energy). Global ``F = Bᵀ f`` with ``B = d
 
 from __future__ import annotations
 
+from typing import Any, List, Tuple
+
 import numpy as np
 
 from onedfem.pre_processing.element_library.linear import LinearEulerBernoulliBeamElement3D
@@ -18,6 +20,7 @@ from onedfem.pre_processing.element_library.nonlinear.large_rotations.gebt_unshe
     local_force,
     local_p,
 )
+from onedfem.pre_processing.element_library.nonlinear.own_states import padded, states_from_strains
 
 
 class GEBTUnshearableBeamElement3D(LinearEulerBernoulliBeamElement3D):
@@ -82,3 +85,11 @@ class GEBTUnshearableBeamElement3D(LinearEulerBernoulliBeamElement3D):
         B = jacobian_p(U, self._X1, self._X2, self._E0, self._l0, self.element_id)
         Kt = B.T @ H @ B + hessian_contraction(U, f, self._X1, self._X2, self._E0, self._l0, self.element_id)
         return 0.5 * (Kt + Kt.T)
+
+    def gauss_point_states(self, U_e: np.ndarray, gauss_data: List[Any]) -> List[Tuple[np.ndarray, np.ndarray, float]]:
+        """``(strain, section forces, energy per length)`` at the cached Gauss points for the state ``U_e``:
+        ``B`` on the deformational displacements ``p``, rigid motion taken out, as the element's
+        energy has them (PP-007). In the axes of the chord."""
+        p = self._p(np.asarray(U_e, dtype=np.float64).ravel()[:12])
+        strains = [gp.B_matrix @ padded(p, gp.B_matrix.shape[1]) for gp in gauss_data]
+        return states_from_strains(self, gauss_data, strains)
