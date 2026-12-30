@@ -8,6 +8,8 @@ can be far off. The measure is
     q = (bending rotation of one element, end to end) x (its length) / (radius of gyration)
 
 and the error falls with ``q`` squared as the mesh is refined.
+
+The same class warns when a total Lagrangian beam turns further than its theory reaches (EL-015).
 """
 
 from __future__ import annotations
@@ -23,6 +25,10 @@ logger = logging.getLogger(__name__)
 #: 0.5 % at 1.2, 2 % at 1.9 and 10 % at 4.7 (docs/r/R9_large_rotation.md, "Mesh for slender beams").
 BENDING_MESH_LIMIT = 0.5
 
+#: rad. Total Lagrangian beams have an error of the rotation squared, whatever the mesh: at 0.1 rad a
+#: cantilever's tip deflection is 0.5 % too large (Euler-Bernoulli) or 1 % too small (the shear-deformable ones)
+MODERATE_ROTATION_LIMIT = 0.1
+
 
 class BendingMeshCheck:
     """Keeps the largest ``q`` of the converged states of one job, and warns once at the end."""
@@ -31,6 +37,9 @@ class BendingMeshCheck:
         self._elements: List[Any] = [e for e in elements if hasattr(e, "bending_mesh_measure")]
         self._maps = [np.asarray(e.assemble_global_dof_indices(), dtype=np.int64) for e in self._elements]
         self.largest, self.element_id = 0.0, -1
+        self._moderate = [np.asarray(e.assemble_global_dof_indices(), dtype=np.int64)[[4, 5, 10, 11]]
+                          for e in elements if getattr(e, "moderate_rotation", False)]
+        self.largest_rotation = 0.0
 
     def update(self, U: np.ndarray) -> None:
         """Take in one state ``(n_dof,)`` or several ``(n_states, n_dof)``."""
@@ -40,8 +49,18 @@ class BendingMeshCheck:
             if q > self.largest:
                 self.largest, self.element_id = q, int(element.element_id)
 
+        if self._moderate:
+            bending = states[:, np.array(self._moderate)].reshape(states.shape[0], -1, 2)
+            self.largest_rotation = max(self.largest_rotation, float(np.linalg.norm(bending, axis=2).max()))
+
     def warn(self) -> None:
-        """Log the warning if ``q`` went over the limit."""
+        """Log a warning for each limit that was passed."""
+        if self.largest_rotation > MODERATE_ROTATION_LIMIT:
+            logger.warning(
+                "A total Lagrangian beam turned by %.2f rad. These elements are for moderate rotations: the error is "
+                "about 1 %% at %.1f rad and grows with the rotation squared, whatever the mesh (EL-015). Use a "
+                "corotational element, such as CorotationalTimoshenkoBeamElement3D or "
+                "CorotationalEulerBernoulliBeamElement3D.", self.largest_rotation, MODERATE_ROTATION_LIMIT)
         if self.largest > BENDING_MESH_LIMIT:
             logger.warning(
                 "The mesh may be too coarse for these corotational beams (EL-013): element %d reached a bending "

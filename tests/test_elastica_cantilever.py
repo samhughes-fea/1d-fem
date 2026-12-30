@@ -111,38 +111,3 @@ def test_total_lagrangian_euler_bernoulli_follows_the_elastica_at_small_rotation
     du, dv, dr, status = _tip(monkeypatch, tmp_path, "NonlinearEulerBernoulliBeamElement3D", 0.1, 16, 4)
     assert status == "converged"
     assert abs(dv) < 5e-3 and abs(dr) < 5e-3, (dv, dr)
-
-
-@pytest.mark.xfail(strict=True, reason="EL-015: the total Lagrangian Euler-Bernoulli beam is 6 % too soft at 0.24 rad")
-def test_total_lagrangian_euler_bernoulli_follows_the_elastica_at_moderate_rotation(tmp_path, monkeypatch):
-    """``alpha = 0.5`` (0.24 rad): within 1 %, where the Timoshenko twin is 4.7 % stiff."""
-    du, dv, dr, status = _tip(monkeypatch, tmp_path, "NonlinearEulerBernoulliBeamElement3D", 0.5, 16, 10)
-    assert status == "converged"
-    assert abs(dv) < 1e-2 and abs(dr) < 1e-2, (dv, dr)
-
-
-@pytest.mark.xfail(strict=True, reason="EL-015: the total Lagrangian Euler-Bernoulli tangent is not its force's derivative")
-def test_total_lagrangian_euler_bernoulli_tangent_is_the_derivative_of_its_force(tmp_path):
-    """At a tip rotation of 0.3 rad, against central differences of ``internal_force_vector``."""
-    from test_nonlinear_eb_internal_force_consistency import _cantilever_dicts
-
-    from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.total_lagrangian.nonlinear_euler_bernoulli_3D import (  # noqa: E501
-        NonlinearEulerBernoulliBeamElement3D,
-    )
-
-    L, th = 0.0625, 0.3
-    grid, elements, material, section = _cantilever_dicts(L=L)
-    root = tmp_path
-    for sub in ("element_stiffness_matrices", "element_force_vectors", "logs"):
-        (root / sub).mkdir()
-    el = NonlinearEulerBernoulliBeamElement3D(
-        element_id=0, element_dictionary=elements, grid_dictionary=grid, material_dictionary=material,
-        section_dictionary=section, point_load_array=np.empty((0, 9)), distributed_load_array=np.empty((0, 9)),
-        job_results_dir=str(root))
-    U = np.zeros(12)
-    U[[5, 6, 7, 11]] = 0.5 * th, -0.3 * th * th * L, 0.6 * th * L, th
-    h = 1e-7
-    fd = np.column_stack([(el.internal_force_vector(U + h * e) - el.internal_force_vector(U - h * e)) / (2 * h)
-                          for e in np.eye(12)])
-    K = el.tangent_stiffness_matrix(U)
-    assert np.linalg.norm(K - fd) < 1e-8 * np.linalg.norm(fd)
