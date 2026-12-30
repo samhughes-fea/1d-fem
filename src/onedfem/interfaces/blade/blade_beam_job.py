@@ -255,6 +255,19 @@ class BladeBeamJob:
         return i
 
 
+def _twist_sign(geometry) -> float:
+    """``+1`` or ``-1``: the sign that turns a geometry's station twist into the nose-up twist.
+
+    A ``BladeGeometry`` keeps its stations' twist in its own ``twist_sense`` (``"nose_up"``, the
+    default, or ``"nose_down"``, which every windIO blade has) and places its cuts with the
+    nose-up twist; ``interpolate(z)[1]`` is the station value, before that sign (bug JI-007).
+    """
+    sense = getattr(geometry, "twist_sense", "nose_up")
+    if sense not in ("nose_up", "nose_down"):
+        raise ValueError(f"twist_sense must be 'nose_up' or 'nose_down', got {sense!r}")
+    return -1.0 if sense == "nose_down" else 1.0
+
+
 def _span_nodes(geometry, n_elements: Optional[int], z_nodes: Optional[Sequence[float]],
                 breaks: Sequence[float] = ()) -> np.ndarray:
     z0, z1 = geometry.stations[0].z, geometry.stations[-1].z
@@ -768,7 +781,8 @@ def blade_beam_job(
         z = _span_nodes(geometry, n_elements, z_nodes, breaks)
     n = z.size - 1
     stations = [geometry.interpolate(float(zi)) for zi in z]
-    twist = np.array([s[1] for s in stations])
+    # the stations' twist in the geometry's own sense, placed nose up (bug JI-007)
+    twist = _twist_sign(geometry) * np.array([s[1] for s in stations])
     if probe is None:
         nodes = np.array([[zi, s[3][0], s[3][1]] for zi, s in zip(z, stations)], dtype=np.float64)
         L = np.linalg.norm(np.diff(nodes, axis=0), axis=1)

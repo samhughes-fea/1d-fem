@@ -57,7 +57,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [JI-004](#ji-004) | job input | Edgewise values per station were taken as values per element when the counts matched | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [JI-005](#ji-005) | job input | Tapered blade jobs by wall label split their taper by the cut's wall stacks, not by the laminates of `laminate.txt` | Open | [#371](https://github.com/samhughes-fea/1d-fem/issues/371) |
 | [JI-006](#ji-006) | job input | `load_vis.py` cannot plot the tidal benchmark's load profiles | Fixed | [#419](https://github.com/samhughes-fea/1d-fem/issues/419) |
-| [JI-007](#ji-007) | job input | Blade jobs from nose-down geometries take their pretwist with the wrong sign | Open | [#420](https://github.com/samhughes-fea/1d-fem/issues/420) |
+| [JI-007](#ji-007) | job input | Blade jobs from nose-down geometries take their pretwist with the wrong sign | Fixed | [#420](https://github.com/samhughes-fea/1d-fem/issues/420) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
 | [PP-003](#pp-003) | post-processing | Ply-thickness sensitivities of a blade's skins and caps let the outer mould line move | Fixed | [#295](https://github.com/samhughes-fea/1d-fem/issues/295) |
@@ -863,7 +863,7 @@ report.
 ### SC-004
 
 **Status:** Open, a fault of the pinned section model (its D6 SM-048, issue 622 there), found
-2026-12-29. It affects 0.5.0 to 0.8.0 and main: every release with `[Section_Mesh_2D]`. The
+2026-12-29. Refused since this entry. It affects 0.5.0 to 0.8.0 and main: every release with `[Section_Mesh_2D]`. The
 section model has the fault in 0.8.1 to 0.25.0. Only sections meshed in 2D from their walls
 (`[Section_Mesh_2D]`, `SectionMesh.from_thin_walled`), with laminates offset from their lines
 (`[Laminate_Offset]`).
@@ -885,7 +885,10 @@ offset. 2D GJ over the thin-walled GJ:
 | 6 mm | 0.005 |
 
 The section model's example is 31 to 51 % low, and thousands of times low where the rows share
-no node. Offsets that differ by whole plies lose less, so they are harder to notice. `"tie"`
+no node. Offsets that differ by whole plies lose less torsional stiffness, so they are harder to
+notice, but they are no safer: there the section model finds the twist under a pressure load
+several times wrong, sometimes of the wrong sign. The error below refuses every difference,
+whole plies included. `"tie"`
 junctions are not affected, nor are `"butt"` corners that turn by more than 17 degrees. Any
 result of such a section is affected: stiffness, frequencies, buckling loads, stresses and
 sensitivities.
@@ -906,9 +909,14 @@ different mesher.
 **Why the tests missed it.** The 2D meshes of the tests and examples have no offsets, or one
 offset on every wall.
 
-**What catches it now.** Nothing yet. The section model's next release refuses such a corner
-with an error that names the points (its PR 623). That error stops a job that has one, and no
-job, test or example here.
+**What catches it now.** A job refuses such a `[Section_Mesh_2D]` section with an error that
+names the points and walls, once the section model has meshed it
+(`onedfem/pre_processing/open_corners.py`, `tests/test_open_corners.py`). The test is the
+section model's own: the walls' ends, ply thicknesses and offsets, so it needs no solve. Jobs
+with such a corner stop where they ran before; no job, test or example here has one. The
+section model's next release refuses these corners itself (its PR 623), first, so this error
+stays silent then. `test_the_section_model_meshes_the_open_corner_without_a_word` fails once a
+section model that refuses or fixes them is pinned: remove the error then.
 
 **Similar code.** Not known yet beyond the section model's own list above.
 
@@ -2153,7 +2161,7 @@ functions.
 
 ### JI-007
 
-**Status:** Open, found 2026-12-30. Affects `blade_beam_job` in 0.1.0 to 0.8.0 and
+**Status:** Fixed, found 2026-12-30. Affects `blade_beam_job` in 0.1.0 to 0.8.0 and
 `reduced_blade_beam_job` in 0.3.0 to 0.8.0 (the same lines are in every tag), with any
 geometry whose `twist_sense` is `"nose_down"`. Kernel 0.9.9 is the first release whose windIO
 blades are `"nose_down"`: jobs from windIO blades on older kernels are free of it.
@@ -2194,12 +2202,12 @@ The jet path reads the jet's own curvature. Example 29 turns each section matrix
 `section_at(z).twist`, the nose-up value, so it is right. `test_blade_beam_job_jets.py` reads
 `interpolate(z)[1]` on nose-up wings only.
 
-**What catches it now.** Nothing yet. The fix brings `test_a_nose_down_blade_is_the_same_job`
-(`tests/test_blade_beam_job.py`), which builds the wing above both ways and asks for the same
-twist, rates and tip results (1e-12), and `test_a_nose_down_geometry_gets_the_same_twist_rate`
-(`tests/test_reduced_blade_beam.py`), the same for the reduced job. Both fail before the fix.
+**What catches it now.** `test_a_nose_down_blade_is_the_same_job` (`tests/test_blade_beam_job.py`)
+builds the wing above both ways and asks for the same twist, rates and tip results (1e-12), and
+`test_a_nose_down_geometry_gets_the_same_twist_rate` (`tests/test_reduced_blade_beam.py`) does the
+same for the reduced job. Both fail before the fix.
 
-**Fix.** Prepared in [#421](https://github.com/samhughes-fea/1d-fem/pull/421), not merged: the
-station twist is turned to nose up by the geometry's `twist_sense`, and any other sense is
-refused. **The pretwist of every nose-down blade job moves, examples 29 and 30 among them**;
-nose-up jobs do not move. It waits for the maintainer.
+**Fix.** The station twist is turned to nose up by the geometry's `twist_sense` (`_twist_sign` in
+`blade_beam_job`, the same sign in `reduced_blade_beam_job`); any other sense is refused. The
+pretwist of every nose-down blade job moves, examples 29 and 30 among them; nose-up jobs do not
+move ([#421](https://github.com/samhughes-fea/1d-fem/pull/421)).
