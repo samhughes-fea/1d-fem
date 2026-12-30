@@ -347,10 +347,12 @@ def hand_fibre_stress(job_dir: str, row: dict, F: np.ndarray) -> dict:
 def sampled(gauss: List[dict], load: dict, axis: np.ndarray, k_twist: np.ndarray, element: int) -> dict:
     """An element's section forces where the beam's fields are exact for its load.
 
-    A linear Timoshenko element's shear is constant along it, so its two Gauss points either
-    side of mid-span give the shear at the centre; its sub-elements' moments are constant along
-    each, so the first sub-element's two Gauss points give the moment at that sub-element's
-    centre. Each is set beside the statics there.
+    A linear Timoshenko element's shear is constant along it in fixed axes, but the two Gauss
+    points either side of mid-span lie in two sub-elements whose frames the pretwist turns apart,
+    so their mean is set beside the mean of the statics at the same two points, each in its own
+    sub-element's frame (EX-010). Its sub-elements' moments are constant along each, so the first
+    sub-element's two Gauss points give the moment at that sub-element's centre, set beside the
+    statics there.
     """
     from onedfem.pre_processing.element_library.framed_element import DEFAULT_SUB_ELEMENTS as m
 
@@ -362,7 +364,10 @@ def sampled(gauss: List[dict], load: dict, axis: np.ndarray, k_twist: np.ndarray
     for q, at, pair in (("Vz", centre, shear), ("Vy", centre, shear), ("N", centre, shear), ("T", sub, moment),
                         ("My", sub, moment), ("Mz", sub, moment)):
         out[q] = 0.5 * (pair[0][q] + pair[1][q])
-        out[f"hand_{q}"] = statics(load, axis, k_twist, element, at - 1e-9 if at == centre else at)[q]
+        if at == centre:      # the statics at the same two points, each in its own frame (EX-010)
+            out[f"hand_{q}"] = 0.5 * sum(statics(load, axis, k_twist, element, p["x"])[q] for p in pair)
+        else:
+            out[f"hand_{q}"] = statics(load, axis, k_twist, element, at)[q]
     return out
 
 

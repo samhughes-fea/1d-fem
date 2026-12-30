@@ -70,10 +70,12 @@ The pretwist turns part of the flap moment into the section's edge moment, which
 sawtooth in the edge forces of the figure. The prebent axis puts the edge load off the root's
 axis, which gives a torsion there.
 
-A linear Timoshenko element's shear is constant along it and each sub-element's moment is
-constant along it. So the checks set the shear of the two Gauss points either side of an
-element's centre beside the statics at the centre, and the moment of a sub-element's two
-Gauss points beside the statics at the sub-element's centre.
+A linear Timoshenko element's shear is constant along it in fixed axes, and each
+sub-element's moment is constant along it. In the section frame the shear steps from one
+sub-element to the next, since the pretwist turns their frames. So the checks set the mean
+shear of the two Gauss points either side of an element's centre beside the mean of the
+statics at the same two points, each in its own sub-element's frame (EX-010), and the moment
+of a sub-element's two Gauss points beside the statics at the sub-element's centre.
 
 **Laminated-beam theory by hand.** At the Gauss point of the most-stressed carbon ply,
 each wall of the section is a laminate on its reference line, with its `A11`, `B11` and
