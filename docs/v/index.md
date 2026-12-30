@@ -31,6 +31,7 @@ script that produces it.
 | [V21](V21_princeton_beam.md) | The Princeton beam: large bending and twist against measurements |
 | [V22](V22_beam_partly_in_water.md) | A beam with its tip in water: frequencies against measurements |
 | [V23](V23_pretwisted_axial_load.md) | Tension and centrifugal load on pretwisted thick sections: untwist against a closed form |
+| [V24](V24_elastica_cantilever.md) | The large-deflection beams against the elastica of a cantilever with a dead tip force |
 
 ## Validation cases
 
@@ -81,6 +82,7 @@ V20_added_mass_matrix
 V21_princeton_beam
 V22_beam_partly_in_water
 V23_pretwisted_axial_load
+V24_elastica_cantilever
 ```
 
 ```{toctree}
