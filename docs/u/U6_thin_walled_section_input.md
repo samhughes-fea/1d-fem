@@ -170,6 +170,8 @@ Says where the walls of a thin-walled section end. `points`, the default, runs e
 
 Meshes the listed sections in 2D from their walls and `laminate.txt` (`SectionMesh.from_thin_walled`: each ply `rows_per_ply` elements thick and each wall `elements_along` long, junctions mitred where they can be and tied elsewhere) and analyses them in 2D (`SolidSectionAnalysis`) instead of as thin walls. They are then used like `section_mesh_2d.txt` sections, and their meshes also carry how the nodes move with each ply's thickness, so they take ply-thickness sensitivities (`layup_sensitivity.txt`, [../r/R21_layup_sensitivity.md](../r/R21_layup_sensitivity.md)). A section may not be in both this block and `section_mesh_2d.txt`.
 
+A corner where exactly two walls meet, one ending and the other starting, with the same ply thicknesses but laminates at different `[Laminate_Offset]` values is refused: the section model's mesher leaves it almost open, and the section would be far too soft in torsion ([D10 SC-004](../d/D10_bug_log.md#sc-004)). Give the two laminates the same offset, or leave the section out of this block and analyse it as thin walls.
+
 ## `wall_load.txt` (optional)
 
 ```text
