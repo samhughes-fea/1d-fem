@@ -77,10 +77,10 @@ at the three Gauss stations along each interface, on the points away from the tr
 against the prism's to ± 12 %. The few triangles at the trailing-edge tip become wedges
 (`C3D15`) in the prism and are left out of the comparison.
 
-- A prism one chord long is too short: its ends reach the mid-length slice.
-- Reduced-integration `C3D20R` bricks (used for the stiffness prisms) do not give these
-  stresses: the interlaminar shear alternates in sign from one thin ply element to the
-  next, since the bricks are up to 500 times longer than a ply row is thick.
+- The prism is two chords long so that its ends stay clear of the mid-length slice.
+- Reduced-integration `C3D20R` bricks (used for the stiffness prisms) are not used here:
+  on bricks far longer than a ply row is thick, their interlaminar shear can alternate in
+  sign from one thin ply element to the next.
 
 The sharp trailing edge is drawn apart (open red rings). There the skin plies close on
 each other at a zero-radius corner, so the interface stresses of the last elements grow

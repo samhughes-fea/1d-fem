@@ -48,9 +48,9 @@ describe a later structural design than the report's.
 
 | | |
 |---|---|
-| Blade | windIO file of catalogue key `iea15`, 117 m, prebent, twisted; 48 layer extents, none skipped |
+| Blade | windIO file of catalogue key `iea15`, 117 m, prebent, twisted; every layer extent is used |
 | Beam | 80 `LinearTimoshenkoBeamElement3D` on the pitch axis, root clamped; each element's pretwist rate from the twist gradient |
-| Sections | thin-walled, one cut at each element's mid-span, about 360 wall segments each; no taper coupling (`taper=False`) |
+| Sections | thin-walled, one cut at each element's mid-span; no taper coupling (`taper=False`) |
 | Analysis | eigen, 6 modes; no stress stations, so no modal ply stresses are written |
 | Mesh study | 10, 20, 40 and 80 elements, both beams |
 
