@@ -1,7 +1,0 @@
-# Door problems still to fix (the development standard, api-stability). This list only shrinks.
-no-door post_processing/graphical_visualisers/primary_visualisers/deformation
-no-door post_processing/graphical_visualisers/primary_visualisers/load
-no-door post_processing/graphical_visualisers/secondary_visualisers/energy_density
-no-door post_processing/graphical_visualisers/secondary_visualisers/strain
-no-door post_processing/graphical_visualisers/secondary_visualisers/stress
-no-door pre_processing/element_library/utilities/shape_function_library

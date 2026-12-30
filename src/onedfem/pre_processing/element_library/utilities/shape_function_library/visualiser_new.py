@@ -1,10 +1,7 @@
 import numpy as np
 from onedfem._extras import require_plot
-
-require_plot()
-import matplotlib.pyplot as plt
 import logging
-from labellines import labelLines
+from typing import Any
 
 # Module logger; the application (run_job) configures handlers and levels
 logger = logging.getLogger(__name__)
@@ -104,7 +101,7 @@ def shape_functions(xi: np.ndarray, L: float = 1.0) -> tuple[np.ndarray, np.ndar
 
     return N_matrix, dN_dxi_matrix, d2N_dxi2_matrix
 
-cases = {
+cases: dict[str, dict[str, Any]] = {
     # Axial Deformation and Torsion
     "Axial Deformation and Torsion": {
         "axial_dofs": [0, 6],  # N1, N7 (u_x)
@@ -133,8 +130,15 @@ cases = {
     }
 }
 
-def plot_shape_functions():
-    """Plots shape functions with 2x2 subplots, node markers, and non-active nodes at 25% opacity."""
+def plot_shape_functions() -> None:
+    """Plots shape functions with 2x2 subplots, node markers, and non-active nodes at 25% opacity.
+
+    The lines are labelled with the ``matplotlib-label-lines`` package, which no extra of onedfem brings.
+    """
+    require_plot()
+    import matplotlib.pyplot as plt
+    from labellines import labelLines
+
     xi_values = np.linspace(-1, 1, 100)
     N, dN_dxi, d2N_dxi2 = shape_functions(xi_values)
 
