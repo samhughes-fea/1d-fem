@@ -81,9 +81,12 @@ gets the coupling terms (`SectionAnalysis.with_pretwist`):
     D[ε, φ'] += k ∫ E r² dA,   D[κ_y, φ'] −= k ∫ E z r² dA,   D[κ_z, φ'] −= k ∫ E y r² dA
     D[φ', φ'] += k² ∫ E r⁴ dA
 
-These are the extension-twist coupling of a pretwisted strip (Rosen 1980; Hodges 2006).
+These are the extension-twist coupling of a pretwisted thin strip (Rosen 1980; Hodges 2006).
+On closed and compact sections the first is too large: for an isotropic section it should be
+`k E (I_p − J_t)` ([bug log](../d/D10_bug_log.md#sc-006), SC-006). `[winkler] 2` below is right there.
 The integrals use the section's `axial_points`: the wall quadrature of a thin-walled
-section, or for `section.txt` inputs the rectangle with the same `A`, `I_y` and `I_z`.
+section, or for `section.txt` inputs the rectangle with the same `A`, `I_y` and `I_z`. The
+points of a `section.txt` section that is not a rectangle have wrong weights ([SC-005](../d/D10_bug_log.md#sc-005)).
 
 The curvature also acts on the section itself: fibres on the inside of the bend are
 shorter than those outside. A fibre at `(y, z)` has length `g = 1 − z k_y − y k_z` per length
