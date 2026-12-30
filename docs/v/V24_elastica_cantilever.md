@@ -49,9 +49,8 @@ Each value is the computed tip value over the elastica's, minus one.
 - **Total Lagrangian Timoshenko** is a moderate-rotation element and too stiff above 0.05 rad, as R9 says.
   `GeometricallyExactShearDeformableBeam3D` gives the same numbers: its default kernel is the same weak form (R9).
   Its `native` kernel is about ten times too stiff ([EL-007](../d/D10_bug_log.md#el-007)) and is not checked here.
-- **Total Lagrangian Euler–Bernoulli** is too soft, whatever the mesh (4 and 64 elements agree within 0.1 %).
-  Its tangent is not the derivative of its force, so above about 0.4 rad its Newton stops with a partial result
-  (EL-015).
+- **Total Lagrangian Euler–Bernoulli** is a moderate-rotation element too, and too soft: its deflection is the linear
+  beam's, 0.1, 0.7, 2.8 and 10.5 % too large at `P L^2/EI` = 0.1, 0.25, 0.5 and 1. EL-015 and EL-016 are fixed.
 
 ## What is tested, and the tolerances
 
@@ -62,9 +61,8 @@ Each value is the computed tip value over the elastica's, minus one.
   2 % is the steps' error, which R9 states.
 - Total Lagrangian Timoshenko, its GESDB registration and total Lagrangian Euler–Bernoulli at
   `P L^2/EI = 0.1` (0.05 rad), in the range they are built for: `v` and rotation within 0.5 %.
-- Strict expected failures naming EL-015: total Lagrangian Euler–Bernoulli at `P L^2/EI = 0.5` within 1 %
-  (where its Timoshenko twin is 4.7 % stiff, as a moderate-rotation element may be), and its tangent against
-  central differences of its force at 0.3 rad, to 1e-8. A fix has to take the marks away.
+- Total Lagrangian Euler–Bernoulli against its own theory, von Kármán's, with 2, 3 and 4 integration points, its tangent
+  against central differences of its force, and its buckling load: `tests/test_total_lagrangian_euler_bernoulli.py`.
 
 The ranges of the moderate-rotation elements are not widened to make them pass. Above them, the corotational
 elements are the ones to use.

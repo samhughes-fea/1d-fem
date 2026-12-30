@@ -22,6 +22,8 @@ class NonlinearThirdOrderShearBeamElement3D(ThirdOrderShearBeamElement3D):
     #: The tangent and internal force are not rotated by ``framed_element``: refuse rotated or
     #: curved meshes rather than inherit the linear parent's frame support.
     supports_element_frame = False
+    #: the theory holds to about 0.1 rad: jobs warn beyond it (``BendingMeshCheck``)
+    moderate_rotation = True
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
