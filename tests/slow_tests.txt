@@ -4,6 +4,7 @@
 # with one worker per core: every test over about 5 s, repeated on the fast lane, since a
 # slow test's shared fixtures move to the next test that uses them. Add a test here when
 # it takes that long; the table of slowest tests in the CI log shows the candidates.
+tests/test_bend45_cantilever.py::test_corotational_beams_follow_the_bend
 tests/test_blade_beam_job.py::test_corotational_prebent_blade
 tests/test_blade_beam_job.py::test_line_load_on_a_bent_blade
 tests/test_blade_beam_job.py::test_prismatic_wing_matches_the_shell
