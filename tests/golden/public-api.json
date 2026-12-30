@@ -384,6 +384,9 @@
   }
  },
  "inner": {
+  "onedfem.interfaces.b_to_job": {
+   "same as": "onedfem.b_to_job"
+  },
   "onedfem.interfaces.blade.b_to_job": {
    "same as": "onedfem.b_to_job"
   },
@@ -396,6 +399,30 @@
   },
   "onedfem.interfaces.blade.job_to_blade": {
    "same as": "onedfem.job_to_blade"
+  },
+  "onedfem.interfaces.blade.make_blade_beam_job": {
+   "same as": "onedfem.blade_beam_job"
+  },
+  "onedfem.interfaces.blade.thin_walled_from_cut": {
+   "same as": "onedfem.thin_walled_from_cut"
+  },
+  "onedfem.interfaces.blade.write_section_mesh_2d": {
+   "same as": "onedfem.write_section_mesh_2d"
+  },
+  "onedfem.interfaces.blade_beam_job": {
+   "same as": "onedfem.blade_beam_job"
+  },
+  "onedfem.interfaces.blade_to_job": {
+   "same as": "onedfem.blade_to_job"
+  },
+  "onedfem.interfaces.job_to_blade": {
+   "same as": "onedfem.job_to_blade"
+  },
+  "onedfem.interfaces.thin_walled_from_cut": {
+   "same as": "onedfem.thin_walled_from_cut"
+  },
+  "onedfem.interfaces.write_section_mesh_2d": {
+   "same as": "onedfem.write_section_mesh_2d"
   },
   "onedfem.post_processing.BladeVibrationModes": {
    "same as": "onedfem.BladeVibrationModes"

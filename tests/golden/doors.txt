@@ -1,5 +1,4 @@
 # Door problems still to fix (the development standard, api-stability). This list only shrinks.
-no-door interfaces
 no-door post_processing/graphical_visualisers/primary_visualisers/deformation
 no-door post_processing/graphical_visualisers/primary_visualisers/load
 no-door post_processing/graphical_visualisers/secondary_visualisers/energy_density
@@ -17,6 +16,3 @@ no-door pre_processing/load_library
 no-door pre_processing/load_library/schemes
 no-door processing/boundary_supports
 no-door processing/modal
-past-door __init__.py -> interfaces.blade.blade_beam_job
-past-door __init__.py -> interfaces.blade.solid_sections
-past-door __init__.py -> interfaces.blade.thin_walled_sections
