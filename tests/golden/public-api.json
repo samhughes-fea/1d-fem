@@ -493,6 +493,65 @@
    "kind": "function",
    "signature": "(element_type: 'str') -> 'str'"
   },
+  "onedfem.post_processing.graphical_visualisers.primary_visualisers.deformation.VisualiseDeformation": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir",
+    "results_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.primary_visualisers.load.VisualiseLoad": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.secondary_visualisers.energy_density.VisualiseEnergyDensity": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir",
+    "results_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.secondary_visualisers.strain.VisualiseStrain": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir",
+    "results_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.secondary_visualisers.stress.VisualiseStress": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir",
+    "results_dir"
+   ]
+  },
   "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.VisualiseIntegratedSectionForces": {
    "kind": "class",
    "signature": "() -> 'None'",
@@ -4791,6 +4850,10 @@
    "kind": "function",
    "signature": "(n_gauss, integrand_func, jacobian_func, dim=1)"
   },
+  "onedfem.pre_processing.element_library.utilities.shape_function_library.plot_shape_functions": {
+   "kind": "function",
+   "signature": "() -> None"
+  },
   "onedfem.pre_processing.element_rotating_frame": {
    "kind": "function",
    "signature": "(element, p0: 'npt.ArrayLike', p1: 'npt.ArrayLike', rotation: 'Rotation', R0: 'Optional[np.ndarray]' = None, R1: 'Optional[np.ndarray]' = None, n_dof: 'Optional[int]' = None, n_gauss: 'int' = 4) -> 'RotatingFrameObject'"
@@ -4821,7 +4884,7 @@
   },
   "onedfem.pre_processing.load_library.plot_load_profiles": {
    "kind": "function",
-   "signature": "(data_directory: str = 'src/onedfem/pre_processing/load_library/load_profiles/tidal_benchmark/') -> None"
+   "signature": "(data_directory: str = 'src/onedfem/pre_processing/load_library/load_profiles/tidal_benchmark/', hub_radius: float = 0.0) -> None"
   },
   "onedfem.pre_processing.load_library.schemes.RigidLoadTransformer": {
    "kind": "class",

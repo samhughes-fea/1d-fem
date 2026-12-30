@@ -21,6 +21,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-011](#el-011) | elements | `GEBTUnshearableBeamElement3D` solves a tilted beam as if it lay along X | Fixed (refuses) | [#388](https://github.com/samhughes-fea/1d-fem/issues/388) |
 | [EL-012](#el-012) | elements | Distributed loads were too large on elements along X on a mesh with a tilted, twisted or curved element | Fixed | [#390](https://github.com/samhughes-fea/1d-fem/issues/390) |
 | [EL-013](#el-013) | elements | Section-based corotational beams lock when a slender element bends too much within itself | Open | [#391](https://github.com/samhughes-fea/1d-fem/issues/391) |
+| [EL-014](#el-014) | elements | Corotational elements with a pretwist rate alone ignore `[winkler] 2` | Open | [#433](https://github.com/samhughes-fea/1d-fem/issues/433) |
 | [SC-001](#sc-001) | sections | GBT local and distortional modes are too stiff where a wall's laminate sits off its reference line | Open | [#385](https://github.com/samhughes-fea/1d-fem/issues/385) |
 | [SC-002](#sc-002) | sections | GBT ply-angle derivatives miss a warping field where the ply's turn breaks a symmetry of the section | Open | [#395](https://github.com/samhughes-fea/1d-fem/issues/395) |
 | [SC-003](#sc-003) | sections | Thin-walled GBT without shear modes is too stiff in torsion near a clamp on open sections with angled caps | Open | [#400](https://github.com/samhughes-fea/1d-fem/issues/400) |
@@ -52,7 +53,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [JI-003](#ji-003) | job input | Edgewise values in `matrix_file` were ignored, and the settings took one value only | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [JI-004](#ji-004) | job input | Edgewise values per station were taken as values per element when the counts matched | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [JI-005](#ji-005) | job input | Tapered blade jobs by wall label split their taper by the cut's wall stacks, not by the laminates of `laminate.txt` | Open | [#371](https://github.com/samhughes-fea/1d-fem/issues/371) |
-| [JI-006](#ji-006) | job input | `load_vis.py` cannot plot the tidal benchmark's load profiles | Open | [#419](https://github.com/samhughes-fea/1d-fem/issues/419) |
+| [JI-006](#ji-006) | job input | `load_vis.py` cannot plot the tidal benchmark's load profiles | Fixed | [#419](https://github.com/samhughes-fea/1d-fem/issues/419) |
 | [JI-007](#ji-007) | job input | Blade jobs from nose-down geometries take their pretwist with the wrong sign | Open | [#420](https://github.com/samhughes-fea/1d-fem/issues/420) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
@@ -511,6 +512,46 @@ and validation cases that pass it are listed there.
 **Fix.** Not decided. The usual one takes the mean of the quadratic strain over the element. Tried on a
 branch: with SC-006 fixed too, the cantilever turns 1 rad to 1e-6 with 2 elements, at 30, 300 and 1000
 radii of gyration. Without SC-006's fix it does not help on such sections. It would move results on coarse meshes.
+
+### EL-014
+
+**Status:** Open, found 2026-12-30. Affects 0.8.0 and main (`[winkler] 2` came in #152). Only
+corotational elements whose precurvature is a pretwist rate alone (`k_x0` in `precurvature.txt`,
+no `k_y0` or `k_z0`) with `[winkler] 2`.
+
+**Symptom.** Such an element ignores `[winkler] 2` without a word and keeps the first-order
+modifiers (`with_pretwist`), as `[winkler] 1` does. A curved corotational element and every
+linear element take mode 2. Made-up check: a 2 m cantilever of a solid 2:1 aluminium rectangle,
+0.1 x 0.05 m, meshed in 2D, four elements, pretwist 0.05 rad/m, 100 kN tension at the tip. Tip
+twist:
+
+| Element | `[winkler] 1` | `[winkler] 2` |
+|---|---:|---:|
+| `LinearTimoshenkoBeamElement3D` | -1.353e-4 | -6.105e-5 (the closed form, V23) |
+| `CorotationalTimoshenkoBeamElement3D` | -1.353e-4 | -1.353e-4 |
+
+**Evidence.** A straight pretwisted corotational element builds no chain of sub-elements
+(`corotational_section._apply_cr_reference_curvature`), and only the chain passes
+`section_curvature_mode` on (`framed_element`), so the element reads the default 1.
+
+**Reproduce.** The job of `tests/test_pretwisted_axial_load.py` with
+`CorotationalTimoshenkoBeamElement3D` and `[winkler] 2`: the tip twist is that of `[winkler] 1`.
+
+**Why the tests missed it.** The `[winkler] 2` tests (`tests/test_solved_section_curvature.py`)
+use linear elements, and the corotational precurvature tests (`tests/test_corotational_precurvature_job.py`)
+leave `[winkler]` at its default 1; nothing compared the two modes on a corotational element. No
+stored result, example, validation case or test uses a corotational element with `[winkler] 2`
+and a pretwist rate alone, so nothing stored moves with the fix.
+
+**Similar code.** Curved corotational elements build the chain and take the mode. The new
+`[winkler] 3` (#430) is refused on such elements until this is fixed.
+
+**What catches it now.** `tests/test_winkler_thin_walled.py` checks that `[winkler] 3` is refused
+there. Nothing checks mode 2 yet.
+
+**Fix.** Not made yet: read `[winkler]` on elements that build no chain. It moves the results of
+corotational jobs that ask for `[winkler] 2`, so it waits for the maintainer. Issue
+[#433](https://github.com/samhughes-fea/1d-fem/issues/433).
 
 ## Sections (SC)
 
@@ -1936,12 +1977,13 @@ names a laminate `laminate.txt` does not have.
 
 ### JI-006
 
-**Status:** Open, found 2026-12-30 ([#419](https://github.com/samhughes-fea/1d-fem/issues/419)).
+**Status:** Fixed, found 2026-12-30 ([#419](https://github.com/samhughes-fea/1d-fem/issues/419)).
 
-**Affected.** The script `pre_processing/load_library/load_vis.py` in 0.1.0 to 0.8.0. No result: nothing
-imports it.
+**Affected.** The scripts `pre_processing/load_library/load_vis.py` and
+`shape_function_library/shape_function_visualiser.py` in 0.1.0 to 0.8.0. No result: nothing
+imports them.
 
-**Symptom.** It stops before it plots. `pandas.read_csv` no longer takes `delim_whitespace` (pandas 3).
+**Symptom.** `load_vis.py` stops before it plots. `pandas.read_csv` no longer takes `delim_whitespace` (pandas 3).
 Without it, the script skips one of the profile files' four header lines, so the columns are text and
 adding the hub radius to `x` fails. It also needs the `labellines` package, which no extra brings.
 
@@ -1950,12 +1992,15 @@ adding the hub radius to `x` fails. It also needs the `labellines` package, whic
 **Why the tests missed it.** No test runs the scripts of `load_library`.
 
 **Similar code.** `tidal_benchmark_load_visualiser.py` plots the same files, without the 0.1 m shift for the
-hub, and works.
+hub, and works. `shape_function_library/shape_function_visualiser.py` cannot run either: it imports two
+modules that no longer exist (`eb_6DOF`, `timoshenko_sf`); `visualiser_new.py` beside it works.
 
-**What catches it now.** Nothing yet; the door of `load_library` offers only the plot that works, and
-`tests/test_import_boundary.py` runs that one.
+**What catches it now.** `tests/test_import_boundary.py` draws both plots through the doors, the loads with
+and without the hub's shift.
 
-**Fix.** None yet: correct the script, or remove it as a duplicate.
+**Fix.** `load_vis.py` calls the plot that works, which takes the hub radius (`plot_load_profiles(hub_radius=)`).
+`shape_function_visualiser.py` is removed: nothing could run it, and `visualiser_new.py` draws the shape
+functions.
 
 ### JI-007
 

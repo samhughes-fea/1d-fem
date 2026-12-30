@@ -80,8 +80,8 @@ def parse_precurvature(
                 header_skipped = True
 
             if len(parts) == 5:
-                if parts[4] not in ("0", "1", "2"):
-                    raise ValueError(f"precurvature.txt line {line_no}: [winkler] is 0, 1 or 2, got {parts[4]!r}")
+                if parts[4] not in ("0", "1", "2", "3"):
+                    raise ValueError(f"precurvature.txt line {line_no}: [winkler] is 0, 1, 2 or 3, got {parts[4]!r}")
                 id_to_winkler[int(parts[0])] = int(parts[4])
                 parts = parts[:4]
             if len(parts) != 4:

@@ -187,27 +187,54 @@ def test_the_interfaces_door_offers_the_front_doors_blade_names():
         interfaces.no_such_name
 
 
-def test_the_load_plot_draws_when_called_not_when_imported(monkeypatch, tmp_path):
-    """``load_library`` offers the tidal benchmark's plot; its module used to draw on import."""
+@pytest.fixture
+def lines_drawn(monkeypatch):
+    """Lines per axes of each figure shown. The label package is replaced: no extra brings it."""
     pytest.importorskip("matplotlib").use("Agg")
     import sys
     import types
 
     import matplotlib.pyplot as plt
 
-    from onedfem.pre_processing.load_library import plot_load_profiles
-
-    labels = types.ModuleType("labellines")  # labels the lines only; no extra brings it
+    labels = types.ModuleType("labellines")
     labels.labelLines = lambda lines, **kwargs: None
     monkeypatch.setitem(sys.modules, "labellines", labels)
     drawn = []
     monkeypatch.setattr(plt, "show", lambda: drawn.append([len(ax.lines) for ax in plt.gcf().axes]))
+    yield drawn
+    plt.close("all")
+
+
+def test_the_load_plot_draws_when_called_not_when_imported(lines_drawn, tmp_path):
+    """``load_library`` offers the tidal benchmark's plot; its module used to draw on import."""
+    from onedfem.pre_processing.load_library import plot_load_profiles
+
     profiles = SRC / "pre_processing" / "load_library" / "load_profiles" / "tidal_benchmark"
     plot_load_profiles(str(profiles))
-    plt.close("all")
-    assert drawn == [[len(list(profiles.glob("load_profile_TSR*_*.txt")))] * 6]
+    assert lines_drawn == [[len(list(profiles.glob("load_profile_TSR*_*.txt")))] * 6]
     with pytest.raises(FileNotFoundError):
         plot_load_profiles(str(tmp_path))
+
+
+def test_the_load_plot_can_start_at_the_hub(lines_drawn):
+    """The radius is the position from the blade's root plus the hub's (bug JI-006)."""
+    import matplotlib.pyplot as plt
+
+    from onedfem.pre_processing.load_library import plot_load_profiles
+
+    profiles = str(SRC / "pre_processing" / "load_library" / "load_profiles" / "tidal_benchmark")
+    starts = []
+    for hub in (0.0, 0.1):
+        plot_load_profiles(profiles, hub_radius=hub)
+        starts.append(plt.gcf().axes[0].lines[0].get_xdata()[0])
+    assert starts[1] - starts[0] == pytest.approx(0.1)
+
+
+def test_the_shape_function_plot_draws(lines_drawn):
+    from onedfem.pre_processing.element_library.utilities.shape_function_library import plot_shape_functions
+
+    plot_shape_functions()
+    assert lines_drawn and all(all(axes) for axes in lines_drawn)
 
 
 def test_the_modal_door_names_packages_that_exist():
