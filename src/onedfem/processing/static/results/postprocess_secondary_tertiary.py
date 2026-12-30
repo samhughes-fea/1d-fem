@@ -45,7 +45,16 @@ def compute_secondary_result_set(
     U_global: "np.ndarray",
     formulation_cache: "FormulationResultSet",
     job_results_dir: Path | str | None,
+    large_displacement: bool = False,
 ) -> "SecondaryResultSet":
+    """``large_displacement``: ``U_global`` is the state of a nonlinear solution, not a linear one or a mode."""
+    if large_displacement and any(hasattr(e, "internal_force_vector") for e in elements):
+        logger.warning(
+            "Do not use the strains, stresses, section forces and strain energies of this job "
+            "(secondary_results/gaussian and nodal, tertiary_results): they come from the linear strain of the total "
+            "displacements, so a beam that turns gets an axial force that is not there, hundreds of times the load or "
+            "more on a slender beam (PP-007). The displacements are not affected, nor are wall_stresses, "
+            "section_stresses and ply_failure of corotational beams.")
     orchestrator = SecondaryResultsOrchestrator(
         elements=elements,
         grid_dictionary=grid_dictionary,
@@ -118,6 +127,7 @@ def run_secondary_tertiary_from_formulation_cache(
     results_root: Path | str,
     secondary_results_dir: Path | str,
     tertiary_results_dir: Path | str,
+    large_displacement: bool = False,
 ) -> Tuple["SecondaryResultSet", "TertiaryResults"]:
     """
     Full secondary then tertiary compute + save (matches static runner layout).
@@ -132,6 +142,7 @@ def run_secondary_tertiary_from_formulation_cache(
         U_global=U_global,
         formulation_cache=formulation_cache,
         job_results_dir=secondary_results_dir,
+        large_displacement=large_displacement,
     )
     save_secondary_outputs(secondary, secondary_results_dir)
 
