@@ -72,8 +72,8 @@ def test_precurvature_winkler_column_takes_2(tmp_path):
     p.write_text("[Precurvature]\n[element_id] [k_x0] [k_y0] [k_z0] [winkler]\n1 0.1 0 0 2\n2 0 0.2 0 0\n3 0 0 0.1\n")
     k, mode = parse_precurvature(str(p), np.array([1, 2, 3]), with_winkler=True)
     assert mode.tolist() == [2, 0, 1]
-    p.write_text("[Precurvature]\n1 0.1 0 0 3\n")
-    with pytest.raises(ValueError, match="0, 1 or 2"):
+    p.write_text("[Precurvature]\n1 0.1 0 0 4\n")
+    with pytest.raises(ValueError, match="0, 1, 2 or 3"):
         parse_precurvature(str(p), np.array([1]), with_winkler=True)
 
 

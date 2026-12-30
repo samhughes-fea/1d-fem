@@ -616,9 +616,13 @@ def write_layup_sensitivity(job_dir: str, job_results_dir: str, element_dictiona
     solid = element_dictionary.get("solid_analysis_per_element")
     modes = element_dictionary.get("winkler_curvature")
     if solid is not None and modes is not None and any(
-            s is not None and int(m) == 2 for s, m in zip(solid, np.asarray(modes))):
+            s is not None and int(m) in (2, 3) for s, m in zip(solid, np.asarray(modes))):
         raise NotImplementedError("layup sensitivities of 2D sections solved on the curved beam "
-                                  "([winkler] 2) are not available: use [winkler] 1")
+                                  "([winkler] 2 or 3) are not available: use [winkler] 1")
+    if tw is not None and modes is not None and any(
+            t is not None and int(m) == 3 for t, m in zip(tw, np.asarray(modes))):
+        raise NotImplementedError("layup sensitivities of thin-walled sections solved on the curved beam "
+                                  "([winkler] 3) are not available: use [winkler] 1")
     tapers = element_dictionary.get("section_taper_per_element")
     strength = None
     if any(r.type == "strength" for r in responses):
