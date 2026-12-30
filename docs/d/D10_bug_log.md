@@ -665,8 +665,10 @@ three points, on the same cantilever (`CorotationalBeamElement3D` at a tenth of 
 
 **Symptom.** Bending in one plane is right. The twist of a beam that bends in two planes is off: a box cantilever of 8
 elements on the plane-section basis twists 3.8 % less than the corotational Timoshenko beam on the same 2D section when
-its tip turns by 0.7 rad, and 5.6 % less at 1.2 rad (code to code, inside this package). How much lateral buckling
-loads change is not known yet.
+its tip turns by 0.7 rad, and 5.6 % less at 1.2 rad (code to code, inside this package). Lateral buckling is far off,
+and unsafe: a fork-supported strip (0.02 x 0.2 m, 4 m, 16 elements) under equal end moments buckles in a linear buckling
+solve at 1.81 times `M0 = pi / L sqrt(EI_z GJ)` (equations). Linear buckling jobs with this element take the same
+`_geometric_state`, so their loads are wrong wherever bending moments carry the buckling.
 
 **Cause.** `_geometric_state` multiplies the section's second-order terms, which take `[N, M_y, M_z, V_y, V_z, T]` in
 the element's signs, by the mode basis' `[N, V_y, V_z, T, M_y, M_z]`. Only `N` is in its place.
@@ -679,10 +681,11 @@ tangent and rigid-motion tests check the element against itself.
 **Similar code.** Checked by reading: the other corotational beams, GBT included, hold their section forces in the
 section's order. The linear mode-basis beam uses the provider's geometric tensor of its own basis.
 
-**What catches it now.** The same test gives the section one force at a time and checks where it lands.
+**What catches it now.** The same test gives the section one force at a time and checks where it lands, and
+`test_lateral_torsional_buckling_under_uniform_moment` there compares the strip above with `M0` (1 %).
 
 **Fix.** The forces are put in the section's order. The two twists above are then 0.3 % less and 1.8 % more than the
-Timoshenko beam's. Bending in one plane does not move.
+Timoshenko beam's, and the strip buckles at 1.004 `M0`. Bending in one plane does not move.
 
 ## Sections (SC)
 
