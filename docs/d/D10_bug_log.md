@@ -23,6 +23,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-013](#el-013) | elements | Section-based corotational beams lock when a slender element bends too much within itself | Open | [#391](https://github.com/samhughes-fea/1d-fem/issues/391) |
 | [EL-014](#el-014) | elements | Corotational elements with a pretwist rate alone ignore `[winkler] 2` | Open | [#433](https://github.com/samhughes-fea/1d-fem/issues/433) |
 | [EL-015](#el-015) | elements | The total Lagrangian Euler–Bernoulli beam is too soft, and its tangent is not its force's derivative | Open | [#438](https://github.com/samhughes-fea/1d-fem/issues/438) |
+| [EL-016](#el-016) | elements | The total Lagrangian Euler–Bernoulli beam is far too stiff with three or more integration points | Open | [#442](https://github.com/samhughes-fea/1d-fem/issues/442) |
 | [SC-001](#sc-001) | sections | GBT local and distortional modes are too stiff where a wall's laminate sits off its reference line | Open | [#385](https://github.com/samhughes-fea/1d-fem/issues/385) |
 | [SC-002](#sc-002) | sections | GBT ply-angle derivatives miss a warping field where the ply's turn breaks a symmetry of the section | Open | [#395](https://github.com/samhughes-fea/1d-fem/issues/395) |
 | [SC-003](#sc-003) | sections | Thin-walled GBT without shear modes is too stiff in torsion near a clamp on open sections with angled caps | Open | [#400](https://github.com/samhughes-fea/1d-fem/issues/400) |
@@ -55,7 +56,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [JI-004](#ji-004) | job input | Edgewise values per station were taken as values per element when the counts matched | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [JI-005](#ji-005) | job input | Tapered blade jobs by wall label split their taper by the cut's wall stacks, not by the laminates of `laminate.txt` | Open | [#371](https://github.com/samhughes-fea/1d-fem/issues/371) |
 | [JI-006](#ji-006) | job input | `load_vis.py` cannot plot the tidal benchmark's load profiles | Fixed | [#419](https://github.com/samhughes-fea/1d-fem/issues/419) |
-| [JI-007](#ji-007) | job input | Blade jobs from nose-down geometries take their pretwist with the wrong sign | Open | [#420](https://github.com/samhughes-fea/1d-fem/issues/420) |
+| [JI-007](#ji-007) | job input | Blade jobs from nose-down geometries take their pretwist with the wrong sign | Fixed | [#420](https://github.com/samhughes-fea/1d-fem/issues/420) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
 | [PP-003](#pp-003) | post-processing | Ply-thickness sensitivities of a blade's skins and caps let the outer mould line move | Fixed | [#295](https://github.com/samhughes-fea/1d-fem/issues/295) |
@@ -578,9 +579,19 @@ in 0.2.0, but no release tag was run.
   the Timoshenko twin). Above about 0.4 rad it stops after 60 iterations, and the job ends with
   `PARTIAL RESULT`. At `P L^2/EI = 1` that happens at load factor 0.8.
 
-**Cause.** Of the softness, not known yet. With the curvature's nonlinear term `u' v''` taken out the
-errors halve (0.7 %, 2.8 % and 10.5 % at 0.12, 0.24 and 0.46 rad), so that term is part of it. Of the
-tangent, the mismatch above.
+**Cause.** Of the softness, two parts, both of the theory the element takes.
+- *Its curvature correction has the wrong sign.* The exact curvature of a beam that does not stretch is
+  `v'' (1 + v'^2/2 + ...)`. In the Green–Lagrange form it is `v'' (1 + u') - u'' v'`, with `u' = -v'^2/2`
+  and `u'' = -v' v''`. The element has the first term, but its `u` is linear, so `u''` is zero and what is
+  left is `v'' (1 - v'^2/2)`. That is one whole `v'^2` below the exact curvature, where a linear curvature
+  is half of one below.
+- *The rest is what a linear curvature leaves.* Without the term the element gives the linear beam's tip
+  (0.7 %, 2.8 % and 10.5 % too large at 0.12, 0.24 and 0.46 rad), as von Kármán's theory does. A planar
+  element with the exact curvature, tried in a script, follows the elastica to 0.001 % in deflection.
+
+Of the tangent, the mismatch above. The old tangent's block for the x-z plane also has the wrong sign on
+the nodal rotations. With three integration points a column of these elements pushed along its axis then
+looks unstable at 0.56 of its Euler load in that plane (1.00 in x-y, and 1.00 in both with two points).
 
 **Reproduce.** `tests/test_elastica_cantilever.py`: a cantilever under a dead tip force with
 `P L^2/EI = 0.5`, and the tangent against central differences at 0.3 rad.
@@ -589,16 +600,57 @@ tangent, the mismatch above.
 linear answer under a tiny load and the same bending in both planes. None compared it with a large
 deflection solution, and the stop at 0.4 rad is reported as a partial result, which no test reached.
 
-**Similar code.** The same `GeometricStiffnessOperator` serves the total Lagrangian third-order beams,
-which were not measured. `NonlinearTimoshenkoBeamElement3D` has its own tangent, exact to round-off.
+**Similar code.** The other nonlinear beams converge quadratically on the same job, so their tangents fit
+their forces. The total Lagrangian Timoshenko, Reddy and Levinson beams have a like term, `u'` times the
+second derivative of the rotation, which is zero for their linear rotation. They are too stiff instead, as
+R9 says.
 
 **What catches it now.** The two strict expected failures in `tests/test_elastica_cantilever.py`. A job
 past about 0.4 rad stops with a partial result and an error.
 
-**Fix.** Not decided. A tangent that is the exact derivative of the force is ready: it converges
-quadratically and changes no converged result (the five cases above agree to the digits given). But on
-its own it lets a job reach the full load with the 39 % error and no word, where it now stops with an
-error, so it waits until the softness is understood. Use the corotational elements for large rotations.
+**Fix.** Not decided. One is built, together with EL-016's: a linear curvature, the mean axial strain and a
+tangent that is the exact derivative of the force. It is 2.8 % too soft at 0.24 rad instead of 6.1 %, and
+total Lagrangian beams then warn above 0.1 rad. It moves results. The exact tangent must not go in alone:
+a job would then reach the full load with the 39 % error and no word, and with three integration points
+the tangent would take on EL-016 (a pushed column unstable at 0.84 of its Euler load in both planes). Use
+the corotational elements for large rotations.
+
+### EL-016
+
+**Status:** Open, found 2026-12-30 while checking the cause of EL-015
+([#442](https://github.com/samhughes-fea/1d-fem/issues/442)).
+
+**Affected.** `NonlinearEulerBernoulliBeamElement3D` with any integration order above 2, in static, nonlinear
+buckling and nonlinear transient jobs, in 0.1.0 to 0.8.0 (0.1.0 and 0.8.0 run, on one element). The
+element takes the largest of its orders for all its terms.
+
+**Symptom.** Far too stiff on a slender beam, and the job says `converged`. On EL-015's cantilever with
+three points the tip deflection is 72 % too small at a tip rotation of 0.05 rad and 89 % too small at 0.24
+rad. With two points it is right but for EL-015. The error grows with slenderness and rotation: the
+benchmark jobs in `jobs/`, which have three points and turn by 0.002 rad or less, are off by less than 0.2 %.
+
+**Cause.** The axial strain `u' + v'^2/2` takes the slope `v'` from the end displacements alone, without
+the nodal rotations' part of the Hermite shapes. When the element turns rigidly by `t` that slope is 1.5 `t`
+at mid-length and 0.6 `t` at the outer points of a three-point rule, so turning stretches it. At the points
+of a two-point rule the missing part happens to be zero for a rigid turn. With the whole slope at three
+points the element still locks (29 % too small at 0.24 rad), because a linear `u` cannot follow `v'^2` from
+point to point, as in EL-013.
+
+**Reproduce.** `tests/test_elastica_cantilever.py`, with the axial and bending orders in `element.txt` set to 3.
+
+**Why the tests missed it.** The large-displacement checks (`tests/test_nonlinear_beams_shared.py`, V24) use two
+points. The jobs and tests with three turn by so little that the error does not show, or check only
+symmetry and that a job runs.
+
+**Similar code.** The other 14 nonlinear beams that take a plain section give the same tip with two and
+three points, on the same cantilever (`CorotationalBeamElement3D` at a tenth of the load, where it converges).
+
+**What catches it now.** Nothing in the released code. The tests of the fix below run 2, 3 and 4 points.
+
+**Until it is fixed.** Set all the element's orders to 2, or use `CorotationalEulerBernoulliBeamElement3D`.
+
+**Fix.** Not decided: it moves results. Built with EL-015's: the whole Hermite slope, and the mean of the axial
+strain over the element. The answer is then the same with 2, 3 or 4 points.
 
 ## Sections (SC)
 
@@ -810,7 +862,7 @@ report.
 ### SC-004
 
 **Status:** Open, a fault of the pinned section model (its D6 SM-048, issue 622 there), found
-2026-12-29. It affects 0.5.0 to 0.8.0 and main: every release with `[Section_Mesh_2D]`. The
+2026-12-29. Refused since this entry. It affects 0.5.0 to 0.8.0 and main: every release with `[Section_Mesh_2D]`. The
 section model has the fault in 0.8.1 to 0.25.0. Only sections meshed in 2D from their walls
 (`[Section_Mesh_2D]`, `SectionMesh.from_thin_walled`), with laminates offset from their lines
 (`[Laminate_Offset]`).
@@ -832,7 +884,10 @@ offset. 2D GJ over the thin-walled GJ:
 | 6 mm | 0.005 |
 
 The section model's example is 31 to 51 % low, and thousands of times low where the rows share
-no node. Offsets that differ by whole plies lose less, so they are harder to notice. `"tie"`
+no node. Offsets that differ by whole plies lose less torsional stiffness, so they are harder to
+notice, but they are no safer: there the section model finds the twist under a pressure load
+several times wrong, sometimes of the wrong sign. The error below refuses every difference,
+whole plies included. `"tie"`
 junctions are not affected, nor are `"butt"` corners that turn by more than 17 degrees. Any
 result of such a section is affected: stiffness, frequencies, buckling loads, stresses and
 sensitivities.
@@ -853,9 +908,14 @@ different mesher.
 **Why the tests missed it.** The 2D meshes of the tests and examples have no offsets, or one
 offset on every wall.
 
-**What catches it now.** Nothing yet. The section model's next release refuses such a corner
-with an error that names the points (its PR 623). That error stops a job that has one, and no
-job, test or example here.
+**What catches it now.** A job refuses such a `[Section_Mesh_2D]` section with an error that
+names the points and walls, once the section model has meshed it
+(`onedfem/pre_processing/open_corners.py`, `tests/test_open_corners.py`). The test is the
+section model's own: the walls' ends, ply thicknesses and offsets, so it needs no solve. Jobs
+with such a corner stop where they ran before; no job, test or example here has one. The
+section model's next release refuses these corners itself (its PR 623), first, so this error
+stays silent then. `test_the_section_model_meshes_the_open_corner_without_a_word` fails once a
+section model that refuses or fixes them is pinned: remove the error then.
 
 **Similar code.** Not known yet beyond the section model's own list above.
 
@@ -2066,7 +2126,7 @@ functions.
 
 ### JI-007
 
-**Status:** Open, found 2026-12-30. Affects `blade_beam_job` in 0.1.0 to 0.8.0 and
+**Status:** Fixed, found 2026-12-30. Affects `blade_beam_job` in 0.1.0 to 0.8.0 and
 `reduced_blade_beam_job` in 0.3.0 to 0.8.0 (the same lines are in every tag), with any
 geometry whose `twist_sense` is `"nose_down"`. Kernel 0.9.9 is the first release whose windIO
 blades are `"nose_down"`: jobs from windIO blades on older kernels are free of it.
@@ -2107,12 +2167,12 @@ The jet path reads the jet's own curvature. Example 29 turns each section matrix
 `section_at(z).twist`, the nose-up value, so it is right. `test_blade_beam_job_jets.py` reads
 `interpolate(z)[1]` on nose-up wings only.
 
-**What catches it now.** Nothing yet. The fix brings `test_a_nose_down_blade_is_the_same_job`
-(`tests/test_blade_beam_job.py`), which builds the wing above both ways and asks for the same
-twist, rates and tip results (1e-12), and `test_a_nose_down_geometry_gets_the_same_twist_rate`
-(`tests/test_reduced_blade_beam.py`), the same for the reduced job. Both fail before the fix.
+**What catches it now.** `test_a_nose_down_blade_is_the_same_job` (`tests/test_blade_beam_job.py`)
+builds the wing above both ways and asks for the same twist, rates and tip results (1e-12), and
+`test_a_nose_down_geometry_gets_the_same_twist_rate` (`tests/test_reduced_blade_beam.py`) does the
+same for the reduced job. Both fail before the fix.
 
-**Fix.** Prepared in [#421](https://github.com/samhughes-fea/1d-fem/pull/421), not merged: the
-station twist is turned to nose up by the geometry's `twist_sense`, and any other sense is
-refused. **The pretwist of every nose-down blade job moves, examples 29 and 30 among them**;
-nose-up jobs do not move. It waits for the maintainer.
+**Fix.** The station twist is turned to nose up by the geometry's `twist_sense` (`_twist_sign` in
+`blade_beam_job`, the same sign in `reduced_blade_beam_job`); any other sense is refused. The
+pretwist of every nose-down blade job moves, examples 29 and 30 among them; nose-up jobs do not
+move ([#421](https://github.com/samhughes-fea/1d-fem/pull/421)).

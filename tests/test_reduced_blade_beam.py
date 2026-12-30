@@ -80,3 +80,15 @@ def test_the_shear_centre_is_written_relative_to_the_centroid(tmp_path):
     assert float(row[8]) == pytest.approx(-0.05) and float(row[9]) == pytest.approx(-0.01)
     row = _section_row(0, {k: v for k, v in sec.items() if k != "shear_centre"}).split()
     assert float(row[8]) == 0.0 and float(row[9]) == 0.0
+
+
+def test_a_nose_down_geometry_gets_the_same_twist_rate(tmp_path):
+    """Bug JI-007: a geometry with ``twist_sense="nose_down"`` keeps its stations' twist of the other
+    sign; the same blade must get the same nose-up twist and rate."""
+    down = _Geometry()
+    down.stations = [_Station(s.z, -s.twist, s.offset) for s in down.stations]
+    down.twist_sense = "nose_down"
+    a = reduced_blade_beam_job(str(tmp_path / "up"), _Geometry(), _section, n_elements=2)
+    b = reduced_blade_beam_job(str(tmp_path / "down"), down, _section, n_elements=2)
+    np.testing.assert_allclose(b["twist"], a["twist"], rtol=0.0, atol=0.0)
+    np.testing.assert_allclose(b["k_x0"], a["k_x0"], rtol=0.0, atol=0.0)

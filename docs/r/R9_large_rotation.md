@@ -35,9 +35,10 @@ This project keeps **resultant beam strains** in **Voigt form on the line** (see
 
 ## Known faults
 
-The [bug log](../d/D10_bug_log.md) has two open faults of these elements. `CorotationalBeamElement3D` fails at
+The [bug log](../d/D10_bug_log.md) has three open faults of these elements. `CorotationalBeamElement3D` fails at
 more than small rotations (EL-009), and it is [deprecated](../u/U8_deprecated_element_types.md). `NonlinearEulerBernoulliBeamElement3D`
-is too soft (6 % at 0.24 rad), and its Newton stops near 0.4 rad (EL-015, checked against the elastica in V24). The section-based
+is too soft (6 % at 0.24 rad), and its Newton stops near 0.4 rad (EL-015, checked against the elastica in V24).
+With an integration order above 2 it is far too stiff on slender beams (EL-016): give it orders of 2. The section-based
 corotational elements, such as `CorotationalTimoshenkoBeamElement3D`, have neither and are the ones
 to use for large rotations. They need enough elements on a slender beam
 ([below](#mesh-for-slender-beams), EL-013). Two open faults of the section model reach them too: the terms of

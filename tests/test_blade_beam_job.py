@@ -619,6 +619,26 @@ def test_layered_job_keeps_the_trailing_edge_bond(tmp_path):
     np.testing.assert_allclose(np.diag(K[1]), np.diag(K[0]), rtol=1e-6)
 
 
+def test_a_nose_down_blade_is_the_same_job(tmp_path):
+    """Equations check (bug JI-007). The same blade lofted nose up with twist +t and nose down with
+    twist -t has the same cuts, so it must give the same job: the same nose-up twist, pretwist
+    rates and tip results (1e-12). Before the fix the nose-down job took its rates of the other
+    sign, and its tip twist was 5 % off on this wing."""
+    jobs = {}
+    for sense, sign in (("nose_up", 1.0), ("nose_down", -1.0)):
+        st = [Station(0.0, 1.2, AF, twist=sign * 6.0, pitch_axis=0.3), Station(4.0, 0.8, AF, twist=0.0, pitch_axis=0.3)]
+        geo = BladeGeometry(st, "2D-F-LC-0R", 0.003, 0.008, 0.002, web_positions=(0.18, 0.48), pitch_axis=0.3,
+                            trailing_edge="pinch", twist_sense=sense)
+        jobs[sense] = blade_beam_job(str(tmp_path / sense), geo, LAMS, 4, taper=False,
+                                     loads={4.0: [0.0, 2e3, 5e3, 1e3, 0.0, 0.0]})
+    up, down = jobs["nose_up"], jobs["nose_down"]
+    np.testing.assert_allclose(down.twist, up.twist, rtol=0.0, atol=1e-12)
+    np.testing.assert_allclose(down.pretwist, up.pretwist, rtol=0.0, atol=1e-15)
+    assert up.pretwist[0] > 0.0                                      # nose-up twist falling outboard
+    tips = [run(j, tmp_path)[-1] for j in (up, down)]
+    np.testing.assert_allclose(tips[1], tips[0], rtol=1e-12, atol=1e-12 * np.abs(tips[0]).max())
+
+
 def test_junctions_reach_every_section(tmp_path):
     """``junctions="faces"`` writes the option for every section, and a job without it writes none."""
     from onedfem.pre_processing.parsing.section_geometry_parser import parse_section_junctions
