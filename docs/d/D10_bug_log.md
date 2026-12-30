@@ -56,7 +56,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [JI-004](#ji-004) | job input | Edgewise values per station were taken as values per element when the counts matched | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [JI-005](#ji-005) | job input | Tapered blade jobs by wall label split their taper by the cut's wall stacks, not by the laminates of `laminate.txt` | Open | [#371](https://github.com/samhughes-fea/1d-fem/issues/371) |
 | [JI-006](#ji-006) | job input | `load_vis.py` cannot plot the tidal benchmark's load profiles | Fixed | [#419](https://github.com/samhughes-fea/1d-fem/issues/419) |
-| [JI-007](#ji-007) | job input | Blade jobs from nose-down geometries take their pretwist with the wrong sign | Open | [#420](https://github.com/samhughes-fea/1d-fem/issues/420) |
+| [JI-007](#ji-007) | job input | Blade jobs from nose-down geometries take their pretwist with the wrong sign | Fixed | [#420](https://github.com/samhughes-fea/1d-fem/issues/420) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
 | [PP-003](#pp-003) | post-processing | Ply-thickness sensitivities of a blade's skins and caps let the outer mould line move | Fixed | [#295](https://github.com/samhughes-fea/1d-fem/issues/295) |
@@ -2103,7 +2103,7 @@ functions.
 
 ### JI-007
 
-**Status:** Open, found 2026-12-30. Affects `blade_beam_job` in 0.1.0 to 0.8.0 and
+**Status:** Fixed, found 2026-12-30. Affects `blade_beam_job` in 0.1.0 to 0.8.0 and
 `reduced_blade_beam_job` in 0.3.0 to 0.8.0 (the same lines are in every tag), with any
 geometry whose `twist_sense` is `"nose_down"`. Kernel 0.9.9 is the first release whose windIO
 blades are `"nose_down"`: jobs from windIO blades on older kernels are free of it.
@@ -2144,12 +2144,12 @@ The jet path reads the jet's own curvature. Example 29 turns each section matrix
 `section_at(z).twist`, the nose-up value, so it is right. `test_blade_beam_job_jets.py` reads
 `interpolate(z)[1]` on nose-up wings only.
 
-**What catches it now.** Nothing yet. The fix brings `test_a_nose_down_blade_is_the_same_job`
-(`tests/test_blade_beam_job.py`), which builds the wing above both ways and asks for the same
-twist, rates and tip results (1e-12), and `test_a_nose_down_geometry_gets_the_same_twist_rate`
-(`tests/test_reduced_blade_beam.py`), the same for the reduced job. Both fail before the fix.
+**What catches it now.** `test_a_nose_down_blade_is_the_same_job` (`tests/test_blade_beam_job.py`)
+builds the wing above both ways and asks for the same twist, rates and tip results (1e-12), and
+`test_a_nose_down_geometry_gets_the_same_twist_rate` (`tests/test_reduced_blade_beam.py`) does the
+same for the reduced job. Both fail before the fix.
 
-**Fix.** Prepared in [#421](https://github.com/samhughes-fea/1d-fem/pull/421), not merged: the
-station twist is turned to nose up by the geometry's `twist_sense`, and any other sense is
-refused. **The pretwist of every nose-down blade job moves, examples 29 and 30 among them**;
-nose-up jobs do not move. It waits for the maintainer.
+**Fix.** The station twist is turned to nose up by the geometry's `twist_sense` (`_twist_sign` in
+`blade_beam_job`, the same sign in `reduced_blade_beam_job`); any other sense is refused. The
+pretwist of every nose-down blade job moves, examples 29 and 30 among them; nose-up jobs do not
+move ([#421](https://github.com/samhughes-fea/1d-fem/pull/421)).
