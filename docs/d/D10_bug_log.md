@@ -25,8 +25,10 @@ design change, such as a breaking section-contract release, is not a bug.
 | [SC-002](#sc-002) | sections | GBT ply-angle derivatives miss a warping field where the ply's turn breaks a symmetry of the section | Open | [#395](https://github.com/samhughes-fea/1d-fem/issues/395) |
 | [SC-003](#sc-003) | sections | Thin-walled GBT without shear modes is too stiff in torsion near a clamp on open sections with angled caps | Open | [#400](https://github.com/samhughes-fea/1d-fem/issues/400) |
 | [SC-004](#sc-004) | sections | A 2D section meshed from walls can leave a corner almost open where the laminates' offsets differ | Open | [#409](https://github.com/samhughes-fea/1d-fem/issues/409) |
+| [SC-005](#sc-005) | sections | A 2D section solved on a twisted beam counts its taper's turning twice | Open | [#423](https://github.com/samhughes-fea/1d-fem/issues/423) |
 | [SC-006](#sc-006) | sections | Sections given by area and inertias had wrong fourth-order and pretwist terms unless they were rectangles | Open | [#415](https://github.com/samhughes-fea/1d-fem/issues/415) |
 | [SC-007](#sc-007) | sections | A pretwist's extension-twist coupling is too large on closed and compact sections | Open | [#416](https://github.com/samhughes-fea/1d-fem/issues/416) |
+| [SC-008](#sc-008) | sections | 2D sections meshed from walls count material twice where two walls nearly touch | Open | [#424](https://github.com/samhughes-fea/1d-fem/issues/424) |
 | [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Fixed | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
@@ -48,6 +50,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [JI-003](#ji-003) | job input | Edgewise values in `matrix_file` were ignored, and the settings took one value only | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [JI-004](#ji-004) | job input | Edgewise values per station were taken as values per element when the counts matched | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [JI-005](#ji-005) | job input | Tapered blade jobs by wall label split their taper by the cut's wall stacks, not by the laminates of `laminate.txt` | Open | [#371](https://github.com/samhughes-fea/1d-fem/issues/371) |
+| [JI-007](#ji-007) | job input | Blade jobs from nose-down geometries take their pretwist with the wrong sign | Open | [#420](https://github.com/samhughes-fea/1d-fem/issues/420) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
 | [PP-003](#pp-003) | post-processing | Ply-thickness sensitivities of a blade's skins and caps let the outer mould line move | Fixed | [#295](https://github.com/samhughes-fea/1d-fem/issues/295) |
@@ -767,6 +770,54 @@ job, test or example here.
 
 **Fix.** None here: it belongs to the section model.
 
+### SC-005
+
+**Status:** Open, found 2026-12-30 from a reading of the code by the section
+model's maintainers (their SA-005, public issue 628 there). Affects 0.8.0 and main: every release
+with `[winkler] 2`. Only elements with a pretwist rate in `precurvature.txt`, `[winkler] 2`, a 2D
+section, and a taper in `section_taper.txt`.
+
+**Symptom.** `[winkler] 2` solves the 2D section again on the twisted beam
+(`element_solved_section`), which already turns it at the pretwist rate, and then adds the
+element's taper. A `[Section_Taper_2D]` taper comes from two meshes in fixed axes, so on a twisted
+member its node rates carry that same turning, `rate x (-z, y)`, and the turning was counted
+twice: once in the solve, once as extra shear-bending coupling and shear stiffness. Made-up
+check: a steel box 0.4 x 0.2 m with 10 mm walls, cuts of the prismatic twisted box 1 mm apart.
+What the taper added, which should be nothing:
+
+| Pretwist rate | Shear-bending couplings / sqrt(EI GA) | Shear stiffnesses |
+|---|---|---|
+| 0.05 rad/m | 0.9 %, 2.5 % | +0.01 %, +0.06 % |
+| 0.2 rad/m | 3.6 %, 10 % | +0.13 %, +1.0 % |
+| 1 rad/m | 18 %, 50 % | +3.3 %, +25 % |
+
+The couplings grow with the rate and the shear terms with its square. `[winkler]` 1 (the default),
+thin-walled sections and untwisted elements are not affected. How much a beam result moves
+depends on the loads and was not measured.
+
+**Reproduce.** `tests/test_twisted_taper.py` without the fix: the taper of a prismatic twisted
+box, in fixed axes, changes the solved section.
+
+**Why the tests missed it.** No test combined `[winkler] 2` with a taper; the `[winkler] 2` tests
+are of prismatic members and the taper tests are of untwisted ones.
+
+**Similar code.** `[winkler]` 1 adds the pretwist as the section model's `with_pretwist`
+(extension-twist only), and a taper of cuts in fixed axes brings the turning's shear rows once:
+no double count, but a first-order model of the same physics (the section model's SA-005 is about
+that path). A blade job's 2D taper (`section_taper_from_geometry` with `ply_laminates`) is in fixed
+axes too, but carries no meshes; the fix refuses it on a twisted `[winkler] 2` element.
+
+**What catches it now.** Nothing yet. The fix brings `tests/test_twisted_taper.py`: the
+prismatic twisted box's taper adds nothing (1e-12 of the largest entry), a tapering twisted box
+gets exactly its untwisted taper, and a taper without meshes is refused on a twisted element.
+All three fail before the fix.
+
+**Fix.** Prepared, not merged: `element_solved_section` makes the taper again from its two meshes
+turned back by half the twist between them each, so only the taper itself is added, and refuses
+a taper with no meshes when the element twists. **It moves the results of `[winkler] 2` jobs with
+twisted, tapered 2D elements**, so it waits for the maintainer. Issue
+[#423](https://github.com/samhughes-fea/1d-fem/issues/423).
+
 ### SC-006
 
 **Status:** Open, found 2026-12-29 while looking for the cure of EL-013. It is a fault of the section
@@ -854,6 +905,37 @@ nobody followed it up.
 **Workaround.** `[winkler] 2` in `precurvature.txt` solves a 2D section with its twist, and is right.
 
 **Fix.** In the section model.
+
+### SC-008
+
+**Status:** Open, found 2026-12-30 by the section model's maintainers (their SM-049, public issue
+633 there). Inherited: every 1d-fem release that meshes 2D sections from walls with the section model
+(its 0.6.0 to 0.25.0 have the fault). Only `[Section_Mesh_2D]` sections, which 1d-fem always
+meshes with `junctions="auto"`.
+
+**Symptom.** Where two walls that share no point come close between joints,
+`SectionMesh.from_thin_walled` counts the material where their strips meet twice, whatever the
+`junctions` option. The section model's made-up box with 20 mm walls whose lines come within 6
+mm has EA 2.2 % too high; `junctions="butt"`, which 1d-fem never passes, is worse. A user's
+walls reach it when two strips come within a thickness of each other, for example a web placed
+next to a skin, or thick skins near a trailing edge that is not pinched.
+
+**Reproduce.** The section model's issue 633 gives the made-up box: walls 20 mm thick whose lines
+come within 6 mm, meshed with `SectionMesh.from_thin_walled`.
+
+**Why the tests missed it.** No test builds walls that close: across the 178 meshes the test
+suite builds, the smallest clear gap between the strips of two walls that share no point is 6
+times their summed thickness (a Brazier tube); the examples and validation cases are at 12 to
+30. No stored result is affected.
+
+**Similar code.** The thin-walled section analyses mesh no strips, so this fault does not apply to
+them. SC-004 is the other fault of the same mesher, at corners.
+
+**What catches it now.** The section model's own warning, which its draft fix gives by default;
+1d-fem filters no warnings, so it reaches users. 1d-fem adds none of its own.
+
+**Fix.** In the section model. To be closed when a fixed section model is pinned. Issue
+[#424](https://github.com/samhughes-fea/1d-fem/issues/424).
 
 ## Solvers (SV)
 
@@ -1721,3 +1803,56 @@ failure until this is fixed.
 maintainer. Two ways: build the label taper on the job's sections as the layered one is
 (`_layered_taper`), or refuse layup sensitivities of a tapered thin-walled element whose split
 names a laminate `laminate.txt` does not have.
+
+### JI-007
+
+**Status:** Open, found 2026-12-30. Affects `blade_beam_job` in 0.1.0 to 0.8.0 and
+`reduced_blade_beam_job` in 0.3.0 to 0.8.0 (the same lines are in every tag), with any
+geometry whose `twist_sense` is `"nose_down"`. Kernel 0.9.9 is the first release whose windIO
+blades are `"nose_down"`: jobs from windIO blades on older kernels are free of it.
+Thin-walled and 2D blade jobs on fixed axes (`plane="z"`, the default), with or without taper,
+and `reduced_blade_beam_job`. Jobs on section jets (`probe=`, `axis=`) take their rate from the
+jet and are not affected; nose-up geometries are not affected.
+
+**Symptom.** The pretwist rate of every element (`precurvature.txt`, `job.pretwist`) and the
+node twist `job.twist`, documented as nose up, have the wrong sign on a nose-down geometry. Every
+windIO blade is one (`blade_from_windio` lofts with `twist_sense="nose_down"`), so examples 29
+and 30 have the fault. The cuts, the sections and the loads are right: the kernel places its
+cuts nose up whatever the sense. Made-up wing: NACA 0024, chord 1.2 m to 0.8 m over 4 m, glass
+skins and webs, carbon caps, two webs, a pinched trailing edge, twist 6 degrees at the root falling to 0 at
+the tip, four Timoshenko elements, tip loads `[0, 2e3, 5e3, 1e3, 0, 0]`. Built nose up with +6
+degrees and nose down with -6 degrees, the two give the same cuts, but `k_x0` is +0.0262 and
+-0.0262 rad/m, and the nose-down tip results are off by:
+
+| Tip result | Nose down against nose up |
+|---|---|
+| RX | -5.1 % |
+| UX | +7.6 % |
+| UY | -3.1 % |
+| UZ | 0.0 % |
+
+**Evidence.** `geometry.interpolate(z)[1]` is the station twist in the geometry's own sense; the
+kernel's `_placement_twist` and `reference_axis(geometry).placed_twist` turn it nose up, and
+`section_at(z).twist` is the nose-up value (4.5 degrees at z = 1 m for both blades above, while
+`interpolate(1.0)[1]` is +4.5 and -4.5).
+
+**Reproduce.** Build the wing above twice, nose up with +6 degrees and nose down with -6 degrees,
+with `blade_beam_job(..., taper=False)`: `job.pretwist` differs in sign.
+
+**Why the tests missed it.** Every blade job test lofts its made-up wing nose up, the kernel's
+default, and the examples that load windIO blades (29, 30) have no stored rate to compare with.
+
+**Similar code.** `reduced_blade_beam_job` read its stations' twist the same way (fixed with it).
+The jet path reads the jet's own curvature. Example 29 turns each section matrix by
+`section_at(z).twist`, the nose-up value, so it is right. `test_blade_beam_job_jets.py` reads
+`interpolate(z)[1]` on nose-up wings only.
+
+**What catches it now.** Nothing yet. The fix brings `test_a_nose_down_blade_is_the_same_job`
+(`tests/test_blade_beam_job.py`), which builds the wing above both ways and asks for the same
+twist, rates and tip results (1e-12), and `test_a_nose_down_geometry_gets_the_same_twist_rate`
+(`tests/test_reduced_blade_beam.py`), the same for the reduced job. Both fail before the fix.
+
+**Fix.** Prepared in [#421](https://github.com/samhughes-fea/1d-fem/pull/421), not merged: the
+station twist is turned to nose up by the geometry's `twist_sense`, and any other sense is
+refused. **The pretwist of every nose-down blade job moves, examples 29 and 30 among them**;
+nose-up jobs do not move. It waits for the maintainer.
