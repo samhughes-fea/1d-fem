@@ -8,6 +8,7 @@ must import without matplotlib.
 """
 
 import ast
+import importlib
 import json
 import subprocess
 import sys
@@ -125,3 +126,25 @@ def test_require_names_the_extra():
     with pytest.raises(ModuleNotFoundError, match=r"onedfem\[plot\]") as info:
         require("onedfem_no_such_module", "plot")
     assert info.value.name == "onedfem_no_such_module"
+
+
+DRAWING_DOORS = [
+    path
+    for path in sorted((PACKAGE_DIR / "post_processing" / "graphical_visualisers").rglob("__init__.py"))
+    if "lazy_names(" in path.read_text(encoding="utf-8")
+]
+
+
+@pytest.mark.parametrize("path", DRAWING_DOORS, ids=lambda path: path.parent.name)
+def test_a_drawing_door_loads_each_name_when_it_is_used(path):
+    """Each name of a lazy door is the class of a module below it, and no other name is found."""
+    pytest.importorskip("matplotlib").use("Agg")
+    package = ".".join(path.parent.relative_to(SRC_DIR).parts)
+    door = importlib.import_module(package)
+    assert door.__all__
+    for name in door.__all__:
+        found = getattr(door, name)
+        assert found.__name__ == name
+        assert found.__module__.startswith(package + ".")
+    with pytest.raises(AttributeError):
+        door.no_such_name

@@ -1,15 +1,21 @@
-import numpy as np
+"""Distributed loads of the deflection tables: uniform, triangular and parabolic, written as load files."""
+
 import os
 
-# Beam parameters
-L = 2.0         # Beam length (m)
-w_max = 500    # Maximum distributed load (N/m)
-num_points = 30  # Number of discretized points
+import numpy as np
 
-# Generate x values along the beam
-x_vals = np.linspace(0, L, num_points)
+# Load file name to load type
+LOAD_PROFILES = {
+    "load_udl": "udl",
+    "load_triangular": "triangular",
+    "load_parabolic": "parabolic"
+}
 
-def roark_load_intensity(x, L, w, load_type):
+# Where the load files go, from the repository root
+OUTPUT_DIRECTORY = "src/onedfem/pre_processing/load_library/load_profiles/deflection_tables/distributed_loads"
+
+
+def roark_load_intensity(x: np.ndarray, L: float, w: float, load_type: str) -> tuple[np.ndarray, str]:
     """
     Returns q(x) for the chosen load type (UDL, triangular, parabolic),
     with maximum at x = L (right-hand side).
@@ -26,16 +32,6 @@ def roark_load_intensity(x, L, w, load_type):
     else:
         raise ValueError("Invalid load_type. Must be 'udl', 'triangular', or 'parabolic'.")
 
-# Load profiles dictionary
-load_profiles = {
-    "load_udl": "udl",
-    "load_triangular": "triangular",
-    "load_parabolic": "parabolic"
-}
-
-# Define the output directory
-output_dir = "src/onedfem/pre_processing/load_library/load_profiles/deflection_tables/distributed_loads"
-os.makedirs(output_dir, exist_ok=True)  # Ensure directory exists
 
 # Function to format values and remove negative zero
 def clean_float(value):
@@ -62,9 +58,18 @@ def save_load_file(filename, x_vals, w_x, load_type, formula):
             # Write the formatted line with proper spacing
             f.write(f"{clean_float(x_vals[i]):>12} {'0.000000':>12} {'0.000000':>12} {clean_float(F_x):>12} {clean_float(F_y):>12} {clean_float(F_z):>12} {clean_float(M_x):>12} {clean_float(M_y):>12} {clean_float(M_z):>12}\n")
 
-# Save distributed loads to respective files
-for filename, load_type in load_profiles.items():
-    w_x, formula = roark_load_intensity(x_vals, L, w_max, load_type)
-    save_load_file(os.path.join(output_dir, f"{filename}.txt"), x_vals, w_x, load_type, formula)
 
-print("Load files successfully generated in:", output_dir)
+def write_distributed_load_files(
+    output_dir: str = OUTPUT_DIRECTORY, L: float = 2.0, w_max: float = 500, num_points: int = 30
+) -> None:
+    """Write one load file per profile to ``output_dir``: beam length ``L`` (m), largest load ``w_max`` (N/m)."""
+    os.makedirs(output_dir, exist_ok=True)
+    x_vals = np.linspace(0, L, num_points)
+    for filename, load_type in LOAD_PROFILES.items():
+        w_x, formula = roark_load_intensity(x_vals, L, w_max, load_type)
+        save_load_file(os.path.join(output_dir, f"{filename}.txt"), x_vals, w_x, load_type, formula)
+    print("Load files successfully generated in:", output_dir)
+
+
+if __name__ == "__main__":
+    write_distributed_load_files()

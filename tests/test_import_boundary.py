@@ -215,3 +215,15 @@ def test_the_modal_door_names_packages_that_exist():
 
     for package in REPLACED_BY.values():
         importlib.import_module(package)
+
+
+def test_the_deflection_table_loads_are_written_when_asked(tmp_path):
+    """``load_library.schemes`` writes the stored load files again, byte for byte."""
+    from onedfem.pre_processing.load_library.schemes import write_distributed_load_files
+
+    write_distributed_load_files(str(tmp_path))
+    stored = SRC / "pre_processing" / "load_library" / "load_profiles" / "deflection_tables" / "distributed_loads"
+    names = sorted(p.name for p in stored.glob("*.txt"))
+    assert names == sorted(p.name for p in tmp_path.iterdir())
+    for name in names:
+        assert (tmp_path / name).read_text() == (stored / name).read_text()
