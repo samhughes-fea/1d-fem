@@ -77,6 +77,8 @@ When ``simulation_settings['nonlinear']['gesdb_kernel']`` is ``native`` (constru
 
 The strain Jacobian ``\mathbf{B}_\mathrm{eng} = \partial \mathbf{E}/\partial \mathbf{U}_e`` has row 0 from ``∂ε_ax/∂\mathbf{U}_e`` (nonzero on translation DOFs only) and rows 1–5 equal to ``\mathbf{B}_\mathrm{lin}[1{:}6,:]``.
 
-**Internal force:** ``\mathbf{F}_\mathrm{int} = \sum_g w_g |J| \mathbf{B}_\mathrm{eng}^\top \mathbf{S}`` with ``\mathbf{S}=\mathbf{D}(\mathbf{E}-\mathbf{E}_0)``.
+**Internal force:** ``\mathbf{F}_\mathrm{int} = \sum_g w_g |J| \mathbf{B}_\mathrm{eng}^\top \mathbf{S}`` with ``\mathbf{S}=\mathbf{D}(\mathbf{E}-\mathbf{E}_0)``, the transverse shear on the reduced shear rule and the rest on the full rule, as the other Timoshenko elements (`_material_rules`). On the full rule the kernel locked ([EL-007](../d/D10_bug_log.md#el-007)).
 
-**Tangent:** ``\mathbf{K}_T \approx \sum_g w_g |J| \mathbf{B}_\mathrm{eng}^\top \mathbf{D} \mathbf{B}_\mathrm{eng} + \mathbf{K}_\sigma`` using section forces from ``\mathbf{S}`` and the existing Gauss assembly for ``\mathbf{K}_\sigma``. This omits the TL ``\mathbf{K}_\delta`` split; at finite rotation native axial strain differs from chord-frame Green–Lagrange, so regressions vs TL are documented with rtol bands at moderate ``\|\mathbf{U}\|``.
+**Tangent:** the exact derivative of that force, ``\mathbf{K}_T = \sum_g w_g |J| \mathbf{B}_\mathrm{eng}^\top \mathbf{D} \mathbf{B}_\mathrm{eng} + N\,\partial \mathbf{B}_\mathrm{eng,0}/\partial \mathbf{U}``, with ``N`` the integral of the axial force and ``\partial \mathbf{B}_\mathrm{eng,0}/\partial \mathbf{U}`` the chord stretch's second derivative, ``(\mathbf{I} - \hat{\mathbf{t}}\hat{\mathbf{t}}^\top)/(L_\mathrm{def} L_\mathrm{ref})`` on the end translations. The other rows are linear. At rest it is the default kernel's.
+
+The kernel is a moderate-rotation element like the default one: on a slender cantilever against the elastica it is within 0.1 % at 0.05 rad and 10 % too stiff at 0.46 rad (``P L^2/EI = 1``). Its curvature and shear rows are the linear ones, so it is not geometrically exact; use the corotational beams for large rotations.
