@@ -23,6 +23,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-013](#el-013) | elements | Section-based corotational beams lock when a slender element bends too much within itself | Open | [#391](https://github.com/samhughes-fea/1d-fem/issues/391) |
 | [EL-014](#el-014) | elements | Corotational elements with a pretwist rate alone ignore `[winkler] 2` | Open | [#433](https://github.com/samhughes-fea/1d-fem/issues/433) |
 | [EL-015](#el-015) | elements | The total Lagrangian Euler–Bernoulli beam is too soft, and its tangent is not its force's derivative | Open | [#438](https://github.com/samhughes-fea/1d-fem/issues/438) |
+| [EL-016](#el-016) | elements | The total Lagrangian Euler–Bernoulli beam is far too stiff with three or more integration points | Open | [#442](https://github.com/samhughes-fea/1d-fem/issues/442) |
 | [SC-001](#sc-001) | sections | GBT local and distortional modes are too stiff where a wall's laminate sits off its reference line | Open | [#385](https://github.com/samhughes-fea/1d-fem/issues/385) |
 | [SC-002](#sc-002) | sections | GBT ply-angle derivatives miss a warping field where the ply's turn breaks a symmetry of the section | Open | [#395](https://github.com/samhughes-fea/1d-fem/issues/395) |
 | [SC-003](#sc-003) | sections | Thin-walled GBT without shear modes is too stiff in torsion near a clamp on open sections with angled caps | Open | [#400](https://github.com/samhughes-fea/1d-fem/issues/400) |
@@ -578,9 +579,19 @@ in 0.2.0, but no release tag was run.
   the Timoshenko twin). Above about 0.4 rad it stops after 60 iterations, and the job ends with
   `PARTIAL RESULT`. At `P L^2/EI = 1` that happens at load factor 0.8.
 
-**Cause.** Of the softness, not known yet. With the curvature's nonlinear term `u' v''` taken out the
-errors halve (0.7 %, 2.8 % and 10.5 % at 0.12, 0.24 and 0.46 rad), so that term is part of it. Of the
-tangent, the mismatch above.
+**Cause.** Of the softness, two parts, both of the theory the element takes.
+- *Its curvature correction has the wrong sign.* The exact curvature of a beam that does not stretch is
+  `v'' (1 + v'^2/2 + ...)`. In the Green–Lagrange form it is `v'' (1 + u') - u'' v'`, with `u' = -v'^2/2`
+  and `u'' = -v' v''`. The element has the first term, but its `u` is linear, so `u''` is zero and what is
+  left is `v'' (1 - v'^2/2)`. That is one whole `v'^2` below the exact curvature, where a linear curvature
+  is half of one below.
+- *The rest is what a linear curvature leaves.* Without the term the element gives the linear beam's tip
+  (0.7 %, 2.8 % and 10.5 % too large at 0.12, 0.24 and 0.46 rad), as von Kármán's theory does. A planar
+  element with the exact curvature, tried in a script, follows the elastica to 0.001 % in deflection.
+
+Of the tangent, the mismatch above. The old tangent's block for the x-z plane also has the wrong sign on
+the nodal rotations. With three integration points a column of these elements pushed along its axis then
+looks unstable at 0.56 of its Euler load in that plane (1.00 in x-y, and 1.00 in both with two points).
 
 **Reproduce.** `tests/test_elastica_cantilever.py`: a cantilever under a dead tip force with
 `P L^2/EI = 0.5`, and the tangent against central differences at 0.3 rad.
@@ -589,16 +600,57 @@ tangent, the mismatch above.
 linear answer under a tiny load and the same bending in both planes. None compared it with a large
 deflection solution, and the stop at 0.4 rad is reported as a partial result, which no test reached.
 
-**Similar code.** The same `GeometricStiffnessOperator` serves the total Lagrangian third-order beams,
-which were not measured. `NonlinearTimoshenkoBeamElement3D` has its own tangent, exact to round-off.
+**Similar code.** The other nonlinear beams converge quadratically on the same job, so their tangents fit
+their forces. The total Lagrangian Timoshenko, Reddy and Levinson beams have a like term, `u'` times the
+second derivative of the rotation, which is zero for their linear rotation. They are too stiff instead, as
+R9 says.
 
 **What catches it now.** The two strict expected failures in `tests/test_elastica_cantilever.py`. A job
 past about 0.4 rad stops with a partial result and an error.
 
-**Fix.** Not decided. A tangent that is the exact derivative of the force is ready: it converges
-quadratically and changes no converged result (the five cases above agree to the digits given). But on
-its own it lets a job reach the full load with the 39 % error and no word, where it now stops with an
-error, so it waits until the softness is understood. Use the corotational elements for large rotations.
+**Fix.** Not decided. One is built, together with EL-016's: a linear curvature, the mean axial strain and a
+tangent that is the exact derivative of the force. It is 2.8 % too soft at 0.24 rad instead of 6.1 %, and
+total Lagrangian beams then warn above 0.1 rad. It moves results. The exact tangent must not go in alone:
+a job would then reach the full load with the 39 % error and no word, and with three integration points
+the tangent would take on EL-016 (a pushed column unstable at 0.84 of its Euler load in both planes). Use
+the corotational elements for large rotations.
+
+### EL-016
+
+**Status:** Open, found 2026-12-30 while checking the cause of EL-015
+([#442](https://github.com/samhughes-fea/1d-fem/issues/442)).
+
+**Affected.** `NonlinearEulerBernoulliBeamElement3D` with any integration order above 2, in static, nonlinear
+buckling and nonlinear transient jobs, in 0.1.0 to 0.8.0 (0.1.0 and 0.8.0 run, on one element). The
+element takes the largest of its orders for all its terms.
+
+**Symptom.** Far too stiff on a slender beam, and the job says `converged`. On EL-015's cantilever with
+three points the tip deflection is 72 % too small at a tip rotation of 0.05 rad and 89 % too small at 0.24
+rad. With two points it is right but for EL-015. The error grows with slenderness and rotation: the
+benchmark jobs in `jobs/`, which have three points and turn by 0.002 rad or less, are off by less than 0.2 %.
+
+**Cause.** The axial strain `u' + v'^2/2` takes the slope `v'` from the end displacements alone, without
+the nodal rotations' part of the Hermite shapes. When the element turns rigidly by `t` that slope is 1.5 `t`
+at mid-length and 0.6 `t` at the outer points of a three-point rule, so turning stretches it. At the points
+of a two-point rule the missing part happens to be zero for a rigid turn. With the whole slope at three
+points the element still locks (29 % too small at 0.24 rad), because a linear `u` cannot follow `v'^2` from
+point to point, as in EL-013.
+
+**Reproduce.** `tests/test_elastica_cantilever.py`, with the axial and bending orders in `element.txt` set to 3.
+
+**Why the tests missed it.** The large-displacement checks (`tests/test_nonlinear_beams_shared.py`, V24) use two
+points. The jobs and tests with three turn by so little that the error does not show, or check only
+symmetry and that a job runs.
+
+**Similar code.** The other 14 nonlinear beams that take a plain section give the same tip with two and
+three points, on the same cantilever (`CorotationalBeamElement3D` at a tenth of the load, where it converges).
+
+**What catches it now.** Nothing in the released code. The tests of the fix below run 2, 3 and 4 points.
+
+**Until it is fixed.** Set all the element's orders to 2, or use `CorotationalEulerBernoulliBeamElement3D`.
+
+**Fix.** Not decided: it moves results. Built with EL-015's: the whole Hermite slope, and the mean of the axial
+strain over the element. The answer is then the same with 2, 3 or 4 points.
 
 ## Sections (SC)
 
