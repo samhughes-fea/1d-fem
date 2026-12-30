@@ -16,6 +16,8 @@ from typing import Any, Mapping, Optional, Sequence
 
 import numpy as np
 
+__all__ = ["global_dofs_for_clamped_node", "resolve_penalty_fixed_dofs"]
+
 
 def global_dofs_for_clamped_node(node_id: int, dof_per_node: int) -> np.ndarray:
     """All global DOF indices belonging to one clamped node."""

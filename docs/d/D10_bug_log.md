@@ -21,14 +21,18 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-011](#el-011) | elements | `GEBTUnshearableBeamElement3D` solves a tilted beam as if it lay along X | Fixed (refuses) | [#388](https://github.com/samhughes-fea/1d-fem/issues/388) |
 | [EL-012](#el-012) | elements | Distributed loads were too large on elements along X on a mesh with a tilted, twisted or curved element | Fixed | [#390](https://github.com/samhughes-fea/1d-fem/issues/390) |
 | [EL-013](#el-013) | elements | Section-based corotational beams lock when a slender element bends too much within itself | Open | [#391](https://github.com/samhughes-fea/1d-fem/issues/391) |
+| [EL-014](#el-014) | elements | Corotational elements with a pretwist rate alone ignore `[winkler] 2` | Open | [#433](https://github.com/samhughes-fea/1d-fem/issues/433) |
+| [EL-015](#el-015) | elements | The total Lagrangian Euler–Bernoulli beam is too soft, and its tangent is not its force's derivative | Open | [#438](https://github.com/samhughes-fea/1d-fem/issues/438) |
 | [SC-001](#sc-001) | sections | GBT local and distortional modes are too stiff where a wall's laminate sits off its reference line | Open | [#385](https://github.com/samhughes-fea/1d-fem/issues/385) |
 | [SC-002](#sc-002) | sections | GBT ply-angle derivatives miss a warping field where the ply's turn breaks a symmetry of the section | Open | [#395](https://github.com/samhughes-fea/1d-fem/issues/395) |
 | [SC-003](#sc-003) | sections | Thin-walled GBT without shear modes is too stiff in torsion near a clamp on open sections with angled caps | Open | [#400](https://github.com/samhughes-fea/1d-fem/issues/400) |
 | [SC-004](#sc-004) | sections | A 2D section meshed from walls can leave a corner almost open where the laminates' offsets differ | Open | [#409](https://github.com/samhughes-fea/1d-fem/issues/409) |
 | [SC-005](#sc-005) | sections | A 2D section solved on a twisted beam counts its taper's turning twice | Open | [#423](https://github.com/samhughes-fea/1d-fem/issues/423) |
 | [SC-006](#sc-006) | sections | Sections given by area and inertias had wrong fourth-order and pretwist terms unless they were rectangles | Open | [#415](https://github.com/samhughes-fea/1d-fem/issues/415) |
-| [SC-007](#sc-007) | sections | A pretwist's extension-twist coupling is too large on closed and compact sections | Open | [#416](https://github.com/samhughes-fea/1d-fem/issues/416) |
+| [SC-007](#sc-007) | sections | A pretwist's extension-twist coupling and its twist-squared torsion stiffness are too large on closed and compact sections | Open | [#416](https://github.com/samhughes-fea/1d-fem/issues/416) |
 | [SC-008](#sc-008) | sections | 2D sections meshed from walls count material twice where two walls nearly touch | Open | [#424](https://github.com/samhughes-fea/1d-fem/issues/424) |
+| [SC-009](#sc-009) | sections | Tapered sections have no coupling of bending with twist | Open | [#436](https://github.com/samhughes-fea/1d-fem/issues/436) |
+| [SC-010](#sc-010) | sections | GBT sections built from their neighbours twist wrongly under bending where the width changes | Open | [#441](https://github.com/samhughes-fea/1d-fem/issues/441) |
 | [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Fixed | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
@@ -50,6 +54,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [JI-003](#ji-003) | job input | Edgewise values in `matrix_file` were ignored, and the settings took one value only | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [JI-004](#ji-004) | job input | Edgewise values per station were taken as values per element when the counts matched | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [JI-005](#ji-005) | job input | Tapered blade jobs by wall label split their taper by the cut's wall stacks, not by the laminates of `laminate.txt` | Open | [#371](https://github.com/samhughes-fea/1d-fem/issues/371) |
+| [JI-006](#ji-006) | job input | `load_vis.py` cannot plot the tidal benchmark's load profiles | Fixed | [#419](https://github.com/samhughes-fea/1d-fem/issues/419) |
 | [JI-007](#ji-007) | job input | Blade jobs from nose-down geometries take their pretwist with the wrong sign | Fixed | [#420](https://github.com/samhughes-fea/1d-fem/issues/420) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
@@ -509,6 +514,92 @@ and validation cases that pass it are listed there.
 branch: with SC-006 fixed too, the cantilever turns 1 rad to 1e-6 with 2 elements, at 30, 300 and 1000
 radii of gyration. Without SC-006's fix it does not help on such sections. It would move results on coarse meshes.
 
+### EL-014
+
+**Status:** Open, found 2026-12-30. Affects 0.8.0 and main (`[winkler] 2` came in #152). Only
+corotational elements whose precurvature is a pretwist rate alone (`k_x0` in `precurvature.txt`,
+no `k_y0` or `k_z0`) with `[winkler] 2`.
+
+**Symptom.** Such an element ignores `[winkler] 2` without a word and keeps the first-order
+modifiers (`with_pretwist`), as `[winkler] 1` does. A curved corotational element and every
+linear element take mode 2. Made-up check: a 2 m cantilever of a solid 2:1 aluminium rectangle,
+0.1 x 0.05 m, meshed in 2D, four elements, pretwist 0.05 rad/m, 100 kN tension at the tip. Tip
+twist:
+
+| Element | `[winkler] 1` | `[winkler] 2` |
+|---|---:|---:|
+| `LinearTimoshenkoBeamElement3D` | -1.353e-4 | -6.105e-5 (the closed form, V23) |
+| `CorotationalTimoshenkoBeamElement3D` | -1.353e-4 | -1.353e-4 |
+
+**Evidence.** A straight pretwisted corotational element builds no chain of sub-elements
+(`corotational_section._apply_cr_reference_curvature`), and only the chain passes
+`section_curvature_mode` on (`framed_element`), so the element reads the default 1.
+
+**Reproduce.** The job of `tests/test_pretwisted_axial_load.py` with
+`CorotationalTimoshenkoBeamElement3D` and `[winkler] 2`: the tip twist is that of `[winkler] 1`.
+
+**Why the tests missed it.** The `[winkler] 2` tests (`tests/test_solved_section_curvature.py`)
+use linear elements, and the corotational precurvature tests (`tests/test_corotational_precurvature_job.py`)
+leave `[winkler]` at its default 1; nothing compared the two modes on a corotational element. No
+stored result, example, validation case or test uses a corotational element with `[winkler] 2`
+and a pretwist rate alone, so nothing stored moves with the fix.
+
+**Similar code.** Curved corotational elements build the chain and take the mode. The new
+`[winkler] 3` (#430) is refused on such elements until this is fixed.
+
+**What catches it now.** `tests/test_winkler_thin_walled.py` checks that `[winkler] 3` is refused
+there. Nothing checks mode 2 yet.
+
+**Fix.** Not made yet: read `[winkler]` on elements that build no chain. It moves the results of
+corotational jobs that ask for `[winkler] 2`, so it waits for the maintainer. Issue
+[#433](https://github.com/samhughes-fea/1d-fem/issues/433).
+
+### EL-015
+
+**Status:** Open, found 2026-12-30 by the elastica check (V24,
+[#438](https://github.com/samhughes-fea/1d-fem/issues/438)).
+
+**Affected.** `NonlinearEulerBernoulliBeamElement3D` (total Lagrangian Euler–Bernoulli), in static,
+nonlinear buckling and nonlinear transient jobs. The code is the same since its module first appears,
+in 0.2.0, but no release tag was run.
+
+**Symptom.** There are two faults.
+- *Too soft, whatever the mesh.* A made-up cantilever of square section (side/length 0.01, 16 elements)
+  under a dead tip force has tip deflection too large by 0.23 % at `P L^2/EI = 0.1` (tip rotation 0.05
+  rad), 1.4 % at 0.25 (0.12 rad), 6.1 % at 0.5 (0.24 rad), 15 % at 0.75 (0.36 rad) and 39 % at 1 (0.46
+  rad). It is the same within 0.1 % on 4 and 64 elements. On the same beam the total Lagrangian
+  Timoshenko element is too stiff (1.4 % at 0.12 rad, 4.7 % at 0.24 rad), as R9 says.
+- *The tangent is not the derivative of the internal force.* Against central differences of
+  `internal_force_vector`, it is off by 7e-5 of the tangent at a tip rotation of 0.01 rad, 7e-4 at 0.1 rad
+  and 2e-3 at 0.3 rad. The geometric part (`GeometricStiffnessOperator.assemble_K_sigma`) does not match
+  the strain the force uses: its bending blocks take `(N + M/L)` on the slopes of the Hermite shapes,
+  where the strain takes the slope from the end displacements alone and has the term `u' v''`. Newton
+  converges only linearly, so its iterations grow with the load (9 to 60 per step, against 5 to 6 for
+  the Timoshenko twin). Above about 0.4 rad it stops after 60 iterations, and the job ends with
+  `PARTIAL RESULT`. At `P L^2/EI = 1` that happens at load factor 0.8.
+
+**Cause.** Of the softness, not known yet. With the curvature's nonlinear term `u' v''` taken out the
+errors halve (0.7 %, 2.8 % and 10.5 % at 0.12, 0.24 and 0.46 rad), so that term is part of it. Of the
+tangent, the mismatch above.
+
+**Reproduce.** `tests/test_elastica_cantilever.py`: a cantilever under a dead tip force with
+`P L^2/EI = 0.5`, and the tangent against central differences at 0.3 rad.
+
+**Why the tests missed it.** Its tests check the internal force at zero, the tangent's symmetry, the
+linear answer under a tiny load and the same bending in both planes. None compared it with a large
+deflection solution, and the stop at 0.4 rad is reported as a partial result, which no test reached.
+
+**Similar code.** The same `GeometricStiffnessOperator` serves the total Lagrangian third-order beams,
+which were not measured. `NonlinearTimoshenkoBeamElement3D` has its own tangent, exact to round-off.
+
+**What catches it now.** The two strict expected failures in `tests/test_elastica_cantilever.py`. A job
+past about 0.4 rad stops with a partial result and an error.
+
+**Fix.** Not decided. A tangent that is the exact derivative of the force is ready: it converges
+quadratically and changes no converged result (the five cases above agree to the digits given). But on
+its own it lets a job reach the full load with the 39 % error and no word, where it now stops with an
+error, so it waits until the softness is understood. Use the corotational elements for large rotations.
+
 ## Sections (SC)
 
 ### SC-001
@@ -888,8 +979,29 @@ times too large it is:
 Solving the 2D sections here with their twist gives 6.39 for the square, 2.22 for 2:1, 1.34 for the 1.1 x 0.32
 strip of example 17 and 1.004 for 30:1 (numerics).
 
+The torsion stiffness the pretwist adds is wrong too. The code adds `k^2 E` times the integral of `r^4`. For a
+uniform isotropic section it should be about `k^2 E W`, with `W` the integral of the squared warping rate, the
+derivative of the warping function (per unit twist rate) with respect to the angle about the shear centre. Both
+right forms are in Shorr's equations 3.1 and 3.2
+([NASA TM-75758](https://ntrs.nasa.gov/citations/19800011285), pages 7 and 8, a translation of a 1960 paper);
+its page 13 gives the thin-strip limit, in which the code's forms hold. Against the 2D sections solved with
+their twist, at `k` = 0.03 over the width (numerics):
+
+| Rectangle | Coupling, code | Twist-squared term, code | Twist-squared term, `k^2 E W` |
+|---|---:|---:|---:|
+| square | 6.39 | 7.5 | 1.16 |
+| 2:1 | 2.22 | 3.6 | 1.17 |
+| 1.1 x 0.32 (example 17) | 1.34 | 1.69 | 1.04 |
+| 5:1 | 1.16 | 1.31 | 1.01 |
+| 10:1 | 1.04 | 1.08 | 1.00 |
+| 25:1 | 1.01 | 1.01 | 1.00 |
+
+All are times the solved value. So `k^2 E W` is itself up to 17 % high on compact sections, and neither form
+is for laminates: use the solved section there.
+
 **Effect on results.** A pretwisted beam untwists too much under tension, and stretches too much under
-torque, by about that factor. `section.txt`, thin-walled and 2D sections are all affected.
+torque, by about the coupling's factor. The twist-squared term makes it too stiff in torsion, by much less: that
+term is 3.0 % of `GJ` in the code, and 1.8 % solved, on example 17's strip, which twists 90 degrees over its length. `section.txt`, thin-walled and 2D sections are all affected.
 1d-fem does not form the coupling itself. A side load is much less sensitive: the twisted hollow wing of
 `tests/test_blade_beam_job.py` turns within 0.3 % of a shell model under an edgewise tip load (code to code). The one stored
 result that moves is example 17's untwist under tension (EX-009).
@@ -902,7 +1014,13 @@ place of the strip.
 `tests/test_solved_section_curvature.py` says that a thick section's warping lowers the coupling, but
 nobody followed it up.
 
-**Workaround.** `[winkler] 2` in `precurvature.txt` solves a 2D section with its twist, and is right.
+**What catches it now.** `tests/test_pretwisted_axial_load.py` ([V23](../v/V23_pretwisted_axial_load.md)) checks a
+solid 2:1 rectangle and a closed 2:1 box under tip tension and centrifugal tension against the closed form `k E (I_p -
+J_t)`. `[winkler] 2` agrees within 0.25 %; the `[winkler] 1` and `with_pretwist` checks are strict expected failures
+(2.2 and 2.6 times too much), so the run fails when a fixed section model is pinned (#428).
+
+**Workaround.** `[winkler] 2` in `precurvature.txt` solves a 2D section with its twist, and is right for both
+terms. Use it for compact sections and laminates.
 
 **Fix.** In the section model.
 
@@ -936,6 +1054,105 @@ them. SC-004 is the other fault of the same mesher, at corners.
 
 **Fix.** In the section model. To be closed when a fixed section model is pinned. Issue
 [#424](https://github.com/samhughes-fea/1d-fem/issues/424).
+
+### SC-009
+
+**Status:** Open, found 2026-12-30 by the section model's maintainers (their SA-006, public issue
+644 there). Inherited: the section model's `thin_walled.taper.section_taper` and
+`SectionAnalysis.with_taper` (its 0.2.0 to 0.25.0 and main) and `solid.solid_section_taper` (from
+its 0.5.0) have the fault. In 1d-fem it reaches every tapered element from 0.1.0
+(`[Section_Taper]` rows), and from 0.7.0 also `[Section_Taper_2D]` rows.
+
+**Symptom.** The taper coupling these functions give has no coupling of bending with twist. Where
+the section or its taper is not symmetric, a tapered beam bends without the twist that goes with
+it. Its deflection barely changes. Sections solved on the tapered beam
+(`SolidSectionAnalysis(taper_rates=)`) are right, and so are symmetric sections with a symmetric
+taper. On the section model's made-up boxes tapering 2 % per metre, twist per unit bending moment
+is 3.8, 3.7 and 46 times too small. On its made-up 10 m cantilevers the tip deflection is within
+0.1 %, but the tip twist is 0.001 mrad instead of 0.105 mrad when the depth halves, and 0.50 mrad
+instead of 0.77 mrad when the depth and width halve.
+
+**Routes affected.** All of these use the faulty couplings:
+- blade jobs on label, layered and kernel-jet sections (`blade_beam_job`, where `taper=True` is
+  the default);
+- hand-written `[Section_Taper]` rows;
+- `[Section_Taper_2D]` rows;
+- `[winkler] 2` on a tapered 2D element, which solves the section with its rates and then applies
+  `with_taper` again.
+
+No 1d-fem route solves a section with `taper_rates`. `[Section_Taper_GBT]` rows build GBT
+sections from their neighbours rather than through `with_taper`, and the section model says they
+do not have this fault. They have another one where the width changes: [SC-010](#sc-010).
+
+**Reproduce.** A made-up isotropic box, 0.3 m wide and 0.2 m deep with 4 mm walls
+(`E = 70 GPa`, `nu = 0.3`), meshed with `SectionMesh.from_thin_walled` (16 elements along each
+wall, 2 rows per ply). The top of its right web drops 0.01 m per metre along the beam, and the
+other corners stay put. In the normalised compliance of the section solved with `taper_rates`
+(the corners' rates), twist couples to the shear strains by -0.020 and 0.011, to bending about
+the width axis by -2.4e-3 and to bending about the depth axis by 1.7e-3. With `with_taper(solid_section_taper(...))` of meshes 1 mm
+either side, the twist row is the prismatic section's: those couplings are 0.
+
+**Why the tests missed it.** Only two checks compare a tapered beam's twist with an independent
+model:
+- `test_tapered_twisted_wing_against_the_shell` checks the edgewise tip twist of a made-up
+  tapered NACA 0024 wing against a shell, within 6 %. It is 1.028 times the shell with taper and
+  1.044 without. The same wing's stored flapwise tip twist is not checked: the beam gives 1.51
+  times the shell with taper and 1.97 without, and SA-006's share of that gap is not known yet.
+- `validation/short_cantilever_modes`' `torque_tapered` case checks twist against a 3D solid.
+  Its box is symmetric with a symmetric taper, so it is outside this fault.
+
+Example 16 (a symmetric box tapering in depth) checks only deflection. The layup and strength
+sensitivity tests on tapered jobs compare derivatives with central differences of the same
+model, so they agree with or without the coupling. Examples 29 and 30 pass `taper=False`.
+
+**Similar code.** The coupling 1d-fem applies is the section model's alone; 1d-fem builds no taper
+terms of its own.
+
+**What catches it now.** Nothing. The section model has no fix open yet, and 1d-fem gives no
+warning.
+
+**Fix.** In the section model. To be closed when a fixed section model is pinned. Issue
+[#436](https://github.com/samhughes-fea/1d-fem/issues/436).
+
+### SC-010
+
+**Status:** Open, found 2026-12-30 by the section model's maintainers (their GB-030, public issue
+653 there), and confirmed by them against a shell. Inherited: seen on the section model's main. The
+option came in its 0.22.0, and its releases were not run. In 1d-fem it reaches `[Section_Taper_GBT]`
+rows and blade jobs with `taper="shape"`, both since 0.8.0.
+
+**Symptom.** A GBT section built from its neighbouring sections twists wrongly under bending where
+its width changes along the beam. On the section model's three made-up boxes, with the width falling
+2 % per metre, the twist per unit bending moment (in 1e-10) is:
+
+| | box 1 | box 2 | box 3 |
+|---|---:|---:|---:|
+| shell, ribs every 1 m | -3.5 | -4.6 | -1.8 |
+| shell, no ribs | -3.1 | -3.6 | -3.3 |
+| section solved on the tapered beam | -3.6 | -4.8 | -2.4 |
+| GBT, no distortional modes | -1.7 | -2.6 | +1.0 |
+| GBT, one mode | -2.2 | -2.9 | 0.0 |
+
+A taper of depth alone agrees. The third box is less certain, since its shell value moves with the
+rib spacing. The effect on deflections and frequencies has not been measured.
+
+**Reproduce.** The section model's issue 653 gives the three made-up boxes.
+
+**Why the tests missed it.** Every 1d-fem check of a GBT beam with neighbouring sections tapers the
+depth alone: the short-cantilever validation's `gbt_m8_shape` model and
+`test_gbt_sections_that_change_shape_follow_the_tapered_solid` (tip twist under a torque against a
+solid), and the two GBT tests of `tests/test_section_taper.py`. The one test whose width changes,
+`test_gbt_blade_job_of_sections_that_change_shape` (a made-up wing whose chord halves), applies a tip
+torque, not bending, and checks only that the tapered blade twists more than the prisms. No example
+uses this route, and no stored result reads a twist under bending from it.
+
+**Similar code.** 1d-fem builds no GBT taper terms of its own. The thin-walled and 2D taper
+couplings have their own fault (SC-009).
+
+**What catches it now.** Nothing. The section model has no fix yet, and 1d-fem gives no warning.
+
+**Fix.** In the section model. To be closed when a fixed section model is pinned. Issue
+[#441](https://github.com/samhughes-fea/1d-fem/issues/441).
 
 ## Solvers (SV)
 
@@ -1614,11 +1831,12 @@ share one solution. It fails on the old harness.
 **Symptom.** Example 17 compares the untwist of a pretwisted 1.1 x 0.32 strip under tension with
 `rosen_untwist`, whose coupling `E k I_p` is the formula of `with_pretwist` itself. Both are wrong on
 this section (SC-007), so the check passes at -0.01455 rad. With `E k (I_p - J_t)` the same two
-equations give -0.01076 rad: the stored value is 35 % too large.
+equations give -0.01076 rad, and with the twist-squared term right as well -0.01088 rad. The 2D section solved
+with its twist gives -0.01086 rad (numerics), so the stored value is 34 % too large.
 
 **Why the check missed it.** It compared the code with its own formula, as the example's README said,
 and named a published source. Whether Rosen (1980) limits the formula to thin strips is not known yet:
-the paper was not at hand.
+the paper was not at hand, so it is no source for `E k I_p` on a thick section.
 
 **Similar code.** `test_pretwisted_strip_untwists_under_tension` has the same reference, on a 25:1 strip where it holds.
 
@@ -1803,6 +2021,33 @@ failure until this is fixed.
 maintainer. Two ways: build the label taper on the job's sections as the layered one is
 (`_layered_taper`), or refuse layup sensitivities of a tapered thin-walled element whose split
 names a laminate `laminate.txt` does not have.
+
+### JI-006
+
+**Status:** Fixed, found 2026-12-30 ([#419](https://github.com/samhughes-fea/1d-fem/issues/419)).
+
+**Affected.** The scripts `pre_processing/load_library/load_vis.py` and
+`shape_function_library/shape_function_visualiser.py` in 0.1.0 to 0.8.0. No result: nothing
+imports them.
+
+**Symptom.** `load_vis.py` stops before it plots. `pandas.read_csv` no longer takes `delim_whitespace` (pandas 3).
+Without it, the script skips one of the profile files' four header lines, so the columns are text and
+adding the hub radius to `x` fails. It also needs the `labellines` package, which no extra brings.
+
+**Reproduce.** With `matplotlib-label-lines` installed, run the script from the repository root.
+
+**Why the tests missed it.** No test runs the scripts of `load_library`.
+
+**Similar code.** `tidal_benchmark_load_visualiser.py` plots the same files, without the 0.1 m shift for the
+hub, and works. `shape_function_library/shape_function_visualiser.py` cannot run either: it imports two
+modules that no longer exist (`eb_6DOF`, `timoshenko_sf`); `visualiser_new.py` beside it works.
+
+**What catches it now.** `tests/test_import_boundary.py` draws both plots through the doors, the loads with
+and without the hub's shift.
+
+**Fix.** `load_vis.py` calls the plot that works, which takes the hub radius (`plot_load_profiles(hub_radius=)`).
+`shape_function_visualiser.py` is removed: nothing could run it, and `visualiser_new.py` draws the shape
+functions.
 
 ### JI-007
 

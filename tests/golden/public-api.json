@@ -493,6 +493,140 @@
    "kind": "function",
    "signature": "(element_type: 'str') -> 'str'"
   },
+  "onedfem.post_processing.graphical_visualisers.primary_visualisers.deformation.VisualiseDeformation": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir",
+    "results_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.primary_visualisers.load.VisualiseLoad": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.secondary_visualisers.energy_density.VisualiseEnergyDensity": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir",
+    "results_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.secondary_visualisers.strain.VisualiseStrain": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir",
+    "results_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.secondary_visualisers.stress.VisualiseStress": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir",
+    "results_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.VisualiseIntegratedSectionForces": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir",
+    "results_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.VisualiseMohrsCircle3D": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir",
+    "results_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.VisualisePrincipalStress": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir",
+    "results_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.VisualiseSectionForces": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir",
+    "results_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.VisualiseTotalStrainEnergy": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir",
+    "results_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.integrated_section_forces.VisualiseIntegratedSectionForces": {
+   "same as": "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.VisualiseIntegratedSectionForces"
+  },
+  "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.mohrs_circle_3d.VisualiseMohrsCircle3D": {
+   "same as": "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.VisualiseMohrsCircle3D"
+  },
+  "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.principal_stress.VisualisePrincipalStress": {
+   "same as": "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.VisualisePrincipalStress"
+  },
+  "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.section_forces.VisualiseSectionForces": {
+   "same as": "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.VisualiseSectionForces"
+  },
+  "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.total_strain_energy.VisualiseTotalStrainEnergy": {
+   "same as": "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.VisualiseTotalStrainEnergy"
+  },
   "onedfem.post_processing.graphical_visualisers.unrolled_field": {
    "kind": "function",
    "signature": "(ax, analysis, value_at: 'ValueAt', wall_order: 'Sequence[int]', color: 'str' = '#1b1f24', label: 'Optional[str]' = None, per_element: 'int' = 9, mark_gauss: 'bool' = True, wall_labels: 'Optional[Dict[int, str]]' = None, shade: 'bool' = True, groups: 'Optional[Dict[str, Sequence[int]]]' = None) -> 'Array'"
@@ -901,6 +1035,47 @@
   "onedfem.pre_processing.compute_element_stiffness_parallel": {
    "kind": "function",
    "signature": "(elements: List[Any], num_processes: Optional[int] = None, threshold: int = 50) -> numpy.ndarray"
+  },
+  "onedfem.pre_processing.containers.ElementContainer": {
+   "kind": "class",
+   "signature": "(element: Any, stiffness_data: onedfem.ElementStiffnessMatrixContainer, force_data: onedfem.ElementForceVectorContainer) -> None",
+   "attributes": [
+    "element",
+    "force_data",
+    "stiffness_data"
+   ]
+  },
+  "onedfem.pre_processing.containers.ElementForceVectorContainer": {
+   "kind": "class",
+   "signature": "(F_e: Any, xi: List[float], shape_operators: List[Any], strain_operators: List[Any], material_operators: List[Any]) -> None",
+   "attributes": [
+    "F_e",
+    "material_operators",
+    "shape_operators",
+    "strain_operators",
+    "xi"
+   ]
+  },
+  "onedfem.pre_processing.containers.ElementStiffnessMatrixContainer": {
+   "kind": "class",
+   "signature": "(K_e: Any, xi: List[float], shape_operators: List[Any], strain_operators: List[Any], material_operators: List[Any]) -> None",
+   "attributes": [
+    "K_e",
+    "material_operators",
+    "shape_operators",
+    "strain_operators",
+    "xi"
+   ]
+  },
+  "onedfem.pre_processing.containers.MeshContainer": {
+   "kind": "class",
+   "signature": "(element_containers: List[onedfem.ElementContainer]) -> None",
+   "members": {
+    "get": "(self, element_id: int) -> onedfem.ElementContainer"
+   },
+   "attributes": [
+    "element_containers"
+   ]
   },
   "onedfem.pre_processing.dof_names": {
    "kind": "function",
@@ -4675,6 +4850,10 @@
    "kind": "function",
    "signature": "(n_gauss, integrand_func, jacobian_func, dim=1)"
   },
+  "onedfem.pre_processing.element_library.utilities.shape_function_library.plot_shape_functions": {
+   "kind": "function",
+   "signature": "() -> None"
+  },
   "onedfem.pre_processing.element_rotating_frame": {
    "kind": "function",
    "signature": "(element, p0: 'npt.ArrayLike', p1: 'npt.ArrayLike', rotation: 'Rotation', R0: 'Optional[np.ndarray]' = None, R1: 'Optional[np.ndarray]' = None, n_dof: 'Optional[int]' = None, n_gauss: 'int' = 4) -> 'RotatingFrameObject'"
@@ -4702,6 +4881,28 @@
   "onedfem.pre_processing.hydrostatic_per_element": {
    "kind": "function",
    "signature": "(simulation_settings: 'Dict[str, Any]', n_elements: 'int') -> 'Optional[List[Hydrostatic]]'"
+  },
+  "onedfem.pre_processing.load_library.plot_load_profiles": {
+   "kind": "function",
+   "signature": "(data_directory: str = 'src/onedfem/pre_processing/load_library/load_profiles/tidal_benchmark/', hub_radius: float = 0.0) -> None"
+  },
+  "onedfem.pre_processing.load_library.schemes.RigidLoadTransformer": {
+   "kind": "class",
+   "signature": "(cop_path: numpy.ndarray, cop_line_load: numpy.ndarray, centroid_path: numpy.ndarray)",
+   "attributes": [
+    "centroid_path",
+    "cop_line_load",
+    "cop_path",
+    "transformed_loads"
+   ]
+  },
+  "onedfem.pre_processing.load_library.schemes.roark_load_intensity": {
+   "kind": "function",
+   "signature": "(x: numpy.ndarray, L: float, w: float, load_type: str) -> tuple[numpy.ndarray, str]"
+  },
+  "onedfem.pre_processing.load_library.schemes.write_distributed_load_files": {
+   "kind": "function",
+   "signature": "(output_dir: str = 'src/onedfem/pre_processing/load_library/load_profiles/deflection_tables/distributed_loads', L: float = 2.0, w_max: float = 500, num_points: int = 30) -> None"
   },
   "onedfem.pre_processing.local_state": {
    "kind": "function",
@@ -5857,6 +6058,13 @@
    "kind": "function",
    "signature": "(elements: 'Sequence', coordinates: 'npt.ArrayLike', connectivity: 'Sequence', rotation: 'Rotation', total_dof: 'int')"
   },
+  "onedfem.processing.boundary_supports.global_dofs_for_clamped_node": {
+   "kind": "function",
+   "signature": "(node_id: 'int', dof_per_node: 'int') -> 'np.ndarray'"
+  },
+  "onedfem.processing.boundary_supports.resolve_penalty_fixed_dofs": {
+   "same as": "onedfem.processing.resolve_penalty_fixed_dofs"
+  },
   "onedfem.processing.buckling.apply_buckling_boundary_conditions": {
    "kind": "function",
    "signature": "(K_global: 'csr_matrix', Kg_global: 'csr_matrix', prescribed_displacements: 'Optional[dict]' = None, fixed_dofs: 'Optional[Sequence[int]]' = None) -> 'Tuple[csr_matrix, csr_matrix, np.ndarray]'"
@@ -6155,6 +6363,10 @@
   "onedfem.processing.mesh_arrays": {
    "kind": "function",
    "signature": "(settings: 'Dict[str, Any]')"
+  },
+  "onedfem.processing.modal.REPLACED_BY": {
+   "kind": "constant",
+   "value": "{'onedfem.processing.modal.assembly': 'onedfem.processing.eigen', 'onedfem.processing.modal.boundary_conditions': 'onedfem.processing.eigen', 'onedfem.processing.modal.buckling': 'onedfem.processing.buckling'}"
   },
   "onedfem.processing.modal_effective_mass_fraction_z": {
    "kind": "function",
