@@ -22,8 +22,8 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-012](#el-012) | elements | Distributed loads were too large on elements along X on a mesh with a tilted, twisted or curved element | Fixed | [#390](https://github.com/samhughes-fea/1d-fem/issues/390) |
 | [EL-013](#el-013) | elements | Section-based corotational beams lock when a slender element bends too much within itself | Open | [#391](https://github.com/samhughes-fea/1d-fem/issues/391) |
 | [EL-014](#el-014) | elements | Corotational elements with a pretwist rate alone ignored `[winkler] 2` | Fixed | [#433](https://github.com/samhughes-fea/1d-fem/issues/433) |
-| [EL-015](#el-015) | elements | The total Lagrangian Euler–Bernoulli beam is too soft, and its tangent is not its force's derivative | Open | [#438](https://github.com/samhughes-fea/1d-fem/issues/438) |
-| [EL-016](#el-016) | elements | The total Lagrangian Euler–Bernoulli beam is far too stiff with three or more integration points | Open | [#442](https://github.com/samhughes-fea/1d-fem/issues/442) |
+| [EL-015](#el-015) | elements | The total Lagrangian Euler–Bernoulli beam is too soft, and its tangent is not its force's derivative | Fixed | [#438](https://github.com/samhughes-fea/1d-fem/issues/438) |
+| [EL-016](#el-016) | elements | The total Lagrangian Euler–Bernoulli beam is far too stiff with three or more integration points | Fixed | [#442](https://github.com/samhughes-fea/1d-fem/issues/442) |
 | [SC-001](#sc-001) | sections | GBT local and distortional modes are too stiff where a wall's laminate sits off its reference line | Open | [#385](https://github.com/samhughes-fea/1d-fem/issues/385) |
 | [SC-002](#sc-002) | sections | GBT ply-angle derivatives miss a warping field where the ply's turn breaks a symmetry of the section | Open | [#395](https://github.com/samhughes-fea/1d-fem/issues/395) |
 | [SC-003](#sc-003) | sections | Thin-walled GBT without shear modes is too stiff in torsion near a clamp on open sections with angled caps | Open | [#400](https://github.com/samhughes-fea/1d-fem/issues/400) |
@@ -34,6 +34,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [SC-008](#sc-008) | sections | 2D sections meshed from walls count material twice where two walls nearly touch | Open | [#424](https://github.com/samhughes-fea/1d-fem/issues/424) |
 | [SC-009](#sc-009) | sections | Tapered sections have no coupling of bending with twist | Open | [#436](https://github.com/samhughes-fea/1d-fem/issues/436) |
 | [SC-010](#sc-010) | sections | GBT sections built from their neighbours twist wrongly under bending where the width changes | Open | [#441](https://github.com/samhughes-fea/1d-fem/issues/441) |
+| [SC-011](#sc-011) | sections | A 2D section meshed from walls counts material twice at a sharp edge drawn in short walls | Open | [#448](https://github.com/samhughes-fea/1d-fem/issues/448) |
 | [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Fixed | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
@@ -562,7 +563,7 @@ rectangle above now untwists by -6.105e-5, the closed form. Nothing stored moves
 
 ### EL-015
 
-**Status:** Open, found 2026-12-30 by the elastica check (V24,
+**Status:** Fixed on `main`, found 2026-12-30 by the elastica check (V24,
 [#438](https://github.com/samhughes-fea/1d-fem/issues/438)).
 
 **Affected.** `NonlinearEulerBernoulliBeamElement3D` (total Lagrangian Euler–Bernoulli), in static,
@@ -610,19 +611,16 @@ their forces. The total Lagrangian Timoshenko, Reddy and Levinson beams have a l
 second derivative of the rotation, which is zero for their linear rotation. They are too stiff instead, as
 R9 says.
 
-**What catches it now.** The two strict expected failures in `tests/test_elastica_cantilever.py`. A job
-past about 0.4 rad stops with a partial result and an error.
+**What catches it now.** `tests/test_total_lagrangian_euler_bernoulli.py`: the deflection and pull-in of the
+element's own theory, and the tangent against central differences. Jobs of total Lagrangian beams warn above 0.1 rad.
 
-**Fix.** Not decided. One is built, together with EL-016's: a linear curvature, the mean axial strain and a
-tangent that is the exact derivative of the force. It is 2.8 % too soft at 0.24 rad instead of 6.1 %, and
-total Lagrangian beams then warn above 0.1 rad. It moves results. The exact tangent must not go in alone:
-a job would then reach the full load with the 39 % error and no word, and with three integration points
-the tangent would take on EL-016 (a pushed column unstable at 0.84 of its Euler load in both planes). Use
-the corotational elements for large rotations.
+**Fix.** A linear curvature, and a tangent that is the exact derivative of the force. The error left is the
+theory's, 2.8 % at 0.24 rad. A cubic curvature term would follow this load better but a tip moment worse,
+because the nodal rotation is a slope. Use the corotational elements for large rotations.
 
 ### EL-016
 
-**Status:** Open, found 2026-12-30 while checking the cause of EL-015
+**Status:** Fixed on `main`, found 2026-12-30 while checking the cause of EL-015
 ([#442](https://github.com/samhughes-fea/1d-fem/issues/442)).
 
 **Affected.** `NonlinearEulerBernoulliBeamElement3D` with any integration order above 2, in static, nonlinear
@@ -650,12 +648,10 @@ symmetry and that a job runs.
 **Similar code.** The other 14 nonlinear beams that take a plain section give the same tip with two and
 three points, on the same cantilever (`CorotationalBeamElement3D` at a tenth of the load, where it converges).
 
-**What catches it now.** Nothing in the released code. The tests of the fix below run 2, 3 and 4 points.
+**What catches it now.** The same file runs 2, 3 and 4 points, a rigid rotation and an axially loaded column.
 
-**Until it is fixed.** Set all the element's orders to 2, or use `CorotationalEulerBernoulliBeamElement3D`.
-
-**Fix.** Not decided: it moves results. Built with EL-015's: the whole Hermite slope, and the mean of the axial
-strain over the element. The answer is then the same with 2, 3 or 4 points.
+**Fix.** The whole Hermite slope, and the mean of the axial strain over the element. The answer is the same with 2,
+3 or 4 points.
 
 ## Sections (SC)
 
@@ -1218,6 +1214,55 @@ couplings have their own fault (SC-009).
 
 **Fix.** In the section model. To be closed when a fixed section model is pinned. Issue
 [#441](https://github.com/samhughes-fea/1d-fem/issues/441).
+
+### SC-011
+
+**Status:** Open, found 2026-12-30 by the section model's maintainers (their SM-033). Inherited:
+the section model has it in 0.22.0 to 0.25.0, and fixed it on its main (its PR 534, in no release
+yet). In 1d-fem it reaches only `[Section_Mesh_2D]` sections, since this repository pinned 0.22.0.
+
+**Symptom.** `SectionMesh.from_thin_walled` counts material twice, with no warning, where two skins
+meet at a sharp edge of about 18 to 37 degrees and are drawn as walls shorter than the joint (the
+skin thickness over the tangent of half the angle). The section model reports, on its own made-up
+edge with 20 mm skins 0.4 m long, area 7 % high, flapwise shear stiffness about 40 % low and torsion
+about 20 % low. Made-up check here: two 20 mm skins 0.4 m long, closed by a third wall, each skin
+drawn as k straight walls. Mesh area over the walls' area:
+
+| Angle | Joint length | k = 1 | k = 4 | k = 8 | k = 16 |
+|---|---:|---:|---:|---:|---:|
+| 15 degrees | 0.152 m | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+| 20 degrees | 0.113 m | 1.0000 | 1.0000 | 1.0311 | 1.0311 |
+| 25 degrees | 0.090 m | 1.0000 | 1.0000 | 1.0243 | 1.0243 |
+| 30 degrees | 0.075 m | 1.0000 | 1.0000 | 1.0000 | 1.0199 |
+| 37 degrees | 0.060 m | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+| 45 degrees | 0.048 m | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+
+Any result of such a section is affected: stiffness, mass, frequencies, buckling loads, stresses and
+sensitivities.
+
+**Reproduce.** A `[Section_Mesh_2D]` job whose section has two skins of [0,45,-45,0] 5 mm plies
+meeting at 20 degrees, each drawn as eight 0.05 m walls, and a closing wall. Compare the mesh's
+`properties()["A"]` with the sum of wall length times thickness.
+
+**Not affected.** No example, validation case, stored result or test. A probe recorded every mesh
+built in the test files that mesh walls in 2D: 201 meshes in 91 tests of 27 files, slow tests
+included, with no joint under 60 degrees; mesh areas were within 0.6 % of the walls' area, below it,
+where T-joints overlap. Example 03 and the validation cases mesh boxes and channels with right
+angles. Blade jobs with `kind="2d"` mesh their cuts with the geometry kernel's mesher, not this one.
+
+**Workaround.** Draw each skin at a sharp edge as walls longer than the joint, or analyse the
+section as thin walls without `[Section_Mesh_2D]`.
+
+**Why the tests missed it.** No test, example or validation case meshes an edge sharper than
+90 degrees from walls.
+
+**Similar code.** 1d-fem meshes no walls itself. The section model's main refuses some sharp edges
+between curved skins drawn in short walls (its SM-053); that is the section model's to fix.
+
+**What catches it now.** Nothing in 1d-fem. A fixed section model meshes the joint once.
+
+**Fix.** In the section model. To be closed when a fixed section model is pinned. Issue
+[#448](https://github.com/samhughes-fea/1d-fem/issues/448).
 
 ## Solvers (SV)
 
