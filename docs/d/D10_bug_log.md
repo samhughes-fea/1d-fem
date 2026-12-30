@@ -27,7 +27,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [SC-004](#sc-004) | sections | A 2D section meshed from walls can leave a corner almost open where the laminates' offsets differ | Open | [#409](https://github.com/samhughes-fea/1d-fem/issues/409) |
 | [SC-005](#sc-005) | sections | A 2D section solved on a twisted beam counts its taper's turning twice | Open | [#423](https://github.com/samhughes-fea/1d-fem/issues/423) |
 | [SC-006](#sc-006) | sections | Sections given by area and inertias had wrong fourth-order and pretwist terms unless they were rectangles | Open | [#415](https://github.com/samhughes-fea/1d-fem/issues/415) |
-| [SC-007](#sc-007) | sections | A pretwist's extension-twist coupling is too large on closed and compact sections | Open | [#416](https://github.com/samhughes-fea/1d-fem/issues/416) |
+| [SC-007](#sc-007) | sections | A pretwist's extension-twist coupling and its twist-squared torsion stiffness are too large on closed and compact sections | Open | [#416](https://github.com/samhughes-fea/1d-fem/issues/416) |
 | [SC-008](#sc-008) | sections | 2D sections meshed from walls count material twice where two walls nearly touch | Open | [#424](https://github.com/samhughes-fea/1d-fem/issues/424) |
 | [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Fixed | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
@@ -888,8 +888,29 @@ times too large it is:
 Solving the 2D sections here with their twist gives 6.39 for the square, 2.22 for 2:1, 1.34 for the 1.1 x 0.32
 strip of example 17 and 1.004 for 30:1 (numerics).
 
+The torsion stiffness the pretwist adds is wrong too. The code adds `k^2 E` times the integral of `r^4`. For a
+uniform isotropic section it should be about `k^2 E W`, with `W` the integral of the squared warping rate, the
+derivative of the warping function (per unit twist rate) with respect to the angle about the shear centre. Both
+right forms are in Shorr's equations 3.1 and 3.2
+([NASA TM-75758](https://ntrs.nasa.gov/citations/19800011285), pages 7 and 8, a translation of a 1960 paper);
+its page 13 gives the thin-strip limit, in which the code's forms hold. Against the 2D sections solved with
+their twist, at `k` = 0.03 over the width (numerics):
+
+| Rectangle | Coupling, code | Twist-squared term, code | Twist-squared term, `k^2 E W` |
+|---|---:|---:|---:|
+| square | 6.39 | 7.5 | 1.16 |
+| 2:1 | 2.22 | 3.6 | 1.17 |
+| 1.1 x 0.32 (example 17) | 1.34 | 1.69 | 1.04 |
+| 5:1 | 1.16 | 1.31 | 1.01 |
+| 10:1 | 1.04 | 1.08 | 1.00 |
+| 25:1 | 1.01 | 1.01 | 1.00 |
+
+All are times the solved value. So `k^2 E W` is itself up to 17 % high on compact sections, and neither form
+is for laminates: use the solved section there.
+
 **Effect on results.** A pretwisted beam untwists too much under tension, and stretches too much under
-torque, by about that factor. `section.txt`, thin-walled and 2D sections are all affected.
+torque, by about the coupling's factor. The twist-squared term makes it too stiff in torsion, by much less: that
+term is 3.0 % of `GJ` in the code, and 1.8 % solved, on example 17's strip, which twists 90 degrees over its length. `section.txt`, thin-walled and 2D sections are all affected.
 1d-fem does not form the coupling itself. A side load is much less sensitive: the twisted hollow wing of
 `tests/test_blade_beam_job.py` turns within 0.3 % of a shell model under an edgewise tip load (code to code). The one stored
 result that moves is example 17's untwist under tension (EX-009).
@@ -902,7 +923,8 @@ place of the strip.
 `tests/test_solved_section_curvature.py` says that a thick section's warping lowers the coupling, but
 nobody followed it up.
 
-**Workaround.** `[winkler] 2` in `precurvature.txt` solves a 2D section with its twist, and is right.
+**Workaround.** `[winkler] 2` in `precurvature.txt` solves a 2D section with its twist, and is right for both
+terms. Use it for compact sections and laminates.
 
 **Fix.** In the section model.
 
@@ -1614,11 +1636,12 @@ share one solution. It fails on the old harness.
 **Symptom.** Example 17 compares the untwist of a pretwisted 1.1 x 0.32 strip under tension with
 `rosen_untwist`, whose coupling `E k I_p` is the formula of `with_pretwist` itself. Both are wrong on
 this section (SC-007), so the check passes at -0.01455 rad. With `E k (I_p - J_t)` the same two
-equations give -0.01076 rad: the stored value is 35 % too large.
+equations give -0.01076 rad, and with the twist-squared term right as well -0.01088 rad. The 2D section solved
+with its twist gives -0.01086 rad (numerics), so the stored value is 34 % too large.
 
 **Why the check missed it.** It compared the code with its own formula, as the example's README said,
 and named a published source. Whether Rosen (1980) limits the formula to thin strips is not known yet:
-the paper was not at hand.
+the paper was not at hand, so it is no source for `E k I_p` on a thick section.
 
 **Similar code.** `test_pretwisted_strip_untwists_under_tension` has the same reference, on a 25:1 strip where it holds.
 

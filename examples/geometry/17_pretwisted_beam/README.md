@@ -76,4 +76,4 @@ Under tension the tip untwists by 0.01455 rad, which is Rosen's value to round-o
 check confirms that the job path puts the pretwist coupling in the section; the formula
 itself is the one `with_pretwist` implements (`docs/r/R6_element_frames.md`), so it is no check of
 the physics. On this strip the formula's coupling is 1.34 times too large, and the right untwist is
-about 0.0108 rad (bug log EX-009 and SC-007, open).
+about 0.0109 rad (bug log EX-009 and SC-007, open).
