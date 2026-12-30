@@ -24,6 +24,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-014](#el-014) | elements | Corotational elements with a pretwist rate alone ignore `[winkler] 2` | Open | [#433](https://github.com/samhughes-fea/1d-fem/issues/433) |
 | [EL-015](#el-015) | elements | The total Lagrangian Euler–Bernoulli beam is too soft, and its tangent is not its force's derivative | Fixed | [#438](https://github.com/samhughes-fea/1d-fem/issues/438) |
 | [EL-016](#el-016) | elements | The total Lagrangian Euler–Bernoulli beam is far too stiff with three or more integration points | Fixed | [#442](https://github.com/samhughes-fea/1d-fem/issues/442) |
+| [EL-017](#el-017) | elements | The corotational mode-basis beam reads its section forces in the wrong order, so its twist is off when it bends in two planes | Open | [#456](https://github.com/samhughes-fea/1d-fem/issues/456) |
 | [SC-001](#sc-001) | sections | GBT local and distortional modes are too stiff where a wall's laminate sits off its reference line | Open | [#385](https://github.com/samhughes-fea/1d-fem/issues/385) |
 | [SC-002](#sc-002) | sections | GBT ply-angle derivatives miss a warping field where the ply's turn breaks a symmetry of the section | Open | [#395](https://github.com/samhughes-fea/1d-fem/issues/395) |
 | [SC-003](#sc-003) | sections | Thin-walled GBT without shear modes is too stiff in torsion near a clamp on open sections with angled caps | Open | [#400](https://github.com/samhughes-fea/1d-fem/issues/400) |
@@ -64,6 +65,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [PP-004](#pp-004) | post-processing | Skin ply-thickness sensitivities are wrong on kernel-meshed 2D sections where the skins press together at the trailing edge | Open | [#357](https://github.com/samhughes-fea/1d-fem/issues/357) |
 | [PP-005](#pp-005) | post-processing | Wall and ply stresses of GBT beams were wrong where the section changes along the beam | Fixed | [#380](https://github.com/samhughes-fea/1d-fem/issues/380) |
 | [PP-006](#pp-006) | post-processing | Positions along elements on X were wrong on a mesh with a tilted, twisted or curved element | Fixed | [#389](https://github.com/samhughes-fea/1d-fem/issues/389) |
+| [PP-007](#pp-007) | post-processing | Nonlinear jobs report axial forces, stresses and energies of the linear strain, wrong once the beam turns | Open (warns) | [#451](https://github.com/samhughes-fea/1d-fem/issues/451) |
 
 Areas: `EL` elements, `SC` sections, `SV` solvers, `PP` post-processing, `JI` job
 input, `EX` examples, `PK` packaging and releases.
@@ -647,6 +649,34 @@ three points, on the same cantilever (`CorotationalBeamElement3D` at a tenth of 
 
 **Fix.** The whole Hermite slope, and the mean of the axial strain over the element. The answer is the same with 2,
 3 or 4 points.
+
+### EL-017
+
+**Status:** Open, found 2026-12-30 while working on PP-007
+([#456](https://github.com/samhughes-fea/1d-fem/issues/456)).
+
+**Affected.** `CorotationalGeneralisedModeBeamElement3D` in 0.8.0, the first release with it.
+
+**Symptom.** Bending in one plane is right. The twist of a beam that bends in two planes is off: a box cantilever of 8
+elements on the plane-section basis twists 3.8 % less than the corotational Timoshenko beam on the same 2D section when
+its tip turns by 0.7 rad, and 5.6 % less at 1.2 rad (code to code, inside this package). How much lateral buckling
+loads change is not known yet.
+
+**Cause.** `_geometric_state` multiplies the section's second-order terms, which take `[N, M_y, M_z, V_y, V_z, T]` in
+the element's signs, by the mode basis' `[N, V_y, V_z, T, M_y, M_z]`. Only `N` is in its place.
+
+**Reproduce.** `tests/test_mode_basis_corotational.py`, a strict expected failure.
+
+**Why the tests missed it.** The comparison with the Timoshenko beam bends in one plane, where only `N` matters. The
+tangent and rigid-motion tests check the element against itself.
+
+**Similar code.** Checked by reading: the other corotational beams, GBT included, hold their section forces in the
+section's order. The linear mode-basis beam uses the provider's geometric tensor of its own basis.
+
+**What catches it now.** The same test gives the section one force at a time and checks where it lands.
+
+**Fix.** Not merged: it moves this element's results. With the forces put in order the two twists above are 0.3 % less
+and 1.8 % more.
 
 ## Sections (SC)
 
@@ -1649,6 +1679,44 @@ Gauss point positions against the straight lines between the nodes, and wall str
 
 **Why the tests missed it.** They read positions on straight beams or on meshes with every element
 tilted or curved.
+
+### PP-007
+
+**Status:** Open, with a warning since the next release, found 2026-12-30 while comparing stored jobs for EL-016
+([#451](https://github.com/samhughes-fea/1d-fem/issues/451)).
+
+**Affected.** Nonlinear static jobs in 0.1.0 to 0.8.0 (0.1.0 and 0.8.0 run with two elements), and nonlinear
+transient jobs with secondary results switched on, by reading the code: the strains, stresses
+and energies under `secondary_results/gaussian` and `nodal`, their summary, and all of `tertiary_results`. The six
+beams run all do it (total Lagrangian Euler–Bernoulli and Timoshenko, updated Lagrangian Euler–Bernoulli,
+corotational Euler–Bernoulli and Timoshenko, unshearable GEBT), and the step does not depend on the element.
+Displacements are right. So are the wall stresses of corotational beams (run on a Benscoter tube at 0.01 and 0.24 rad);
+their section stresses and ply failure take the same local deformation, by reading the code. Other nonlinear
+beams write none of these three.
+
+**Symptom.** An axial force that is not there. On a slender cantilever (side/length 0.01) under a dead tip force `P`
+the last of 16 elements reports -299 `P` at a tip rotation of 0.01 rad, where the force is 0.01 `P`, and -12500 `P` at 0.46
+rad, where it is 0.45 `P`. The shear force of shear-deformable beams goes wrong too (-615 `P` there, corotational Timoshenko),
+and so do stresses and energies. Bending moments stay close on the corotational beams.
+
+**Cause.** `SecondaryResultsOrchestrator.compute_gaussian_results` multiplies the undeformed `B` by the total
+displacements. A rotation `t` shortens the beam along its old axis by `t^2/2` of its length, which the linear strain
+counts as compression.
+
+**Reproduce.** `tests/test_nonlinear_section_forces.py`.
+
+**Why the tests missed it.** The tests of nonlinear jobs check displacements. R8 said the strain "may" be the
+linearised one, but nothing compared the reported forces with equilibrium.
+
+**Similar code.** Linear static jobs use the same step, rightly. The wall and ply results of nonlinear jobs go through
+`framed_element.local_state`, which takes the rigid rotation out.
+
+**What catches it now.** A warning in every such job (linear, modal and harmonic jobs of the same elements are
+right and stay quiet), and a strict expected failure that compares the axial force with
+equilibrium.
+
+**Fix.** Not decided. Each nonlinear beam would give its own strains at the converged state. That moves these outputs in
+every nonlinear static job.
 
 ## Packaging (PK)
 

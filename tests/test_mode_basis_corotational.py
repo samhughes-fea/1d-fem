@@ -90,6 +90,30 @@ def test_tangent_rigid_motion_and_linear_limit(monkeypatch, basis, modes):
         job_dir.__exit__()
 
 
+@pytest.mark.xfail(strict=True, reason="EL-017 (#456): the section forces are read in the basis' order")
+def test_each_section_force_lands_in_its_second_order_term(monkeypatch):
+    """Shears of the plane section are the terms ``V_y``, ``V_z``, and moments are ``S_z = M_y``, ``S_y = -M_z`` (R7).
+
+    Equations; the tolerance 1e-6 of the force leaves round-off and the section solution's own.
+    """
+    sa = SectionAnalysis.from_solid(core._solid(), mode_basis="beam", mode_basis_brazier=True)
+    el, job_dir = _element(monkeypatch, sa)
+    try:
+        for strain, terms in (((7,), {4: 1}), ((8,), {5: 1}), ((10,), {2: 4}), ((11,), {1: -5})):
+            U = np.zeros(el._n_dof)
+            U[list(strain)] = 1e-3
+            if strain[0] >= 10:                        # equal and opposite rotations: no shear strain at the centre
+                U[strain[0] - 6] = -1e-3
+            F = el._D_q[:6] @ el.strain_operator(0.0) @ U
+            c = el._geometric_state(0.0, U)[1]
+            for term, force in terms.items():
+                f = np.sign(force) * F[abs(force)] if term in (1, 2) else F[strain[0] - 6]
+                assert abs(f) > 0.0
+                assert c[term] == pytest.approx(f, abs=1e-6 * np.abs(F).max())
+    finally:
+        job_dir.__exit__()
+
+
 def test_a_basis_without_brazier_terms_is_refused(monkeypatch):
     sa = SectionAnalysis.from_solid(core._solid(), mode_basis="beam")
     with pytest.raises(ValueError, match="Brazier"):
