@@ -21,7 +21,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-011](#el-011) | elements | `GEBTUnshearableBeamElement3D` solves a tilted beam as if it lay along X | Fixed (refuses) | [#388](https://github.com/samhughes-fea/1d-fem/issues/388) |
 | [EL-012](#el-012) | elements | Distributed loads were too large on elements along X on a mesh with a tilted, twisted or curved element | Fixed | [#390](https://github.com/samhughes-fea/1d-fem/issues/390) |
 | [EL-013](#el-013) | elements | Section-based corotational beams lock when a slender element bends too much within itself | Open | [#391](https://github.com/samhughes-fea/1d-fem/issues/391) |
-| [EL-014](#el-014) | elements | Corotational elements with a pretwist rate alone ignore `[winkler] 2` | Open | [#433](https://github.com/samhughes-fea/1d-fem/issues/433) |
+| [EL-014](#el-014) | elements | Corotational elements with a pretwist rate alone ignored `[winkler] 2` | Fixed | [#433](https://github.com/samhughes-fea/1d-fem/issues/433) |
 | [EL-015](#el-015) | elements | The total Lagrangian Euler–Bernoulli beam is too soft, and its tangent is not its force's derivative | Fixed | [#438](https://github.com/samhughes-fea/1d-fem/issues/438) |
 | [EL-016](#el-016) | elements | The total Lagrangian Euler–Bernoulli beam is far too stiff with three or more integration points | Fixed | [#442](https://github.com/samhughes-fea/1d-fem/issues/442) |
 | [EL-017](#el-017) | elements | The corotational mode-basis beam reads its section forces in the wrong order, so its twist is off when it bends in two planes | Open | [#456](https://github.com/samhughes-fea/1d-fem/issues/456) |
@@ -521,11 +521,11 @@ radii of gyration. Without SC-006's fix it does not help on such sections. It wo
 
 ### EL-014
 
-**Status:** Open, found 2026-12-30. Affects 0.8.0 and main (`[winkler] 2` came in #152). Only
+**Status:** Fixed, found 2026-12-30. Affects 0.8.0 to the fix (`[winkler] 2` came in #152). Only
 corotational elements whose precurvature is a pretwist rate alone (`k_x0` in `precurvature.txt`,
 no `k_y0` or `k_z0`) with `[winkler] 2`.
 
-**Symptom.** Such an element ignores `[winkler] 2` without a word and keeps the first-order
+**Symptom.** Such an element ignored `[winkler] 2` without a word and keeps the first-order
 modifiers (`with_pretwist`), as `[winkler] 1` does. A curved corotational element and every
 linear element take mode 2. Made-up check: a 2 m cantilever of a solid 2:1 aluminium rectangle,
 0.1 x 0.05 m, meshed in 2D, four elements, pretwist 0.05 rad/m, 100 kN tension at the tip. Tip
@@ -552,11 +552,16 @@ and a pretwist rate alone, so nothing stored moves with the fix.
 **Similar code.** Curved corotational elements build the chain and take the mode. The new
 `[winkler] 3` (#430) is refused on such elements until this is fixed.
 
-**What catches it now.** `tests/test_winkler_thin_walled.py` checks that `[winkler] 3` is refused
-there. Nothing checks mode 2 yet.
+**What catches it now.** `test_a_corotational_element_with_a_pretwist_alone_takes_winkler_2`
+(`tests/test_pretwisted_axial_load.py`) pulls the rectangle above with
+`CorotationalTimoshenkoBeamElement3D` and `[winkler] 2` and checks the closed form to 0.5 %, and
+`test_a_corotational_element_with_a_pretwist_alone_takes_winkler_3` (`tests/test_winkler_thin_walled.py`)
+does the same for a thin-walled box with `[winkler] 3`. Both fail before the fix.
 
-**Fix.** Not made yet: read `[winkler]` on elements that build no chain. It moves the results of
-corotational jobs that ask for `[winkler] 2`, so it waits for the maintainer. Issue
+**Fix.** The element reads `[winkler]` itself when it builds no chain
+(`corotational_section._apply_cr_reference_curvature`), so `[winkler] 3` is no longer refused there
+either. Corotational jobs that ask for `[winkler] 2` or 3 with a pretwist rate alone change: the
+rectangle above now untwists by -6.105e-5, the closed form. Nothing stored moves. Issue
 [#433](https://github.com/samhughes-fea/1d-fem/issues/433).
 
 ### EL-015
