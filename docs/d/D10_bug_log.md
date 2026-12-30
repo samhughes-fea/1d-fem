@@ -1849,7 +1849,8 @@ adding the hub radius to `x` fails. It also needs the `labellines` package, whic
 **Why the tests missed it.** No test runs the scripts of `load_library`.
 
 **Similar code.** `tidal_benchmark_load_visualiser.py` plots the same files, without the 0.1 m shift for the
-hub, and works.
+hub, and works. `shape_function_library/shape_function_visualiser.py` cannot run either: it imports two
+modules that no longer exist (`eb_6DOF`, `timoshenko_sf`); `visualiser_new.py` beside it works.
 
 **What catches it now.** Nothing yet; the door of `load_library` offers only the plot that works, and
 `tests/test_import_boundary.py` runs that one.

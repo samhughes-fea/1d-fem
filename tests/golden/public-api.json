@@ -493,6 +493,65 @@
    "kind": "function",
    "signature": "(element_type: 'str') -> 'str'"
   },
+  "onedfem.post_processing.graphical_visualisers.primary_visualisers.deformation.VisualiseDeformation": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir",
+    "results_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.primary_visualisers.load.VisualiseLoad": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.secondary_visualisers.energy_density.VisualiseEnergyDensity": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir",
+    "results_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.secondary_visualisers.strain.VisualiseStrain": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir",
+    "results_dir"
+   ]
+  },
+  "onedfem.post_processing.graphical_visualisers.secondary_visualisers.stress.VisualiseStress": {
+   "kind": "class",
+   "signature": "() -> 'None'",
+   "members": {
+    "process_all": "(self) -> 'None'"
+   },
+   "attributes": [
+    "figure_output_dir",
+    "jobs_dir",
+    "results_dir"
+   ]
+  },
   "onedfem.post_processing.graphical_visualisers.tertiary_visualisers.VisualiseIntegratedSectionForces": {
    "kind": "class",
    "signature": "() -> 'None'",
@@ -4790,6 +4849,10 @@
   "onedfem.pre_processing.element_library.utilities.integrate_vector": {
    "kind": "function",
    "signature": "(n_gauss, integrand_func, jacobian_func, dim=1)"
+  },
+  "onedfem.pre_processing.element_library.utilities.shape_function_library.plot_shape_functions": {
+   "kind": "function",
+   "signature": "() -> None"
   },
   "onedfem.pre_processing.element_rotating_frame": {
    "kind": "function",
