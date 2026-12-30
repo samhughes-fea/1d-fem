@@ -991,9 +991,13 @@ instead of 0.77 mrad when the depth and width halve.
 - `[winkler] 2` on a tapered 2D element, which solves the section with its rates and then applies
   `with_taper` again.
 
-No 1d-fem route solves a section with `taper_rates`. It is not known yet whether
-`[Section_Taper_GBT]` rows, which build GBT sections from their neighbours rather than through
-`with_taper`, have the fault.
+No 1d-fem route solves a section with `taper_rates`. `[Section_Taper_GBT]` rows build GBT
+sections from their neighbours rather than through `with_taper`, and the section model says they
+do not have this fault. They are not right everywhere either, but this is not confirmed. Its
+reference is a 2D section solved on the tapered beam, on the section model's three made-up boxes
+at 2 % per metre. Against it, the twist per unit bending moment is good where the depth falls. It
+is 40 % or more off where only the width falls, and on one box it has the wrong sign when no
+modes are kept. The section model is checking the width case against a shell.
 
 **Reproduce.** A made-up isotropic box, 0.3 m wide and 0.2 m deep with 4 mm walls
 (`E = 70 GPa`, `nu = 0.3`), meshed with `SectionMesh.from_thin_walled` (16 elements along each
