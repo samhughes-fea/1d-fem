@@ -34,6 +34,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [SC-008](#sc-008) | sections | 2D sections meshed from walls count material twice where two walls nearly touch | Open | [#424](https://github.com/samhughes-fea/1d-fem/issues/424) |
 | [SC-009](#sc-009) | sections | Tapered sections have no coupling of bending with twist | Open | [#436](https://github.com/samhughes-fea/1d-fem/issues/436) |
 | [SC-010](#sc-010) | sections | GBT sections built from their neighbours twist wrongly under bending where the width changes | Open | [#441](https://github.com/samhughes-fea/1d-fem/issues/441) |
+| [SC-011](#sc-011) | sections | A 2D section meshed from walls counts material twice at a sharp edge drawn in short walls | Open | [#448](https://github.com/samhughes-fea/1d-fem/issues/448) |
 | [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Fixed | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
@@ -1208,6 +1209,55 @@ couplings have their own fault (SC-009).
 
 **Fix.** In the section model. To be closed when a fixed section model is pinned. Issue
 [#441](https://github.com/samhughes-fea/1d-fem/issues/441).
+
+### SC-011
+
+**Status:** Open, found 2026-12-30 by the section model's maintainers (their SM-033). Inherited:
+the section model has it in 0.22.0 to 0.25.0, and fixed it on its main (its PR 534, in no release
+yet). In 1d-fem it reaches only `[Section_Mesh_2D]` sections, since this repository pinned 0.22.0.
+
+**Symptom.** `SectionMesh.from_thin_walled` counts material twice, with no warning, where two skins
+meet at a sharp edge of about 18 to 37 degrees and are drawn as walls shorter than the joint (the
+skin thickness over the tangent of half the angle). The section model reports, on its own made-up
+edge with 20 mm skins 0.4 m long, area 7 % high, flapwise shear stiffness about 40 % low and torsion
+about 20 % low. Made-up check here: two 20 mm skins 0.4 m long, closed by a third wall, each skin
+drawn as k straight walls. Mesh area over the walls' area:
+
+| Angle | Joint length | k = 1 | k = 4 | k = 8 | k = 16 |
+|---|---:|---:|---:|---:|---:|
+| 15 degrees | 0.152 m | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+| 20 degrees | 0.113 m | 1.0000 | 1.0000 | 1.0311 | 1.0311 |
+| 25 degrees | 0.090 m | 1.0000 | 1.0000 | 1.0243 | 1.0243 |
+| 30 degrees | 0.075 m | 1.0000 | 1.0000 | 1.0000 | 1.0199 |
+| 37 degrees | 0.060 m | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+| 45 degrees | 0.048 m | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+
+Any result of such a section is affected: stiffness, mass, frequencies, buckling loads, stresses and
+sensitivities.
+
+**Reproduce.** A `[Section_Mesh_2D]` job whose section has two skins of [0,45,-45,0] 5 mm plies
+meeting at 20 degrees, each drawn as eight 0.05 m walls, and a closing wall. Compare the mesh's
+`properties()["A"]` with the sum of wall length times thickness.
+
+**Not affected.** No example, validation case, stored result or test. A probe recorded every mesh
+built in the test files that mesh walls in 2D: 201 meshes in 91 tests of 27 files, slow tests
+included, with no joint under 60 degrees; mesh areas were within 0.6 % of the walls' area, below it,
+where T-joints overlap. Example 03 and the validation cases mesh boxes and channels with right
+angles. Blade jobs with `kind="2d"` mesh their cuts with the geometry kernel's mesher, not this one.
+
+**Workaround.** Draw each skin at a sharp edge as walls longer than the joint, or analyse the
+section as thin walls without `[Section_Mesh_2D]`.
+
+**Why the tests missed it.** No test, example or validation case meshes an edge sharper than
+90 degrees from walls.
+
+**Similar code.** 1d-fem meshes no walls itself. The section model's main refuses some sharp edges
+between curved skins drawn in short walls (its SM-053); that is the section model's to fix.
+
+**What catches it now.** Nothing in 1d-fem. A fixed section model meshes the joint once.
+
+**Fix.** In the section model. To be closed when a fixed section model is pinned. Issue
+[#448](https://github.com/samhughes-fea/1d-fem/issues/448).
 
 ## Solvers (SV)
 
