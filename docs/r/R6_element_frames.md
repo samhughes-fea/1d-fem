@@ -82,8 +82,9 @@ gets the coupling terms (`SectionAnalysis.with_pretwist`):
     D[φ', φ'] += k² ∫ E r⁴ dA
 
 These are the extension-twist coupling of a pretwisted thin strip (Rosen 1980; Hodges 2006).
-On closed and compact sections the first is too large: for an isotropic section it should be
-`k E (I_p − J_t)` ([bug log](../d/D10_bug_log.md#sc-007), SC-007). `[winkler] 2` below is right there.
+On closed and compact sections the first and the last are too large: for an isotropic section they should be
+`k E (I_p − J_t)` and about `k² E W`, with `W` the integral of the squared warping rate
+([bug log](../d/D10_bug_log.md#sc-007), SC-007). `[winkler] 2` below is right there, and for laminates.
 The integrals use the section's `axial_points`: the wall quadrature of a thin-walled
 section, or for `section.txt` inputs the rectangle with the same `A`, `I_y` and `I_z`. The
 points of a `section.txt` section that is not a rectangle have wrong weights ([SC-006](../d/D10_bug_log.md#sc-006)).
