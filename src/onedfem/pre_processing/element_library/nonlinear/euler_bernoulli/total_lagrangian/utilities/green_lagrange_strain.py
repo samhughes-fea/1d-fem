@@ -4,7 +4,7 @@ Green–Lagrange strain utilities — **Total Lagrangian (TL)** 2-node 3D Euler�
 
 **Continuum:** In 3D, \\(\\mathbf{E} = \\tfrac{1}{2}(\\mathbf{F}^\\top\\mathbf{F} - \\mathbf{I})\\) (reference coordinates \\(X\\)).
 This module implements a **reduced beam Voigt** vector \\(\\mathbf{E} = [E_x,\\kappa_y,\\kappa_z,\\gamma_{xy},\\gamma_{xz},\\phi_x]^T\\) with
-\\(\\mathbf{E} = \\mathbf{E}_\\mathrm{lin} + \\mathbf{E}_\\mathrm{nl}\\) and nonlinear axial / curvature couplings in ``strain_nonlinear_part``.
+\\(\\mathbf{E} = \\mathbf{E}_\\mathrm{lin} + \\mathbf{E}_\\mathrm{nl}\\) and the nonlinear axial strain in ``strain_nonlinear_part``.
 
 **Discrete:** Strain–displacement \\(\\mathbf{E} = (\\mathbf{B}_\\mathrm{lin} + \\mathbf{B}_\\mathrm{nl}(\\mathbf{U}_e))\\,\\mathbf{U}_e\\) in the code’s operator split
 (``linearized_strain_displacement`` → \\(\\mathbf{B}_\\mathrm{lin}\\), ``nonlinear_strain_displacement_gradient`` → \\(\\mathbf{B}_\\mathrm{nl}\\)).
@@ -28,13 +28,15 @@ class GreenLagrangeStrainOperator:
     Strain vector E = [ε_x, κ_y, κ_z, γ_xy, γ_xz, φ_x]ᵀ with nonlinear terms:
 
         ε_x  = ∂u_x/∂x + ½(∂u_x/∂x)² + ½(∂u_y/∂x)² + ½(∂u_z/∂x)²   (axial, Green–Lagrange)
-        κ_y  = ∂²u_z/∂x² + (∂u_x/∂x)(∂²u_z/∂x²) + O(ε²)   (bending about y; axial–curvature coupling)
-        κ_z  = ∂²u_y/∂x² + (∂u_x/∂x)(∂²u_y/∂x²) + O(ε²)   (bending about z; axial–curvature coupling)
+        κ_y  = ∂²u_z/∂x²   (bending about y, linear)
+        κ_z  = ∂²u_y/∂x²   (bending about z, linear)
         γ_xy = 0, γ_xz = 0   (Euler–Bernoulli: no shear deformation)
         φ_x  = ∂θ_x/∂x (torsion, linear)
 
-    Full nonlinear curvature is included: κ_y and κ_z use the axial–curvature coupling
-    terms; the tangent stiffness uses B_lin + B_nl (see nonlinear_strain_displacement_gradient).
+    The slopes ∂u_y/∂x and ∂u_z/∂x are those of the whole Hermite interpolation, nodal rotations
+    included (EL-016). The curvature is linear: the exact one of a beam that does not stretch is
+    v''(1 + v'²/2 + …), which v''(1 + u') misses because a linear u has no u'' (EL-015). The error
+    left is of the rotation squared.
 
     Coordinate mapping (reference): x(ξ) = ((1−ξ)/2)x₁ + ((1+ξ)/2)x₂, dx/dξ = L/2, ∂ξ/∂x = 2/L.
 
@@ -48,7 +50,7 @@ class GreenLagrangeStrainOperator:
     Notes
     -----
     This module only evaluates strain and ``B`` operators at a station; the element loops Gauss points with ``w_g`` and ``detJ``.
-    Chord map: ``dx/dxi = L/2``. Moderate-rotation TL: axial Green-Lagrange term and axial-bending curvature coupling as coded.
+    Chord map: ``dx/dxi = L/2``. Moderate-rotation TL (von Kármán): the element takes the mean of the axial strain, see there.
 
     See Also
     --------
@@ -62,6 +64,14 @@ class GreenLagrangeStrainOperator:
     def __post_init__(self) -> None:
         if self.element_length <= 0:
             raise ValueError(f"element_length must be positive, got {self.element_length}")
+
+    @staticmethod
+    def slope_rows(dN_dx: np.ndarray) -> np.ndarray:
+        """Rows (2, 12) that give ``u_y'`` and ``u_z'`` of the Hermite interpolation from ``u_e``."""
+        rows = np.zeros((2, 12), dtype=np.float64)
+        rows[0, [1, 7, 5, 11]] = dN_dx[[1, 7, 5, 11], [1, 1, 5, 5]]
+        rows[1, [2, 8, 4, 10]] = dN_dx[[2, 8, 4, 10], [2, 2, 4, 4]]
+        return rows
 
     def strain_linear_part(
         self,
@@ -96,7 +106,7 @@ class GreenLagrangeStrainOperator:
         u_e: np.ndarray,
     ) -> np.ndarray:
         """
-        Nonlinear part of Green–Lagrange strain: axial ½(∂u/∂x)² and curvature (∂u_x/∂x)(∂²u/∂x²).
+        Nonlinear part of Green–Lagrange strain: axial ½(u_x'² + u_y'² + u_z'²).
 
         Parameters
         ----------
@@ -110,25 +120,12 @@ class GreenLagrangeStrainOperator:
         Returns
         -------
         E_nl : np.ndarray, shape (6,)
-            Nonlinear strain [ε_nl, κ_y_nl, κ_z_nl, 0, 0, 0].
+            Nonlinear strain [ε_nl, 0, 0, 0, 0, 0].
         """
         du_dx = dN_dx[0, 0] * u_e[0] + dN_dx[6, 0] * u_e[6]
-        dv_dx = dN_dx[1, 1] * u_e[1] + dN_dx[7, 1] * u_e[7]
-        dw_dx = dN_dx[2, 2] * u_e[2] + dN_dx[8, 2] * u_e[8]
-        # ∂²u_z/∂x² (κ_y): dofs 2, 8 (u_z), 4, 10 (θ_y)
-        d2u_z_dx2 = (
-            d2N_dx2[2, 2] * u_e[2] + d2N_dx2[8, 2] * u_e[8]
-            + d2N_dx2[4, 4] * u_e[4] + d2N_dx2[10, 4] * u_e[10]
-        )
-        # ∂²u_y/∂x² (κ_z): dofs 1, 7 (u_y), 5, 11 (θ_z)
-        d2u_y_dx2 = (
-            d2N_dx2[1, 1] * u_e[1] + d2N_dx2[7, 1] * u_e[7]
-            + d2N_dx2[5, 5] * u_e[5] + d2N_dx2[11, 5] * u_e[11]
-        )
+        dv_dx, dw_dx = self.slope_rows(dN_dx) @ u_e
         e_nl = np.zeros(6, dtype=np.float64)
         e_nl[0] = 0.5 * (du_dx ** 2 + dv_dx ** 2 + dw_dx ** 2)
-        e_nl[1] = du_dx * d2u_z_dx2   # κ_y nonlinear
-        e_nl[2] = du_dx * d2u_y_dx2   # κ_z nonlinear
         return e_nl
 
     def nonlinear_strain_displacement_gradient(
@@ -155,38 +152,12 @@ class GreenLagrangeStrainOperator:
         B_nl : np.ndarray, shape (6, 12)
         """
         du_dx = dN_dx[0, 0] * u_e[0] + dN_dx[6, 0] * u_e[6]
-        dv_dx = dN_dx[1, 1] * u_e[1] + dN_dx[7, 1] * u_e[7]
-        dw_dx = dN_dx[2, 2] * u_e[2] + dN_dx[8, 2] * u_e[8]
-        d2u_z_dx2 = (
-            d2N_dx2[2, 2] * u_e[2] + d2N_dx2[8, 2] * u_e[8]
-            + d2N_dx2[4, 4] * u_e[4] + d2N_dx2[10, 4] * u_e[10]
-        )
-        d2u_y_dx2 = (
-            d2N_dx2[1, 1] * u_e[1] + d2N_dx2[7, 1] * u_e[7]
-            + d2N_dx2[5, 5] * u_e[5] + d2N_dx2[11, 5] * u_e[11]
-        )
+        dv_dx, dw_dx = self.slope_rows(dN_dx) @ u_e
         B_nl = np.zeros((6, 12), dtype=np.float64)
-        # Row 0: d(ε_nl)/du_e
+        # Only the axial row is nonlinear: d(ε_nl)/du_e
+        B_nl[0] = dv_dx * self.slope_rows(dN_dx)[0] + dw_dx * self.slope_rows(dN_dx)[1]
         B_nl[0, 0] = du_dx * dN_dx[0, 0]
         B_nl[0, 6] = du_dx * dN_dx[6, 0]
-        B_nl[0, 1] = dv_dx * dN_dx[1, 1]
-        B_nl[0, 7] = dv_dx * dN_dx[7, 1]
-        B_nl[0, 2] = dw_dx * dN_dx[2, 2]
-        B_nl[0, 8] = dw_dx * dN_dx[8, 2]
-        # Row 1: d(κ_y_nl)/du_e = (∂²u_z/∂x²) d(∂u_x/∂x)/du_e + (∂u_x/∂x) d(∂²u_z/∂x²)/du_e
-        B_nl[1, 0] = d2u_z_dx2 * dN_dx[0, 0]
-        B_nl[1, 6] = d2u_z_dx2 * dN_dx[6, 0]
-        B_nl[1, 2] = du_dx * d2N_dx2[2, 2]
-        B_nl[1, 8] = du_dx * d2N_dx2[8, 2]
-        B_nl[1, 4] = du_dx * d2N_dx2[4, 4]
-        B_nl[1, 10] = du_dx * d2N_dx2[10, 4]
-        # Row 2: d(κ_z_nl)/du_e
-        B_nl[2, 0] = d2u_y_dx2 * dN_dx[0, 0]
-        B_nl[2, 6] = d2u_y_dx2 * dN_dx[6, 0]
-        B_nl[2, 1] = du_dx * d2N_dx2[1, 1]
-        B_nl[2, 7] = du_dx * d2N_dx2[7, 1]
-        B_nl[2, 5] = du_dx * d2N_dx2[5, 5]
-        B_nl[2, 11] = du_dx * d2N_dx2[11, 5]
         return B_nl
 
     def linearized_strain_displacement(
