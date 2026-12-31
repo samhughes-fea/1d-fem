@@ -36,6 +36,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [SC-009](#sc-009) | sections | Tapered sections have no coupling of bending with twist | Open | [#436](https://github.com/samhughes-fea/1d-fem/issues/436) |
 | [SC-010](#sc-010) | sections | GBT sections built from their neighbours twist wrongly under bending where the width changes | Open | [#441](https://github.com/samhughes-fea/1d-fem/issues/441) |
 | [SC-011](#sc-011) | sections | A 2D section meshed from walls counts material twice at a sharp edge drawn in short walls | Open | [#448](https://github.com/samhughes-fea/1d-fem/issues/448) |
+| [SC-012](#sc-012) | sections | The SC-004 test checked a torsional stiffness that round-off sets, so it failed on some processors | Fixed | [#463](https://github.com/samhughes-fea/1d-fem/issues/463) |
 | [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Fixed | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
@@ -924,11 +925,11 @@ offset. 2D GJ over the thin-walled GJ:
 | Side-wall offset | 2D / thin-walled GJ |
 |---|---|
 | 0 | 1.003 |
-| 0.3 mm | 0.035 |
+| 0.3 mm | none: the mesh falls apart into the four walls (round-off gives 0.0000045 to 0.21, SC-012) |
 | 0.5, 1, 2 mm | 1.003, 1.001, 0.993 |
 | 3 mm | 0.978 |
 | 4 mm (one wall thickness) | 0.946 |
-| 6 mm | 0.005 |
+| 6 mm | none: four parts, as at 0.3 mm |
 
 The section model's example is 31 to 51 % low, and thousands of times low where the rows share
 no node. Offsets that differ by whole plies lose less torsional stiffness, so they are harder to
@@ -1308,6 +1309,48 @@ between curved skins drawn in short walls (its SM-053); that is the section mode
 
 **Fix.** In the section model. To be closed when a fixed section model is pinned. Issue
 [#448](https://github.com/samhughes-fea/1d-fem/issues/448).
+
+### SC-012
+
+**Status:** Fixed (this entry's fix), found 2026-12-31 when the geometry kernel's consumer check
+failed on it. It affects main from 15919f5 (#411) only; no release has the test. It is a fault
+of a test, not of a result: no result, stored value or example moves.
+
+**Symptom.** `test_the_section_model_meshes_the_open_corner_without_a_word` asserted that the 2D
+GJ of SC-004's box with 0.3 mm offset side walls is under 0.1 of the thin-walled GJ. That box's
+mesh is not almost open but in four parts, one per wall (`SectionMesh.n_parts()` is 4), so the
+solid analysis has a free rigid warping and slip in each part and its GJ is round-off. By OpenBLAS
+kernel (`OPENBLAS_CORETYPE`, same machine, numpy 2.5.5 with scipy-openblas 0.3.34):
+
+| Kernel | 2D / thin-walled GJ |
+|---|---|
+| SkylakeX | 0.035 |
+| Haswell, Zen | 0.208 (fails) |
+| Prescott | 0.0003 |
+| Sandybridge | 0.0000045 |
+
+The box with equal offsets is one part and gives 1.003 on every kernel. SC-004's table quoted the
+SkylakeX value for 0.3 mm and 6 mm (also four parts); it now says there is no number there.
+Issue [#463](https://github.com/samhughes-fea/1d-fem/issues/463).
+
+**Reproduce.** `OPENBLAS_CORETYPE=Haswell python -m pytest tests/test_open_corners.py -k without_a_word`
+before this fix.
+
+**Why the tests missed it.** The test was written and run on SkylakeX machines only, and a
+threshold on a singular solve looks like a check of a soft section.
+
+**Similar code.** No other test here bounds a stiffness from above (searched for `stiffness[i, j] <`
+and `n_parts`). No 1d-fem result is hit: the SC-004 error refuses such a section before it is
+solved. Whether a 2D mesh in more parts than its walls make should be refused in general is not
+known yet. The 4 mm row, one part, differs by 0.1 % between the kernels (0.947 and 0.946); not
+known yet whether it is ill-conditioned too.
+
+**What catches it now.** The test counts the mesh's parts (4, with no warning), which does not
+depend on the linear algebra, and a new test checks that the box with no offset is one part. Both
+pass on all five kernels above.
+
+**Fix.** The test only (`tests/test_open_corners.py`); the tolerance is not changed but replaced
+by a count.
 
 ## Solvers (SV)
 
