@@ -48,7 +48,8 @@ Each value is the computed tip value over the elastica's, minus one.
   0.50, 0.21 and 0.07 % off in 20, 40 and 80 steps. The tip's pull-in `u` is off more, 4.5, 2.3 and 1.3 %.
 - **Total Lagrangian Timoshenko** is a moderate-rotation element and too stiff above 0.05 rad, as R9 says.
   `GeometricallyExactShearDeformableBeam3D` gives the same numbers: its default kernel is the same weak form (R9).
-  Its `native` kernel is about ten times too stiff ([EL-007](../d/D10_bug_log.md#el-007)) and is not checked here.
+  Its `native` kernel is within 0.1 % at 0.05 rad since the fix of [EL-007](../d/D10_bug_log.md#el-007), when it was
+  locked (93 % short on this beam), and 10 % too stiff at `P L^2/EI = 1`.
 - **Total Lagrangian Euler–Bernoulli** is a moderate-rotation element too, and too soft: its deflection is the linear
   beam's, 0.1, 0.7, 2.8 and 10.5 % too large at `P L^2/EI` = 0.1, 0.25, 0.5 and 1. EL-015 and EL-016 are fixed.
 
@@ -59,7 +60,7 @@ Each value is the computed tip value over the elastica's, minus one.
 - Unshearable GEBT, 16 elements, the same loads: all three within 0.1 %, which is 1.5 times the largest error.
 - Updated Lagrangian, `P L^2/EI = 1` in 40 steps: `v` and rotation within 0.5 %. `u` is not checked, because its
   2 % is the steps' error, which R9 states.
-- Total Lagrangian Timoshenko, its GESDB registration and total Lagrangian Euler–Bernoulli at
+- Total Lagrangian Timoshenko, its GESDB registration (both kernels) and total Lagrangian Euler–Bernoulli at
   `P L^2/EI = 0.1` (0.05 rad), in the range they are built for: `v` and rotation within 0.5 %.
 - Total Lagrangian Euler–Bernoulli against its own theory, von Kármán's, with 2, 3 and 4 integration points, its tangent
   against central differences of its force, and its buckling load: `tests/test_total_lagrangian_euler_bernoulli.py`.

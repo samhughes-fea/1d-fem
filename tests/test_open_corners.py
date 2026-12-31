@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import os
 import sys
+import warnings
 
 import pytest
 
@@ -66,11 +67,20 @@ def test_a_section_mesh_2d_job_with_an_open_corner_is_refused(tmp_path):
 
 
 def test_the_section_model_meshes_the_open_corner_without_a_word():
-    """The fault itself: GJ 0.035 of the thin-walled section's. When a section model that refuses
-    (its PR 623) or fixes these corners is pinned, this fails: remove the error, its tests and
-    D10 SC-004's open status then."""
+    """The fault itself: the box's walls make one closed cell, but its 2D mesh falls apart into
+    the four walls, with no warning. Its GJ is then not a number at all but round-off: 0.035 of the
+    thin-walled section's on one processor, 0.208 on another (SC-012), so the test counts the
+    mesh's parts instead. When a section model that refuses (its PR 623) or fixes these corners is
+    pinned, this fails: remove the error, its tests and D10 SC-004's open status then."""
     an, lams = _laminates(_box())
-    from anisotropic_section_model.thin_walled.section_analysis import ThinWalledSectionAnalysis
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        mesh = SectionMesh.from_thin_walled(an.section, lams, elements_along=8)
+        SolidSectionAnalysis(mesh)
+    assert mesh.n_parts() == 4
 
-    solid = SolidSectionAnalysis(SectionMesh.from_thin_walled(an.section, lams, elements_along=8))
-    assert solid.stiffness[3, 3] < 0.1 * ThinWalledSectionAnalysis(an.section, lams).stiffness[3, 3]
+
+def test_the_box_without_offsets_meshes_in_one_part():
+    """The count above means something: the same box with no offset is one part."""
+    an, lams = _laminates(_box(offset=0.0))
+    assert SectionMesh.from_thin_walled(an.section, lams, elements_along=8).n_parts() == 1

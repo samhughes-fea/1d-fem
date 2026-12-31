@@ -14,7 +14,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-004](#el-004) | elements | The matrix added mass cancelled water where the heave direction turned over between neighbouring elements | Fixed | [#355](https://github.com/samhughes-fea/1d-fem/issues/355) |
 | [EL-005](#el-005) | elements | With the twist in the section tables and no chord direction, the matrix model's added mass acted along the element's untwisted axes | Fixed (warns) | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [EL-006](#el-006) | elements | Total Lagrangian shear-deformable beams bent wrongly in the x-z plane at large displacement: a shear term had the wrong sign | Fixed | [#378](https://github.com/samhughes-fea/1d-fem/issues/378) |
-| [EL-007](#el-007) | elements | `gesdb_kernel = native` is too stiff at small loads and seldom converges | Open | [#379](https://github.com/samhughes-fea/1d-fem/issues/379) |
+| [EL-007](#el-007) | elements | `gesdb_kernel = native` is too stiff at small loads and seldom converges | Fixed | [#379](https://github.com/samhughes-fea/1d-fem/issues/379) |
 | [EL-008](#el-008) | elements | Updated Lagrangian beams forgot the forces of earlier load steps | Fixed | [#381](https://github.com/samhughes-fea/1d-fem/issues/381) |
 | [EL-009](#el-009) | elements | `CorotationalBeamElement3D` is stretched by a rigid rotation | Open | [#382](https://github.com/samhughes-fea/1d-fem/issues/382) |
 | [EL-010](#el-010) | elements | Corotational beams took a wrong length for elements along X on a mesh with a tilted, twisted or curved element | Fixed | [#387](https://github.com/samhughes-fea/1d-fem/issues/387) |
@@ -36,6 +36,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [SC-009](#sc-009) | sections | Tapered sections have no coupling of bending with twist | Open | [#436](https://github.com/samhughes-fea/1d-fem/issues/436) |
 | [SC-010](#sc-010) | sections | GBT sections built from their neighbours twist wrongly under bending where the width changes | Open | [#441](https://github.com/samhughes-fea/1d-fem/issues/441) |
 | [SC-011](#sc-011) | sections | A 2D section meshed from walls counts material twice at a sharp edge drawn in short walls | Open | [#448](https://github.com/samhughes-fea/1d-fem/issues/448) |
+| [SC-012](#sc-012) | sections | The SC-004 test checked a torsional stiffness that round-off sets, so it failed on some processors | Fixed | [#463](https://github.com/samhughes-fea/1d-fem/issues/463) |
 | [SV-002](#sv-002) | solvers | Dense eigen solves were swamped by the 1e36 penalty when held DOFs sat away from the root | Fixed | [#185](https://github.com/samhughes-fea/1d-fem/issues/185) |
 | [PK-001](#pk-001) | packaging | The `sections` and `geometry` extras pin sibling packages by tag, so they conflict with a consumer's commit lock | Fixed | [#106](https://github.com/samhughes-fea/1d-fem/issues/106) |
 | [EX-001](#ex-001) | examples | `ply_failure`'s first-ply-failure factors no longer match its README | Fixed | [#168](https://github.com/samhughes-fea/1d-fem/issues/168) |
@@ -310,7 +311,7 @@ the forces of a square section turned by a quarter turn (numerics, 1e-9).
 
 ### EL-007
 
-**Status:** Open, found 2026-12-29 ([#379](https://github.com/samhughes-fea/1d-fem/issues/379)).
+**Status:** Fixed (this entry's fix), found 2026-12-29 ([#379](https://github.com/samhughes-fea/1d-fem/issues/379)).
 
 **Affected.** `GeometricallyExactShearDeformableBeam3D` with `gesdb_kernel = native`, which is off by
 default. The kernel is in 0.2.0 to 0.8.0; measured on main only.
@@ -319,10 +320,12 @@ default. The kernel is in 0.2.0 to 0.8.0; measured on main only.
 one: 14 % too stiff with 16 elements, 3.9 % with 32, no convergence with 64. From 0.2 rad no
 run with a tip moment converged.
 
-**Cause.** Not fully known yet. The kernel integrates shear with the full rule, where the other
-Timoshenko elements use a reduced one, so its stiffness at rest is not theirs (bending rows 33 %
-stiffer on one test element). Its tangent also differs from the derivative of its internal force, by
-5.5 % at displacements of 0.02 on that element.
+**Cause.** Two faults. The kernel integrated the transverse shear with the full rule, where the other
+Timoshenko elements use a reduced one, so the two-node element locked in bending (bending rows 33 %
+stiffer on one test element; on a slender cantilever, side/length 0.01, the deflection was 93 % short on
+16 elements, 76 % on 32 and 44 % on 64). And its tangent took the total Lagrangian beam's geometric
+stiffness, which is the second derivative of another strain, not of its own chord stretch: 5.5 % off the
+derivative of its internal force at displacements of 0.02, so Newton converged slowly or not at all.
 
 **Reproduce.** Example 21's job (`write_job`) with `gesdb_kernel = native` in `[Nonlinear]` and a hundredth
 of the circle's moment.
@@ -330,11 +333,21 @@ of the circle's moment.
 **Why the tests missed it.** They compare its strains with the default kernel's at round-off
 displacements and check that its forces differ at larger ones. None compares a deflection.
 
-**Similar code.** Not known yet.
+**Similar code.** The default kernel and `NonlinearTimoshenkoBeamElement3D` take the shear on the reduced
+rule (`_material_rules`) and their tangent is checked against their force. The Reddy and Levinson beams
+have no reduced rule, and their shear is cubic.
 
-**What catches it now.** Nothing yet.
+**What catches it now.** `tests/test_elastica_cantilever.py` checks the native kernel against the elastica at
+0.05 rad (within 0.5 %), and `tests/test_gesdb_milestone_kinematics.py` its tangent against central differences of
+its force and, at rest, against the default kernel. Both fail before the fix.
 
-**Fix.** None yet: correct the kernel, or remove the option.
+**Fix.** The shear on the reduced rule, and the exact tangent: `B_eng^T D B_eng` plus the axial force times the chord
+stretch's second derivative ([R11](../r/R11_gesdb_weak_form.md)). On the cantilever above, the deflection at
+`P L^2/EI = 0.05` is now 0.1, 0.02 and 0.006 % off the linear answer on 16, 32 and 64 elements, a tip moment gives the
+exact rotation, and against the elastica it is within 0.1 % at 0.05 rad and converges to `P L^2/EI = 3`. It stays a
+moderate-rotation element, 10 % too stiff at 0.46 rad, like the default kernel: its curvature and shear rows are the
+linear ones. **Results of jobs with `gesdb_kernel = native` move**; the option is off by default, and no example,
+validation case or stored result uses it.
 
 ### EL-008
 
@@ -912,11 +925,11 @@ offset. 2D GJ over the thin-walled GJ:
 | Side-wall offset | 2D / thin-walled GJ |
 |---|---|
 | 0 | 1.003 |
-| 0.3 mm | 0.035 |
+| 0.3 mm | none: the mesh falls apart into the four walls (round-off gives 0.0000045 to 0.21, SC-012) |
 | 0.5, 1, 2 mm | 1.003, 1.001, 0.993 |
 | 3 mm | 0.978 |
 | 4 mm (one wall thickness) | 0.946 |
-| 6 mm | 0.005 |
+| 6 mm | none: four parts, as at 0.3 mm |
 
 The section model's example is 31 to 51 % low, and thousands of times low where the rows share
 no node. Offsets that differ by whole plies lose less torsional stiffness, so they are harder to
@@ -1297,6 +1310,48 @@ between curved skins drawn in short walls (its SM-053); that is the section mode
 **Fix.** In the section model. To be closed when a fixed section model is pinned. Issue
 [#448](https://github.com/samhughes-fea/1d-fem/issues/448).
 
+### SC-012
+
+**Status:** Fixed (this entry's fix), found 2026-12-31 when the geometry kernel's consumer check
+failed on it. It affects main from 15919f5 (#411) only; no release has the test. It is a fault
+of a test, not of a result: no result, stored value or example moves.
+
+**Symptom.** `test_the_section_model_meshes_the_open_corner_without_a_word` asserted that the 2D
+GJ of SC-004's box with 0.3 mm offset side walls is under 0.1 of the thin-walled GJ. That box's
+mesh is not almost open but in four parts, one per wall (`SectionMesh.n_parts()` is 4), so the
+solid analysis has a free rigid warping and slip in each part and its GJ is round-off. By OpenBLAS
+kernel (`OPENBLAS_CORETYPE`, same machine, numpy 2.5.5 with scipy-openblas 0.3.34):
+
+| Kernel | 2D / thin-walled GJ |
+|---|---|
+| SkylakeX | 0.035 |
+| Haswell, Zen | 0.208 (fails) |
+| Prescott | 0.0003 |
+| Sandybridge | 0.0000045 |
+
+The box with equal offsets is one part and gives 1.003 on every kernel. SC-004's table quoted the
+SkylakeX value for 0.3 mm and 6 mm (also four parts); it now says there is no number there.
+Issue [#463](https://github.com/samhughes-fea/1d-fem/issues/463).
+
+**Reproduce.** `OPENBLAS_CORETYPE=Haswell python -m pytest tests/test_open_corners.py -k without_a_word`
+before this fix.
+
+**Why the tests missed it.** The test was written and run on SkylakeX machines only, and a
+threshold on a singular solve looks like a check of a soft section.
+
+**Similar code.** No other test here bounds a stiffness from above (searched for `stiffness[i, j] <`
+and `n_parts`). No 1d-fem result is hit: the SC-004 error refuses such a section before it is
+solved. Whether a 2D mesh in more parts than its walls make should be refused in general is not
+known yet. The 4 mm row, one part, differs by 0.1 % between the kernels (0.947 and 0.946); not
+known yet whether it is ill-conditioned too.
+
+**What catches it now.** The test counts the mesh's parts (4, with no warning), which does not
+depend on the linear algebra, and a new test checks that the box with no offset is one part. Both
+pass on all five kernels above.
+
+**Fix.** The test only (`tests/test_open_corners.py`); the tolerance is not changed but replaced
+by a count.
+
 ## Solvers (SV)
 
 ### SV-001
@@ -1596,8 +1651,10 @@ same node velocities, so a wrong velocity was on both sides.
 thickness is asked for on a ply whose wall is pressed against another
 (`warn_pressed_thickness`); no number changes. `test_pressed_skins_warn_of_their_thickness_derivative`
 checks the warning and `test_kernel_mesh_skin_thickness_matches_a_re_built_section` builds the
-section again. It is a strict expected failure: when a fixed kernel is pinned it passes, which
-fails the run until the mark and the warning are removed and this entry is closed.
+section again. It is a strict expected failure on a kernel without the fix (its PR 754, which
+adds `SectionSolidMesh.node_wedge_scale`), and an ordinary test on one with it, so the kernel's
+consumer check runs it against the fix. When a fixed kernel is pinned, remove the mark and the
+warning and close this entry.
 
 **Similar code.** The section model's deprecated `section_mesh_from_cut` presses the skins
 together in the same way. Its derivatives there were not compared with re-built sections, and it
