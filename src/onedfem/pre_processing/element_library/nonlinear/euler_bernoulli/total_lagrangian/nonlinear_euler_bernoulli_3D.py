@@ -9,7 +9,7 @@ assembly for ``F_int`` and ``K_T``.
 **See Also:** ``docs/r/R8_total_lagrangian.md``.
 """
 
-from typing import List
+from typing import Any, List, Tuple
 
 import numpy as np
 
@@ -19,6 +19,7 @@ from onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.total_lagr
     GreenLagrangeStrainOperator,
     StressResultantOperator,
 )
+from onedfem.pre_processing.element_library.nonlinear.own_states import states_from_strains
 
 _NL_W_DOF = 14
 
@@ -119,3 +120,17 @@ class NonlinearEulerBernoulliBeamElement3D(LinearEulerBernoulliBeamElement3D):
     def strain_at_gauss_points(self, U_e: np.ndarray) -> List[np.ndarray]:
         """The strain ``internal_force_vector`` uses at each Gauss station (first 6 components)."""
         return [E[:6].copy() for E, _S, _B, _D, _wt in self._gauss_states(U_e)[0]]
+
+    def gauss_point_states(self, U_e: np.ndarray, gauss_data: List[Any]) -> List[Tuple[np.ndarray, np.ndarray, float]]:
+        """``(strain, section forces, energy per length)`` at the cached Gauss points for the state ``U_e``:
+        the linear strains, with the element's mean Green–Lagrange axial strain (``_membrane``), as its
+        internal force has them (PP-007)."""
+        n = 12 if self._n_dof == 12 else _NL_W_DOF
+        U = np.asarray(U_e, dtype=np.float64).reshape(n)
+        axial = self._membrane(U[:12])[0]
+        strains = []
+        for gp in gauss_data:
+            E = gp.B_matrix @ U
+            E[0] = axial
+            strains.append(E)
+        return states_from_strains(self, gauss_data, strains)

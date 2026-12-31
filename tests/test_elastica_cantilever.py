@@ -44,7 +44,7 @@ PUBLISHED = {1.0: (0.46135, 0.05643, 0.30172), 2.0: (0.78175, 0.16064, 0.49346),
              5.0: (1.21537, 0.38763, 0.71379), 10.0: (1.43029, 0.55500, 0.81061)}
 
 
-def _tip(monkeypatch, root: Path, element: str, alpha: float, elements: int, steps: int):
+def _tip(monkeypatch, root: Path, element: str, alpha: float, elements: int, steps: int, nonlinear: str = ""):
     """Tip ``(u, v, rotation)`` over the elastica's, minus one, and the result's status."""
     from onedfem.workflow_orchestrator.run_job import process_job
 
@@ -53,6 +53,10 @@ def _tip(monkeypatch, root: Path, element: str, alpha: float, elements: int, ste
     EI = shared.E * shared._inertia("square")
     job, res = root / "job", root / "results"
     shared._write(job, element, "square", 0.0, alpha * EI / shared.L ** 2, steps)
+    if nonlinear:
+        settings = job / "simulation_settings.txt"
+        settings.write_text(settings.read_text(encoding="utf-8").replace("[Nonlinear]\n", f"[Nonlinear]\n{nonlinear}\n"),
+                            encoding="utf-8")
     for sub in ("element_stiffness_matrices", "element_force_vectors", "primary_results", "secondary_results",
                 "logs", "maps", "diagnostics"):
         (res / sub).mkdir(parents=True)
@@ -102,6 +106,15 @@ def test_total_lagrangian_timoshenko_follows_the_elastica_at_moderate_rotation(t
     """``alpha = 0.1`` (0.05 rad): deflection and rotation within 0.5 %. These are
     moderate-rotation elements and stiffer than the elastica above that (R9)."""
     du, dv, dr, status = _tip(monkeypatch, tmp_path, element, 0.1, 16, 4)
+    assert status == "converged"
+    assert abs(dv) < 5e-3 and abs(dr) < 5e-3, (dv, dr)
+
+
+def test_the_native_gesdb_kernel_follows_the_elastica_at_moderate_rotation(tmp_path, monkeypatch):
+    """``gesdb_kernel = native`` (EL-007), as the total Lagrangian beams: ``alpha = 0.1`` (0.05 rad), 16 elements,
+    within 0.5 % (measured 0.1 %). Before the fix it locked: the deflection was 93 % short."""
+    du, dv, dr, status = _tip(monkeypatch, tmp_path, "GeometricallyExactShearDeformableBeam3D", 0.1, 16, 4,
+                              "gesdb_kernel = native")
     assert status == "converged"
     assert abs(dv) < 5e-3 and abs(dr) < 5e-3, (dv, dr)
 

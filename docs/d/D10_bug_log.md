@@ -14,7 +14,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-004](#el-004) | elements | The matrix added mass cancelled water where the heave direction turned over between neighbouring elements | Fixed | [#355](https://github.com/samhughes-fea/1d-fem/issues/355) |
 | [EL-005](#el-005) | elements | With the twist in the section tables and no chord direction, the matrix model's added mass acted along the element's untwisted axes | Fixed (warns) | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
 | [EL-006](#el-006) | elements | Total Lagrangian shear-deformable beams bent wrongly in the x-z plane at large displacement: a shear term had the wrong sign | Fixed | [#378](https://github.com/samhughes-fea/1d-fem/issues/378) |
-| [EL-007](#el-007) | elements | `gesdb_kernel = native` is too stiff at small loads and seldom converges | Open | [#379](https://github.com/samhughes-fea/1d-fem/issues/379) |
+| [EL-007](#el-007) | elements | `gesdb_kernel = native` is too stiff at small loads and seldom converges | Fixed | [#379](https://github.com/samhughes-fea/1d-fem/issues/379) |
 | [EL-008](#el-008) | elements | Updated Lagrangian beams forgot the forces of earlier load steps | Fixed | [#381](https://github.com/samhughes-fea/1d-fem/issues/381) |
 | [EL-009](#el-009) | elements | `CorotationalBeamElement3D` is stretched by a rigid rotation | Open | [#382](https://github.com/samhughes-fea/1d-fem/issues/382) |
 | [EL-010](#el-010) | elements | Corotational beams took a wrong length for elements along X on a mesh with a tilted, twisted or curved element | Fixed | [#387](https://github.com/samhughes-fea/1d-fem/issues/387) |
@@ -66,7 +66,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [PP-004](#pp-004) | post-processing | Skin ply-thickness sensitivities are wrong on kernel-meshed 2D sections where the skins press together at the trailing edge | Open | [#357](https://github.com/samhughes-fea/1d-fem/issues/357) |
 | [PP-005](#pp-005) | post-processing | Wall and ply stresses of GBT beams were wrong where the section changes along the beam | Fixed | [#380](https://github.com/samhughes-fea/1d-fem/issues/380) |
 | [PP-006](#pp-006) | post-processing | Positions along elements on X were wrong on a mesh with a tilted, twisted or curved element | Fixed | [#389](https://github.com/samhughes-fea/1d-fem/issues/389) |
-| [PP-007](#pp-007) | post-processing | Nonlinear jobs report axial forces, stresses and energies of the linear strain, wrong once the beam turns | Fixed for corotational beams, others warn | [#451](https://github.com/samhughes-fea/1d-fem/issues/451) |
+| [PP-007](#pp-007) | post-processing | Nonlinear jobs report axial forces, stresses and energies of the linear strain, wrong once the beam turns | Fixed | [#451](https://github.com/samhughes-fea/1d-fem/issues/451) |
 
 Areas: `EL` elements, `SC` sections, `SV` solvers, `PP` post-processing, `JI` job
 input, `EX` examples, `PK` packaging and releases.
@@ -310,7 +310,7 @@ the forces of a square section turned by a quarter turn (numerics, 1e-9).
 
 ### EL-007
 
-**Status:** Open, found 2026-12-29 ([#379](https://github.com/samhughes-fea/1d-fem/issues/379)).
+**Status:** Fixed (this entry's fix), found 2026-12-29 ([#379](https://github.com/samhughes-fea/1d-fem/issues/379)).
 
 **Affected.** `GeometricallyExactShearDeformableBeam3D` with `gesdb_kernel = native`, which is off by
 default. The kernel is in 0.2.0 to 0.8.0; measured on main only.
@@ -319,10 +319,12 @@ default. The kernel is in 0.2.0 to 0.8.0; measured on main only.
 one: 14 % too stiff with 16 elements, 3.9 % with 32, no convergence with 64. From 0.2 rad no
 run with a tip moment converged.
 
-**Cause.** Not fully known yet. The kernel integrates shear with the full rule, where the other
-Timoshenko elements use a reduced one, so its stiffness at rest is not theirs (bending rows 33 %
-stiffer on one test element). Its tangent also differs from the derivative of its internal force, by
-5.5 % at displacements of 0.02 on that element.
+**Cause.** Two faults. The kernel integrated the transverse shear with the full rule, where the other
+Timoshenko elements use a reduced one, so the two-node element locked in bending (bending rows 33 %
+stiffer on one test element; on a slender cantilever, side/length 0.01, the deflection was 93 % short on
+16 elements, 76 % on 32 and 44 % on 64). And its tangent took the total Lagrangian beam's geometric
+stiffness, which is the second derivative of another strain, not of its own chord stretch: 5.5 % off the
+derivative of its internal force at displacements of 0.02, so Newton converged slowly or not at all.
 
 **Reproduce.** Example 21's job (`write_job`) with `gesdb_kernel = native` in `[Nonlinear]` and a hundredth
 of the circle's moment.
@@ -330,11 +332,21 @@ of the circle's moment.
 **Why the tests missed it.** They compare its strains with the default kernel's at round-off
 displacements and check that its forces differ at larger ones. None compares a deflection.
 
-**Similar code.** Not known yet.
+**Similar code.** The default kernel and `NonlinearTimoshenkoBeamElement3D` take the shear on the reduced
+rule (`_material_rules`) and their tangent is checked against their force. The Reddy and Levinson beams
+have no reduced rule, and their shear is cubic.
 
-**What catches it now.** Nothing yet.
+**What catches it now.** `tests/test_elastica_cantilever.py` checks the native kernel against the elastica at
+0.05 rad (within 0.5 %), and `tests/test_gesdb_milestone_kinematics.py` its tangent against central differences of
+its force and, at rest, against the default kernel. Both fail before the fix.
 
-**Fix.** None yet: correct the kernel, or remove the option.
+**Fix.** The shear on the reduced rule, and the exact tangent: `B_eng^T D B_eng` plus the axial force times the chord
+stretch's second derivative ([R11](../r/R11_gesdb_weak_form.md)). On the cantilever above, the deflection at
+`P L^2/EI = 0.05` is now 0.1, 0.02 and 0.006 % off the linear answer on 16, 32 and 64 elements, a tip moment gives the
+exact rotation, and against the elastica it is within 0.1 % at 0.05 rad and converges to `P L^2/EI = 3`. It stays a
+moderate-rotation element, 10 % too stiff at 0.46 rad, like the default kernel: its curvature and shear rows are the
+linear ones. **Results of jobs with `gesdb_kernel = native` move**; the option is off by default, and no example,
+validation case or stored result uses it.
 
 ### EL-008
 
@@ -1692,7 +1704,7 @@ tilted or curved.
 
 ### PP-007
 
-**Status:** Fixed on `main` for the corotational beams, open with a warning for the others, found 2026-12-30 while comparing stored jobs for EL-016
+**Status:** Fixed (this entry's fix; the corotational beams' part in [#460](https://github.com/samhughes-fea/1d-fem/pull/460)), found 2026-12-30 while comparing stored jobs for EL-016
 ([#451](https://github.com/samhughes-fea/1d-fem/issues/451)).
 
 **Affected.** Nonlinear static jobs in 0.1.0 to 0.8.0 (0.1.0 and 0.8.0 run with two elements), and nonlinear
@@ -1727,7 +1739,8 @@ the square of the element length.
 
 **What catches it now.** `tests/test_corotational_section_forces.py` compares every section force of the corotational
 beams with equilibrium of the deformed beam (straight, turned and curved), and their energy with the work of the load.
-The other nonlinear beams warn, and a strict expected failure compares their axial force with equilibrium. Linear,
+`tests/test_nonlinear_section_forces.py` compares the axial force, moment, shear force and energy of the ten other
+nonlinear beams with equilibrium and the work of the load. Linear,
 modal and harmonic jobs of the same elements are right and stay as they were.
 
 **Fix.** The corotational beams give their own strains at the converged state ([R10](../r/R10_corotational.md), section
@@ -1739,8 +1752,29 @@ modal and harmonic jobs of the same elements are right and stay as they were.
 | Corotational Timoshenko, 0.235 rad | -6847 | 0.232 | 0.232 | -171 | 0.973 |
 | Corotational Euler–Bernoulli, 0.235 rad | -6855 | 0.233 | 0.233 | none reported | none reported |
 
-The strain energy at 0.235 rad was 500 times too large. Displacements and linear jobs do not move. The total and
-updated Lagrangian and the GEBT beams are not fixed yet.
+The strain energy at 0.235 rad was 500 times too large. Displacements and linear jobs do not move.
+
+The other nonlinear beams give the strain their own internal force works with ([R8](../r/R8_total_lagrangian.md),
+section "Nonlinear static results"): the total Lagrangian beams the cached linear strain plus the nonlinear part of their
+Green–Lagrange strain (the Timoshenko shear on its reduced rule), the updated Lagrangian beams the strains of all their
+steps, each on its own step's chord, and the GEBT beam `B` on its deformational displacements. On the test's cantilever
+(8 elements, 2 steps, tip rotation 0.01 rad), the largest axial force as a multiple of `P`; equilibrium allows 0.0100:
+
+| Beam | Before | After |
+|---|---|---|
+| Total Lagrangian Euler–Bernoulli | 297 | 0 (the force along the old axis, von Kármán) |
+| Total Lagrangian Timoshenko, and the geometrically exact shear-deformable beam | 295 | 0.00992 |
+| Total Lagrangian Reddy, Levinson | 295 | 0.00997 |
+| Updated Lagrangian Euler–Bernoulli, Timoshenko, Reddy, Levinson | 148 | 0.00496 |
+| Unshearable GEBT | 297 | 0.00995 |
+
+The updated Lagrangian beams lag by the turn of their last step, as their carried forces do: `P sin(0.01) (1 - 1/n)` after
+`n` steps (0.0087 after 8). With `B` of the chord after the last step, not of each step's own, their shear came out 35 %
+low; that version was not merged. The total Lagrangian Reddy and Levinson beams' shear at a point is the difference of
+two strains of the size of the rotation squared: 6 % off at 0.01 rad on this beam and several times the force at 0.1 rad.
+That is their theory's limit, not this step's; jobs with them now warn of their shear. A state other than an updated
+Lagrangian beam's last reference (a snapshot of a transient job before its last step) and `CorotationalBeamElement3D` still
+get `B U`, and the job warns naming the elements.
 
 ## Packaging (PK)
 
