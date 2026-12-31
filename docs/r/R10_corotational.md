@@ -53,7 +53,25 @@ stiffness of their own (see [gbt_cross_section_modes.md](R4_gbt_modes.md#corotat
 
 Not covered yet: the quartic terms of the shear strains.
 
-## 3. Checks (`tests/test_large_displacement.py`)
+## 3. Section forces
+
+Secondary and tertiary results of nonlinear static and nonlinear transient jobs come from the local deformation, in
+the turned section's own axes (`gauss_point_states`; bug [PP-007](../d/D10_bug_log.md#pp-007)):
+
+- **Strain.** The core's `B` on `p`, plus the quadratic strains the energy of section 2 works with. With
+  `g = [v', w', φ', φ]` and `S` the second-order section matrix, linear in the section forces through
+  `SectionAnalysis.geometric_terms` `H`, they are `q_i = ½ gᵀ S(H e_i) g`: `½(v'² + w'²)` and the twist's part in the
+  axial strain, for example. `q` is averaged over the element, as the chord's stretch sees it.
+- **Section forces.** `D` times that strain. The torque also gets the pull of the stressed fibres on the twisted section
+  (Wagner). The shear forces of the Timoshenko, Benscoter, GBT and mode-basis beams come from the element's nodal force,
+  because `G A γ` alone misses about `½ M φ'` where the beam bends and twists. Euler–Bernoulli beams report no shear
+  force and Reddy and Levinson beams the shear row of their own theory, all as in linear jobs.
+- **Energy** per unit length includes the quadratic strains.
+
+Inside an element the axial force is its mean. Checked against equilibrium of the deformed beam in
+`tests/test_corotational_section_forces.py`.
+
+## 4. Checks (`tests/test_large_displacement.py`)
 
 | case | reference | result |
 |---|---|---|

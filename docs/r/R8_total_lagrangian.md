@@ -81,7 +81,7 @@ So \(\mathbf{E} = \mathbf{E}_{\mathrm{lin}}(\mathbf{u}) + \mathbf{E}_{\mathrm{nl
 
 ## Nonlinear static results (secondary/tertiary)
 
-Secondary and tertiary results take the strain as \(\boldsymbol{\varepsilon} = \mathbf{B}_{\mathrm{lin}}\,\mathbf{U}_e\) at the converged \(\mathbf{U}_{\mathrm{global}}\), with the undeformed \(\mathbf{B}_{\mathrm{lin}}\), for every nonlinear beam (nonlinear static and nonlinear transient jobs). **They are wrong once the beam turns** ([PP-007](../d/D10_bug_log.md#pp-007)): a rotation \(\theta\) shortens the beam along its old axis by about \(\theta^2/2\) of its length, and the linear strain reports that as compression. The job warns. Use the displacements, and for corotational beams on thin-walled or 2D sections the wall stresses, section stresses and ply failure, which use each element's own deformation.
+Secondary and tertiary results take the strain as \(\boldsymbol{\varepsilon} = \mathbf{B}_{\mathrm{lin}}\,\mathbf{U}_e\) at the converged \(\mathbf{U}_{\mathrm{global}}\), with the undeformed \(\mathbf{B}_{\mathrm{lin}}\), for the total Lagrangian, updated Lagrangian and GEBT beams (nonlinear static and nonlinear transient jobs). **They are wrong once the beam turns** ([PP-007](../d/D10_bug_log.md#pp-007)): a rotation \(\theta\) shortens the beam along its old axis by about \(\theta^2/2\) of its length, and the linear strain reports that as compression. The job warns. Use the displacements, or a corotational beam, which gives its own section forces ([R10](R10_corotational.md)). `CorotationalBeamElement3D` does not, and warns too.
 
 ## Element formulation logging
 

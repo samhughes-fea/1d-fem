@@ -2568,8 +2568,7 @@
    "same as": "onedfem.pre_processing.element_library.linear.timoshenko_quadrature_orders_from_element_array"
   },
   "onedfem.pre_processing.element_library.linear.beam.geometric_section_matrix": {
-   "kind": "function",
-   "signature": "(c: 'np.ndarray') -> 'np.ndarray'"
+   "same as": "onedfem.pre_processing.element_library.linear.geometric_section_matrix"
   },
   "onedfem.pre_processing.element_library.linear.beam.linear_rows": {
    "same as": "onedfem.pre_processing.element_library.linear.linear_rows"
@@ -2716,6 +2715,10 @@
   "onedfem.pre_processing.element_library.linear.beam.zosdt.euler_bernoulli.warping.extend_natural_shape_to_warping": {
    "kind": "function",
    "signature": "(N12: numpy.ndarray, xi: float) -> numpy.ndarray"
+  },
+  "onedfem.pre_processing.element_library.linear.geometric_section_matrix": {
+   "kind": "function",
+   "signature": "(c: 'np.ndarray') -> 'np.ndarray'"
   },
   "onedfem.pre_processing.element_library.linear.linear_rows": {
    "kind": "function",
@@ -2889,6 +2892,7 @@
     "element_mass_matrix": "(self)",
     "element_stiffness_matrix": "(self)",
     "flush_logs": "(self, category: Optional[str] = None)",
+    "gauss_point_states": "(self, U_e: 'np.ndarray', gauss_data: 'List[Any]') -> 'List[Tuple[np.ndarray, np.ndarray, float]]'",
     "has_thin_walled_section": "property -> bool",
     "integration_points": "property -> Tuple[numpy.ndarray, numpy.ndarray]",
     "internal_force_vector": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
@@ -2977,6 +2981,7 @@
     "element_mass_matrix": "(self)",
     "element_stiffness_matrix": "(self)",
     "flush_logs": "(self, category: Optional[str] = None)",
+    "gauss_point_states": "(self, U_e: 'np.ndarray', gauss_data: 'List[Any]') -> 'List[Tuple[np.ndarray, np.ndarray, float]]'",
     "has_thin_walled_section": "property -> bool",
     "integration_points": "property -> Tuple[numpy.ndarray, numpy.ndarray]",
     "internal_force_vector": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
@@ -3062,6 +3067,7 @@
     "element_mass_matrix": "(self)",
     "element_stiffness_matrix": "(self)",
     "flush_logs": "(self, category: Optional[str] = None)",
+    "gauss_point_states": "(self, U_e: 'np.ndarray', gauss_data: 'List[Any]') -> 'List[Tuple[np.ndarray, np.ndarray, float]]'",
     "has_thin_walled_section": "property -> bool",
     "integration_points": "property -> Tuple[numpy.ndarray, numpy.ndarray]",
     "internal_force_vector": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
@@ -3154,6 +3160,7 @@
     "element_stiffness_matrix": "(self)",
     "field_columns": "(self, k: 'int')",
     "flush_logs": "(self, category: Optional[str] = None)",
+    "gauss_point_states": "(self, U_e: 'np.ndarray', gauss_data: 'List[Any]') -> 'List[Tuple[np.ndarray, np.ndarray, float]]'",
     "has_thin_walled_section": "property -> bool",
     "integration_points": "property -> Tuple[numpy.ndarray, numpy.ndarray]",
     "internal_force_vector": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
@@ -3248,6 +3255,7 @@
     "element_stiffness_matrix": "(self)",
     "flush_logs": "(self, category: Optional[str] = None)",
     "frame_load_fields": "(self, xi)",
+    "gauss_point_states": "(self, U_e: 'np.ndarray', gauss_data: 'List[Any]') -> 'List[Tuple[np.ndarray, np.ndarray, float]]'",
     "has_thin_walled_section": "property -> bool",
     "integration_points": "property -> Tuple[numpy.ndarray, numpy.ndarray]",
     "internal_force_vector": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
@@ -3340,6 +3348,7 @@
     "element_stiffness_matrix": "(self)",
     "flush_logs": "(self, category: Optional[str] = None)",
     "frame_load_fields": "(self, xi)",
+    "gauss_point_states": "(self, U_e: 'np.ndarray', gauss_data: 'List[Any]') -> 'List[Tuple[np.ndarray, np.ndarray, float]]'",
     "has_thin_walled_section": "property -> bool",
     "integration_points": "property -> Tuple[numpy.ndarray, numpy.ndarray]",
     "internal_force_vector": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
@@ -3431,6 +3440,7 @@
     "element_mass_matrix": "(self)",
     "element_stiffness_matrix": "(self)",
     "flush_logs": "(self, category: Optional[str] = None)",
+    "gauss_point_states": "(self, U_e: 'np.ndarray', gauss_data: 'List[Any]') -> 'List[Tuple[np.ndarray, np.ndarray, float]]'",
     "has_thin_walled_section": "property -> bool",
     "integration_points": "property -> Tuple[numpy.ndarray, numpy.ndarray]",
     "internal_force_vector": "(self, U_e: 'np.ndarray') -> 'np.ndarray'",
@@ -4593,6 +4603,10 @@
   "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.exp_batch": {
    "kind": "function",
    "signature": "(th: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.gauss_states": {
+   "kind": "function",
+   "signature": "(el: 'Any', U_e: 'np.ndarray', gauss_data: 'List[Any]') -> 'List[Tuple[np.ndarray, np.ndarray, float]]'"
   },
   "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.log_batch": {
    "kind": "function",
@@ -6674,7 +6688,7 @@
   },
   "onedfem.processing.static.results.compute_secondary.SecondaryResultsOrchestrator": {
    "kind": "class",
-   "signature": "(*, elements, grid_dictionary, element_dictionary, material_dictionary, section_dictionary, global_displacement: numpy.ndarray, formulation_cache: onedfem.FormulationResultSet, job_results_dir: Optional[pathlib.Path] = None)",
+   "signature": "(*, elements, grid_dictionary, element_dictionary, material_dictionary, section_dictionary, global_displacement: numpy.ndarray, formulation_cache: onedfem.FormulationResultSet, job_results_dir: Optional[pathlib.Path] = None, large_displacement: bool = False)",
    "members": {
     "compute_all": "(self) -> onedfem.SecondaryResultSet",
     "compute_gaussian_results": "(self) -> onedfem.GaussianResults",
@@ -6687,6 +6701,7 @@
     "formulation_cache",
     "grid_dictionary",
     "job_results_dir",
+    "large_displacement",
     "logger",
     "material_dictionary",
     "section_dictionary"

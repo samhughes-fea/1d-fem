@@ -1,4 +1,4 @@
-"""The section forces a nonlinear static job reports (bug PP-007).
+"""The section forces a nonlinear job reports (bug PP-007).
 
 A slender cantilever under a dead tip force ``P`` that turns its tip by about 0.01 rad. By equilibrium
 (equations) the axial force nowhere exceeds ``P sin(0.01)``.
@@ -50,9 +50,8 @@ def warned():
     log.removeHandler(handler)
 
 
-@pytest.mark.parametrize("element", ["CorotationalEulerBernoulliBeamElement3D", "NonlinearTimoshenkoBeamElement3D"])
-def test_a_nonlinear_job_warns_of_its_section_forces(tmp_path, monkeypatch, warned, element):
-    _largest_axial_force(monkeypatch, tmp_path, element)
+def test_a_nonlinear_job_warns_of_its_section_forces(tmp_path, monkeypatch, warned):
+    _largest_axial_force(monkeypatch, tmp_path, "NonlinearTimoshenkoBeamElement3D")
     assert len(warned) == 1 and "PP-007" in warned[0]
 
 
@@ -62,7 +61,15 @@ def test_a_linear_job_is_right_and_quiet(tmp_path, monkeypatch, warned, element)
     assert warned == []
 
 
+@pytest.mark.parametrize("element", ["CorotationalEulerBernoulliBeamElement3D", "CorotationalTimoshenkoBeamElement3D"])
+def test_the_axial_force_of_a_corotational_job_is_that_of_equilibrium(tmp_path, monkeypatch, warned, element):
+    """The largest is at the tip, ``P sin(0.01)``. Tolerance 0.002 ``P``: the section turns by up to 0.0025 rad
+    inside an element, and the element gives its mean."""
+    assert _largest_axial_force(monkeypatch, tmp_path, element) == pytest.approx(np.sin(ALPHA / 2), abs=2e-3)
+    assert warned == []
+
+
 @pytest.mark.xfail(strict=True, reason="PP-007: the reported strain is the linear one of the total displacements")
-def test_the_axial_force_is_that_of_equilibrium(tmp_path, monkeypatch):
-    """Tolerance: the load itself, 100 times the true force. The fault gives about 300 times the load."""
-    assert _largest_axial_force(monkeypatch, tmp_path, "CorotationalEulerBernoulliBeamElement3D") < 1.0
+def test_the_axial_force_of_the_other_nonlinear_beams_is_that_of_equilibrium(tmp_path, monkeypatch):
+    """Tolerance: the load itself, 100 times the true force."""
+    assert _largest_axial_force(monkeypatch, tmp_path, "NonlinearTimoshenkoBeamElement3D") < 1.0

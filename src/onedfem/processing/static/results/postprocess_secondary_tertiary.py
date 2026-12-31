@@ -48,7 +48,7 @@ def compute_secondary_result_set(
     large_displacement: bool = False,
 ) -> "SecondaryResultSet":
     """``large_displacement``: ``U_global`` is the state of a nonlinear solution, not a linear one or a mode."""
-    if large_displacement and any(hasattr(e, "internal_force_vector") for e in elements):
+    if large_displacement and any(hasattr(e, "internal_force_vector") and not hasattr(e, "gauss_point_states") for e in elements):
         logger.warning(
             "Do not use the strains, stresses, section forces and strain energies of this job "
             "(secondary_results/gaussian and nodal, tertiary_results): they come from the linear strain of the total "
@@ -64,6 +64,7 @@ def compute_secondary_result_set(
         global_displacement=U_global,
         formulation_cache=formulation_cache,
         job_results_dir=Path(job_results_dir) if job_results_dir else None,
+        large_displacement=large_displacement,
     )
     return orchestrator.compute_all()
 
