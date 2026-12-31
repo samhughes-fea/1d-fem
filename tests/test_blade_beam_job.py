@@ -386,8 +386,18 @@ def test_section_force_sensitivities_warn_of_pressed_skins(tmp_path):
     assert path is not None and os.path.exists(path)
 
 
+def _kernel_rates_hold_the_squeeze() -> bool:
+    """PP-004: a kernel before its BG-274 fix (its PR 754) keeps the pressed skins' depth scale fixed.
+    The fix adds the record ``node_wedge_scale`` to the section solid mesh."""
+    import dataclasses
+
+    from implicit_geometry_kernel.mesh import SectionSolidMesh
+
+    return "node_wedge_scale" not in {f.name for f in dataclasses.fields(SectionSolidMesh)}
+
+
 @pytest.mark.slow
-@pytest.mark.xfail(strict=True, raises=AssertionError,
+@pytest.mark.xfail(_kernel_rates_hold_the_squeeze(), strict=True, raises=AssertionError,
                    reason="PP-004: the kernel's thickness velocities hold the skins' squeeze at the trailing edge")
 def test_kernel_mesh_skin_thickness_matches_a_re_built_section():
     """GJ's derivative to the skin thickness of a kernel-meshed NACA 0012 section with 9 mm skins,

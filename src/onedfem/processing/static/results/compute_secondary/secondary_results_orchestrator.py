@@ -85,6 +85,8 @@ class SecondaryResultsOrchestrator:
         self.formulation_cache = formulation_cache
         self.job_results_dir = Path(job_results_dir) if job_results_dir else None
         self.large_displacement = large_displacement
+        #: elements of a nonlinear state that could not give their own strains and got ``B U`` (PP-007)
+        self.linear_strain_elements: list = []
         self.logger = self._init_logging()
     
     def _init_logging(self):
@@ -170,6 +172,8 @@ class SecondaryResultsOrchestrator:
             # an element that turns gives its own state: B on its total displacements is not a strain (PP-007)
             own = element.gauss_point_states(U_e, elem_obj.gauss_data) if (
                 self.large_displacement and hasattr(element, "gauss_point_states")) else None
+            if own is None and self.large_displacement and hasattr(element, "internal_force_vector"):
+                self.linear_strain_elements.append(elem_id)
             
             for k, gp in enumerate(elem_obj.gauss_data):
                 xi = float(getattr(gp, "xi", np.nan))
