@@ -117,3 +117,18 @@ def test_line_load_outside_the_samples_is_refused():
     n, R = 2, _rotation_z(np.radians(30.0))
     with pytest.raises(ValueError, match="distributed load samples cover"):
         Mesh(TS, _line([0, 0, 0], R[:, 0], L, n), dl=_table([0.0, 0.5], lambda i: [0, 0, 1.0, 0, 0, 0]))
+
+
+def test_line_load_that_changes_along_a_beam_off_x_is_refused():
+    """Bug JI-008: line load samples are placed by their global ``X``. On a cantilever along
+    ``Y`` every sample has ``X = 0``, so a load that changes along the beam was read as the last
+    sample's everywhere: a load falling from 40 to 0 N/m gave a resultant of 0 N where it is
+    40 N. It is now refused; a uniform load, the same at every sample, still works (D10 JI-008)."""
+    s = np.linspace(0.0, L, 5)
+    falling = np.array([[0.0, x, 0.0, 0.0, 0.0, 40.0 * (1 - x / L), 0.0, 0.0, 0.0] for x in s])
+    with pytest.raises(ValueError, match="carry different loads"):
+        Mesh(TS, _line([0, 0, 0], [0, 1, 0], L, 4), dl=falling)
+    uniform = falling.copy()
+    uniform[:, 5] = 40.0
+    beam = Mesh(TS, _line([0, 0, 0], [0, 1, 0], L, 4), dl=uniform)
+    assert beam.F[2::beam.dpn].sum() == pytest.approx(40.0 * L, rel=1e-12)

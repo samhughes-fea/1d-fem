@@ -635,7 +635,8 @@ class NonlinearStaticSimulationRunner(NonlinearStaticNewtonSteps):
             K_e=self.element_stiffness_matrices,
         ).process()
 
-        # Step 2: Compute reactions and residuals
+        # Step 2: Compute reactions and residuals. K_global is the tangent, so K_T U - F is not
+        # the reaction of a nonlinear state (PP-008): take them from the internal force instead.
         self.R_global, self.R_residual = PrimaryResultsOrchestrator(
             K_global=self.K_global,
             F_global=self.F_global,
@@ -643,6 +644,7 @@ class NonlinearStaticSimulationRunner(NonlinearStaticNewtonSteps):
             fixed_dofs=self.fixed_dofs,
             job_results_dir=self.primary_results_dir,
         ).compute()
+        self.R_global, self.R_residual = self._internal_force_reactions()
 
         # Step 3: Disassemble element-level primary results
         self.R_e, self.R_residual_e, self.U_e = DisassembleGlobalSystem(
@@ -741,6 +743,32 @@ class NonlinearStaticSimulationRunner(NonlinearStaticNewtonSteps):
         save_tertiary_outputs(self.tertiary_results, self.results_root)
 
         logger.info("✅ Tertiary results computed and saved")
+
+    def _internal_force_reactions(self):
+        """Reactions and residual of the written state from the internal force ``F_int(U)``.
+
+        ``R = F_int(U) - F_ext(U)`` at the held DOFs (zero elsewhere) and ``F_ext(U) - F_int(U)``
+        everywhere, with ``F_ext`` the dead load written (``self.F_global``) plus the follower
+        loads at ``U``: the same signs as the linear runner's ``K U - F`` and ``F - K U``.
+        """
+        U = np.asarray(self.U_global, dtype=np.float64).ravel()
+        _, F_int_list = self._build_K_T_and_F_int(U)
+        F_int = np.zeros(self.total_dof, dtype=np.float64)
+        for elem, f in zip(self.elements, F_int_list):
+            np.add.at(F_int, np.asarray(elem.assemble_global_dof_indices(), dtype=np.int64), np.asarray(f).ravel())
+        F_ext = np.asarray(self.F_global, dtype=np.float64).ravel()
+        rows = getattr(self, "follower_load_rows", None)
+        if rows is not None and np.size(rows):
+            from onedfem.processing import FollowerLoads
+
+            fl = getattr(self, "_follower_loads", None) or FollowerLoads(
+                rows, self.grid_dictionary["coordinates"], self.dof_per_node, self.total_dof)
+            F_ext = F_ext + float(getattr(self, "last_load_factor", 1.0)) * np.asarray(fl.forces(U)).ravel()
+        R_raw = F_int - F_ext
+        R_global = np.zeros_like(R_raw)
+        fixed = np.asarray(self.fixed_dofs, dtype=np.int64)
+        R_global[fixed] = R_raw[fixed]
+        return R_global, -R_raw
 
     # -------------------------------------------------------------------------
     # TOP-LEVEL SIMULATION FLOW

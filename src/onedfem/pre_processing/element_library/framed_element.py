@@ -225,6 +225,18 @@ def _load_table(dl: np.ndarray):
     order = np.argsort(x, kind="stable")
     xs, q = x[order], np.asarray(dl[order, 3:9])
     span = max(float(xs[-1] - xs[0]), 1.0)
+    # samples are found by their X alone: two at one X with different loads (a beam along Y or Z,
+    # or one that comes back in X) cannot be told apart, and np.interp would take one of them for
+    # every point at that X (JI-008), so refuse them
+    same = np.flatnonzero(np.diff(xs) <= 1e-12 * span)
+    clash = [i for i in same if np.any(q[i] != q[i + 1])]
+    if clash:
+        i = clash[0]
+        raise ValueError(
+            f"distributed_load.txt: samples at X = {xs[i]:g} carry different loads; "
+            "samples are placed along global X only, so a beam along Y or Z (or one that comes back in X) "
+            "cannot take a load that changes along it: give one sample per X, or turn the model so that "
+            "the beam runs along X")
 
     def table(X):
         X = np.atleast_1d(np.asarray(X, dtype=np.float64))

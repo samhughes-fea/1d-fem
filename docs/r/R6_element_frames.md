@@ -144,7 +144,9 @@ part grows with `k b^2 / t`, 1.3 % of the untwist at `k b^2 / t = 0.5`
   own geometry, turns them into its axes and spreads them with its work-conjugate fields
   (Hermite for Euler-Bernoulli, linear otherwise). A curved element does this on each of
   its sub-elements before condensing. Every point of the axis must lie inside the
-  samples' `X` range, so a beam must not run backwards in `X` beyond them.
+  samples' `X` range, so a beam must not run backwards in `X` beyond them. Samples at one
+  `X` with different loads are refused ([JI-008](../d/D10_bug_log.md#ji-008)): a beam along
+  `Y` or `Z` can take a uniform line load only (every sample the same).
 - Wall loads (`wall_load.txt`) are section loads, built in the element's own axes (each
   sub-element's, on a curved element) and turned to global.
 - GBT, Reddy and Levinson beams take frames too. GBT mode amplitudes belong to the

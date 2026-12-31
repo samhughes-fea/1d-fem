@@ -25,6 +25,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EL-015](#el-015) | elements | The total Lagrangian Euler–Bernoulli beam is too soft, and its tangent is not its force's derivative | Fixed | [#438](https://github.com/samhughes-fea/1d-fem/issues/438) |
 | [EL-016](#el-016) | elements | The total Lagrangian Euler–Bernoulli beam is far too stiff with three or more integration points | Fixed | [#442](https://github.com/samhughes-fea/1d-fem/issues/442) |
 | [EL-017](#el-017) | elements | The corotational mode-basis beam reads its section forces in the wrong order, so its twist is off when it bends in two planes | Fixed | [#456](https://github.com/samhughes-fea/1d-fem/issues/456) |
+| [EL-018](#el-018) | elements | Corotational and GEBT beams never converged at small loads under the default Newton settings | Fixed | [#467](https://github.com/samhughes-fea/1d-fem/issues/467) |
 | [SC-001](#sc-001) | sections | GBT local and distortional modes are too stiff where a wall's laminate sits off its reference line | Open | [#385](https://github.com/samhughes-fea/1d-fem/issues/385) |
 | [SC-002](#sc-002) | sections | GBT ply-angle derivatives miss a warping field where the ply's turn breaks a symmetry of the section | Open | [#395](https://github.com/samhughes-fea/1d-fem/issues/395) |
 | [SC-003](#sc-003) | sections | Thin-walled GBT without shear modes is too stiff in torsion near a clamp on open sections with angled caps | Open | [#400](https://github.com/samhughes-fea/1d-fem/issues/400) |
@@ -61,6 +62,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [JI-005](#ji-005) | job input | Tapered blade jobs by wall label split their taper by the cut's wall stacks, not by the laminates of `laminate.txt` | Fixed | [#371](https://github.com/samhughes-fea/1d-fem/issues/371) |
 | [JI-006](#ji-006) | job input | `load_vis.py` cannot plot the tidal benchmark's load profiles | Fixed | [#419](https://github.com/samhughes-fea/1d-fem/issues/419) |
 | [JI-007](#ji-007) | job input | Blade jobs from nose-down geometries take their pretwist with the wrong sign | Fixed | [#420](https://github.com/samhughes-fea/1d-fem/issues/420) |
+| [JI-008](#ji-008) | job input | A line load that changes along a beam off the X axis was read as one sample's load | Fixed (refuses) | [#469](https://github.com/samhughes-fea/1d-fem/issues/469) |
 | [PP-001](#pp-001) | post-processing | Curved elements wrote no ply failure rows | Fixed | [#228](https://github.com/samhughes-fea/1d-fem/issues/228) |
 | [PP-002](#pp-002) | post-processing | Curved elements wrote empty Gauss-point strain, stress, energy and section-force files | Fixed | [#229](https://github.com/samhughes-fea/1d-fem/issues/229) |
 | [PP-003](#pp-003) | post-processing | Ply-thickness sensitivities of a blade's skins and caps let the outer mould line move | Fixed | [#295](https://github.com/samhughes-fea/1d-fem/issues/295) |
@@ -68,6 +70,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [PP-005](#pp-005) | post-processing | Wall and ply stresses of GBT beams were wrong where the section changes along the beam | Fixed | [#380](https://github.com/samhughes-fea/1d-fem/issues/380) |
 | [PP-006](#pp-006) | post-processing | Positions along elements on X were wrong on a mesh with a tilted, twisted or curved element | Fixed | [#389](https://github.com/samhughes-fea/1d-fem/issues/389) |
 | [PP-007](#pp-007) | post-processing | Nonlinear jobs report axial forces, stresses and energies of the linear strain, wrong once the beam turns | Fixed | [#451](https://github.com/samhughes-fea/1d-fem/issues/451) |
+| [PP-008](#pp-008) | post-processing | Nonlinear static jobs wrote reactions that are not in equilibrium with the load | Fixed | [#468](https://github.com/samhughes-fea/1d-fem/issues/468) |
 
 Areas: `EL` elements, `SC` sections, `SV` solvers, `PP` post-processing, `JI` job
 input, `EX` examples, `PK` packaging and releases.
@@ -699,6 +702,49 @@ section's order. The linear mode-basis beam uses the provider's geometric tensor
 
 **Fix.** The forces are put in the section's order. The two twists above are then 0.3 % less and 1.8 % more than the
 Timoshenko beam's, and the strip buckles at 1.004 `M0`. Bending in one plane does not move.
+
+### EL-018
+
+**Status:** Fixed, found 2026-12-31 in a search for new faults
+([#467](https://github.com/samhughes-fea/1d-fem/issues/467)).
+
+**Affected.** Nonlinear static jobs in 0.2.0 to 0.8.0 with the section-based corotational beams
+(`CorotationalEulerBernoulliBeamElement3D`, `CorotationalTimoshenkoBeamElement3D` and the rest of that family) or
+`GEBTUnshearableBeamElement3D`, at loads small enough that the displacements are a small fraction of the element
+length, under a Newton tolerance below about `eps EA` per element. The default settings (no `[Newton]` block: absolute
+1e-8 N, no relative tolerance) are such a tolerance for any steel section above about 2e-5 m^2. Jobs that converged
+are right; nonlinear transient jobs accept the stall (SV-006) and are not affected.
+
+**Symptom.** The job never converges and is written at its start state, marked partial (SV-005): every displacement,
+section force and stress is zero. A 2 m steel cantilever (A = 1e-3 m^2, 8 elements) under a 1 N tip load stalls at a
+residual of 3.4e-7 N for all 50 iterations; at 500 N it converges.
+
+**Cause.** The chord stretch is `l - l0` (`battini_p_batch`), whose rounding error `eps l0` gives every element an
+internal force error of about `eps EA` whatever the load: 5e-8 N per element here. SV-006's round-off rule accepts a
+stalled residual only when the correction is below `100 eps ||U||`, 1e-18 m at 1 N, while the correction the floor
+drives is 2e-16 m.
+
+**Reproduce.** `tests/test_corotational_small_load_convergence.py`.
+
+**Why the tests missed it.** Every nonlinear test sets its own `[Newton]` tolerances with a relative part, or loads the
+beam far into its nonlinear range, where `||U||` is large enough for the round-off rule.
+
+**Similar code.** The total Lagrangian, updated Lagrangian and geometrically exact shear-deformable beams take their
+strains from the displacements, without the cancellation, and converge on the same job in 3 iterations. The deprecated
+`CorotationalBeamElement3D` multiplies its local stiffness by the displacements, so it has no such floor (it has EL-009).
+The curved, Benscoter, GBT, Reddy, Levinson and mode-basis corotational beams take the same `battini_p_batch` and are
+fixed with it.
+
+**What catches it now.** `tests/test_corotational_small_load_convergence.py` stretches twenty skew chords by 1e-12 m and
+asks for the stretch to 1e-12 of itself (it was up to 9e-5 off), and runs the cantilever above at 1 N under the default
+settings for three of the beams against the linear beam of the same theory (1e-4 of the tip motion; the nonlinear terms
+are 3e-5 there). Both fail before the fix.
+
+**Fix.** The stretch is `(2 d0·du + du·du) / (l + l0)`, with `d0` the undeformed chord and `du` the relative
+displacement of its ends: the same number without the cancellation, and complex-step safe. Jobs that converged before
+move by round-off only: the stored values of examples 07, 19, 20, 21 and 22 by at most 2.4e-10 of themselves, and 08 not
+at all. Example 10 (nonlinear transient) converges sooner where it stalled at the floor: its stored mean Newton iterations
+per step fall from 4.594 to 4.579, its results by at most 2.5e-10. Jobs that stalled now converge.
 
 ## Sections (SC)
 
@@ -1819,6 +1865,41 @@ That is their theory's limit, not this step's; jobs with them now warn of their 
 Lagrangian beam's last reference (a snapshot of a transient job before its last step) and `CorotationalBeamElement3D` still
 get `B U`, and the job warns naming the elements.
 
+### PP-008
+
+**Status:** Fixed, found 2026-12-31 in a search for new faults
+([#468](https://github.com/samhughes-fea/1d-fem/issues/468)).
+
+**Affected.** Nonlinear static jobs in 0.1.0 to 0.8.0 (the same lines are in every tag), every element: the reactions
+`primary_results/global/R_global.csv`, the elemental `reaction_force` files, `R_residual.csv` and the `R` columns of
+`primary_summary.csv`. Displacements, section forces, stresses and ply checks do not use them. Linear static jobs,
+P-delta jobs and nonlinear transient jobs are right or write none.
+
+**Symptom.** The reactions are not in equilibrium with the load. A 2 m steel cantilever under a 500 N tip load (tip
+deflection 0.4 % of the span) has an axial root reaction of -70 N (total Lagrangian Euler–Bernoulli), -69 N
+(corotational Timoshenko) or -53 N (unshearable GEBT), where statics gives 0. The error grows with the rotation.
+
+**Cause.** `PrimaryResultsOrchestrator` takes the reaction as `K U - F`. The nonlinear runner hands it the converged
+tangent as `K`, and `K_T U` is not the internal force of a nonlinear state.
+
+**Reproduce.** `tests/test_nonlinear_static_reactions.py`.
+
+**Why the tests missed it.** No test of a nonlinear job read its reactions.
+
+**Similar code.** The linear static runner's `K U - F` is its internal force. P-delta jobs (`second_order`) solve
+`(K + K_sigma) U = F`, whose reaction that is. The nonlinear transient runner writes no reactions. The Newton loop
+itself takes the residual from the internal force and was right.
+
+**What catches it now.** `tests/test_nonlinear_static_reactions.py` asks the root reactions of the cantilever above to
+balance the tip load (force, and for the corotational and GEBT beams the moment about the deformed tip), and those of a
+corotational cantilever under a line load in all six components to balance its resultant, each to 1e-6 of the load. All
+four fail before the fix.
+
+**Fix.** The nonlinear runner takes the reactions and residual from the internal force at the written state,
+`F_int(U) - F_ext` with the follower loads at `U` included, in the linear runner's signs. On the cantilever above the
+axial reaction is now 0 to 1e-6 N on all three beams. The updated Lagrangian beams' reactions are off by the lag of their
+carried forces (PP-007): 0.18 N axial for the Timoshenko beam there. No example or stored result keeps reactions.
+
 ## Packaging (PK)
 
 ### PK-001
@@ -2446,3 +2527,33 @@ same for the reduced job. Both fail before the fix.
 `blade_beam_job`, the same sign in `reduced_blade_beam_job`); any other sense is refused. The
 pretwist of every nose-down blade job moves, examples 29 and 30 among them; nose-up jobs do not
 move ([#421](https://github.com/samhughes-fea/1d-fem/pull/421)).
+
+### JI-008
+
+**Status:** Fixed (refuses), found 2026-12-31 in a search for new faults
+([#469](https://github.com/samhughes-fea/1d-fem/issues/469)).
+
+**Affected.** `distributed_load.txt` in 0.2.0 to 0.8.0 on a beam along `Y` or `Z`, or any beam whose nodes do not
+advance in `X`, with a line load that changes along the beam. Beams along `X`, tilted beams that advance in `X`, and
+uniform line loads are right; blade jobs run along `X`.
+
+**Symptom.** The load is read as one sample's load for the whole beam, with no warning. A cantilever along `Y` under a
+line load falling from 40 N/m to 0 gets a resultant of 0 N, where it is 40 N.
+
+**Cause.** The rotated-element path places samples by their global `X` alone (`framed_element._load_table`). Samples at
+one `X` are not told apart, and `np.interp` reads one of them at that `X`.
+
+**Reproduce.** `test_line_load_that_changes_along_a_beam_off_x_is_refused` in `tests/test_framed_loads.py`.
+
+**Why the tests missed it.** The tests of line loads on turned beams turn the beam about `Z` by 30 degrees, so it still
+advances in `X`.
+
+**Similar code.** The straight elements' own path along `X` (`LoadInterpolationOperator`) already refuses two samples at
+one `x`. Point loads on a rotated mesh are found by all three coordinates.
+
+**What catches it now.** The same test asks for the error, and for a uniform load along `Y` to give its resultant to
+1e-12. It fails before the fix.
+
+**Fix.** Samples that share an `X` but carry different loads are refused with an error that names the limit (an error,
+not a wrong number); a load along a beam off `X` would need samples placed by arc length, which is new work. Equal
+samples at one `X` are kept, so a uniform load on a beam along `Y` or `Z` still works. No job that ran right changes.
