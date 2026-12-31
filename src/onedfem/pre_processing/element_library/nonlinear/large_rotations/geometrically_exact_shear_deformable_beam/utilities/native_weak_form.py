@@ -9,45 +9,44 @@ from onedfem.pre_processing.element_library.nonlinear.large_rotations.geometrica
 )
 
 
+def _rules(elem):
+    """``(xi, w, D_part)``: the transverse shear on the reduced shear rule, the rest on the full one, as the
+    other Timoshenko elements (EL-007: the full rule locks)."""
+    D = elem.material_stiffness_operator.assembly_form()
+    return elem._material_rules(D)
+
+
 def native_internal_force(elem, U_e: np.ndarray) -> np.ndarray:
     """``B_engᵀ S`` Gauss sum on the 12-DOF native kernel."""
-    D = elem.material_stiffness_operator.assembly_form()
-    xi, w = elem.integration_points
     detJ = elem.jacobian_determinant
     F_int = np.zeros(12, dtype=np.float64)
     U_u = np.asarray(U_e, dtype=np.float64).ravel()
-    for xi_g, w_g in zip(xi, w):
-        E, B_eng = native_engineering_strain_and_B_eng_timoshenko_12(elem, U_u, xi_g)
-        S = D @ (E - elem._E_0_voigt)
-        F_int += (B_eng.T @ S) * w_g * detJ
+    for xi_r, w_r, D_part in _rules(elem):
+        for xi_g, w_g in zip(xi_r, w_r):
+            E, B_eng = native_engineering_strain_and_B_eng_timoshenko_12(elem, U_u, xi_g)
+            S = D_part @ (E - elem._E_0_voigt)
+            F_int += (B_eng.T @ S) * w_g * detJ
     return F_int
 
 
 def native_tangent_stiffness(elem, U_e: np.ndarray) -> np.ndarray:
-    """``K_mat + K_sigma`` for the native kernel (no TL ``K_delta`` split)."""
-    U_u = np.asarray(U_e, dtype=np.float64).ravel()
-    D = elem.material_stiffness_operator.assembly_form()
-    xi, w = elem.integration_points
+    """The exact derivative of ``native_internal_force`` (EL-007): ``B_engᵀ D B_eng`` plus the axial force
+    times the derivative of the chord-stretch row. The other rows are linear in ``U``."""
+    U_u = np.asarray(U_e, dtype=np.float64).ravel()[:12]
     detJ = elem.jacobian_determinant
-    n_g = len(xi)
-    N_gp = np.zeros(n_g, dtype=np.float64)
-    M_y_gp = np.zeros(n_g, dtype=np.float64)
-    M_z_gp = np.zeros(n_g, dtype=np.float64)
-    dN_dx_list = []
-    K_mat = np.zeros((12, 12), dtype=np.float64)
-    for k, (xi_g, w_g) in enumerate(zip(xi, w)):
-        E, B_eng = native_engineering_strain_and_B_eng_timoshenko_12(elem, U_u, xi_g)
-        K_mat += B_eng.T @ D @ B_eng * w_g * detJ
-        N_i, M_y_i, M_z_i = elem.stress_resultant_operator.section_forces_from_strain(
-            E - elem._E_0_voigt, D
-        )
-        N_gp[k] = N_i
-        M_y_gp[k] = M_y_i
-        M_z_gp[k] = M_z_i
-        _, dN_dξ, _d2 = elem.shape_function_operator.natural_coordinate_form(np.array([xi_g]))
-        dN_dx_list.append(dN_dξ[0] * elem.dxi_dx)
-    dN_dx_arr = np.stack(dN_dx_list, axis=0)
-    K_sigma = elem.geometric_stiffness_operator.assemble_K_sigma(
-        N_gp, M_y_gp, M_z_gp, w, dN_dx_arr, detJ
-    )
-    return K_mat + K_sigma
+    K = np.zeros((12, 12), dtype=np.float64)
+    N = 0.0
+    for xi_r, w_r, D_part in _rules(elem):
+        for xi_g, w_g in zip(xi_r, w_r):
+            E, B_eng = native_engineering_strain_and_B_eng_timoshenko_12(elem, U_u, xi_g)
+            K += B_eng.T @ D_part @ B_eng * w_g * detJ
+            N += float((D_part @ (E - elem._E_0_voigt))[0]) * w_g * detJ
+    d = elem.node_coords[1] + U_u[6:9] - elem.node_coords[0] - U_u[0:3]
+    Ld = float(np.linalg.norm(d))
+    if Ld > 1e-16:
+        t = d / Ld
+        G = (np.eye(3) - np.outer(t, t)) / (Ld * float(elem.L))
+        for a, sa in ((0, -1.0), (6, 1.0)):
+            for b, sb in ((0, -1.0), (6, 1.0)):
+                K[a:a + 3, b:b + 3] += N * sa * sb * G
+    return K

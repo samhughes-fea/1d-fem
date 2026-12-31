@@ -333,3 +333,40 @@ def test_gesdb_native_vs_tl_internal_force_moderate_u():
         )
     finally:
         shutil.rmtree(td, ignore_errors=True)
+
+
+def test_gesdb_native_tangent_is_the_derivative_of_its_force_and_at_rest_matches_tl():
+    """EL-007 (equations): the native kernel's tangent is the central difference of its internal force
+    (step 1e-7 on displacements of 0.02; tolerance 1e-6 of the tangent's largest entry, the difference's
+    truncation and round-off), and at rest it is the default kernel's, shear on the reduced rule
+    (round-off). Before the fix the tangent was 5.5 % off and the shear rows 33 % stiffer."""
+    import tempfile
+    import os
+    import shutil
+    from onedfem.pre_processing.element_library.nonlinear.large_rotations.geometrically_exact_shear_deformable_beam.geometrically_exact_shear_deformable_beam_3D import (
+        GeometricallyExactShearDeformableBeam3D,
+    )
+
+    gd, ed, md, sd = _minimal_linear_ts_mesh()
+    td = tempfile.mkdtemp()
+    jrd = os.path.join(td, "j")
+    os.makedirs(os.path.join(jrd, "element_stiffness_matrices"), exist_ok=True)
+    os.makedirs(os.path.join(jrd, "element_force_vectors"), exist_ok=True)
+    try:
+        kw = dict(element_id=0, element_dictionary={**ed, "types": np.array(["GeometricallyExactShearDeformableBeam3D"])},
+                  grid_dictionary=gd, material_dictionary=md, section_dictionary=sd,
+                  point_load_array=np.empty((0, 9)), distributed_load_array=np.empty((0, 9)), job_results_dir=jrd)
+        native = GeometricallyExactShearDeformableBeam3D(**kw, gesdb_kernel="native")
+        default = GeometricallyExactShearDeformableBeam3D(**kw)
+        np.random.seed(13)
+        u = np.random.randn(12) * 0.02
+        K = native.tangent_stiffness_matrix(u)
+        h = 1e-7
+        fd = np.column_stack([(native.internal_force_vector(u + h * e) - native.internal_force_vector(u - h * e)) / (2 * h)
+                              for e in np.eye(12)])
+        np.testing.assert_allclose(K, fd, atol=1e-6 * np.abs(K).max())
+        zero = np.zeros(12)
+        np.testing.assert_allclose(native.tangent_stiffness_matrix(zero), default.tangent_stiffness_matrix(zero),
+                                   atol=1e-9 * np.abs(K).max())
+    finally:
+        shutil.rmtree(td, ignore_errors=True)
