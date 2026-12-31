@@ -52,7 +52,7 @@ design change, such as a breaking section-contract release, is not a bug.
 | [EX-007](#ex-007) | examples | The windIO blade examples lofted a medial trailing edge, not the pinched one the changelog says they ask for | Fixed | [#365](https://github.com/samhughes-fea/1d-fem/issues/365) |
 | [EX-008](#ex-008) | examples | The short-cantilever harness could read a GBT warping amplitude with the wrong sign, 95 times too high on the CFRP box | Fixed | [#273](https://github.com/samhughes-fea/1d-fem/issues/273) |
 | [EX-009](#ex-009) | examples | Example 17 checks the untwist of a strip under tension against a formula with the fault it should find | Open | [#416](https://github.com/samhughes-fea/1d-fem/issues/416) |
-| [EX-010](#ex-010) | examples | Example 30 sets the shear of two sub-elements' frames beside statics in one of them | Open | [#457](https://github.com/samhughes-fea/1d-fem/issues/457) |
+| [EX-010](#ex-010) | examples | Example 30 sets the shear of two sub-elements' frames beside statics in one of them | Fixed | [#457](https://github.com/samhughes-fea/1d-fem/issues/457) |
 | [JI-001](#ji-001) | job input | Blade jobs drop the section model's touching skins at the trailing edge | Open | [#363](https://github.com/samhughes-fea/1d-fem/issues/363) |
 | [JI-002](#ji-002) | job input | Layered blade jobs leave out the trailing-edge bond and the pressed skins | Fixed | [#362](https://github.com/samhughes-fea/1d-fem/issues/362) |
 | [JI-003](#ji-003) | job input | Edgewise values in `matrix_file` were ignored, and the settings took one value only | Fixed | [#354](https://github.com/samhughes-fea/1d-fem/issues/354) |
@@ -2062,8 +2062,8 @@ section model's fix is pinned. The stored value moves.
 
 ### EX-010
 
-**Status:** Open, found 2026-12-30 when example 30 was run again after the JI-007 fix. It affects
-every release with example 30. It is a fault of the example's check, not of the solver.
+**Status:** Fixed on `main`, found 2026-12-30 when example 30 was run again after the JI-007 fix. It
+affected every release with example 30. It is a fault of the example's check, not of the solver.
 
 **Symptom.** Example 30 checks the flap and edge shear at an element's centre with the mean of the
 two Gauss points either side of mid-span, and sets that beside the statics resolved in one frame:
@@ -2094,11 +2094,15 @@ sub-element, in one frame, and are right.
 **Similar code.** No other example or validation case compares Gauss-point forces with statics on a
 pretwisted beam. `tests/test_bar_rotated.py` has statics of its own on untwisted bars.
 
-**What catches it now.** Nothing yet.
+**What catches it now.** `tests/test_ex30_shear_frames.py` gives each Gauss point of the made-up
+cantilever above the exact statics in its own frame and asks the example's `sampled` to match them
+to round-off, with the pretwist of either sign. It reads no blade data. Before the fix it was 6 % off.
 
-**Fix.** Compare the shear with the mean of the statics at the same two Gauss points, each in its own
-sub-element's frame, and correct the README. Only the example's check values change; no solver
-result moves. Issue [#457](https://github.com/samhughes-fea/1d-fem/issues/457).
+**Fix.** The shear is compared with the mean of the statics at the same two Gauss points, each in its
+own sub-element's frame, and the README is corrected. Only the example's hand values for shear change;
+the tolerance stays, and no solver result, stored result or test value moves. The example's root
+edge-shear check passes again, before and after JI-007.
+Issue [#457](https://github.com/samhughes-fea/1d-fem/issues/457).
 
 ## Job input (JI)
 
