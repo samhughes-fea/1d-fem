@@ -81,7 +81,26 @@ So \(\mathbf{E} = \mathbf{E}_{\mathrm{lin}}(\mathbf{u}) + \mathbf{E}_{\mathrm{nl
 
 ## Nonlinear static results (secondary/tertiary)
 
-Secondary and tertiary results take the strain as \(\boldsymbol{\varepsilon} = \mathbf{B}_{\mathrm{lin}}\,\mathbf{U}_e\) at the converged \(\mathbf{U}_{\mathrm{global}}\), with the undeformed \(\mathbf{B}_{\mathrm{lin}}\), for the total Lagrangian, updated Lagrangian and GEBT beams (nonlinear static and nonlinear transient jobs). **They are wrong once the beam turns** ([PP-007](../d/D10_bug_log.md#pp-007)): a rotation \(\theta\) shortens the beam along its old axis by about \(\theta^2/2\) of its length, and the linear strain reports that as compression. The job warns. Use the displacements, or a corotational beam, which gives its own section forces ([R10](R10_corotational.md)). `CorotationalBeamElement3D` does not, and warns too.
+Secondary and tertiary results of nonlinear static and nonlinear transient jobs take each beam's own strain at the
+converged state (`gauss_point_states`; bug [PP-007](../d/D10_bug_log.md#pp-007)), the one its internal force works with,
+not \(\mathbf{B}_{\mathrm{lin}}\,\mathbf{U}_e\) on the total displacements. A rotation \(\theta\) shortens the beam along its
+old axis by about \(\theta^2/2\) of its length, which the linear strain alone reports as compression:
+
+- **Total Lagrangian** beams: the cached linear strain plus the nonlinear part of the Green–Lagrange strain at the point.
+  Euler–Bernoulli takes the element's mean axial strain, as its internal force does; Timoshenko takes the transverse shear
+  on its reduced shear rule, interpolated between that rule's points as the cached shear rows are. The section forces are
+  in the axes of the undeformed beam, so the axial force of a Euler–Bernoulli beam is the force along its old axis (von
+  Kármán), near zero under a side load. The Reddy and Levinson beams' shear at a point is the difference of two strains of
+  the size of \(\theta^2\): on a slender cantilever it is 6 % off at \(\theta = 0.01\) and several times the force at 0.1.
+  Jobs with them warn; use a corotational beam for their shear.
+- **Updated Lagrangian** beams: the strains of all the steps, each the \(\mathbf{B}\) of its step's chord on its increment, as
+  the forces the element carries are summed. In the current chord's axes. They lag by the turn of the last step: the axial
+  force under a side load \(P\) that turns the beam by \(\theta\) is \(P \sin\theta\,(1 - 1/n)\) after \(n\) equal steps.
+  A state other than the last reference (a transient job's earlier snapshot) gets \(\mathbf{B}\,\mathbf{U}_e\), and the job
+  warns.
+- **Unshearable GEBT**: \(\mathbf{B}\) on the deformational displacements, rigid motion taken out, in the chord's axes.
+
+Corotational beams: [R10](R10_corotational.md). `CorotationalBeamElement3D` gives none of its own, and warns.
 
 ## Element formulation logging
 
