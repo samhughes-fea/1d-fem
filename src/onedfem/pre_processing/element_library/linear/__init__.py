@@ -28,6 +28,7 @@ from .beam import (
     TimoshenkoMaterialStiffnessOperator,
     TimoshenkoStrainDisplacementOperator,
     assemble_timoshenko_K0,
+    geometric_section_matrix,
     linear_rows,
     timoshenko_quadrature_orders_from_element_array,
 )
@@ -45,6 +46,7 @@ __all__ = [
     "EulerBernoulliStrainDisplacementOperator",
     "GBTMaterialStiffnessOperator",
     "GeometricStiffnessMixin",
+    "geometric_section_matrix",
     "linear_rows",
     "LinearBarElement3D",
     "LinearBenscoterBeamElement3D",

@@ -51,6 +51,7 @@ class SecondaryResultsOrchestrator:
         global_displacement: np.ndarray,
         formulation_cache: FormulationResultSet,
         job_results_dir: Optional[Path] = None,
+        large_displacement: bool = False,
     ):
         """
         Parameters
@@ -71,6 +72,9 @@ class SecondaryResultsOrchestrator:
             Cached element formulation data with Gauss point information
         job_results_dir : Path, optional
             Directory for logging
+        large_displacement : bool
+            ``global_displacement`` is the state of a nonlinear solution: elements that take their own
+            rigid motion out (``gauss_point_states``) give their strains themselves
         """
         self.elements = elements
         self.grid_dictionary = grid_dictionary
@@ -80,6 +84,9 @@ class SecondaryResultsOrchestrator:
         self.U_global = global_displacement.reshape(-1)
         self.formulation_cache = formulation_cache
         self.job_results_dir = Path(job_results_dir) if job_results_dir else None
+        self.large_displacement = large_displacement
+        #: elements of a nonlinear state that could not give their own strains and got ``B U`` (PP-007)
+        self.linear_strain_elements: list = []
         self.logger = self._init_logging()
     
     def _init_logging(self):
@@ -162,6 +169,11 @@ class SecondaryResultsOrchestrator:
             elem_weights = []
             # a thermal or moisture load's free strain carries no stress (thermal_load.txt)
             thermal = getattr(element, "thermal_load", None) is not None
+            # an element that turns gives its own state: B on its total displacements is not a strain (PP-007)
+            own = element.gauss_point_states(U_e, elem_obj.gauss_data) if (
+                self.large_displacement and hasattr(element, "gauss_point_states")) else None
+            if own is None and self.large_displacement and hasattr(element, "internal_force_vector"):
+                self.linear_strain_elements.append(elem_id)
             
             for k, gp in enumerate(elem_obj.gauss_data):
                 xi = float(getattr(gp, "xi", np.nan))
@@ -169,11 +181,14 @@ class SecondaryResultsOrchestrator:
                 points.append((elem_id, k, xi, weight))
                 elem_coords.append(_gauss_axis_point(element, xi))
                 elem_weights.append(weight)
-                # Use cached B and D matrices - no shape function recomputation!
-                strain = gp.B_matrix @ U_e
-                elastic = strain - element.thermal_strain(strain.size) if thermal else strain
-                stress = gp.D_matrix @ elastic
-                energy_density = 0.5 * (elastic.T @ stress)
+                if own is not None:
+                    strain, stress, energy_density = own[k]
+                else:
+                    # Use cached B and D matrices - no shape function recomputation!
+                    strain = gp.B_matrix @ U_e
+                    elastic = strain - element.thermal_strain(strain.size) if thermal else strain
+                    stress = gp.D_matrix @ elastic
+                    energy_density = 0.5 * (elastic.T @ stress)
                 
                 elem_strains.append(strain)
                 elem_stresses.append(stress)

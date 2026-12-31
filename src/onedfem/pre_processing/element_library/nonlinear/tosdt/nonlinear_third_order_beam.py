@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any, List, Tuple
+
 import numpy as np
 
 from onedfem.pre_processing.element_library.linear import (
@@ -14,6 +16,7 @@ from onedfem.pre_processing.element_library.nonlinear.tosdt.utilities import (
     GreenLagrangeStrainOperator,
     StressResultantOperator,
 )
+from onedfem.pre_processing.element_library.nonlinear.own_states import states_from_strains
 
 
 class NonlinearThirdOrderShearBeamElement3D(ThirdOrderShearBeamElement3D):
@@ -24,6 +27,10 @@ class NonlinearThirdOrderShearBeamElement3D(ThirdOrderShearBeamElement3D):
     supports_element_frame = False
     #: the theory holds to about 0.1 rad: jobs warn beyond it (``BendingMeshCheck``)
     moderate_rotation = True
+    #: its Green–Lagrange shear at a point is the difference of two strains of the size of the rotation
+    #: squared: on a slender cantilever the shear forces it reports are 6 % off at a turn of 0.01 rad and several
+    #: times the force at 0.1 rad; jobs warn (PP-007)
+    unreliable_nonlinear_shear = True
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -102,3 +109,15 @@ class NonlinearThirdOrderShearBeamElement3D(ThirdOrderShearBeamElement3D):
                 G[:, j] = op.nonlinear_strain_displacement_gradient(dN_dx, d2N_dx2, e, N).T @ S6
             K_sigma[:12, :12] += G * w_g * detJ
         return K_0 + K_delta + K_sigma
+
+    def gauss_point_states(self, U_e: np.ndarray, gauss_data: List[Any]) -> List[Tuple[np.ndarray, np.ndarray, float]]:
+        """``(strain, section forces, energy per length)`` at the cached Gauss points for the state ``U_e``:
+        the cached linear strains plus the nonlinear Green–Lagrange part at each point, as the
+        internal force has them (PP-007)."""
+        U = np.asarray(U_e, dtype=np.float64).reshape(N_DOF)
+        strains = []
+        for gp in gauss_data:
+            B_lin, _B_nl, E, *_ = self._tl_at(U, float(gp.xi))
+            strain = gp.B_matrix @ U                            # the cached rows, as in a linear job
+            strains.append(strain + (E - B_lin @ U)[:strain.size])
+        return states_from_strains(self, gauss_data, strains)

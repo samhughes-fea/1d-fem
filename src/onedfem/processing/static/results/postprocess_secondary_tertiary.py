@@ -48,13 +48,6 @@ def compute_secondary_result_set(
     large_displacement: bool = False,
 ) -> "SecondaryResultSet":
     """``large_displacement``: ``U_global`` is the state of a nonlinear solution, not a linear one or a mode."""
-    if large_displacement and any(hasattr(e, "internal_force_vector") for e in elements):
-        logger.warning(
-            "Do not use the strains, stresses, section forces and strain energies of this job "
-            "(secondary_results/gaussian and nodal, tertiary_results): they come from the linear strain of the total "
-            "displacements, so a beam that turns gets an axial force that is not there, hundreds of times the load or "
-            "more on a slender beam (PP-007). The displacements are not affected, nor are wall_stresses, "
-            "section_stresses and ply_failure of corotational beams.")
     orchestrator = SecondaryResultsOrchestrator(
         elements=elements,
         grid_dictionary=grid_dictionary,
@@ -64,8 +57,24 @@ def compute_secondary_result_set(
         global_displacement=U_global,
         formulation_cache=formulation_cache,
         job_results_dir=Path(job_results_dir) if job_results_dir else None,
+        large_displacement=large_displacement,
     )
-    return orchestrator.compute_all()
+    result = orchestrator.compute_all()
+    if orchestrator.linear_strain_elements:
+        logger.warning(
+            "Do not use the strains, stresses, section forces and strain energies of elements %s in this result "
+            "(secondary_results/gaussian and nodal, tertiary_results): they could not give their own strain at this "
+            "state and come from the linear strain of the total displacements, so a beam that turns gets an axial "
+            "force that is not there (PP-007). The displacements are not affected.",
+            sorted(set(orchestrator.linear_strain_elements)))
+    shear = sorted(int(e.element_id) for e in elements if large_displacement and getattr(e, "unreliable_nonlinear_shear", False))
+    if shear:
+        logger.warning(
+            "Do not use the shear forces and shear strains of elements %s in this result: a total Lagrangian Reddy or "
+            "Levinson beam's shear strain at a point is the difference of two strains of the size of the rotation "
+            "squared: on a slender cantilever 6 %% off at a turn of 0.01 rad and several times the force at 0.1 rad (PP-007). Its axial forces, moments and "
+            "energy are those of equilibrium. Use a corotational beam for shear forces.", shear)
+    return result
 
 
 def save_secondary_outputs(

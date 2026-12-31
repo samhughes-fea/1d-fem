@@ -90,7 +90,6 @@ def test_tangent_rigid_motion_and_linear_limit(monkeypatch, basis, modes):
         job_dir.__exit__()
 
 
-@pytest.mark.xfail(strict=True, reason="EL-017 (#456): the section forces are read in the basis' order")
 def test_each_section_force_lands_in_its_second_order_term(monkeypatch):
     """Shears of the plane section are the terms ``V_y``, ``V_z``, and moments are ``S_z = M_y``, ``S_y = -M_z`` (R7).
 
@@ -110,6 +109,29 @@ def test_each_section_force_lands_in_its_second_order_term(monkeypatch):
                 f = np.sign(force) * F[abs(force)] if term in (1, 2) else F[strain[0] - 6]
                 assert abs(f) > 0.0
                 assert c[term] == pytest.approx(f, abs=1e-6 * np.abs(F).max())
+    finally:
+        job_dir.__exit__()
+
+
+@pytest.mark.parametrize("basis, modes", [("beam", 0), ("solid_gbt", 2)])
+def test_gauss_point_energy_is_the_local_energy(monkeypatch, basis, modes):
+    """The energy at the Gauss point (PP-007), Brazier terms included, against the work of the local force
+    from rest (numerics: the energy has degree four, so four points along a straight path are exact).
+    Tolerance 1e-3: the quadratic strains are averaged over the element."""
+    sa = SectionAnalysis.from_solid(core._solid(30.0), mode_basis=basis, mode_basis_modes=modes,
+                                    mode_basis_brazier=True)
+    el, job_dir = _element(monkeypatch, sa)
+    try:
+        rng = np.random.default_rng(2)
+        U = np.zeros(el._n_dof)
+        U[6:12] = [1e-4, 0.0, 0.0, 0.05, 0.02, 0.03]
+        U[12:] = rng.normal(size=el._n_dof - 12) * 1e-3
+        p = el.local_deformation(U)
+        gauss = el.element_stiffness_matrix().gauss_data
+        got = sum(w * gp.weight * gp.jacobian for gp, (_, _, w) in zip(gauss, el.gauss_point_states(U, gauss)))
+        x, w = np.polynomial.legendre.leggauss(4)
+        work = sum(0.5 * b * p @ el._local_force_and_tangent(0.5 * (1 + a) * p)[0] for a, b in zip(x, w))
+        assert got == pytest.approx(work, rel=1e-3)
     finally:
         job_dir.__exit__()
 
@@ -200,3 +222,54 @@ def test_tube_softens_as_brazier(tmp_path, monkeypatch):
     kappa0, a0 = curvature("rigid_section")
     assert a0 < 0.05 * a                        # only the Poisson fields move without the terms
     assert kappa0 / kappa == pytest.approx(1 - 1.5 * theory, abs=0.1 * 1.5 * theory)
+
+
+def test_lateral_torsional_buckling_under_uniform_moment(monkeypatch):
+    """EL-017 (equations): a fork-supported strip (0.02 x 0.2 m, 4 m, 16 elements) under equal end moments about its
+    strong axis buckles laterally at ``M0 = pi / L sqrt(EI_z GJ)`` (Timoshenko and Gere), with the section's own
+    ``EI_z`` and ``GJ``; the linear buckling problem leaves out the prebuckling deflection, as M0 does. Tolerance
+    1 %: the mesh along the beam gives 0.4 %. With the section forces in the basis' order it was 1.8 times M0."""
+    from anisotropic_section_model.solid.mesh import SectionMesh
+    from anisotropic_section_model.solid.section_analysis import SolidSectionAnalysis
+    from anisotropic_section_model.thin_walled import MidlineGeometry, MidlineWall, WallLaminate
+    from anisotropic_section_model.thin_walled.laminate import card_from_constants, make_ply
+    import scipy.linalg as sla
+
+    E, nu = 70e9, 0.3
+    G = E / (2.0 * (1.0 + nu))
+    mat = card_from_constants(E, E, G, nu, G, G, 0.0)
+    t, h, L, n_el = 0.02, 0.2, 4.0, 16
+    strip = MidlineGeometry({1: (0.0, -h / 2), 2: (0.0, h / 2)}, [MidlineWall(1, 1, 2, 1)])
+    lam = WallLaminate([make_ply(mat, t / 2, 0.0), make_ply(mat, t / 2, 0.0)])
+    sa = SectionAnalysis.from_solid(SolidSectionAnalysis(SectionMesh.from_thin_walled(strip, {1: lam}, elements_along=12)),
+                                    mode_basis="beam", mode_basis_brazier=True)
+    ed = core._ed
+
+    def with_extras(etype, n, s):
+        d = ed(etype, n, s)
+        d["extra_dofs"] = np.full(n, s.mode_basis.n - 6)
+        return d
+
+    monkeypatch.setattr(core, "_ed", with_extras)
+    with core._Job() as jr:
+        els, dpn = core._elements(CR, sa, L, n_el, jr)
+        n = dpn * (n_el + 1)
+        K = np.zeros((n, n))
+        for el in els:
+            g = el.assemble_global_dof_indices()
+            K[np.ix_(g, g)] += el.element_stiffness_matrix().K_e
+        F = np.zeros(n)
+        F[4], F[dpn * n_el + 4] = -1.0, 1.0
+        free = np.setdiff1d(np.arange(n), [0, 1, 2, 3, dpn * n_el + 1, dpn * n_el + 2, dpn * n_el + 3])
+        U = np.zeros(n)
+        U[free] = np.linalg.solve(K[np.ix_(free, free)], F[free])
+        Ks = np.zeros((n, n))
+        for el in els:
+            g = el.assemble_global_dof_indices()
+            Ks[np.ix_(g, g)] += np.asarray(el.linear_geometric_stiffness_matrix(U[g]))
+    w = sla.eigvals(K[np.ix_(free, free)], -0.5 * (Ks + Ks.T)[np.ix_(free, free)])
+    w = w[np.isfinite(w)]
+    w = np.abs(w[np.abs(w.imag) < 1e-6 * np.abs(w.real)].real)
+    flex = np.diag(np.linalg.inv(np.asarray(sa.stiffness)))            # frame B: EI_z at 3, GJ at 5
+    M0 = np.pi / L * np.sqrt(1.0 / flex[3] / flex[5])
+    assert w.min() == pytest.approx(M0, rel=1e-2)
