@@ -1608,8 +1608,10 @@ same node velocities, so a wrong velocity was on both sides.
 thickness is asked for on a ply whose wall is pressed against another
 (`warn_pressed_thickness`); no number changes. `test_pressed_skins_warn_of_their_thickness_derivative`
 checks the warning and `test_kernel_mesh_skin_thickness_matches_a_re_built_section` builds the
-section again. It is a strict expected failure: when a fixed kernel is pinned it passes, which
-fails the run until the mark and the warning are removed and this entry is closed.
+section again. It is a strict expected failure on a kernel without the fix (its PR 754, which
+adds `SectionSolidMesh.node_wedge_scale`), and an ordinary test on one with it, so the kernel's
+consumer check runs it against the fix. When a fixed kernel is pinned, remove the mark and the
+warning and close this entry.
 
 **Similar code.** The section model's deprecated `section_mesh_from_cut` presses the skins
 together in the same way. Its derivatives there were not compared with re-built sections, and it
