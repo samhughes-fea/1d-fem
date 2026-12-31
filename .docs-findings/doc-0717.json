@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0717",
+  "module": "src/onedfem/post_processing/thin_walled",
+  "domain": "documentation",
+  "subclass": "imbalanced_fanout",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "contains(directory)",
+      "result": {
+        "children": 2,
+        "min": 3,
+        "max": 15
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/thin_walled, max_tokens=8000)",
+    "bundle_hash": "sha256:6585d428cf1248158e86ab4509ba453683ed1afd4a6290ac5f72ca0bbf78714b",
+    "tokens": 1670
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

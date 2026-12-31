@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0673",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/gauss_states.py",
+  "domain": "documentation",
+  "subclass": "boundary_leak",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "hierarchy_conformance() where leak",
+      "result": [
+        {
+          "from": "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.gauss_states",
+          "to": "onedfem.pre_processing.element_library.framed_element",
+          "distance": 4,
+          "up": 4,
+          "down": 0,
+          "leak": true,
+          "symbol": "onedfem.pre_processing.element_library.framed_element._T"
+        }
+      ],
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/gauss_states.py, max_tokens=8000)",
+    "bundle_hash": "sha256:cfe73a32d0126674291c84ec267977451bb65c986116dfda7373e3d90e3a651e",
+    "tokens": 1600,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

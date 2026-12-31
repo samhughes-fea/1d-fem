@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0427",
+  "module": "src/onedfem/pre_processing/element_library/base_logger_operator.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/pre_processing/element_library/test_base_logger_operator.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/base_logger_operator.py, max_tokens=8000)",
+    "bundle_hash": "sha256:f5c20a0b8764f3ead80bab2b05d5406e5852b1ed9e7cdc09b24f4e44ce27b3de",
+    "tokens": 1533,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

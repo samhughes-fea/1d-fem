@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0849",
+  "module": "src/onedfem/processing/static/results/compute_primary",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "compute_primary",
+        "dependency_components": [
+          [
+            "src/onedfem/processing/static/results/compute_primary/compute_reaction_force.py",
+            "src/onedfem/processing/static/results/compute_primary/compute_residual.py",
+            "src/onedfem/processing/static/results/compute_primary/primary_results_orchestrator.py"
+          ],
+          [
+            "src/onedfem/processing/static/results/compute_primary/element_formulation_processor.py"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/results/compute_primary, max_tokens=8000)",
+    "bundle_hash": "sha256:093beda41736484c18c79bfae32b10582138e57cc129a145fbe0d6af90aa972a",
+    "tokens": 1713
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0309",
+  "module": "src/onedfem/__init__.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/u/U8_deprecated_element_types.md)",
+      "result": {
+        "doc": "docs/u/U8_deprecated_element_types.md",
+        "broken": [
+          {
+            "ref": "pre_processing.element_library.added_mass",
+            "line": 16
+          },
+          {
+            "ref": "pre_processing.element_library.section_curvature",
+            "line": 17
+          },
+          {
+            "ref": "simulation_runner.buckling",
+            "line": 30
+          },
+          {
+            "ref": "onedfem.LinearBucklingSimulationRunner",
+            "line": 30
+          },
+          {
+            "ref": "processing.static.results.compute_secondary.total_strain_energy",
+            "line": 31
+          },
+          {
+            "ref": "onedfem.pre_processing.mesh_library.blade_beam_job",
+            "line": 42
+          },
+          {
+            "ref": "onedfem.pre_processing.section_integration.thin_walled.from_geometry",
+            "line": 43
+          },
+          {
+            "ref": "onedfem.pre_processing.section_integration.solid.from_geometry",
+            "line": 44
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/u/U8_deprecated_element_types.md#L16"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/__init__.py, max_tokens=8000)",
+    "bundle_hash": "sha256:28069f8add2a99aff41f5cb9c879b7dba6f0b7bad8f7edb80ea5dd9f33f41567",
+    "tokens": 531,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0096",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/updated_lagrangian/updated_lagrangian_euler_bernoulli_3D.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.updated_lagrangian_euler_bernoulli_3D",
+          "onedfem.pre_processing.element_library.nonlinear.euler_bernoulli.updated_lagrangian.updated_lagrangian_euler_bernoulli_3D.UpdatedLagrangianEulerBernoulliBeamElement3D.update_reference_configuration"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/updated_lagrangian/updated_lagrangian_euler_bernoulli_3D.py, max_tokens=8000)",
+    "bundle_hash": "sha256:0fb1783336d8a5d772b9fa930d17e6bfe8bf798c135f76572302990ec8ea6f1f",
+    "tokens": 2316,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

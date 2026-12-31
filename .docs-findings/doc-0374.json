@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0374",
+  "module": "src/onedfem/simulation_runner/harmonic/harmonic_simulation.py",
+  "domain": "documentation",
+  "subclass": "summary_unavailable",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          "onedfem.simulation_runner.harmonic.harmonic_simulation.HarmonicSimulationRunner.build_harmonic_complex_load_vector"
+        ],
+        "summary_source": "inferred",
+        "minimum": "derived"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/simulation_runner/harmonic/harmonic_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:ad9c8c0203e49c155128be643db7d813dd352d036919d1ad09d8cec723445866",
+    "tokens": 3520,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

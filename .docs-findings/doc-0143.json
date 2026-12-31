@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0143",
+  "module": "src/onedfem/pre_processing/load_library/schemes/distributed_loads.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.load_library.schemes.distributed_loads",
+          "onedfem.pre_processing.load_library.schemes.distributed_loads.clean_float",
+          "onedfem.pre_processing.load_library.schemes.distributed_loads.roark_load_intensity",
+          "onedfem.pre_processing.load_library.schemes.distributed_loads.save_load_file",
+          "onedfem.pre_processing.load_library.schemes.distributed_loads.write_distributed_load_files"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/load_library/schemes/distributed_loads.py, max_tokens=8000)",
+    "bundle_hash": "sha256:e3c9ed7999f98cc7be1816f97344dfce45f6617c8c9cbafdbd8e8b885c143c8c",
+    "tokens": 790,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0875",
+  "module": "src/onedfem/workflow_orchestrator",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/workflow_orchestrator)",
+      "result": {
+        "cohesion": 0.042,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/workflow_orchestrator/job_model.py",
+            "b": "src/onedfem/workflow_orchestrator/review_job_logs.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/workflow_orchestrator/job_model.py",
+            "b": "src/onedfem/workflow_orchestrator/run_job.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/workflow_orchestrator/job_model.py",
+            "b": "src/onedfem/workflow_orchestrator/run_manifest.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/workflow_orchestrator/review_job_logs.py",
+            "b": "src/onedfem/workflow_orchestrator/run_job.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/workflow_orchestrator/review_job_logs.py",
+            "b": "src/onedfem/workflow_orchestrator/run_manifest.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/workflow_orchestrator/run_job.py",
+            "b": "src/onedfem/workflow_orchestrator/run_manifest.py",
+            "jaccard": 0.25
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/workflow_orchestrator, max_tokens=8000)",
+    "bundle_hash": "sha256:0641b90cf6e76a3308e491537f93302c7953ff0347b1e0effe01a38f83c90716",
+    "tokens": 5111
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

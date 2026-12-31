@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0227",
+  "module": "src/onedfem/processing/static/results/compute_primary/compute_reaction_force.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.static.results.compute_primary.compute_reaction_force",
+          "onedfem.processing.static.results.compute_primary.compute_reaction_force.ComputeReactionForce",
+          "onedfem.processing.static.results.compute_primary.compute_reaction_force.ComputeReactionForce.compute"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/results/compute_primary/compute_reaction_force.py, max_tokens=8000)",
+    "bundle_hash": "sha256:5bc77f5aaf5d7583d702a766c6aae04b81e76683a2a6af01392aff197d70f86d",
+    "tokens": 633,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

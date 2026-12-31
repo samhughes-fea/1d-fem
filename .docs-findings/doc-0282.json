@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0282",
+  "module": "src/onedfem/workflow_orchestrator/review_job_logs.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.workflow_orchestrator.review_job_logs"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/workflow_orchestrator/review_job_logs.py, max_tokens=8000)",
+    "bundle_hash": "sha256:a9275714e6d92d20ac50a5df3451da45fc0c78eba26d1d8a7e06c61099b0431a",
+    "tokens": 378,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

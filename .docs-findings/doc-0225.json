@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0225",
+  "module": "src/onedfem/processing/static/operations/solver.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.static.operations.solver.SolveCondensedSystem",
+          "onedfem.processing.static.operations.solver.SolveCondensedSystem.solve"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/operations/solver.py, max_tokens=8000)",
+    "bundle_hash": "sha256:3a790c164e7d3d391245cb7a87c8185d5d665e67d1ee8850cf531ae73aa4a3be",
+    "tokens": 1966,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

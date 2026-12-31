@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0715",
+  "module": "src/onedfem/post_processing/solid",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/post_processing/solid)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/post_processing/solid/element_recovery.py",
+            "b": "src/onedfem/post_processing/solid/gauss_projection.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/solid/element_recovery.py",
+            "b": "src/onedfem/post_processing/solid/section_stresses.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/post_processing/solid/gauss_projection.py",
+            "b": "src/onedfem/post_processing/solid/section_stresses.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/solid, max_tokens=8000)",
+    "bundle_hash": "sha256:f772fe0b728af90854332793235b2ff921479da8837541c2fcf54260a9ab2076",
+    "tokens": 2321
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

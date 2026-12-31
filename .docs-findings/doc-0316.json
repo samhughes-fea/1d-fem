@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0316",
+  "module": "src/onedfem/pre_processing/element_library/beam_warping.py",
+  "domain": "documentation",
+  "subclass": "generic_bucket",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "symbol_count(public top-level symbols, call components)",
+      "result": {
+        "symbols": 11,
+        "limit": 10,
+        "components": 5
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/beam_warping.py, max_tokens=8000)",
+    "bundle_hash": "sha256:40f0088878202b600136db789e6c1d481c1669fcdbd71353b3afe9e08fe4dc78",
+    "tokens": 3611,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

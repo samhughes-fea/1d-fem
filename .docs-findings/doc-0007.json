@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0007",
+  "module": "src/onedfem/paths.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.paths.jobs_root",
+          "onedfem.paths.project_root",
+          "onedfem.paths.results_root"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/paths.py, max_tokens=8000)",
+    "bundle_hash": "sha256:14bea9b117424d26fb3f966d5ff1f3eb758b37d3338cf26d495f98fbd6020883",
+    "tokens": 4234,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0210",
+  "module": "src/onedfem/processing/spectral/operations/assemble_spectral_global.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.spectral.operations.assemble_spectral_global",
+          "onedfem.processing.spectral.operations.assemble_spectral_global.AssembleSpectralGlobalSystem.run"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/spectral/operations/assemble_spectral_global.py, max_tokens=8000)",
+    "bundle_hash": "sha256:01c3b6dc599c71084b6a86ce8064caf19898139db64a08881bbb9aded9d506da",
+    "tokens": 984,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

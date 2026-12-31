@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0893",
+  "module": "src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/section_forces/section_forces_visualisation.py",
+  "domain": "documentation",
+  "subclass": "deep_nesting",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path depth",
+      "result": {
+        "depth": 6,
+        "max": 5
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/tertiary_visualisers/section_forces/section_forces_visualisation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:db2f48f7122e2a280d9a4c444da0c846de367d5a29d4d162500d7565b854ec3d",
+    "tokens": 3422,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

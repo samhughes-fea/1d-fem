@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0385",
+  "module": "src/onedfem/processing/buckling/p_delta.py",
+  "domain": "documentation",
+  "subclass": "name_content_mismatch",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "import_vs_path(module)",
+      "result": {
+        "directory": "src/onedfem/processing/buckling",
+        "siblings_shared": 0,
+        "depends_with": "src/onedfem/processing/common",
+        "modules": [
+          "onedfem.processing.common"
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/buckling/p_delta.py, max_tokens=8000)",
+    "bundle_hash": "sha256:6e152b55d498fd1b44170614b91a9f56a780af07227789da1d176e32cd560993",
+    "tokens": 551,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

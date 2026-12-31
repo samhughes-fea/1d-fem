@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0124",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/nonlinear_third_order_beam.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.nonlinear.tosdt.nonlinear_third_order_beam",
+          "onedfem.pre_processing.element_library.nonlinear.tosdt.nonlinear_third_order_beam.NonlinearThirdOrderShearBeamElement3D",
+          "onedfem.pre_processing.element_library.nonlinear.tosdt.nonlinear_third_order_beam.NonlinearThirdOrderShearBeamElement3D.gauss_point_states",
+          "onedfem.pre_processing.element_library.nonlinear.tosdt.nonlinear_third_order_beam.NonlinearThirdOrderShearBeamElement3D.internal_force_vector",
+          "onedfem.pre_processing.element_library.nonlinear.tosdt.nonlinear_third_order_beam.NonlinearThirdOrderShearBeamElement3D.tangent_stiffness_matrix"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/tosdt/nonlinear_third_order_beam.py, max_tokens=8000)",
+    "bundle_hash": "sha256:5c0837a7bb8abdb5ee83b322246428f33a58c0e56cdf5eb9659f372b80ca31df",
+    "tokens": 2546,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

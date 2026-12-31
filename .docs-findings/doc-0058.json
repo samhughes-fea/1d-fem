@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0058",
+  "module": "src/onedfem/pre_processing/element_library/linear/bar/utilities/local_frame.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.linear.bar.utilities.local_frame",
+          "onedfem.pre_processing.element_library.linear.bar.utilities.local_frame.build_L_matrix_4x12",
+          "onedfem.pre_processing.element_library.linear.bar.utilities.local_frame.direction_cosines"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/bar/utilities/local_frame.py, max_tokens=8000)",
+    "bundle_hash": "sha256:56c731dddc9b7c72eda62ef66c1fb998362e8e8d722672e7ad1171d8b436d845",
+    "tokens": 504,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

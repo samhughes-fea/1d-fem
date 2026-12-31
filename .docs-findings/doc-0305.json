@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0305",
+  "module": "src/onedfem/processing/spectral/spectral_diagnostics.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/u/U16_legacy_input_migration.md)",
+      "result": {
+        "doc": "docs/u/U16_legacy_input_migration.md",
+        "broken": [
+          {
+            "ref": "simulation_runner.modal",
+            "line": 18
+          },
+          {
+            "ref": "simulation_runner.spectral",
+            "line": 18
+          },
+          {
+            "ref": "simulation_runner.modal",
+            "line": 29
+          },
+          {
+            "ref": "simulation_runner.modal",
+            "line": 31
+          },
+          {
+            "ref": "simulation_runner.spectral",
+            "line": 32
+          },
+          {
+            "ref": "processing.modal",
+            "line": 35
+          },
+          {
+            "ref": "processing.modal",
+            "line": 38
+          },
+          {
+            "ref": "processing.modal",
+            "line": 51
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/u/U16_legacy_input_migration.md#L18"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/spectral/spectral_diagnostics.py, max_tokens=8000)",
+    "bundle_hash": "sha256:65ff1b127163f8e31b9046ddae63f256818b2d6b65441ba00b5110c3746cc001",
+    "tokens": 1378,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

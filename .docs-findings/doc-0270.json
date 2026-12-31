@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0270",
+  "module": "src/onedfem/simulation_runner/buckling/buckling_simulation.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.simulation_runner.buckling.buckling_simulation",
+          "onedfem.simulation_runner.buckling.buckling_simulation.LinearBucklingSimulationRunner.run"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/simulation_runner/buckling/buckling_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:90099ab183125c239a5212c383d514aadd8c7728ed74112936a912eec27081ea",
+    "tokens": 1014,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0962",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/total_lagrangian/nonlinear_euler_bernoulli_3D.py",
+  "domain": "documentation",
+  "subclass": "deep_nesting",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path depth",
+      "result": {
+        "depth": 7,
+        "max": 5
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/total_lagrangian/nonlinear_euler_bernoulli_3D.py, max_tokens=8000)",
+    "bundle_hash": "sha256:d30814a4c2cceb6823827c8b043307b376fa572d45e4c2a4d68feafca35b7c1b",
+    "tokens": 2743,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

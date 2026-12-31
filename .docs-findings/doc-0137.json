@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0137",
+  "module": "src/onedfem/pre_processing/element_library/utilities/logging_tensors.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.utilities.logging_tensors",
+          "onedfem.pre_processing.element_library.utilities.logging_tensors.format_tensor_for_logging",
+          "onedfem.pre_processing.element_library.utilities.logging_tensors.log_tensor"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/utilities/logging_tensors.py, max_tokens=8000)",
+    "bundle_hash": "sha256:83fe5e5cab8bf476f1162b05c8ff2da00a284015dd4858fb5ec77d6f26fd5b35",
+    "tokens": 373,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

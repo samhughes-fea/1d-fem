@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0285",
+  "module": "src/onedfem/interfaces/blade/__init__.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/d/D10_bug_log.md)",
+      "result": {
+        "doc": "docs/d/D10_bug_log.md",
+        "broken": [
+          {
+            "ref": "section_job.pad_gbt_sections",
+            "line": 129
+          },
+          {
+            "ref": "mode_basis.stiffness",
+            "line": 161
+          },
+          {
+            "ref": "framed_element._straight",
+            "line": 491
+          },
+          {
+            "ref": "corotational_section._apply_cr_reference_curvature",
+            "line": 553
+          },
+          {
+            "ref": "corotational_section._apply_cr_reference_curvature",
+            "line": 575
+          },
+          {
+            "ref": "thin_walled.cross_section_modes",
+            "line": 763
+          },
+          {
+            "ref": "layup_sensitivity.csv",
+            "line": 781
+          },
+          {
+            "ref": "thin_walled.missing_warping_fields",
+            "line": 837
+          },
+          {
+            "ref": "thin_walled.taper.section_taper",
+            "line": 1168
+          },
+          {
+            "ref": "solid.solid_section_taper",
+            "line": 1169
+          },
+          {
+            "ref": "SectionMesh.n_parts()",
+            "line": 1321
+          },
+          {
+            "ref": "primary_summary.csv",
+            "line": 1466
+          },
+          {
+            "ref": "ply_failure.csv",
+            "line": 1516
+          },
+          {
+            "ref": "framed_element._curved",
+            "line": 1524
+          },
+          {
+            "ref": "framed_element._curved",
+            "line": 1546
+          },
+          {
+            "ref": "layup_sensitivity.csv",
+            "line": 1566
+          },
+          {
+            "ref": "layup_sensitivity.csv",
+            "line": 1619
+          },
+          {
+            "ref": "wall_stresses.csv",
+            "line": 1671
+          },
+          {
+            "ref": "ply_failure.csv",
+            "line": 1671
+          },
+          {
+            "ref": "element_recovery.element_wall_field",
+            "line": 1682
+          },
+          {
+            "ref": "section_job.GBT_TURN_KEY",
+            "line": 1717
+          },
+          {
+            "ref": "wall_stresses.csv",
+            "line": 1729
+          },
+          {
+            "ref": "ply_failure.csv",
+            "line": 1729
+          },
+          {
+            "ref": "stations.axis_point",
+            "line": 1738
+          },
+          {
+            "ref": "framed_element.local_state",
+            "line": 1777
+          },
+          {
+            "ref": "prism.ccx_env()",
+            "line": 1927
+          },
+          {
+            "ref": "thin_walled.trailing_edge_bond.medial_trailing_edge",
+            "line": 2243
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/d/D10_bug_log.md#L129"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/interfaces/blade/__init__.py, max_tokens=8000)",
+    "bundle_hash": "sha256:b3d77011b14d396f52c0e171811fc8343a0c1898c7537d218fc9ee298b8d5d41",
+    "tokens": 648,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

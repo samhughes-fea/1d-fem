@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0157",
+  "module": "src/onedfem/pre_processing/open_section_torsion.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.open_section_torsion",
+          "onedfem.pre_processing.open_section_torsion.section_model_warns",
+          "onedfem.pre_processing.open_section_torsion.warn_open_section_torsion"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/open_section_torsion.py, max_tokens=8000)",
+    "bundle_hash": "sha256:18134338d7f5e0b47abddfe636129a1325ebe6c1f67be904c457cf35d55b910f",
+    "tokens": 733,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

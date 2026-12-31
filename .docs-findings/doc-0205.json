@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0205",
+  "module": "src/onedfem/processing/harmonic/operations/assemble_harmonic_structural.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.harmonic.operations.assemble_harmonic_structural",
+          "onedfem.processing.harmonic.operations.assemble_harmonic_structural.AssembleHarmonicStructuralMatrices",
+          "onedfem.processing.harmonic.operations.assemble_harmonic_structural.AssembleHarmonicStructuralMatrices.run"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/harmonic/operations/assemble_harmonic_structural.py, max_tokens=8000)",
+    "bundle_hash": "sha256:1fa59add0120a35fe85eea16e399609a657bd73aded71446217063f54117bd02",
+    "tokens": 955,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

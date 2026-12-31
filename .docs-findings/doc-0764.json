@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0764",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/total_lagrangian/utilities",
+  "domain": "documentation",
+  "subclass": "flat_namespace",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "units and dependency components of the directory",
+      "result": {
+        "files": 3,
+        "dependency_components": 3,
+        "units": [
+          "src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/total_lagrangian/utilities/geometric_stiffness.py",
+          "src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/total_lagrangian/utilities/green_lagrange_strain.py",
+          "src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/total_lagrangian/utilities/stress_resultant.py"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/euler_bernoulli/total_lagrangian/utilities, max_tokens=8000)",
+    "bundle_hash": "sha256:76d1debbc1bf23a083ed43c5558cc8cddc1a2bd7059860de8705ee1e7ffce36a",
+    "tokens": 2914
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

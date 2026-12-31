@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0872",
+  "module": "src/onedfem/simulation_runner/static",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/simulation_runner/static)",
+      "result": {
+        "cohesion": 0.133,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/simulation_runner/static/linear_static_simulation.py",
+            "b": "src/onedfem/simulation_runner/static/nonlinear_static_newton.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/simulation_runner/static/linear_static_simulation.py",
+            "b": "src/onedfem/simulation_runner/static/nonlinear_static_simulation.py",
+            "jaccard": 0.2
+          },
+          {
+            "a": "src/onedfem/simulation_runner/static/nonlinear_static_newton.py",
+            "b": "src/onedfem/simulation_runner/static/nonlinear_static_simulation.py",
+            "jaccard": 0.2
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/simulation_runner/static, max_tokens=8000)",
+    "bundle_hash": "sha256:4dea00f51aca6d2b480c1d8d578cbeb00315d85cb4bd300cdf3d09df596e1d35",
+    "tokens": 7428
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

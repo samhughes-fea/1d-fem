@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0455",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/interpolate_loads.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/test_interpolate_loads.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/fosdt/timoshenko/utilities/interpolate_loads.py, max_tokens=8000)",
+    "bundle_hash": "sha256:958754a82b44ce5147b9eedafee792e5d11adfb614d7b959cf9157547987d2cf",
+    "tokens": 1500,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

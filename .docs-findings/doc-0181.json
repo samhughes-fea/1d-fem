@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0181",
+  "module": "src/onedfem/pre_processing/section_job.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.section_job",
+          "onedfem.pre_processing.section_job.gbt_taper_sections",
+          "onedfem.pre_processing.section_job.null_warping_vectors",
+          "onedfem.pre_processing.section_job.pad_gbt_sections",
+          "onedfem.pre_processing.section_job.pad_gbt_warping",
+          "onedfem.pre_processing.section_job.solid_analyses_from_files",
+          "onedfem.pre_processing.section_job.solid_analyses_from_geometry",
+          "onedfem.pre_processing.section_job.solid_tapers"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/section_job.py, max_tokens=8000)",
+    "bundle_hash": "sha256:6839d19331a424be5b4f3c4edad83bf069236ff24054a69c3a65c28e8886417e",
+    "tokens": 4005,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

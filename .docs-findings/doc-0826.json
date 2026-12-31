@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0826",
+  "module": "src/onedfem/processing/common",
+  "domain": "documentation",
+  "subclass": "flat_namespace",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "units and dependency components of the directory",
+      "result": {
+        "files": 7,
+        "dependency_components": 7,
+        "units": [
+          "src/onedfem/processing/common/bending_mesh_check.py",
+          "src/onedfem/processing/common/global_assembly.py",
+          "src/onedfem/processing/common/harmonic_complex_post.py",
+          "src/onedfem/processing/common/nonlinear_buckling_continuation.py",
+          "src/onedfem/processing/common/nonlinear_equilibrium.py",
+          "src/onedfem/processing/common/primary_artifact_manifest.py",
+          "src/onedfem/processing/common/stage_logging.py"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/common, max_tokens=8000)",
+    "bundle_hash": "sha256:9845874b2e08df31e4ba59cc581a7ab4df592069c80e5522a7ada2d299170a05",
+    "tokens": 5327
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

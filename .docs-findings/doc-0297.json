@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0297",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/__init__.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/r/R23_generalised_mode_beam.md)",
+      "result": {
+        "doc": "docs/r/R23_generalised_mode_beam.md",
+        "broken": [
+          {
+            "ref": "mode_basis.stiffness",
+            "line": 48
+          },
+          {
+            "ref": "mode_basis.geometric_tensor",
+            "line": 68
+          },
+          {
+            "ref": "section_stresses.csv",
+            "line": 143
+          },
+          {
+            "ref": "ply_failure.csv",
+            "line": 144
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/r/R23_generalised_mode_beam.md#L48"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/__init__.py, max_tokens=8000)",
+    "bundle_hash": "sha256:ad51ba8bdd35e8d272fc3ace2a6f0c5ce39a36a0a42882b944c085fde32252e8",
+    "tokens": 900,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

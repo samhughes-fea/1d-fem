@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0772",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "utilities",
+        "dependency_components": [
+          [
+            "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/frame.py"
+          ],
+          [
+            "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/gauss_states.py",
+            "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/local_map.py",
+            "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/rotation.py"
+          ],
+          [
+            "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/k_local.py"
+          ],
+          [
+            "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/local_energy.py"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities, max_tokens=8000)",
+    "bundle_hash": "sha256:7056636b26b64eb14ad28adf2216d44b949fdee6de9c3659f672c846726cfe31",
+    "tokens": 4452
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

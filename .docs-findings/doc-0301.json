@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0301",
+  "module": "src/onedfem/pre_processing/element_library/linear/bar/utilities/B_matrix.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/r/R8_total_lagrangian.md)",
+      "result": {
+        "doc": "docs/r/R8_total_lagrangian.md",
+        "broken": [
+          {
+            "ref": "nonlinear.timoshenko.utilities.green_lagrange_strain",
+            "line": 57
+          },
+          {
+            "ref": "nonlinear.euler_bernoulli.utilities.green_lagrange_strain",
+            "line": 64
+          },
+          {
+            "ref": "nonlinear.timoshenko.utilities.green_lagrange_strain",
+            "line": 64
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/r/R8_total_lagrangian.md#L57"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/bar/utilities/B_matrix.py, max_tokens=8000)",
+    "bundle_hash": "sha256:62871ec9954631bb33748fae659cb62e14a50d99315741eba5c1b6b841aa819a",
+    "tokens": 1142,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

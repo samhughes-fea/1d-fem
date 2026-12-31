@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0284",
+  "module": "src/onedfem/workflow_orchestrator/run_manifest.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.workflow_orchestrator.run_manifest",
+          "onedfem.workflow_orchestrator.run_manifest.write_run_manifest"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/workflow_orchestrator/run_manifest.py, max_tokens=8000)",
+    "bundle_hash": "sha256:5512553333e1f73bf14cefe58c3c2e6c71b8d423c9b878f86e211ab92e3fc1cb",
+    "tokens": 832,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

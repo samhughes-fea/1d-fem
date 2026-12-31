@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0104",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/gauss_states.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.gauss_states",
+          "onedfem.pre_processing.element_library.nonlinear.large_rotations.corotational.utilities.gauss_states.gauss_states"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/large_rotations/corotational/utilities/gauss_states.py, max_tokens=8000)",
+    "bundle_hash": "sha256:cfe73a32d0126674291c84ec267977451bb65c986116dfda7373e3d90e3a651e",
+    "tokens": 1600,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

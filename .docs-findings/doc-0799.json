@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0799",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy/nonlinear_reddy_3D.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy/updated_lagrangian",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy/nonlinear_reddy_3D.py",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy/utilities",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy/updated_lagrangian",
+            "b": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy/utilities",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy, max_tokens=8000)",
+    "bundle_hash": "sha256:825436f121f7e1fb9ee1b04fd62f14ff6ae134ec499aa62dd13136294a524f23",
+    "tokens": 1123
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

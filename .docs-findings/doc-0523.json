@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0523",
+  "module": "src/onedfem/pre_processing/element_library/utilities/logging_tensors.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/pre_processing/element_library/utilities/test_logging_tensors.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/utilities/logging_tensors.py, max_tokens=8000)",
+    "bundle_hash": "sha256:83fe5e5cab8bf476f1162b05c8ff2da00a284015dd4858fb5ec77d6f26fd5b35",
+    "tokens": 373,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

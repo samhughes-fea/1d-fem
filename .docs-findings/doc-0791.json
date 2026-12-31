@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0791",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities",
+  "domain": "documentation",
+  "subclass": "flat_namespace",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "units and dependency components of the directory",
+      "result": {
+        "files": 4,
+        "dependency_components": 4,
+        "units": [
+          "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities/config_update.py",
+          "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities/current_strain.py",
+          "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities/geometric_stiffness.py",
+          "src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities/stress_resultant.py"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/timoshenko/updated_lagrangian/utilities, max_tokens=8000)",
+    "bundle_hash": "sha256:e68da03b37031379d2549452413ebebe52099f7444b14728fb3c3ef23d2f65ab",
+    "tokens": 1350
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

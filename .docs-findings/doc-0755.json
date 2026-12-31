@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0755",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/warping",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/warping)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/warping/B_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/warping/D_matrix.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/warping/B_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/warping/constants.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/warping/B_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/warping/shape_functions.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/warping/D_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/warping/constants.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/warping/D_matrix.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/warping/shape_functions.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/warping/constants.py",
+            "b": "src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/warping/shape_functions.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/zosdt/euler_bernoulli/warping, max_tokens=8000)",
+    "bundle_hash": "sha256:eb77d9343bf93399a23d95933a734a65562d2ab557bbf1e869f22f40a9f54408",
+    "tokens": 2124
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

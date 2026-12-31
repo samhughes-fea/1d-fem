@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0287",
+  "module": "src/onedfem/pre_processing/element_library/linear/bar/utilities/B_matrix.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/d/D2_api_standards.md)",
+      "result": {
+        "doc": "docs/d/D2_api_standards.md",
+        "broken": [
+          {
+            "ref": "onedfem.processing.modal.assembly",
+            "line": 68
+          },
+          {
+            "ref": "onedfem.processing.modal.boundary_conditions",
+            "line": 68
+          },
+          {
+            "ref": "onedfem.processing.modal.buckling",
+            "line": 68
+          },
+          {
+            "ref": "processing.modal",
+            "line": 68
+          },
+          {
+            "ref": "processing.buckling",
+            "line": 68
+          },
+          {
+            "ref": "processing.eigen",
+            "line": 69
+          },
+          {
+            "ref": "processing.buckling",
+            "line": 69
+          },
+          {
+            "ref": "processing.static",
+            "line": 69
+          },
+          {
+            "ref": "processing.transient",
+            "line": 69
+          },
+          {
+            "ref": "buckling.nonlinear_buckling",
+            "line": 71
+          },
+          {
+            "ref": "buckling.buckling_prestress",
+            "line": 71
+          },
+          {
+            "ref": "modal.buckling_prestress",
+            "line": 71
+          },
+          {
+            "ref": "modal.buckling_nonlinear_prestress_twins",
+            "line": 74
+          },
+          {
+            "ref": "execute()",
+            "line": 75
+          },
+          {
+            "ref": "primary_summary.csv",
+            "line": 77
+          },
+          {
+            "ref": "primary_summary.csv",
+            "line": 85
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/d/D2_api_standards.md#L68"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/bar/utilities/B_matrix.py, max_tokens=8000)",
+    "bundle_hash": "sha256:62871ec9954631bb33748fae659cb62e14a50d99315741eba5c1b6b841aa819a",
+    "tokens": 1142,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

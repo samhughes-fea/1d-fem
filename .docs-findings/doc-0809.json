@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0809",
+  "module": "src/onedfem/pre_processing/load_library",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing/load_library)",
+      "result": {
+        "cohesion": 0.167,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/load_library/load_vis.py",
+            "b": "src/onedfem/pre_processing/load_library/schemes",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/load_library/load_vis.py",
+            "b": "src/onedfem/pre_processing/load_library/tidal_benchmark_load_visualiser.py",
+            "jaccard": 0.5
+          },
+          {
+            "a": "src/onedfem/pre_processing/load_library/schemes",
+            "b": "src/onedfem/pre_processing/load_library/tidal_benchmark_load_visualiser.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/load_library, max_tokens=8000)",
+    "bundle_hash": "sha256:1b9bbc7035203abb12425542ae27dd5a8e8c38bf6616f8e7a9da4657077b9629",
+    "tokens": 1198
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

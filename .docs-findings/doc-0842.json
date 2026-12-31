@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0842",
+  "module": "src/onedfem/processing/static/diagnostics",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "diagnostics",
+        "dependency_components": [
+          [
+            "src/onedfem/processing/static/diagnostics/linear_static_diagnostic.py"
+          ],
+          [
+            "src/onedfem/processing/static/diagnostics/runtime_monitor_telemetry.py"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/diagnostics, max_tokens=8000)",
+    "bundle_hash": "sha256:6d2206a71af502a34660672edc849e88662d39562345a9fd75708ab0a2a709f7",
+    "tokens": 1730
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

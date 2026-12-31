@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0125",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy/nonlinear_reddy_3D.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.nonlinear.tosdt.reddy.nonlinear_reddy_3D"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/tosdt/reddy/nonlinear_reddy_3D.py, max_tokens=8000)",
+    "bundle_hash": "sha256:c9b0cc159c7707268109648a173f21957b26c7fc2ed7a5b5c09afb29f12c8774",
+    "tokens": 653,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0224",
+  "module": "src/onedfem/processing/static/operations/reconstruction.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.static.operations.reconstruction",
+          "onedfem.processing.static.operations.reconstruction.ReconstructGlobalSystem",
+          "onedfem.processing.static.operations.reconstruction.ReconstructGlobalSystem.get_displacement",
+          "onedfem.processing.static.operations.reconstruction.ReconstructGlobalSystem.reconstruct",
+          "onedfem.processing.static.operations.reconstruction.ReconstructGlobalSystem.solution"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/operations/reconstruction.py, max_tokens=8000)",
+    "bundle_hash": "sha256:358921b90f9a608b0df2d67d7f3ce044d14065bf127317e3449ff5d89d3e6898",
+    "tokens": 1430,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

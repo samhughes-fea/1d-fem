@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0294",
+  "module": "src/onedfem/interfaces/blade/solid_sections.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/r/R18_solid_sections.md)",
+      "result": {
+        "doc": "docs/r/R18_solid_sections.md",
+        "broken": [
+          {
+            "ref": "ply_interfaces()",
+            "line": 100
+          },
+          {
+            "ref": "section_stresses.csv",
+            "line": 117
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/r/R18_solid_sections.md#L100"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/interfaces/blade/solid_sections.py, max_tokens=8000)",
+    "bundle_hash": "sha256:97e859a2bea25dee5b3329e67c45c73375e6b08eff4123cd539418aaf0e17b18",
+    "tokens": 1164,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0986",
+  "module": "src/onedfem/pre_processing/element_library/nonlinear/large_rotations/gebt_unshearable/__init__.py",
+  "domain": "documentation",
+  "subclass": "deep_nesting",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path depth",
+      "result": {
+        "depth": 7,
+        "max": 5
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/nonlinear/large_rotations/gebt_unshearable/__init__.py, max_tokens=8000)",
+    "bundle_hash": "sha256:1ea467c2ccaccbe4fb349f0205f1595918d7f134e501a1ee56d7557e3b911db4",
+    "tokens": 404,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

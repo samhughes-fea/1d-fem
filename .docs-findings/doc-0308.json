@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0308",
+  "module": "src/onedfem/interfaces/blade/blade_beam_job.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/u/U6_thin_walled_section_input.md)",
+      "result": {
+        "doc": "docs/u/U6_thin_walled_section_input.md",
+        "broken": [
+          {
+            "ref": "thin_walled.MidlineGeometry",
+            "line": 59
+          },
+          {
+            "ref": "section_stresses.csv",
+            "line": 84
+          },
+          {
+            "ref": "ply_failure.csv",
+            "line": 84
+          },
+          {
+            "ref": "section_stresses.csv",
+            "line": 213
+          },
+          {
+            "ref": "ply_failure.csv",
+            "line": 213
+          },
+          {
+            "ref": "onedfem.interfaces.blade.thin_walled_sections.thin_walled_from_cut",
+            "line": 343
+          },
+          {
+            "ref": "thin_walled.from_geometry",
+            "line": 344
+          },
+          {
+            "ref": "jet.rates()",
+            "line": 460
+          },
+          {
+            "ref": "thin_walled.from_geometry.segment_laminates",
+            "line": 493
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/u/U6_thin_walled_section_input.md#L59"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/interfaces/blade/blade_beam_job.py, max_tokens=8000)",
+    "bundle_hash": "sha256:ef6bfc28479576fb5beea676b8e8b2996c2ae1071d93bdff47b24cf04cb010e6",
+    "tokens": 4492,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

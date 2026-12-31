@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0041",
+  "module": "src/onedfem/pre_processing/element_library/added_mass_matrix.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.added_mass_matrix",
+          "onedfem.pre_processing.element_library.added_mass_matrix.AddedMassMatrix",
+          "onedfem.pre_processing.element_library.added_mass_matrix.AddedMassMatrix.edge_direction",
+          "onedfem.pre_processing.element_library.added_mass_matrix.AddedMassMatrix.edgewise_at",
+          "onedfem.pre_processing.element_library.added_mass_matrix.AddedMassMatrix.formula",
+          "onedfem.pre_processing.element_library.added_mass_matrix.AddedMassMatrix.has_edgewise",
+          "onedfem.pre_processing.element_library.added_mass_matrix.AddedMassMatrix.has_pitch",
+          "onedfem.pre_processing.element_library.added_mass_matrix.AddedMassMatrix.n_stations",
+          "onedfem.pre_processing.element_library.added_mass_matrix.AddedMassMatrix.pitch_note",
+          "onedfem.pre_processing.element_library.added_mass_matrix.AddedMassMatrix.placement",
+          "onedfem.pre_processing.element_library.added_mass_matrix.AddedMassMatrix.source",
+          "onedfem.pre_processing.element_library.added_mass_matrix.AddedMassStation",
+          "onedfem.pre_processing.element_library.added_mass_matrix.added_mass_matrix_from_settings",
+          "onedfem.pre_processing.element_library.added_mass_matrix.beam_span_layout",
+          "onedfem.pre_processing.element_library.added_mass_matrix.edgewise_added_mass"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/added_mass_matrix.py, max_tokens=8000)",
+    "bundle_hash": "sha256:65c7d2d5605658d605ae82c81b9e3fb6be7e51ad63a015714da4e7dd13df9668",
+    "tokens": 3600,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

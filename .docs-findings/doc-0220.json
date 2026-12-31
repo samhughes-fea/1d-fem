@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0220",
+  "module": "src/onedfem/processing/static/operations/condensation.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.static.operations.condensation",
+          "onedfem.processing.static.operations.condensation.CondenseModifiedSystem",
+          "onedfem.processing.static.operations.condensation.CondenseModifiedSystem.apply_condensation"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/static/operations/condensation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:de6ad5e0b550daef143d96a934c243827c04a831427529db081599a588d37da5",
+    "tokens": 2651,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0214",
+  "module": "src/onedfem/processing/spectral/operations/solve_generalized_eigenproblem.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.processing.spectral.operations.solve_generalized_eigenproblem",
+          "onedfem.processing.spectral.operations.solve_generalized_eigenproblem.SolveGeneralizedEigenproblem.run"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/spectral/operations/solve_generalized_eigenproblem.py, max_tokens=8000)",
+    "bundle_hash": "sha256:449b80e85ad9f2edc946c86fe95fe34d606fd5683f7ed1b603ee34ef58e2f688",
+    "tokens": 940,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,359 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0719",
+  "module": "src/onedfem/pre_processing",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/pre_processing)",
+      "result": {
+        "cohesion": 0.016,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/pre_processing/containers",
+            "b": "src/onedfem/pre_processing/element_library",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/containers",
+            "b": "src/onedfem/pre_processing/load_library",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/containers",
+            "b": "src/onedfem/pre_processing/mesh_library",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/containers",
+            "b": "src/onedfem/pre_processing/mode_basis_supports.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/containers",
+            "b": "src/onedfem/pre_processing/off_line_walls.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/containers",
+            "b": "src/onedfem/pre_processing/open_corners.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/containers",
+            "b": "src/onedfem/pre_processing/open_section_torsion.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/containers",
+            "b": "src/onedfem/pre_processing/parsing",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/containers",
+            "b": "src/onedfem/pre_processing/section_job.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/containers",
+            "b": "src/onedfem/pre_processing/section_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/containers",
+            "b": "src/onedfem/pre_processing/thermal_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library",
+            "b": "src/onedfem/pre_processing/load_library",
+            "jaccard": 0.09090909090909091
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library",
+            "b": "src/onedfem/pre_processing/mesh_library",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library",
+            "b": "src/onedfem/pre_processing/mode_basis_supports.py",
+            "jaccard": 0.045454545454545456
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library",
+            "b": "src/onedfem/pre_processing/off_line_walls.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library",
+            "b": "src/onedfem/pre_processing/open_corners.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library",
+            "b": "src/onedfem/pre_processing/open_section_torsion.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library",
+            "b": "src/onedfem/pre_processing/parsing",
+            "jaccard": 0.13793103448275862
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library",
+            "b": "src/onedfem/pre_processing/section_job.py",
+            "jaccard": 0.14814814814814814
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library",
+            "b": "src/onedfem/pre_processing/section_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/element_library",
+            "b": "src/onedfem/pre_processing/thermal_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/load_library",
+            "b": "src/onedfem/pre_processing/mesh_library",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/load_library",
+            "b": "src/onedfem/pre_processing/mode_basis_supports.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/load_library",
+            "b": "src/onedfem/pre_processing/off_line_walls.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/load_library",
+            "b": "src/onedfem/pre_processing/open_corners.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/load_library",
+            "b": "src/onedfem/pre_processing/open_section_torsion.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/load_library",
+            "b": "src/onedfem/pre_processing/parsing",
+            "jaccard": 0.08333333333333333
+          },
+          {
+            "a": "src/onedfem/pre_processing/load_library",
+            "b": "src/onedfem/pre_processing/section_job.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/load_library",
+            "b": "src/onedfem/pre_processing/section_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/load_library",
+            "b": "src/onedfem/pre_processing/thermal_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library",
+            "b": "src/onedfem/pre_processing/mode_basis_supports.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library",
+            "b": "src/onedfem/pre_processing/off_line_walls.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library",
+            "b": "src/onedfem/pre_processing/open_corners.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library",
+            "b": "src/onedfem/pre_processing/open_section_torsion.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library",
+            "b": "src/onedfem/pre_processing/parsing",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library",
+            "b": "src/onedfem/pre_processing/section_job.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library",
+            "b": "src/onedfem/pre_processing/section_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mesh_library",
+            "b": "src/onedfem/pre_processing/thermal_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mode_basis_supports.py",
+            "b": "src/onedfem/pre_processing/off_line_walls.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mode_basis_supports.py",
+            "b": "src/onedfem/pre_processing/open_corners.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mode_basis_supports.py",
+            "b": "src/onedfem/pre_processing/open_section_torsion.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mode_basis_supports.py",
+            "b": "src/onedfem/pre_processing/parsing",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mode_basis_supports.py",
+            "b": "src/onedfem/pre_processing/section_job.py",
+            "jaccard": 0.1111111111111111
+          },
+          {
+            "a": "src/onedfem/pre_processing/mode_basis_supports.py",
+            "b": "src/onedfem/pre_processing/section_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/mode_basis_supports.py",
+            "b": "src/onedfem/pre_processing/thermal_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/off_line_walls.py",
+            "b": "src/onedfem/pre_processing/open_corners.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/off_line_walls.py",
+            "b": "src/onedfem/pre_processing/open_section_torsion.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/off_line_walls.py",
+            "b": "src/onedfem/pre_processing/parsing",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/off_line_walls.py",
+            "b": "src/onedfem/pre_processing/section_job.py",
+            "jaccard": 0.1111111111111111
+          },
+          {
+            "a": "src/onedfem/pre_processing/off_line_walls.py",
+            "b": "src/onedfem/pre_processing/section_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/off_line_walls.py",
+            "b": "src/onedfem/pre_processing/thermal_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/open_corners.py",
+            "b": "src/onedfem/pre_processing/open_section_torsion.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/open_corners.py",
+            "b": "src/onedfem/pre_processing/parsing",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/open_corners.py",
+            "b": "src/onedfem/pre_processing/section_job.py",
+            "jaccard": 0.1111111111111111
+          },
+          {
+            "a": "src/onedfem/pre_processing/open_corners.py",
+            "b": "src/onedfem/pre_processing/section_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/open_corners.py",
+            "b": "src/onedfem/pre_processing/thermal_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/open_section_torsion.py",
+            "b": "src/onedfem/pre_processing/parsing",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/open_section_torsion.py",
+            "b": "src/onedfem/pre_processing/section_job.py",
+            "jaccard": 0.1111111111111111
+          },
+          {
+            "a": "src/onedfem/pre_processing/open_section_torsion.py",
+            "b": "src/onedfem/pre_processing/section_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/open_section_torsion.py",
+            "b": "src/onedfem/pre_processing/thermal_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing",
+            "b": "src/onedfem/pre_processing/section_job.py",
+            "jaccard": 0.1111111111111111
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing",
+            "b": "src/onedfem/pre_processing/section_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/parsing",
+            "b": "src/onedfem/pre_processing/thermal_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/section_job.py",
+            "b": "src/onedfem/pre_processing/section_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/section_job.py",
+            "b": "src/onedfem/pre_processing/thermal_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/onedfem/pre_processing/section_loads.py",
+            "b": "src/onedfem/pre_processing/thermal_loads.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing, max_tokens=8000)",
+    "bundle_hash": "sha256:7e8b35a65d4d84a2985ad9b4b8bfba9791f9cdd3c559bb931cd0e569c2aff401",
+    "tokens": 14581
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

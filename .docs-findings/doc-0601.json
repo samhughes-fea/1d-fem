@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0601",
+  "module": "src/onedfem/processing/spectral/spectral_diagnostics.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/onedfem/processing/spectral/test_spectral_diagnostics.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/spectral/spectral_diagnostics.py, max_tokens=8000)",
+    "bundle_hash": "sha256:65ff1b127163f8e31b9046ddae63f256818b2d6b65441ba00b5110c3746cc001",
+    "tokens": 1378,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

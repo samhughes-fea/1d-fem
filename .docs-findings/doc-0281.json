@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0281",
+  "module": "src/onedfem/workflow_orchestrator/job_model.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.workflow_orchestrator.job_model",
+          "onedfem.workflow_orchestrator.job_model.BuiltJob",
+          "onedfem.workflow_orchestrator.job_model.BuiltJob.static_runner_inputs",
+          "onedfem.workflow_orchestrator.job_model.BuiltJob.with_loads",
+          "onedfem.workflow_orchestrator.job_model.JobBuildError",
+          "onedfem.workflow_orchestrator.job_model.JobModel",
+          "onedfem.workflow_orchestrator.job_model.JobModel.build",
+          "onedfem.workflow_orchestrator.job_model.load_job"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/workflow_orchestrator/job_model.py, max_tokens=8000)",
+    "bundle_hash": "sha256:1b5eeba99fc5784831d17dd2fd150356edc2464cbaacbcee50e715df04cac1dc",
+    "tokens": 2067,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

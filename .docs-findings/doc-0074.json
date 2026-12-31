@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0074",
+  "module": "src/onedfem/pre_processing/element_library/linear/beam/tosdt/third_order_beam.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.element_library.linear.beam.tosdt.third_order_beam",
+          "onedfem.pre_processing.element_library.linear.beam.tosdt.third_order_beam.ThirdOrderShearBeamElement3D.D_matrix",
+          "onedfem.pre_processing.element_library.linear.beam.tosdt.third_order_beam.ThirdOrderShearBeamElement3D.element_force_vector",
+          "onedfem.pre_processing.element_library.linear.beam.tosdt.third_order_beam.ThirdOrderShearBeamElement3D.element_mass_matrix",
+          "onedfem.pre_processing.element_library.linear.beam.tosdt.third_order_beam.ThirdOrderShearBeamElement3D.element_stiffness_matrix",
+          "onedfem.pre_processing.element_library.linear.beam.tosdt.third_order_beam.ThirdOrderShearBeamElement3D.frame_load_fields"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/element_library/linear/beam/tosdt/third_order_beam.py, max_tokens=8000)",
+    "bundle_hash": "sha256:5b76501eb35ab2691bddd6a795c894609926af577b75b1339b8cf52f77796d1a",
+    "tokens": 2783,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

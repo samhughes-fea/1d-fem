@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0025",
+  "module": "src/onedfem/post_processing/graphical_visualisers/thin_walled_drawing.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.post_processing.graphical_visualisers.thin_walled_drawing",
+          "onedfem.post_processing.graphical_visualisers.thin_walled_drawing.contour_field",
+          "onedfem.post_processing.graphical_visualisers.thin_walled_drawing.draw_section",
+          "onedfem.post_processing.graphical_visualisers.thin_walled_drawing.gauss_s",
+          "onedfem.post_processing.graphical_visualisers.thin_walled_drawing.unrolled_field",
+          "onedfem.post_processing.graphical_visualisers.thin_walled_drawing.wall_samples"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/post_processing/graphical_visualisers/thin_walled_drawing.py, max_tokens=8000)",
+    "bundle_hash": "sha256:13ace5b198c2de99806a7ece44aab9ac70905782e1a4001ce3d13ca304af4219",
+    "tokens": 2232,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

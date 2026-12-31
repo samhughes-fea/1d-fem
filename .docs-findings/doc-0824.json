@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0824",
+  "module": "src/onedfem/processing/buckling",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/onedfem/processing/buckling)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/onedfem/processing/buckling/linear_buckling.py",
+            "b": "src/onedfem/processing/buckling/p_delta.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/processing/buckling, max_tokens=8000)",
+    "bundle_hash": "sha256:5440891db373a0a4eb318884f5deab73f47d52733248af418b4945bb31f7d306",
+    "tokens": 1489
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

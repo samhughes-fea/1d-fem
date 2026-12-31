@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0293",
+  "module": "src/onedfem/interfaces/blade/blade_beam_job.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/r/R15_thin_walled_sections.md)",
+      "result": {
+        "doc": "docs/r/R15_thin_walled_sections.md",
+        "broken": [
+          {
+            "ref": "point_warping()",
+            "line": 89
+          },
+          {
+            "ref": "thin_walled.taper",
+            "line": 127
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/r/R15_thin_walled_sections.md#L89"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/interfaces/blade/blade_beam_job.py, max_tokens=8000)",
+    "bundle_hash": "sha256:ef6bfc28479576fb5beea676b8e8b2996c2ae1071d93bdff47b24cf04cb010e6",
+    "tokens": 4492,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

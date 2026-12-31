@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0171",
+  "module": "src/onedfem/pre_processing/parsing/section_forces_parser.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "onedfem.pre_processing.parsing.section_forces_parser",
+          "onedfem.pre_processing.parsing.section_forces_parser.format_section_forces_file",
+          "onedfem.pre_processing.parsing.section_forces_parser.parse_section_forces_file",
+          "onedfem.pre_processing.parsing.section_forces_parser.to_b_forces",
+          "onedfem.pre_processing.parsing.section_forces_parser.to_engine_forces"
+        ],
+        "coverage": 0.193,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/onedfem/pre_processing/parsing/section_forces_parser.py, max_tokens=8000)",
+    "bundle_hash": "sha256:ae7bcc43cd34fc8270f75622067828fdd0597e0652c3dc934b9be3e5b0d8440f",
+    "tokens": 1964,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}
