@@ -28,7 +28,7 @@ jobs:
   tests:
     # A label other than full-ci starts no new run.
     if: github.event.action != 'labeled' || github.event.label.name == 'full-ci'
-    uses: samhughes-fea/repository-guidelines/.github/workflows/reusable-tests.yml@2df95cc818c0b19c30125cd3b4752cdb8442bb3a # pinned by the sync
+    uses: samhughes-fea/repository-guidelines/.github/workflows/reusable-tests.yml@943846d59b05ec3b3f13f93a80833884a3fc6e85 # pinned by the sync
     with:
       package: "onedfem"
       python: '["3.11", "3.12"]'
